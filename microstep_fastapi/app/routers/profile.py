@@ -1,0 +1,229 @@
+from typing import Annotated
+from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.database import get_db
+from app.core.deps import get_current_user
+from app.models.course import Course, CourseEnrollment
+from app.models.quizlet import Folder, StudyModule
+from app.models.user import CoinTransaction, StudyActivityDay, User
+from app.schemas.auth import UserSummaryResponse
+from app.schemas.profile import (
+    CoinTransactionResponse,
+    ProfileCourseItem,
+    ProfileDashboardResponse,
+    ProfileStatsSummary,
+    ProfileUpdateRequest,
+    SimulatedPurchaseRequest,
+    UserSettingsUpdateRequest,
+    WalletResponse,
+)
+from app.services.gamification import (
+    build_heatmap_cell,
+    compute_level_info,
+    count_pending_mistakes,
+    record_coin_transaction,
+)
+
+router = APIRouter(tags=["Profile & Wallet"])
+
+PACK_AMOUNTS = {
+    "small_100": 100,
+    "medium_300": 300,
+    "large_1000": 1000,
+}
+
+
+@router.get("/profile/me", response_model=ProfileDashboardResponse)
+def get_my_profile_dashboard(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> ProfileDashboardResponse:
+    calendar_rows = list(
+        db.scalars(
+            select(StudyActivityDay)
+            .where(StudyActivityDay.user_id == current_user.id)
+            .order_by(StudyActivityDay.study_date.desc())
+            .limit(366)
+        )
+    )
+
+    total_lessons = sum(d.lessons_completed for d in calendar_rows)
+    total_cards = sum(d.cards_reviewed for d in calendar_rows)
+    total_mistakes_fixed = sum(d.mistakes_fixed for d in calendar_rows)
+    total_minutes = sum(d.minutes_spent for d in calendar_rows)
+
+    created_courses_rows = list(
+        db.scalars(
+            select(Course)
+            .where(Course.author_id == current_user.id)
+            .order_by(Course.created_at.desc())
+        )
+    )
+    enrollments = list(
+        db.scalars(
+            select(CourseEnrollment)
+            .where(CourseEnrollment.user_id == current_user.id)
+            .order_by(CourseEnrollment.last_accessed_at.desc())
+        )
+    )
+    enrollment_map = {e.course_id: e for e in enrollments}
+
+    enrolled_course_ids = [e.course_id for e in enrollments]
+    enrolled_courses_rows: list[Course] = []
+    if enrolled_course_ids:
+        courses_by_id = {
+            c.id: c
+            for c in db.scalars(select(Course).where(Course.id.in_(enrolled_course_ids)))
+        }
+        enrolled_courses_rows = [courses_by_id[cid] for cid in enrolled_course_ids if cid in courses_by_id]
+
+    created_folders_count = (
+        db.scalar(select(func.count(Folder.id)).where(Folder.owner_id == current_user.id)) or 0
+    )
+    created_modules_count = (
+        db.scalar(select(func.count(StudyModule.id)).where(StudyModule.owner_id == current_user.id)) or 0
+    )
+
+    def _to_profile_course(course: Course) -> ProfileCourseItem:
+        enr = enrollment_map.get(course.id)
+        return ProfileCourseItem(
+            id=course.id,
+            title=course.title,
+            cover_url=course.cover_url,
+            average_rating=course.average_rating,
+            reviews_count=course.reviews_count,
+            lessons_count=course.lessons_count,
+            price_coins=course.price_coins,
+            is_public=course.is_public,
+            is_ai_generated=course.is_ai_generated,
+            progress_percent=enr.progress_percent if enr else 0.0,
+        )
+
+    return ProfileDashboardResponse(
+        id=current_user.id,
+        username=current_user.username,
+        display_name=current_user.display_name,
+        email=current_user.email,
+        bio=current_user.bio,
+        avatar_url=current_user.avatar_url,
+        coins_balance=current_user.coins_balance,
+        level_info=compute_level_info(current_user.xp_total),
+        current_streak=current_user.current_streak,
+        longest_streak=current_user.longest_streak,
+        last_study_date=current_user.last_study_date,
+        pending_mistakes_count=count_pending_mistakes(db, current_user.id),
+        preferred_lang=current_user.preferred_lang,
+        reminder_enabled=current_user.reminder_enabled,
+        reminder_time=current_user.reminder_time,
+        stats=ProfileStatsSummary(
+            total_study_days=len(calendar_rows),
+            total_lessons_completed=total_lessons,
+            total_cards_reviewed=total_cards,
+            total_mistakes_fixed=total_mistakes_fixed,
+            total_minutes_spent=total_minutes,
+            created_courses_count=len(created_courses_rows),
+            enrolled_courses_count=len(enrolled_courses_rows),
+            created_folders_count=int(created_folders_count),
+            created_modules_count=int(created_modules_count),
+        ),
+        heatmap=[build_heatmap_cell(d) for d in calendar_rows],
+        created_courses=[_to_profile_course(c) for c in created_courses_rows],
+        enrolled_courses=[_to_profile_course(c) for c in enrolled_courses_rows],
+    )
+
+
+@router.patch("/profile/me", response_model=UserSummaryResponse)
+def update_my_profile(
+    payload: ProfileUpdateRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> UserSummaryResponse:
+    if payload.display_name is not None:
+        current_user.display_name = payload.display_name.strip()
+    if payload.bio is not None:
+        current_user.bio = payload.bio.strip()
+    if payload.avatar_url is not None:
+        current_user.avatar_url = payload.avatar_url.strip() or None
+    db.commit()
+    db.refresh(current_user)
+    return UserSummaryResponse.model_validate(current_user)
+
+
+@router.patch("/profile/settings", response_model=UserSummaryResponse)
+def update_my_settings(
+    payload: UserSettingsUpdateRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> UserSummaryResponse:
+    if payload.preferred_lang is not None:
+        current_user.preferred_lang = payload.preferred_lang
+    if payload.reminder_enabled is not None:
+        current_user.reminder_enabled = payload.reminder_enabled
+    if payload.reminder_time is not None:
+        current_user.reminder_time = payload.reminder_time
+    if payload.fcm_token is not None:
+        current_user.fcm_token = payload.fcm_token.strip() or None
+    db.commit()
+    db.refresh(current_user)
+    return UserSummaryResponse.model_validate(current_user)
+
+
+@router.get("/wallet", response_model=WalletResponse)
+def get_wallet(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> WalletResponse:
+    txs = list(
+        db.scalars(
+            select(CoinTransaction)
+            .where(CoinTransaction.user_id == current_user.id)
+            .order_by(CoinTransaction.created_at.desc())
+            .limit(30)
+        )
+    )
+    return WalletResponse(
+        coins_balance=current_user.coins_balance,
+        added_coins=0,
+        ai_course_cost_coins=settings.ai_course_generation_cost_coins,
+        recent_transactions=[CoinTransactionResponse.model_validate(t) for t in txs],
+    )
+
+
+@router.post("/wallet/purchase-simulated", response_model=WalletResponse)
+def simulated_coin_purchase(
+    payload: SimulatedPurchaseRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> WalletResponse:
+    if payload.pack_id == "custom":
+        amount = payload.custom_amount or 100
+    else:
+        amount = PACK_AMOUNTS[payload.pack_id]
+
+    record_coin_transaction(
+        db,
+        current_user,
+        amount=amount,
+        tx_type="simulated_purchase",
+        description=f"Пополнение игровой валюты (+{amount} монет, демо-покупка)",
+    )
+    db.commit()
+    db.refresh(current_user)
+
+    txs = list(
+        db.scalars(
+            select(CoinTransaction)
+            .where(CoinTransaction.user_id == current_user.id)
+            .order_by(CoinTransaction.created_at.desc())
+            .limit(30)
+        )
+    )
+    return WalletResponse(
+        coins_balance=current_user.coins_balance,
+        added_coins=amount,
+        ai_course_cost_coins=settings.ai_course_generation_cost_coins,
+        recent_transactions=[CoinTransactionResponse.model_validate(t) for t in txs],
+    )

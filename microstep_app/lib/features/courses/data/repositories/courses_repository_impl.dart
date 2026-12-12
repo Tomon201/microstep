@@ -130,6 +130,7 @@ final class CoursesRepositoryImpl implements CoursesRepository {
     List<String>? tags,
     String? difficulty,
     bool? isPublic,
+    bool? isDraft,
     int? priceCoins,
   }) async {
     try {
@@ -141,9 +142,23 @@ final class CoursesRepositoryImpl implements CoursesRepository {
         'tags': ?tags,
         'difficulty': ?difficulty,
         'is_public': ?isPublic,
+        'is_draft': ?isDraft,
         'price_coins': ?priceCoins,
       };
       final updated = await _remote.updateCourse(courseId, patch);
+      return Success(updated);
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
+  Future<Result<CourseDetailEntity>> updateCourseStructure(
+    String courseId, {
+    required List<CourseModuleDraft> modules,
+  }) async {
+    try {
+      final updated = await _remote.updateCourseStructure(courseId, modules);
       return Success(updated);
     } catch (e) {
       return Err(Failure.fromException(e));

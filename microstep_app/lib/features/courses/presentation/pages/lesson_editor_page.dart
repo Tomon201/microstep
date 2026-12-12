@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/controller_dialog.dart';
+import '../../../../core/widgets/image_upload_field.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../sync_and_media/domain/entities/sync_media_entities.dart';
 import '../../domain/entities/lesson_entities.dart';
+import 'lesson_task_editor_page.dart';
 
-/// Editor page for creating or updating a single 5-minute lesson draft.
+enum _BlockKind { quiz, matching, freeAnswer, example, keyTerm }
+
+/// Lesson constructor: title + type, markdown theory block with a formatting
+/// toolbar, images, and additional blocks (tasks of all 3 kinds, code
+/// examples, key terms). Pops with the edited [LessonDraftInput].
 class LessonEditorPage extends StatefulWidget {
   const LessonEditorPage({super.key, this.initialLesson});
 
@@ -16,24 +24,35 @@ class LessonEditorPage extends StatefulWidget {
 }
 
 class _LessonEditorPageState extends State<LessonEditorPage> {
+  static const int _titleMaxLength = 60;
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleCtrl;
   late final TextEditingController _minutesCtrl;
   late final TextEditingController _theoryCtrl;
+  final _theoryFocus = FocusNode();
+  late String _lessonType;
   late final List<QuizQuestionEntity> _quizzes;
+  late final List<LessonExampleEntity> _examples;
   late final List<LessonKeyTermEntity> _keyTerms;
+  late final List<String> _imageUrls;
+  int _imageFieldKey = 0;
 
   @override
   void initState() {
     super.initState();
     final init = widget.initialLesson;
     _titleCtrl = TextEditingController(text: init?.title ?? '');
+    _titleCtrl.addListener(() => setState(() {}));
     _minutesCtrl = TextEditingController(
       text: (init?.estimatedMinutes ?? 5).toString(),
     );
     _theoryCtrl = TextEditingController(text: init?.theoryMarkdown ?? '');
+    _lessonType = init?.lessonType ?? 'theory';
     _quizzes = List.of(init?.quizzes ?? const []);
+    _examples = List.of(init?.examples ?? const []);
     _keyTerms = List.of(init?.keyTerms ?? const []);
+    _imageUrls = List.of(init?.imageUrls ?? const []);
   }
 
   @override
@@ -41,172 +60,238 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
     _titleCtrl.dispose();
     _minutesCtrl.dispose();
     _theoryCtrl.dispose();
+    _theoryFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _addQuizDialog() async {
+  // ---------------------------------------------------------------- toolbar
+
+  void _wrapSelection(String prefix, String suffix, String placeholder) {
+    final value = _theoryCtrl.value;
+    final sel = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    final selected = sel.textInside(value.text);
+    final inner = selected.isEmpty ? placeholder : selected;
+    final replaced = value.text.replaceRange(
+      sel.start,
+      sel.end,
+      '$prefix$inner$suffix',
+    );
+    _theoryCtrl.value = TextEditingValue(
+      text: replaced,
+      selection: TextSelection(
+        baseOffset: sel.start + prefix.length,
+        extentOffset: sel.start + prefix.length + inner.length,
+      ),
+    );
+    _theoryFocus.requestFocus();
+  }
+
+  void _prefixLine(String prefix) {
+    final value = _theoryCtrl.value;
+    final offset =
+        value.selection.isValid ? value.selection.start : value.text.length;
+    final lineStart = offset == 0
+        ? 0
+        : value.text.lastIndexOf('\n', offset - 1) + 1;
+    final text = value.text.replaceRange(lineStart, lineStart, prefix);
+    _theoryCtrl.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: offset + prefix.length),
+    );
+    _theoryFocus.requestFocus();
+  }
+
+  void _insertCodeBlock() {
+    final value = _theoryCtrl.value;
+    final sel = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    final selected = sel.textInside(value.text);
+    final needsBreak = sel.start > 0 && value.text[sel.start - 1] != '\n';
+    final block = '${needsBreak ? '\n' : ''}```\n$selected\n```\n';
+    final text = value.text.replaceRange(sel.start, sel.end, block);
+    final caret = sel.start + (needsBreak ? 1 : 0) + 4;
+    _theoryCtrl.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: caret + selected.length),
+    );
+    _theoryFocus.requestFocus();
+  }
+
+  // ----------------------------------------------------------------- blocks
+
+  Future<void> _showAddBlockSheet() async {
     final l10n = AppLocalizations.of(context);
-    final promptCtrl = TextEditingController();
-    final optionsCtrl = TextEditingController(text: 'Вариант A\nВариант B');
-    final correctIdxCtrl = TextEditingController(text: '1');
-    final correctTextCtrl = TextEditingController();
-    final explanationCtrl = TextEditingController();
-    var qType = QuizQuestionType.singleChoice;
-
-    final result = await showDialogWithControllers<QuizQuestionEntity>(
+    final kind = await showModalBottomSheet<_BlockKind>(
       context: context,
-      controllers: [
-        promptCtrl,
-        optionsCtrl,
-        correctIdxCtrl,
-        correctTextCtrl,
-        explanationCtrl,
-      ],
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(l10n.lessonAddQuizButton),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<QuizQuestionType>(
-                  initialValue: qType,
-                  decoration: InputDecoration(labelText: l10n.lessonQuizTypeLabel),
-                  items: [
-                    DropdownMenuItem(
-                      value: QuizQuestionType.singleChoice,
-                      child: Text(l10n.lessonQuizTypeSingle),
-                    ),
-                    DropdownMenuItem(
-                      value: QuizQuestionType.multipleChoice,
-                      child: Text(l10n.lessonQuizTypeMultiple),
-                    ),
-                    DropdownMenuItem(
-                      value: QuizQuestionType.trueFalse,
-                      child: Text(l10n.lessonQuizTypeTrueFalse),
-                    ),
-                    DropdownMenuItem(
-                      value: QuizQuestionType.textInput,
-                      child: Text(l10n.lessonQuizTypeText),
-                    ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setDialogState(() => qType = v);
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: promptCtrl,
-                  decoration: InputDecoration(labelText: l10n.lessonQuizPromptLabel),
-                ),
-                const SizedBox(height: 12),
-                if (qType == QuizQuestionType.textInput)
-                  TextField(
-                    controller: correctTextCtrl,
-                    decoration: InputDecoration(
-                      labelText: l10n.lessonQuizCorrectTextLabel,
-                    ),
-                  )
-                else ...[
-                  if (qType != QuizQuestionType.trueFalse)
-                    TextField(
-                      controller: optionsCtrl,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: l10n.lessonQuizOptionsLabel,
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: correctIdxCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: l10n.lessonQuizCorrectIndexLabel,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                TextField(
-                  controller: explanationCtrl,
-                  decoration: InputDecoration(
-                    labelText: l10n.lessonQuizExplanationLabel,
-                  ),
-                ),
-              ],
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _SheetTile(
+              icon: Icons.check_box_outlined,
+              title: l10n.taskTypeQuiz,
+              onTap: () => Navigator.of(ctx).pop(_BlockKind.quiz),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: Text(l10n.commonCancel),
+            _SheetTile(
+              icon: Icons.compare_arrows_rounded,
+              title: l10n.taskTypeMatching,
+              onTap: () => Navigator.of(ctx).pop(_BlockKind.matching),
             ),
-            FilledButton(
-              onPressed: () {
-                final prompt = promptCtrl.text.trim();
-                if (prompt.isEmpty) return;
-
-                if (qType == QuizQuestionType.textInput) {
-                  Navigator.of(dialogCtx).pop(
-                    QuizQuestionEntity(
-                      question: prompt,
-                      questionType: qType,
-                      correctText: correctTextCtrl.text.trim(),
-                      explanation: explanationCtrl.text.trim(),
-                    ),
-                  );
-                  return;
-                }
-
-                final options = qType == QuizQuestionType.trueFalse
-                    ? const ['True', 'False']
-                    : optionsCtrl.text
-                        .split('\n')
-                        .map((e) => e.trim())
-                        .where((e) => e.isNotEmpty)
-                        .toList();
-                final parsedIdx =
-                    ((int.tryParse(correctIdxCtrl.text.trim()) ?? 1) - 1)
-                        .clamp(0, options.isEmpty ? 0 : options.length - 1);
-
-                Navigator.of(dialogCtx).pop(
-                  QuizQuestionEntity(
-                    question: prompt,
-                    questionType: qType,
-                    options: options,
-                    correctOptionIndex:
-                        qType == QuizQuestionType.multipleChoice
-                            ? null
-                            : parsedIdx,
-                    correctOptionIndices:
-                        qType == QuizQuestionType.multipleChoice
-                            ? [parsedIdx]
-                            : const [],
-                    explanation: explanationCtrl.text.trim(),
-                  ),
-                );
-              },
-              child: Text(l10n.commonSave),
+            _SheetTile(
+              icon: Icons.edit_note_rounded,
+              title: l10n.taskTypeFreeAnswer,
+              onTap: () => Navigator.of(ctx).pop(_BlockKind.freeAnswer),
+            ),
+            _SheetTile(
+              icon: Icons.lightbulb_outline_rounded,
+              title: l10n.lessonBlockExample,
+              onTap: () => Navigator.of(ctx).pop(_BlockKind.example),
+            ),
+            _SheetTile(
+              icon: Icons.bookmark_add_outlined,
+              title: l10n.lessonBlockKeyTerm,
+              onTap: () => Navigator.of(ctx).pop(_BlockKind.keyTerm),
             ),
           ],
         ),
       ),
     );
-
-    if (result != null) {
-      setState(() => _quizzes.add(result));
+    if (kind == null || !mounted) return;
+    switch (kind) {
+      case _BlockKind.quiz:
+        await _editTask(kind: LessonTaskKind.quiz);
+      case _BlockKind.matching:
+        await _editTask(kind: LessonTaskKind.matching);
+      case _BlockKind.freeAnswer:
+        await _editTask(kind: LessonTaskKind.freeAnswer);
+      case _BlockKind.example:
+        await _editExample();
+      case _BlockKind.keyTerm:
+        await _editKeyTerm();
     }
   }
 
-  Future<void> _addKeyTermDialog() async {
+  Future<void> _editTask({
+    int? index,
+    LessonTaskKind kind = LessonTaskKind.quiz,
+  }) async {
+    final result = await Navigator.of(context).push<QuizQuestionEntity>(
+      MaterialPageRoute(
+        builder: (_) => LessonTaskEditorPage(
+          initial: index == null ? null : _quizzes[index],
+          initialKind: kind,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      if (index == null) {
+        _quizzes.add(result);
+      } else {
+        _quizzes[index] = result;
+      }
+    });
+  }
+
+  Future<void> _editExample({int? index}) async {
     final l10n = AppLocalizations.of(context);
-    final termCtrl = TextEditingController();
-    final defCtrl = TextEditingController();
+    final init = index == null ? null : _examples[index];
+    final titleCtrl = TextEditingController(text: init?.title ?? '');
+    final langCtrl = TextEditingController(text: init?.language ?? '');
+    final codeCtrl = TextEditingController(text: init?.code ?? '');
+    final explCtrl = TextEditingController(text: init?.explanation ?? '');
+
+    final result = await showDialogWithControllers<LessonExampleEntity>(
+      context: context,
+      controllers: [titleCtrl, langCtrl, codeCtrl, explCtrl],
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.lessonBlockExample),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: titleCtrl,
+                decoration:
+                    InputDecoration(labelText: l10n.lessonExampleTitleLabel),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: langCtrl,
+                decoration:
+                    InputDecoration(labelText: l10n.lessonExampleLanguageLabel),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: codeCtrl,
+                maxLines: 5,
+                minLines: 3,
+                style: const TextStyle(fontFamily: 'monospace'),
+                decoration:
+                    InputDecoration(labelText: l10n.lessonExampleCodeLabel),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: explCtrl,
+                maxLines: 3,
+                minLines: 2,
+                decoration: InputDecoration(
+                  labelText: l10n.lessonExampleExplanationLabel,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (codeCtrl.text.trim().isEmpty &&
+                  explCtrl.text.trim().isEmpty) {
+                return;
+              }
+              Navigator.of(dialogCtx).pop(
+                LessonExampleEntity(
+                  title: titleCtrl.text.trim(),
+                  language: langCtrl.text.trim(),
+                  code: codeCtrl.text,
+                  explanation: explCtrl.text.trim(),
+                ),
+              );
+            },
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      if (index == null) {
+        _examples.add(result);
+      } else {
+        _examples[index] = result;
+      }
+    });
+  }
+
+  Future<void> _editKeyTerm({int? index}) async {
+    final l10n = AppLocalizations.of(context);
+    final init = index == null ? null : _keyTerms[index];
+    final termCtrl = TextEditingController(text: init?.term ?? '');
+    final defCtrl = TextEditingController(text: init?.definition ?? '');
 
     final result = await showDialogWithControllers<LessonKeyTermEntity>(
       context: context,
       controllers: [termCtrl, defCtrl],
       builder: (dialogCtx) => AlertDialog(
-        title: Text(l10n.lessonAddTermButton),
+        title: Text(l10n.lessonBlockKeyTerm),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -217,6 +302,8 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
             const SizedBox(height: 12),
             TextField(
               controller: defCtrl,
+              maxLines: 3,
+              minLines: 1,
               decoration: InputDecoration(labelText: l10n.lessonDefinitionLabel),
             ),
           ],
@@ -239,139 +326,516 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
         ],
       ),
     );
-
-    if (result != null) {
-      setState(() => _keyTerms.add(result));
-    }
+    if (result == null || !mounted) return;
+    setState(() {
+      if (index == null) {
+        _keyTerms.add(result);
+      } else {
+        _keyTerms[index] = result;
+      }
+    });
   }
+
+  // ------------------------------------------------------------------- save
 
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final minutes = (int.tryParse(_minutesCtrl.text.trim()) ?? 5).clamp(1, 30);
     Navigator.of(context).pop(
-      LessonDraftInput(
+      (widget.initialLesson ??
+              const LessonDraftInput(title: '', theoryMarkdown: ''))
+          .copyWith(
         title: _titleCtrl.text.trim(),
+        lessonType: _lessonType,
         estimatedMinutes: minutes,
         theoryMarkdown: _theoryCtrl.text.trim(),
+        imageUrls: List.unmodifiable(_imageUrls),
+        examples: List.unmodifiable(_examples),
         quizzes: List.unmodifiable(_quizzes),
         keyTerms: List.unmodifiable(_keyTerms),
       ),
     );
   }
 
+  String _taskTypeLabel(AppLocalizations l10n, QuizQuestionEntity q) =>
+      switch (taskKindOf(q.questionType)) {
+        LessonTaskKind.quiz => l10n.taskTypeQuiz,
+        LessonTaskKind.matching => l10n.taskTypeMatching,
+        LessonTaskKind.freeAnswer => l10n.taskTypeFreeAnswer,
+      };
+
+  IconData _taskIcon(QuizQuestionEntity q) =>
+      switch (taskKindOf(q.questionType)) {
+        LessonTaskKind.quiz => Icons.check_box_outlined,
+        LessonTaskKind.matching => Icons.compare_arrows_rounded,
+        LessonTaskKind.freeAnswer => Icons.edit_note_rounded,
+      };
+
+  String _taskSubtitle(AppLocalizations l10n, QuizQuestionEntity q) {
+    final type = _taskTypeLabel(l10n, q);
+    switch (taskKindOf(q.questionType)) {
+      case LessonTaskKind.quiz:
+        return '$type · ${l10n.lessonBlockOptionsCount(q.options.length)}';
+      case LessonTaskKind.matching:
+        return '$type · ${l10n.lessonBlockPairsCount(q.pairs.length)}';
+      case LessonTaskKind.freeAnswer:
+        return type;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final hasBlocks =
+        _quizzes.isNotEmpty || _examples.isNotEmpty || _keyTerms.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.lessonEditorTitle),
-        actions: [
-          TextButton(onPressed: _save, child: Text(l10n.commonSave)),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: AdaptiveContentContainer(
-          maxWidth: 760,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _titleCtrl,
-                  decoration: InputDecoration(labelText: l10n.lessonTitleLabel),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.authFieldRequired : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _minutesCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l10n.lessonMinutesLabel),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _theoryCtrl,
-                  maxLines: 6,
-                  decoration: InputDecoration(labelText: l10n.lessonTheoryLabel),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.authFieldRequired : null,
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Text(
-                      l10n.lessonQuizzesSection,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+      appBar: AppBar(title: Text(l10n.lessonEditorTitle)),
+      body: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: AdaptiveContentContainer(
+                  maxWidth: 760,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: colors.cardBorder),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              controller: _titleCtrl,
+                              maxLength: _titleMaxLength,
+                              decoration: InputDecoration(
+                                labelText: l10n.lessonTitleLabel,
+                                counterText:
+                                    '${_titleCtrl.text.length}/$_titleMaxLength',
+                              ),
+                              validator: (v) => (v == null || v.trim().length < 2)
+                                  ? l10n.authFieldRequired
+                                  : null,
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: DropdownButtonFormField<String>(
+                                    initialValue: _lessonType,
+                                    decoration: InputDecoration(
+                                      labelText: l10n.lessonEditorTypeLabel,
+                                    ),
+                                    items: [
+                                      DropdownMenuItem(
+                                        value: 'theory',
+                                        child: Text(l10n.lessonTypeTheory),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 'practice',
+                                        child: Text(l10n.lessonTypePractice),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: 'quiz',
+                                        child: Text(l10n.lessonTypeQuiz),
+                                      ),
+                                    ],
+                                    onChanged: (v) {
+                                      if (v != null) {
+                                        setState(() => _lessonType = v);
+                                      }
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  flex: 2,
+                                  child: TextFormField(
+                                    controller: _minutesCtrl,
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      labelText: l10n.lessonMinutesLabel,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    OutlinedButton.icon(
-                      onPressed: _addQuizDialog,
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.lessonAddQuizButton),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ...List.generate(_quizzes.length, (i) {
-                  final q = _quizzes[i];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(q.question),
-                      subtitle: Text(q.readableCorrectAnswer()),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => setState(() => _quizzes.removeAt(i)),
+                      const SizedBox(height: 20),
+                      _SectionTitle(l10n.lessonEditorContentTitle),
+                      const SizedBox(height: 8),
+                      _FormattingToolbar(
+                        onH1: () => _prefixLine('# '),
+                        onH2: () => _prefixLine('## '),
+                        onBold: () => _wrapSelection('**', '**', 'text'),
+                        onItalic: () => _wrapSelection('*', '*', 'text'),
+                        onCode: _insertCodeBlock,
+                        onList: () => _prefixLine('- '),
+                        codeTooltip: l10n.lessonToolbarCode,
+                        listTooltip: l10n.lessonToolbarList,
                       ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Text(
-                      l10n.lessonKeyTermsTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _theoryCtrl,
+                        focusNode: _theoryFocus,
+                        maxLines: 12,
+                        minLines: 6,
+                        decoration: InputDecoration(
+                          hintText: l10n.lessonEditorTheoryHint,
+                        ),
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? l10n.authFieldRequired
+                            : null,
                       ),
-                    ),
-                    const Spacer(),
-                    OutlinedButton.icon(
-                      onPressed: _addKeyTermDialog,
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.lessonAddTermButton),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ...List.generate(_keyTerms.length, (i) {
-                  final kt = _keyTerms[i];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(kt.term),
-                      subtitle: Text(kt.definition),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => setState(() => _keyTerms.removeAt(i)),
+                      const SizedBox(height: 20),
+                      _SectionTitle(l10n.lessonEditorImagesTitle),
+                      const SizedBox(height: 8),
+                      if (_imageUrls.isNotEmpty)
+                        SizedBox(
+                          height: 84,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _imageUrls.length,
+                            separatorBuilder: (_, _) => const SizedBox(width: 8),
+                            itemBuilder: (_, i) => Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(
+                                    _imageUrls[i],
+                                    width: 84,
+                                    height: 84,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 84,
+                                      height: 84,
+                                      color: colors.cardBorder,
+                                      child: const Icon(
+                                        Icons.broken_image_outlined,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 2,
+                                  right: 2,
+                                  child: InkWell(
+                                    onTap: () => setState(
+                                      () => _imageUrls.removeAt(i),
+                                    ),
+                                    child: CircleAvatar(
+                                      radius: 11,
+                                      backgroundColor: theme.colorScheme.surface,
+                                      child: const Icon(Icons.close, size: 14),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ImageUploadField(
+                        key: ValueKey(_imageFieldKey),
+                        imageUrl: null,
+                        folder: MediaUploadFolder.lessonImages,
+                        compact: true,
+                        onChanged: (url) {
+                          if (url == null || url.isEmpty) return;
+                          setState(() {
+                            _imageUrls.add(url);
+                            _imageFieldKey++;
+                          });
+                        },
                       ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _save,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(l10n.commonSave),
+                      const SizedBox(height: 20),
+                      _SectionTitle(l10n.lessonEditorBlocksTitle),
+                      const SizedBox(height: 8),
+                      if (!hasBlocks)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            l10n.lessonEditorNoBlocks,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ),
+                      for (var i = 0; i < _quizzes.length; i++)
+                        _BlockTile(
+                          icon: _taskIcon(_quizzes[i]),
+                          title: _quizzes[i].question,
+                          subtitle: _taskSubtitle(l10n, _quizzes[i]),
+                          onTap: () => _editTask(index: i),
+                          onDelete: () => setState(() => _quizzes.removeAt(i)),
+                          deleteTooltip: l10n.commonDelete,
+                        ),
+                      for (var i = 0; i < _examples.length; i++)
+                        _BlockTile(
+                          icon: Icons.lightbulb_outline_rounded,
+                          title: _examples[i].title.isEmpty
+                              ? l10n.lessonBlockExample
+                              : _examples[i].title,
+                          subtitle: l10n.lessonBlockExample,
+                          onTap: () => _editExample(index: i),
+                          onDelete: () =>
+                              setState(() => _examples.removeAt(i)),
+                          deleteTooltip: l10n.commonDelete,
+                        ),
+                      for (var i = 0; i < _keyTerms.length; i++)
+                        _BlockTile(
+                          icon: Icons.bookmark_outline_rounded,
+                          title: _keyTerms[i].term,
+                          subtitle: _keyTerms[i].definition,
+                          onTap: () => _editKeyTerm(index: i),
+                          onDelete: () =>
+                              setState(() => _keyTerms.removeAt(i)),
+                          deleteTooltip: l10n.commonDelete,
+                        ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _showAddBlockSheet,
+                        icon: const Icon(Icons.add),
+                        label: Text(l10n.lessonEditorAddBlock),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
+            ),
+            _BottomBar(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
+                      onPressed: _save,
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(l10n.lessonEditorSaveLesson),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+    );
+  }
+}
+
+class _FormattingToolbar extends StatelessWidget {
+  const _FormattingToolbar({
+    required this.onH1,
+    required this.onH2,
+    required this.onBold,
+    required this.onItalic,
+    required this.onCode,
+    required this.onList,
+    required this.codeTooltip,
+    required this.listTooltip,
+  });
+
+  final VoidCallback onH1;
+  final VoidCallback onH2;
+  final VoidCallback onBold;
+  final VoidCallback onItalic;
+  final VoidCallback onCode;
+  final VoidCallback onList;
+  final String codeTooltip;
+  final String listTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
+    Widget textButton(String label, VoidCallback onTap, {FontStyle? style}) =>
+        TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontStyle: style,
+            ),
+          ),
+        );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.cardBorder),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            textButton('H1', onH1),
+            textButton('H2', onH2),
+            textButton('B', onBold),
+            textButton('I', onItalic, style: FontStyle.italic),
+            IconButton(
+              tooltip: codeTooltip,
+              onPressed: onCode,
+              icon: const Icon(Icons.code_rounded),
+            ),
+            IconButton(
+              tooltip: listTooltip,
+              onPressed: onList,
+              icon: const Icon(Icons.format_list_bulleted_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BlockTile extends StatelessWidget {
+  const _BlockTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.onDelete,
+    required this.deleteTooltip,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+  final String deleteTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.cardBorder),
+      ),
+      child: ListTile(
+        onTap: onTap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        leading: CircleAvatar(
+          backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
+          child: Icon(icon, color: theme.colorScheme.primary),
+        ),
+        title: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.chevron_right_rounded),
+            IconButton(
+              tooltip: deleteTooltip,
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetTile extends StatelessWidget {
+  const _SheetTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      title: Text(title),
+      onTap: onTap,
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(top: BorderSide(color: colors.cardBorder)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: child,
             ),
           ),
         ),

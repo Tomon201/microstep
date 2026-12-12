@@ -238,6 +238,7 @@ class LessonModel extends LessonEntity {
     return {
       'title': draft.title.trim(),
       if (draft.orderIndex != null) 'order_index': draft.orderIndex,
+      'lesson_type': draft.lessonType,
       'estimated_minutes': draft.estimatedMinutes,
       'theory_markdown': draft.theoryMarkdown,
       'image_urls': draft.imageUrls,

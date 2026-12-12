@@ -5,64 +5,71 @@ import '../../domain/entities/ai_course_entities.dart';
 
 enum AiCourseStatus {
   idle,
-  generating, // Stepwise indicator: «Составляем план…» → «Пишем уроки 1–5…» → «Готово»
-  previewReady, // Preview & edit before saving (Plan v9)
-  publishing,
-  published,
+  generating,
+  saving,
+  success,
   error,
 }
+
+enum AiCourseErrorKind { none, insufficientCoins, generation, save }
 
 final class AiCourseState extends Equatable {
   const AiCourseState({
     this.status = AiCourseStatus.idle,
     this.config = const AiGenerationConfigEntity(costCoins: 50),
-    this.currentStepIndex = 0,
+    this.progress = 0,
     this.draft,
-    this.isPublic = false,
+    this.category = 'General',
     this.coinsCharged = 0,
     this.remainingCoinsBalance,
-    this.publishedCourse,
+    this.createdCourse,
+    this.errorKind = AiCourseErrorKind.none,
     this.errorMessage,
   });
 
   final AiCourseStatus status;
   final AiGenerationConfigEntity config;
-  final int currentStepIndex;
+
+  /// 0..1, smoothly simulated while the request is in flight.
+  final double progress;
   final AiGeneratedCourseDraftEntity? draft;
-  final bool isPublic;
+  final String category;
   final int coinsCharged;
   final int? remainingCoinsBalance;
-  final CourseDetailEntity? publishedCourse;
+  final CourseDetailEntity? createdCourse;
+  final AiCourseErrorKind errorKind;
   final String? errorMessage;
 
-  String get currentStepLabel {
-    if (config.statusSteps.isEmpty) return 'Составляем план…';
-    final idx = currentStepIndex.clamp(0, config.statusSteps.length - 1);
-    return config.statusSteps[idx];
-  }
+  bool get isBusy =>
+      status == AiCourseStatus.generating || status == AiCourseStatus.saving;
+
+  /// Index (0..3) of the current checklist step shown on the loading card.
+  int get currentStepIndex => (progress * 4).floor().clamp(0, 3);
 
   AiCourseState copyWith({
     AiCourseStatus? status,
     AiGenerationConfigEntity? config,
-    int? currentStepIndex,
+    double? progress,
     AiGeneratedCourseDraftEntity? draft,
-    bool? isPublic,
+    String? category,
     int? coinsCharged,
     int? remainingCoinsBalance,
-    CourseDetailEntity? publishedCourse,
+    CourseDetailEntity? createdCourse,
+    AiCourseErrorKind? errorKind,
     String? errorMessage,
     bool clearError = false,
   }) {
     return AiCourseState(
       status: status ?? this.status,
       config: config ?? this.config,
-      currentStepIndex: currentStepIndex ?? this.currentStepIndex,
+      progress: progress ?? this.progress,
       draft: draft ?? this.draft,
-      isPublic: isPublic ?? this.isPublic,
+      category: category ?? this.category,
       coinsCharged: coinsCharged ?? this.coinsCharged,
       remainingCoinsBalance:
           remainingCoinsBalance ?? this.remainingCoinsBalance,
-      publishedCourse: publishedCourse ?? this.publishedCourse,
+      createdCourse: createdCourse ?? this.createdCourse,
+      errorKind: clearError ? AiCourseErrorKind.none : (errorKind ?? this.errorKind),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -71,12 +78,13 @@ final class AiCourseState extends Equatable {
   List<Object?> get props => [
         status,
         config,
-        currentStepIndex,
+        progress,
         draft,
-        isPublic,
+        category,
         coinsCharged,
         remainingCoinsBalance,
-        publishedCourse,
+        createdCourse,
+        errorKind,
         errorMessage,
       ];
 }

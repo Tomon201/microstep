@@ -33,7 +33,15 @@ abstract interface class CoursesRepository {
     List<String>? tags,
     String? difficulty,
     bool? isPublic,
+    bool? isDraft,
     int? priceCoins,
+  });
+
+  /// Reconciles modules and lesson ordering (PUT /courses/{id}/structure).
+  /// Every lesson in [modules] must already be persisted (have an id).
+  Future<Result<CourseDetailEntity>> updateCourseStructure(
+    String courseId, {
+    required List<CourseModuleDraft> modules,
   });
 
   Future<Result<void>> deleteCourse(String courseId);

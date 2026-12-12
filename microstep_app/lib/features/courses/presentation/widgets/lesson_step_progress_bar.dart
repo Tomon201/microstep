@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/markdown_lite_text.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
@@ -278,12 +279,7 @@ class LessonTheoryStepView extends StatelessWidget {
                         language: segments[i].language,
                       )
                     else
-                      SelectableText(
-                        segments[i].content,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          height: 1.6,
-                        ),
-                      ),
+                      MarkdownLiteText(segments[i].content),
                   ],
                 ],
               ),

@@ -401,8 +401,18 @@ class CourseOfflineBundleModel extends CourseOfflineBundleEntity {
       'tags': draft.tags,
       'difficulty': draft.difficulty,
       'is_public': draft.isPublic,
+      'is_draft': draft.isDraft,
       'price_coins': draft.priceCoins,
       'is_ai_generated': draft.isAiGenerated,
+      'modules': [
+        for (var i = 0; i < draft.modules.length; i++)
+          {
+            'title': draft.modules[i].title.trim(),
+            'order_index': i + 1,
+            'lessons':
+                draft.modules[i].lessons.map(LessonModel.draftToJson).toList(),
+          },
+      ],
       'lessons': draft.lessons.map(LessonModel.draftToJson).toList(),
     };
   }

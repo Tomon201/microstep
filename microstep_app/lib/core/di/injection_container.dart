@@ -16,6 +16,7 @@ import '../../features/courses/data/datasources/courses_remote_data_source.dart'
 import '../../features/courses/data/repositories/courses_repository_impl.dart';
 import '../../features/courses/domain/repositories/courses_repository.dart';
 import '../../features/courses/domain/usecases/courses_usecases.dart';
+import '../../features/courses/domain/usecases/course_builder_usecases.dart';
 import '../../features/courses/presentation/bloc/course_detail/course_detail_bloc.dart';
 import '../../features/courses/presentation/bloc/course_editor/course_editor_bloc.dart';
 import '../../features/courses/presentation/bloc/courses_feed/courses_feed_bloc.dart';
@@ -249,8 +250,10 @@ Future<void> initDependencies() async {
     ..registerFactory<LessonPlayerBloc>(
       () => LessonPlayerBloc(repository: sl()),
     )
+    ..registerLazySingleton(() => LoadCourseForEditUseCase(sl()))
+    ..registerLazySingleton(() => SaveCourseUseCase(sl()))
     ..registerFactory<CourseEditorBloc>(
-      () => CourseEditorBloc(createCourse: sl()),
+      () => CourseEditorBloc(loadCourseForEdit: sl(), saveCourse: sl()),
     )
     ..registerFactory<AiCourseBloc>(
       () => AiCourseBloc(

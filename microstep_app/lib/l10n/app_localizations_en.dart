@@ -1202,4 +1202,332 @@ class AppLocalizationsEn extends AppLocalizations {
   String mistakesRepeatCountBadge(int count) {
     return '×$count';
   }
+
+  @override
+  String get categoryGeneral => 'General';
+
+  @override
+  String get aiGenHeroSubtitle =>
+      'Describe a topic — AI will build a micro-course with theory, examples, and tasks';
+
+  @override
+  String get aiGenGoalsLabel => 'Learning goals';
+
+  @override
+  String get aiGenGoalsMultiHint => 'Select multiple';
+
+  @override
+  String get aiGoalUnderstandTopic => 'Understand the topic';
+
+  @override
+  String get aiGoalPractice => 'More practice';
+
+  @override
+  String get aiGoalExamPrep => 'Exam prep';
+
+  @override
+  String get aiGoalVocabulary => 'Terms & vocabulary';
+
+  @override
+  String get aiGenDurationLabel => 'Duration';
+
+  @override
+  String get aiGenFormatLabel => 'Format';
+
+  @override
+  String aiGenFormatValue(int count) {
+    return '$count micro-lessons + quizzes';
+  }
+
+  @override
+  String get aiGenExtraSection => 'Extra instructions & file';
+
+  @override
+  String get aiGenAttachFile => 'Attach notes (.txt, .md, .csv)';
+
+  @override
+  String get aiGenCostLabel => 'Generation cost';
+
+  @override
+  String get aiGenBalanceLabel => 'Your balance';
+
+  @override
+  String aiGenInsufficientCoins(int cost, int balance) {
+    return 'Not enough coins: ₸$cost required, balance is ₸$balance';
+  }
+
+  @override
+  String get aiGenTopUpAction => 'Top up';
+
+  @override
+  String get aiGenPrivateNote =>
+      'The course will be saved as private — you can publish it later';
+
+  @override
+  String get aiGenStepAnalyze => 'Analyzing the topic';
+
+  @override
+  String get aiGenStepStructure => 'Building course structure';
+
+  @override
+  String get aiGenStepMaterials => 'Creating lessons and examples';
+
+  @override
+  String get aiGenStepQuiz => 'Preparing tasks and quizzes';
+
+  @override
+  String get aiGenGeneratingTitle => 'Generating your course…';
+
+  @override
+  String get aiGenGeneratingSubtitle => 'This usually takes 15–40 seconds';
+
+  @override
+  String get aiGenErrorTitle => 'Could not generate course';
+
+  @override
+  String get aiGenSaveErrorHint =>
+      'The course was generated, but saving it failed. Please try saving again.';
+
+  @override
+  String get builderTitle => 'Course Builder';
+
+  @override
+  String get builderDefaultModuleTitle => 'Main module';
+
+  @override
+  String get builderUntitledCourse => 'Untitled course';
+
+  @override
+  String get builderTabStructure => 'Structure';
+
+  @override
+  String get builderTabSettings => 'Settings';
+
+  @override
+  String get builderTabPreview => 'Preview';
+
+  @override
+  String get builderSaveDraft => 'Save draft';
+
+  @override
+  String get builderPublish => 'Publish';
+
+  @override
+  String get builderSaveChanges => 'Save changes';
+
+  @override
+  String get builderDraftSaved => 'Course draft saved';
+
+  @override
+  String get builderChangesSaved => 'Course changes saved';
+
+  @override
+  String get builderPublished => 'Course published!';
+
+  @override
+  String get builderErrTitleTooShort =>
+      'Enter a course title (at least 2 characters)';
+
+  @override
+  String get builderErrNoLessons => 'Add at least one lesson before publishing';
+
+  @override
+  String get builderErrSave => 'Failed to save course';
+
+  @override
+  String get builderModuleNameLabel => 'Module name';
+
+  @override
+  String get builderAddModule => 'Add module';
+
+  @override
+  String builderNewModuleDefault(int number) {
+    return 'Module $number';
+  }
+
+  @override
+  String get builderModuleRename => 'Rename module';
+
+  @override
+  String get builderMoveUp => 'Move up';
+
+  @override
+  String get builderMoveDown => 'Move down';
+
+  @override
+  String builderDeleteModuleConfirm(String title) {
+    return 'Delete module \"$title\" and all its lessons?';
+  }
+
+  @override
+  String builderDeleteLessonConfirm(String title) {
+    return 'Delete lesson \"$title\"?';
+  }
+
+  @override
+  String get builderLessonMoveTo => 'Move to module';
+
+  @override
+  String get builderDiscardTitle => 'Discard changes?';
+
+  @override
+  String get builderDiscardMessage =>
+      'Unsaved changes to this course will be lost.';
+
+  @override
+  String get builderDiscardConfirm => 'Discard';
+
+  @override
+  String get builderKeepEditing => 'Keep editing';
+
+  @override
+  String get builderEmptyTitle => 'No modules yet';
+
+  @override
+  String get builderEmptySubtitle =>
+      'Create your first module and add micro-lessons to it';
+
+  @override
+  String get builderModulesTitle => 'Course curriculum';
+
+  @override
+  String get builderModuleNoLessons => 'No lessons in this module yet';
+
+  @override
+  String get builderCoverLabel => 'Course cover';
+
+  @override
+  String get builderPublicHint => 'Visible to other learners in the catalog';
+
+  @override
+  String get builderStatusDraft => 'Draft';
+
+  @override
+  String get builderStatusPublished => 'Published';
+
+  @override
+  String get lessonBlockExample => 'Code example';
+
+  @override
+  String get lessonBlockKeyTerm => 'Key term';
+
+  @override
+  String get lessonExampleTitleLabel => 'Example title';
+
+  @override
+  String get lessonExampleLanguageLabel => 'Language (e.g. python, dart)';
+
+  @override
+  String get lessonExampleCodeLabel => 'Code snippet';
+
+  @override
+  String get lessonExampleExplanationLabel => 'Explanation';
+
+  @override
+  String lessonBlockOptionsCount(int count) {
+    return '$count options';
+  }
+
+  @override
+  String lessonBlockPairsCount(int count) {
+    return '$count pairs';
+  }
+
+  @override
+  String get lessonEditorTypeLabel => 'Lesson type';
+
+  @override
+  String get lessonEditorContentTitle => 'Theory (Markdown)';
+
+  @override
+  String get lessonToolbarCode => 'Code block';
+
+  @override
+  String get lessonToolbarList => 'List';
+
+  @override
+  String get lessonEditorTheoryHint =>
+      'Briefly explain the lesson topic (3–5 min read)…';
+
+  @override
+  String get lessonEditorImagesTitle => 'Images';
+
+  @override
+  String get lessonEditorBlocksTitle => 'Tasks, examples & terms';
+
+  @override
+  String get lessonEditorNoBlocks =>
+      'Add quizzes, matching pairs, free-answer tasks, examples, or key terms';
+
+  @override
+  String get lessonEditorAddBlock => 'Add block';
+
+  @override
+  String get lessonEditorSaveLesson => 'Save lesson';
+
+  @override
+  String get taskEditorTitle => 'Task Editor';
+
+  @override
+  String get taskTypeQuiz => 'Quiz';
+
+  @override
+  String get taskTypeMatching => 'Matching';
+
+  @override
+  String get taskTypeFreeAnswer => 'Free answer';
+
+  @override
+  String get taskQuestionLabel => 'Question';
+
+  @override
+  String get taskInstructionLabel => 'Task instruction';
+
+  @override
+  String get taskMultipleCorrectSwitch => 'Multiple correct answers';
+
+  @override
+  String get taskMarkCorrectTooltip => 'Mark as correct';
+
+  @override
+  String taskOptionLabel(int number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get taskAddOption => 'Add option';
+
+  @override
+  String get taskPairLeftLabel => 'Left (term)';
+
+  @override
+  String get taskPairRightLabel => 'Right (match)';
+
+  @override
+  String get taskAddPair => 'Add pair';
+
+  @override
+  String get taskReferenceLabel => 'Reference answer';
+
+  @override
+  String get taskAutoCheckSwitch => 'Auto-check exact match';
+
+  @override
+  String get taskAutoCheckHint =>
+      'Otherwise the learner compares their answer (self-check)';
+
+  @override
+  String get taskErrQuestion => 'Enter a question (at least 2 characters)';
+
+  @override
+  String get taskErrOptions => 'Fill in at least 2 answer options';
+
+  @override
+  String get taskErrCorrect => 'Mark at least one correct option';
+
+  @override
+  String get taskErrPairs => 'Fill in at least 2 matching pairs';
+
+  @override
+  String get taskErrReference => 'Enter a reference answer';
 }

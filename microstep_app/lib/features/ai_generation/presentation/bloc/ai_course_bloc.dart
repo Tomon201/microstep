@@ -21,15 +21,19 @@ class AiCourseBloc extends Bloc<AiCourseEvent, AiCourseState> {
         super(const AiCourseState()) {
     on<AiCourseConfigRequested>(_onConfigRequested);
     on<AiCourseGenerationRequested>(_onGenerationRequested);
-    on<AiCourseStepTicked>(_onStepTicked);
-    on<AiCourseDraftEdited>(_onDraftEdited);
-    on<AiCourseDraftPublishRequested>(_onPublishRequested);
+    on<AiCourseProgressTicked>(_onProgressTicked);
+    on<AiCourseSaveRetryRequested>(_onSaveRetryRequested);
+    on<AiCourseErrorDismissed>(
+      (event, emit) => emit(
+        state.copyWith(status: AiCourseStatus.idle, clearError: true),
+      ),
+    );
   }
 
   final GetAiConfigUseCase _getAiConfig;
   final GenerateAiCourseUseCase _generateAiCourse;
   final CreateCourseUseCase _createCourse;
-  Timer? _stepTimer;
+  Timer? _progressTimer;
 
   Future<void> _onConfigRequested(
     AiCourseConfigRequested event,
@@ -42,26 +46,53 @@ class AiCourseBloc extends Bloc<AiCourseEvent, AiCourseState> {
     );
   }
 
+  void _startProgress() {
+    _progressTimer?.cancel();
+    _progressTimer = Timer.periodic(const Duration(milliseconds: 600), (_) {
+      if (!isClosed) add(const AiCourseProgressTicked());
+    });
+  }
+
+  void _stopProgress() {
+    _progressTimer?.cancel();
+    _progressTimer = null;
+  }
+
+  /// Asymptotic fake progress: fast at first, never reaches 100% on its own.
+  void _onProgressTicked(
+    AiCourseProgressTicked event,
+    Emitter<AiCourseState> emit,
+  ) {
+    if (state.status != AiCourseStatus.generating) return;
+    final next = state.progress + (0.94 - state.progress) * 0.045;
+    emit(state.copyWith(progress: next));
+  }
+
   Future<void> _onGenerationRequested(
     AiCourseGenerationRequested event,
     Emitter<AiCourseState> emit,
   ) async {
-    _stepTimer?.cancel();
+    if (state.isBusy) return;
+
+    if (event.coinsBalance < state.config.costCoins) {
+      emit(
+        state.copyWith(
+          status: AiCourseStatus.error,
+          errorKind: AiCourseErrorKind.insufficientCoins,
+        ),
+      );
+      return;
+    }
+
     emit(
       state.copyWith(
         status: AiCourseStatus.generating,
-        currentStepIndex: 0,
+        progress: 0.02,
+        category: event.category,
         clearError: true,
       ),
     );
-
-    // Advance stepwise UI indicator («Составляем план…» -> «Пишем уроки 1–5…»)
-    // while waiting 5–15s for FastAPI + LLM structured output.
-    _stepTimer = Timer(const Duration(seconds: 3), () {
-      if (!isClosed && state.status == AiCourseStatus.generating) {
-        add(const AiCourseStepTicked(1));
-      }
-    });
+    _startProgress();
 
     final res = await _generateAiCourse(
       AiCourseGenerateParams(
@@ -69,104 +100,82 @@ class AiCourseBloc extends Bloc<AiCourseEvent, AiCourseState> {
         difficulty: event.difficulty,
         language: event.language,
         lessonsCount: event.lessonsCount,
+        learningGoals: event.learningGoals,
         extraPrompt: event.extraPrompt,
-        sourceNotes: event.sourceNotes,
         fileBytes: event.fileBytes,
         fileName: event.fileName,
       ),
     );
-    _stepTimer?.cancel();
+    _stopProgress();
 
-    res.fold(
-      onFailure: (failure) => emit(
+    await res.fold<Future<void>>(
+      onFailure: (failure) async => emit(
         state.copyWith(
           status: AiCourseStatus.error,
+          errorKind: AiCourseErrorKind.generation,
           errorMessage: failure.message,
         ),
       ),
-      onSuccess: (generated) => emit(
-        state.copyWith(
-          status: AiCourseStatus.previewReady,
-          currentStepIndex: state.config.statusSteps.length - 1,
-          draft: generated.draft,
-          coinsCharged: generated.coinsCharged,
-          remainingCoinsBalance: generated.remainingCoinsBalance,
-          clearError: true,
-        ),
-      ),
+      onSuccess: (generated) async {
+        emit(
+          state.copyWith(
+            status: AiCourseStatus.saving,
+            progress: 0.97,
+            draft: generated.draft,
+            coinsCharged: generated.coinsCharged,
+            remainingCoinsBalance: generated.remainingCoinsBalance,
+            clearError: true,
+          ),
+        );
+        await _saveDraft(emit);
+      },
     );
   }
 
-  void _onStepTicked(
-    AiCourseStepTicked event,
-    Emitter<AiCourseState> emit,
-  ) {
-    if (state.status == AiCourseStatus.generating) {
-      emit(state.copyWith(currentStepIndex: event.stepIndex));
-    }
-  }
-
-  void _onDraftEdited(
-    AiCourseDraftEdited event,
-    Emitter<AiCourseState> emit,
-  ) {
-    final currentDraft = state.draft;
-    if (currentDraft == null) return;
-
-    var updatedLessons = currentDraft.lessons;
-    if (event.lessonIndex != null &&
-        event.updatedLesson != null &&
-        event.lessonIndex! >= 0 &&
-        event.lessonIndex! < updatedLessons.length) {
-      updatedLessons = [...updatedLessons];
-      updatedLessons[event.lessonIndex!] = event.updatedLesson!;
-    }
-
-    emit(
-      state.copyWith(
-        isPublic: event.isPublic ?? state.isPublic,
-        draft: currentDraft.copyWith(
-          title: event.title,
-          description: event.description,
-          lessons: updatedLessons,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _onPublishRequested(
-    AiCourseDraftPublishRequested event,
+  Future<void> _onSaveRetryRequested(
+    AiCourseSaveRetryRequested event,
     Emitter<AiCourseState> emit,
   ) async {
-    final currentDraft = state.draft;
-    if (currentDraft == null) return;
-
-    emit(state.copyWith(status: AiCourseStatus.publishing, clearError: true));
-    final res = await _createCourse(
-      CourseDraftInput(
-        title: currentDraft.title,
-        description: currentDraft.description,
-        category: currentDraft.category,
-        tags: currentDraft.tags,
-        difficulty: currentDraft.difficulty,
-        isPublic: state.isPublic,
-        priceCoins: 0,
-        isAiGenerated: true,
-        lessons: currentDraft.lessons,
+    if (state.draft == null || state.isBusy) return;
+    emit(
+      state.copyWith(
+        status: AiCourseStatus.saving,
+        progress: 0.97,
+        clearError: true,
       ),
     );
+    await _saveDraft(emit);
+  }
 
+  /// Persists the generated draft as a private course and finishes the flow.
+  Future<void> _saveDraft(Emitter<AiCourseState> emit) async {
+    final draft = state.draft;
+    if (draft == null) return;
+    final res = await _createCourse(
+      CourseDraftInput(
+        title: draft.title,
+        description: draft.description,
+        category: state.category,
+        tags: draft.tags,
+        difficulty: draft.difficulty,
+        isPublic: false,
+        isAiGenerated: true,
+        lessons: draft.lessons,
+      ),
+    );
     res.fold(
       onFailure: (failure) => emit(
         state.copyWith(
           status: AiCourseStatus.error,
+          errorKind: AiCourseErrorKind.save,
           errorMessage: failure.message,
         ),
       ),
       onSuccess: (course) => emit(
         state.copyWith(
-          status: AiCourseStatus.published,
-          publishedCourse: course,
+          status: AiCourseStatus.success,
+          progress: 1,
+          createdCourse: course,
           clearError: true,
         ),
       ),
@@ -174,8 +183,8 @@ class AiCourseBloc extends Bloc<AiCourseEvent, AiCourseState> {
   }
 
   @override
-  Future<void> close() async {
-    _stepTimer?.cancel();
+  Future<void> close() {
+    _stopProgress();
     return super.close();
   }
 }

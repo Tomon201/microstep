@@ -16,6 +16,10 @@ abstract final class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 90);
   static const Duration sendTimeout = Duration(seconds: 90);
 
+  /// AI course generation (LLM) can take 20–60s; allow up to 90s before
+  /// failing the request on the client.
+  static const Duration aiGenerationTimeout = Duration(seconds: 90);
+
   /// Hive local box names for offline mode (v9).
   static const String coursesBoxName = 'microstep_offline_courses_v9';
   static const String quizletBoxName = 'microstep_offline_quizlet_v9';

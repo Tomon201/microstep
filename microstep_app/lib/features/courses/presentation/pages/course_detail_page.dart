@@ -16,6 +16,7 @@ import '../bloc/course_detail/course_detail_event.dart';
 import '../bloc/course_detail/course_detail_state.dart';
 import '../widgets/course_detail_header.dart';
 import '../widgets/course_detail_tabs.dart';
+import 'course_builder_page.dart';
 import 'lesson_player_page.dart';
 
 /// Course Detail page: cover hero with category badge, bookmark/share/offline
@@ -223,6 +224,17 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
     );
   }
 
+  Future<void> _openEditCourse(String courseId) async {
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => CourseBuilderPage(courseId: courseId)),
+    );
+    if (updated == true && mounted) {
+      context
+          .read<CourseDetailBloc>()
+          .add(CourseDetailRequested(widget.courseId));
+    }
+  }
+
   Future<void> _openLesson(
     String courseId,
     String lessonId, {
@@ -296,6 +308,13 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
             title: Text(l10n.navCourses),
             actions: [
               if (loadedCourse != null && loadedState != null) ...[
+                if (currentUserId != null &&
+                    loadedCourse.authorId == currentUserId)
+                  IconButton(
+                    tooltip: l10n.commonEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => _openEditCourse(loadedCourse.id),
+                  ),
                 IconButton(
                   tooltip: loadedCourse.isBookmarked
                       ? l10n.coursesBookmarkRemove

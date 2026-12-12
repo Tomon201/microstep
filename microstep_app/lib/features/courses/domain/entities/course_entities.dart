@@ -348,6 +348,45 @@ class CourseOfflineBundleEntity extends CourseCardEntity {
   List<Object?> get props => [...super.props, modules, lessons];
 }
 
+/// A module (section) of a course being built, holding its lesson drafts.
+class CourseModuleDraft extends Equatable {
+  const CourseModuleDraft({
+    this.id,
+    required this.title,
+    this.lessons = const [],
+  });
+
+  /// Server id of an already persisted module (null for new ones).
+  final String? id;
+  final String title;
+  final List<LessonDraftInput> lessons;
+
+  int get totalMinutes =>
+      lessons.fold<int>(0, (acc, l) => acc + l.estimatedMinutes);
+
+  CourseModuleDraft copyWith({String? title, List<LessonDraftInput>? lessons}) {
+    return CourseModuleDraft(
+      id: id,
+      title: title ?? this.title,
+      lessons: lessons ?? this.lessons,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, title, lessons];
+}
+
+/// Everything the course builder needs to edit an already existing course.
+class CourseEditSnapshot extends Equatable {
+  const CourseEditSnapshot({required this.course, required this.modules});
+
+  final CourseDetailEntity course;
+  final List<CourseModuleDraft> modules;
+
+  @override
+  List<Object?> get props => [course, modules];
+}
+
 class CourseDraftInput extends Equatable {
   const CourseDraftInput({
     required this.title,
@@ -357,9 +396,11 @@ class CourseDraftInput extends Equatable {
     this.tags = const [],
     this.difficulty = 'beginner',
     this.isPublic = true,
+    this.isDraft = false,
     this.priceCoins = 0,
     this.isAiGenerated = false,
     this.lessons = const [],
+    this.modules = const [],
   });
 
   final String title;
@@ -369,9 +410,15 @@ class CourseDraftInput extends Equatable {
   final List<String> tags;
   final String difficulty;
   final bool isPublic;
+  final bool isDraft;
   final int priceCoins;
   final bool isAiGenerated;
+
+  /// Flat lessons without a module (e.g. AI-generated courses).
   final List<LessonDraftInput> lessons;
+
+  /// Modules with nested lessons (manual course builder).
+  final List<CourseModuleDraft> modules;
 
   @override
   List<Object?> get props => [
@@ -382,8 +429,10 @@ class CourseDraftInput extends Equatable {
         tags,
         difficulty,
         isPublic,
+        isDraft,
         priceCoins,
         isAiGenerated,
         lessons,
+        modules,
       ];
 }

@@ -1203,4 +1203,334 @@ class AppLocalizationsRu extends AppLocalizations {
   String mistakesRepeatCountBadge(int count) {
     return '×$count';
   }
+
+  @override
+  String get categoryGeneral => 'Общее';
+
+  @override
+  String get aiGenHeroSubtitle =>
+      'Опишите тему — ИИ соберёт микро-курс с теорией, примерами и заданиями';
+
+  @override
+  String get aiGenGoalsLabel => 'Цели обучения';
+
+  @override
+  String get aiGenGoalsMultiHint => 'Можно несколько';
+
+  @override
+  String get aiGoalUnderstandTopic => 'Разобраться в теме';
+
+  @override
+  String get aiGoalPractice => 'Больше практики';
+
+  @override
+  String get aiGoalExamPrep => 'Подготовка к экзамену';
+
+  @override
+  String get aiGoalVocabulary => 'Термины и словарь';
+
+  @override
+  String get aiGenDurationLabel => 'Длительность';
+
+  @override
+  String get aiGenFormatLabel => 'Формат';
+
+  @override
+  String aiGenFormatValue(int count) {
+    return '$count мини-уроков + тесты';
+  }
+
+  @override
+  String get aiGenExtraSection => 'Дополнительные настройки и файл';
+
+  @override
+  String get aiGenAttachFile => 'Прикрепить конспект (.txt, .md, .csv)';
+
+  @override
+  String get aiGenCostLabel => 'Стоимость генерации';
+
+  @override
+  String get aiGenBalanceLabel => 'Ваш баланс';
+
+  @override
+  String aiGenInsufficientCoins(int cost, int balance) {
+    return 'Недостаточно монет: нужно ₸$cost, на балансе ₸$balance';
+  }
+
+  @override
+  String get aiGenTopUpAction => 'Пополнить';
+
+  @override
+  String get aiGenPrivateNote =>
+      'Курс сохранится как личный — опубликовать его можно позже';
+
+  @override
+  String get aiGenStepAnalyze => 'Анализируем тему';
+
+  @override
+  String get aiGenStepStructure => 'Подбираем структуру курса';
+
+  @override
+  String get aiGenStepMaterials => 'Создаём материалы и примеры';
+
+  @override
+  String get aiGenStepQuiz => 'Готовим задания и мини-тест';
+
+  @override
+  String get aiGenGeneratingTitle => 'Создаём ваш курс…';
+
+  @override
+  String get aiGenGeneratingSubtitle => 'Обычно это занимает 15–40 секунд';
+
+  @override
+  String get aiGenErrorTitle => 'Не удалось создать курс';
+
+  @override
+  String get aiGenSaveErrorHint =>
+      'Курс сгенерирован, но не удалось сохранить его на сервере. Попробуйте сохранить ещё раз.';
+
+  @override
+  String get builderTitle => 'Конструктор курса';
+
+  @override
+  String get builderDefaultModuleTitle => 'Основной модуль';
+
+  @override
+  String get builderUntitledCourse => 'Новый курс без названия';
+
+  @override
+  String get builderTabStructure => 'Структура';
+
+  @override
+  String get builderTabSettings => 'Настройки';
+
+  @override
+  String get builderTabPreview => 'Превью';
+
+  @override
+  String get builderSaveDraft => 'Черновик';
+
+  @override
+  String get builderPublish => 'Опубликовать';
+
+  @override
+  String get builderSaveChanges => 'Сохранить';
+
+  @override
+  String get builderDraftSaved => 'Черновик курса сохранён';
+
+  @override
+  String get builderChangesSaved => 'Изменения курса сохранены';
+
+  @override
+  String get builderPublished => 'Курс опубликован!';
+
+  @override
+  String get builderErrTitleTooShort =>
+      'Введите название курса (минимум 2 символа)';
+
+  @override
+  String get builderErrNoLessons =>
+      'Добавьте хотя бы один урок перед публикацией';
+
+  @override
+  String get builderErrSave => 'Не удалось сохранить курс';
+
+  @override
+  String get builderModuleNameLabel => 'Название модуля';
+
+  @override
+  String get builderAddModule => 'Добавить модуль';
+
+  @override
+  String builderNewModuleDefault(int number) {
+    return 'Модуль $number';
+  }
+
+  @override
+  String get builderModuleRename => 'Переименовать модуль';
+
+  @override
+  String get builderMoveUp => 'Переместить выше';
+
+  @override
+  String get builderMoveDown => 'Переместить ниже';
+
+  @override
+  String builderDeleteModuleConfirm(String title) {
+    return 'Удалить модуль «$title» вместе со всеми его уроками?';
+  }
+
+  @override
+  String builderDeleteLessonConfirm(String title) {
+    return 'Удалить урок «$title»?';
+  }
+
+  @override
+  String get builderLessonMoveTo => 'Перенести в модуль';
+
+  @override
+  String get builderDiscardTitle => 'Выйти без сохранения?';
+
+  @override
+  String get builderDiscardMessage =>
+      'Несохранённые изменения в курсе будут потеряны.';
+
+  @override
+  String get builderDiscardConfirm => 'Выйти';
+
+  @override
+  String get builderKeepEditing => 'Остаться';
+
+  @override
+  String get builderEmptyTitle => 'Пока нет модулей';
+
+  @override
+  String get builderEmptySubtitle =>
+      'Создайте первый модуль и добавьте в него микро-уроки';
+
+  @override
+  String get builderModulesTitle => 'Программа курса';
+
+  @override
+  String get builderModuleNoLessons => 'В этом модуле пока нет уроков';
+
+  @override
+  String get builderCoverLabel => 'Обложка курса';
+
+  @override
+  String get builderPublicHint =>
+      'Курс будет виден другим пользователям в каталоге';
+
+  @override
+  String get builderStatusDraft => 'Черновик';
+
+  @override
+  String get builderStatusPublished => 'Опубликован';
+
+  @override
+  String get lessonBlockExample => 'Пример кода / разбор';
+
+  @override
+  String get lessonBlockKeyTerm => 'Ключевой термин';
+
+  @override
+  String get lessonExampleTitleLabel => 'Заголовок примера';
+
+  @override
+  String get lessonExampleLanguageLabel => 'Язык (например, python, dart)';
+
+  @override
+  String get lessonExampleCodeLabel => 'Код или фрагмент';
+
+  @override
+  String get lessonExampleExplanationLabel => 'Пояснение';
+
+  @override
+  String lessonBlockOptionsCount(int count) {
+    return '$count вар.';
+  }
+
+  @override
+  String lessonBlockPairsCount(int count) {
+    return '$count пар';
+  }
+
+  @override
+  String get lessonEditorTypeLabel => 'Тип урока';
+
+  @override
+  String get lessonEditorContentTitle => 'Теория (Markdown)';
+
+  @override
+  String get lessonToolbarCode => 'Блок кода';
+
+  @override
+  String get lessonToolbarList => 'Список';
+
+  @override
+  String get lessonEditorTheoryHint =>
+      'Кратко объясните тему урока (на 3–5 минут чтения)…';
+
+  @override
+  String get lessonEditorImagesTitle => 'Иллюстрации';
+
+  @override
+  String get lessonEditorBlocksTitle => 'Задания, примеры и термины';
+
+  @override
+  String get lessonEditorNoBlocks =>
+      'Добавьте тесты, пары, свободный ответ, примеры или термины';
+
+  @override
+  String get lessonEditorAddBlock => 'Добавить блок';
+
+  @override
+  String get lessonEditorSaveLesson => 'Сохранить урок';
+
+  @override
+  String get taskEditorTitle => 'Редактор задания';
+
+  @override
+  String get taskTypeQuiz => 'Квиз';
+
+  @override
+  String get taskTypeMatching => 'Соответствие';
+
+  @override
+  String get taskTypeFreeAnswer => 'Свободный ответ';
+
+  @override
+  String get taskQuestionLabel => 'Текст вопроса';
+
+  @override
+  String get taskInstructionLabel => 'Инструкция задания';
+
+  @override
+  String get taskMultipleCorrectSwitch => 'Несколько правильных ответов';
+
+  @override
+  String get taskMarkCorrectTooltip => 'Отметить правильным';
+
+  @override
+  String taskOptionLabel(int number) {
+    return 'Вариант $number';
+  }
+
+  @override
+  String get taskAddOption => 'Добавить вариант';
+
+  @override
+  String get taskPairLeftLabel => 'Слева (термин)';
+
+  @override
+  String get taskPairRightLabel => 'Справа (пара)';
+
+  @override
+  String get taskAddPair => 'Добавить пару';
+
+  @override
+  String get taskReferenceLabel => 'Эталонный ответ';
+
+  @override
+  String get taskAutoCheckSwitch => 'Автопроверка точного совпадения';
+
+  @override
+  String get taskAutoCheckHint =>
+      'Без этого ученик сравнивает ответ сам (самопроверка)';
+
+  @override
+  String get taskErrQuestion => 'Введите текст вопроса (минимум 2 символа)';
+
+  @override
+  String get taskErrOptions => 'Заполните минимум 2 варианта ответа';
+
+  @override
+  String get taskErrCorrect => 'Отметьте хотя бы один правильный вариант';
+
+  @override
+  String get taskErrPairs => 'Заполните минимум 2 пары для сопоставления';
+
+  @override
+  String get taskErrReference => 'Введите эталонный ответ';
 }

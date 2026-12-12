@@ -9,19 +9,24 @@ class AiGenerationConfigEntity extends Equatable {
     required this.costCoins,
     this.defaultLessonsCount = 5,
     this.supportedDifficulties = const ['beginner', 'intermediate', 'advanced'],
-    this.supportedLanguages = const ['ru', 'en'],
-    this.statusSteps = const [
-      'Составляем план…',
-      'Пишем уроки 1–5…',
-      'Готово',
+    this.supportedLanguages = const ['ru', 'kk', 'en'],
+    this.learningGoals = const [
+      'understand_topic',
+      'practice',
+      'exam_prep',
+      'vocabulary',
     ],
+    this.minLessonsCount = 3,
+    this.maxLessonsCount = 10,
   });
 
   final int costCoins;
   final int defaultLessonsCount;
   final List<String> supportedDifficulties;
   final List<String> supportedLanguages;
-  final List<String> statusSteps;
+  final List<String> learningGoals;
+  final int minLessonsCount;
+  final int maxLessonsCount;
 
   @override
   List<Object?> get props => [
@@ -29,7 +34,9 @@ class AiGenerationConfigEntity extends Equatable {
         defaultLessonsCount,
         supportedDifficulties,
         supportedLanguages,
-        statusSteps,
+        learningGoals,
+        minLessonsCount,
+        maxLessonsCount,
       ];
 }
 
@@ -113,6 +120,7 @@ final class AiCourseGenerateParams extends Equatable {
     this.difficulty = 'beginner',
     this.language = 'ru',
     this.lessonsCount = 5,
+    this.learningGoals = const [],
     this.extraPrompt = '',
     this.sourceNotes = '',
     this.fileBytes,
@@ -125,6 +133,7 @@ final class AiCourseGenerateParams extends Equatable {
   final String difficulty;
   final String language;
   final int lessonsCount;
+  final List<String> learningGoals;
   final String extraPrompt;
   final String sourceNotes;
   final Uint8List? fileBytes;
@@ -141,6 +150,7 @@ final class AiCourseGenerateParams extends Equatable {
         difficulty,
         language,
         lessonsCount,
+        learningGoals,
         extraPrompt,
         sourceNotes,
         fileBytes,

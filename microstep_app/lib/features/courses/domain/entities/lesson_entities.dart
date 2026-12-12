@@ -426,8 +426,10 @@ class ExportedTermsModuleEntity extends Equatable {
 
 class LessonDraftInput extends Equatable {
   const LessonDraftInput({
+    this.id,
     required this.title,
     this.orderIndex,
+    this.lessonType = 'theory',
     this.estimatedMinutes = 5,
     required this.theoryMarkdown,
     this.imageUrls = const [],
@@ -437,8 +439,11 @@ class LessonDraftInput extends Equatable {
     this.rewardCoins = 10,
   });
 
+  /// Server id of an already persisted lesson (null for brand-new drafts).
+  final String? id;
   final String title;
   final int? orderIndex;
+  final String lessonType; // 'theory' | 'practice' | 'quiz'
   final int estimatedMinutes;
   final String theoryMarkdown;
   final List<String> imageUrls;
@@ -447,9 +452,26 @@ class LessonDraftInput extends Equatable {
   final List<LessonKeyTermEntity> keyTerms;
   final int rewardCoins;
 
+  factory LessonDraftInput.fromLesson(LessonEntity lesson) {
+    return LessonDraftInput(
+      id: lesson.id,
+      title: lesson.title,
+      orderIndex: lesson.orderIndex,
+      lessonType: lesson.lessonType,
+      estimatedMinutes: lesson.estimatedMinutes,
+      theoryMarkdown: lesson.theoryMarkdown,
+      imageUrls: lesson.imageUrls,
+      examples: lesson.examples,
+      quizzes: lesson.quizzes,
+      keyTerms: lesson.keyTerms,
+      rewardCoins: lesson.rewardCoins,
+    );
+  }
+
   LessonDraftInput copyWith({
     String? title,
     int? orderIndex,
+    String? lessonType,
     int? estimatedMinutes,
     String? theoryMarkdown,
     List<String>? imageUrls,
@@ -459,8 +481,10 @@ class LessonDraftInput extends Equatable {
     int? rewardCoins,
   }) {
     return LessonDraftInput(
+      id: id,
       title: title ?? this.title,
       orderIndex: orderIndex ?? this.orderIndex,
+      lessonType: lessonType ?? this.lessonType,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       theoryMarkdown: theoryMarkdown ?? this.theoryMarkdown,
       imageUrls: imageUrls ?? this.imageUrls,
@@ -473,8 +497,10 @@ class LessonDraftInput extends Equatable {
 
   @override
   List<Object?> get props => [
+        id,
         title,
         orderIndex,
+        lessonType,
         estimatedMinutes,
         theoryMarkdown,
         imageUrls,

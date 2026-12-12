@@ -594,5 +594,147 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "categoryGeneral": "Общее",
+  "aiGenHeroSubtitle": "Опишите тему — ИИ соберёт микро-курс с теорией, примерами и заданиями",
+  "aiGenGoalsLabel": "Цели обучения",
+  "aiGenGoalsMultiHint": "Можно несколько",
+  "aiGoalUnderstandTopic": "Разобраться в теме",
+  "aiGoalPractice": "Больше практики",
+  "aiGoalExamPrep": "Подготовка к экзамену",
+  "aiGoalVocabulary": "Термины и словарь",
+  "aiGenDurationLabel": "Длительность",
+  "aiGenFormatLabel": "Формат",
+  "aiGenFormatValue": "{count} мини-уроков + тесты",
+  "@aiGenFormatValue": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "aiGenExtraSection": "Дополнительные настройки и файл",
+  "aiGenAttachFile": "Прикрепить конспект (.txt, .md, .csv)",
+  "aiGenCostLabel": "Стоимость генерации",
+  "aiGenBalanceLabel": "Ваш баланс",
+  "aiGenInsufficientCoins": "Недостаточно монет: нужно ₸{cost}, на балансе ₸{balance}",
+  "@aiGenInsufficientCoins": {
+    "placeholders": {
+      "cost": { "type": "int" },
+      "balance": { "type": "int" }
+    }
+  },
+  "aiGenTopUpAction": "Пополнить",
+  "aiGenPrivateNote": "Курс сохранится как личный — опубликовать его можно позже",
+  "aiGenStepAnalyze": "Анализируем тему",
+  "aiGenStepStructure": "Подбираем структуру курса",
+  "aiGenStepMaterials": "Создаём материалы и примеры",
+  "aiGenStepQuiz": "Готовим задания и мини-тест",
+  "aiGenGeneratingTitle": "Создаём ваш курс…",
+  "aiGenGeneratingSubtitle": "Обычно это занимает 15–40 секунд",
+  "aiGenErrorTitle": "Не удалось создать курс",
+  "aiGenSaveErrorHint": "Курс сгенерирован, но не удалось сохранить его на сервере. Попробуйте сохранить ещё раз.",
+  "builderTitle": "Конструктор курса",
+  "builderDefaultModuleTitle": "Основной модуль",
+  "builderUntitledCourse": "Новый курс без названия",
+  "builderTabStructure": "Структура",
+  "builderTabSettings": "Настройки",
+  "builderTabPreview": "Превью",
+  "builderSaveDraft": "Черновик",
+  "builderPublish": "Опубликовать",
+  "builderSaveChanges": "Сохранить",
+  "builderDraftSaved": "Черновик курса сохранён",
+  "builderChangesSaved": "Изменения курса сохранены",
+  "builderPublished": "Курс опубликован!",
+  "builderErrTitleTooShort": "Введите название курса (минимум 2 символа)",
+  "builderErrNoLessons": "Добавьте хотя бы один урок перед публикацией",
+  "builderErrSave": "Не удалось сохранить курс",
+  "builderModuleNameLabel": "Название модуля",
+  "builderAddModule": "Добавить модуль",
+  "builderNewModuleDefault": "Модуль {number}",
+  "@builderNewModuleDefault": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "builderModuleRename": "Переименовать модуль",
+  "builderMoveUp": "Переместить выше",
+  "builderMoveDown": "Переместить ниже",
+  "builderDeleteModuleConfirm": "Удалить модуль «{title}» вместе со всеми его уроками?",
+  "@builderDeleteModuleConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "builderDeleteLessonConfirm": "Удалить урок «{title}»?",
+  "@builderDeleteLessonConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "builderLessonMoveTo": "Перенести в модуль",
+  "builderDiscardTitle": "Выйти без сохранения?",
+  "builderDiscardMessage": "Несохранённые изменения в курсе будут потеряны.",
+  "builderDiscardConfirm": "Выйти",
+  "builderKeepEditing": "Остаться",
+  "builderEmptyTitle": "Пока нет модулей",
+  "builderEmptySubtitle": "Создайте первый модуль и добавьте в него микро-уроки",
+  "builderModulesTitle": "Программа курса",
+  "builderModuleNoLessons": "В этом модуле пока нет уроков",
+  "builderCoverLabel": "Обложка курса",
+  "builderPublicHint": "Курс будет виден другим пользователям в каталоге",
+  "builderStatusDraft": "Черновик",
+  "builderStatusPublished": "Опубликован",
+  "lessonBlockExample": "Пример кода / разбор",
+  "lessonBlockKeyTerm": "Ключевой термин",
+  "lessonExampleTitleLabel": "Заголовок примера",
+  "lessonExampleLanguageLabel": "Язык (например, python, dart)",
+  "lessonExampleCodeLabel": "Код или фрагмент",
+  "lessonExampleExplanationLabel": "Пояснение",
+  "lessonBlockOptionsCount": "{count} вар.",
+  "@lessonBlockOptionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "lessonBlockPairsCount": "{count} пар",
+  "@lessonBlockPairsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "lessonEditorTypeLabel": "Тип урока",
+  "lessonEditorContentTitle": "Теория (Markdown)",
+  "lessonToolbarCode": "Блок кода",
+  "lessonToolbarList": "Список",
+  "lessonEditorTheoryHint": "Кратко объясните тему урока (на 3–5 минут чтения)…",
+  "lessonEditorImagesTitle": "Иллюстрации",
+  "lessonEditorBlocksTitle": "Задания, примеры и термины",
+  "lessonEditorNoBlocks": "Добавьте тесты, пары, свободный ответ, примеры или термины",
+  "lessonEditorAddBlock": "Добавить блок",
+  "lessonEditorSaveLesson": "Сохранить урок",
+  "taskEditorTitle": "Редактор задания",
+  "taskTypeQuiz": "Квиз",
+  "taskTypeMatching": "Соответствие",
+  "taskTypeFreeAnswer": "Свободный ответ",
+  "taskQuestionLabel": "Текст вопроса",
+  "taskInstructionLabel": "Инструкция задания",
+  "taskMultipleCorrectSwitch": "Несколько правильных ответов",
+  "taskMarkCorrectTooltip": "Отметить правильным",
+  "taskOptionLabel": "Вариант {number}",
+  "@taskOptionLabel": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "taskAddOption": "Добавить вариант",
+  "taskPairLeftLabel": "Слева (термин)",
+  "taskPairRightLabel": "Справа (пара)",
+  "taskAddPair": "Добавить пару",
+  "taskReferenceLabel": "Эталонный ответ",
+  "taskAutoCheckSwitch": "Автопроверка точного совпадения",
+  "taskAutoCheckHint": "Без этого ученик сравнивает ответ сам (самопроверка)",
+  "taskErrQuestion": "Введите текст вопроса (минимум 2 символа)",
+  "taskErrOptions": "Заполните минимум 2 варианта ответа",
+  "taskErrCorrect": "Отметьте хотя бы один правильный вариант",
+  "taskErrPairs": "Заполните минимум 2 пары для сопоставления",
+  "taskErrReference": "Введите эталонный ответ"
 }

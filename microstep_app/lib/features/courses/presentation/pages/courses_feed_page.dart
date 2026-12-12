@@ -9,7 +9,7 @@ import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../ai_generation/presentation/pages/ai_course_page.dart';
+import '../../../ai_generation/presentation/pages/ai_course_generator_page.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mistakes/presentation/pages/mistakes_workout_page.dart';
 import '../../../profile/presentation/pages/wallet_page.dart';
@@ -24,7 +24,7 @@ import '../widgets/course_card_widget.dart';
 import '../widgets/courses_feed_header.dart';
 import '../widgets/courses_quick_actions.dart';
 import 'course_detail_page.dart';
-import 'course_editor_page.dart';
+import 'course_builder_page.dart';
 import 'lesson_player_page.dart';
 
 class CoursesFeedPage extends StatelessWidget {
@@ -128,14 +128,14 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
 
   Future<void> _openCreateManual() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const CourseEditorPage()),
+      MaterialPageRoute(builder: (_) => const CourseBuilderPage()),
     );
     if (created == true && mounted) _reload();
   }
 
   Future<void> _openCreateAi() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const AiCoursePage()),
+      MaterialPageRoute(builder: (_) => const AiCourseGeneratorPage()),
     );
     if (created == true && mounted) _reload();
   }

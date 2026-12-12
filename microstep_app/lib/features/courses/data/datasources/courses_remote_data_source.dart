@@ -34,6 +34,11 @@ abstract interface class CoursesRemoteDataSource {
     Map<String, dynamic> patchData,
   );
 
+  Future<CourseDetailModel> updateCourseStructure(
+    String courseId,
+    List<CourseModuleDraft> modules,
+  );
+
   Future<void> deleteCourse(String courseId);
 
   Future<CourseCardModel> enrollCourse(String courseId);
@@ -170,6 +175,42 @@ final class CoursesRemoteDataSourceImpl implements CoursesRemoteDataSource {
       data: patchData,
     );
     return CourseCardModel.fromJson(json);
+  }
+
+  @override
+  Future<CourseDetailModel> updateCourseStructure(
+    String courseId,
+    List<CourseModuleDraft> modules,
+  ) async {
+    final lessonOrders = <Map<String, dynamic>>[];
+    var order = 0;
+    for (var m = 0; m < modules.length; m++) {
+      for (final lesson in modules[m].lessons) {
+        final id = lesson.id;
+        if (id == null) continue;
+        order++;
+        lessonOrders.add({
+          'lesson_id': id,
+          'module_temp_index': m,
+          'order_index': order,
+        });
+      }
+    }
+    final json = await _dioClient.put<Map<String, dynamic>>(
+      ApiEndpoints.courseStructure(courseId),
+      data: {
+        'modules': [
+          for (var m = 0; m < modules.length; m++)
+            {
+              if (modules[m].id != null) 'id': modules[m].id,
+              'title': modules[m].title.trim(),
+              'order_index': m + 1,
+            },
+        ],
+        'lesson_orders': lessonOrders,
+      },
+    );
+    return CourseDetailModel.fromJson(json);
   }
 
   @override

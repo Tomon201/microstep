@@ -1204,4 +1204,334 @@ class AppLocalizationsKk extends AppLocalizations {
   String mistakesRepeatCountBadge(int count) {
     return '×$count';
   }
+
+  @override
+  String get categoryGeneral => 'Жалпы';
+
+  @override
+  String get aiGenHeroSubtitle =>
+      'Тақырыпты сипаттаңыз — ЖИ теория, мысалдар және тапсырмалары бар микро-курс құрастырады';
+
+  @override
+  String get aiGenGoalsLabel => 'Оқу мақсаттары';
+
+  @override
+  String get aiGenGoalsMultiHint => 'Бірнешеуін таңдауға болады';
+
+  @override
+  String get aiGoalUnderstandTopic => 'Тақырыпты түсіну';
+
+  @override
+  String get aiGoalPractice => 'Көбірек тәжірибе';
+
+  @override
+  String get aiGoalExamPrep => 'Емтиханға дайындық';
+
+  @override
+  String get aiGoalVocabulary => 'Терминдер мен сөздік';
+
+  @override
+  String get aiGenDurationLabel => 'Ұзақтығы';
+
+  @override
+  String get aiGenFormatLabel => 'Формат';
+
+  @override
+  String aiGenFormatValue(int count) {
+    return '$count мини-сабақ + тесттер';
+  }
+
+  @override
+  String get aiGenExtraSection => 'Қосымша баптаулар және файл';
+
+  @override
+  String get aiGenAttachFile => 'Конспект тіркеу (.txt, .md, .csv)';
+
+  @override
+  String get aiGenCostLabel => 'Генерация құны';
+
+  @override
+  String get aiGenBalanceLabel => 'Сіздің балансыңыз';
+
+  @override
+  String aiGenInsufficientCoins(int cost, int balance) {
+    return 'Монета жеткіліксіз: ₸$cost қажет, баланста ₸$balance';
+  }
+
+  @override
+  String get aiGenTopUpAction => 'Толықтыру';
+
+  @override
+  String get aiGenPrivateNote =>
+      'Курс жеке ретінде сақталады — кейінірек жариялай аласыз';
+
+  @override
+  String get aiGenStepAnalyze => 'Тақырыпты талдау';
+
+  @override
+  String get aiGenStepStructure => 'Курс құрылымын таңдау';
+
+  @override
+  String get aiGenStepMaterials => 'Материалдар мен мысалдар жасау';
+
+  @override
+  String get aiGenStepQuiz => 'Тапсырмалар мен мини-тест дайындау';
+
+  @override
+  String get aiGenGeneratingTitle => 'Курсыңыз жасалуда…';
+
+  @override
+  String get aiGenGeneratingSubtitle => 'Әдетте бұл 15–40 секунд алады';
+
+  @override
+  String get aiGenErrorTitle => 'Курсты жасау мүмкін болмады';
+
+  @override
+  String get aiGenSaveErrorHint =>
+      'Курс генерацияланды, бірақ серверге сақталмады. Қайта сақтап көріңіз.';
+
+  @override
+  String get builderTitle => 'Курс конструкторы';
+
+  @override
+  String get builderDefaultModuleTitle => 'Негізгі модуль';
+
+  @override
+  String get builderUntitledCourse => 'Атаусыз жаңа курс';
+
+  @override
+  String get builderTabStructure => 'Құрылым';
+
+  @override
+  String get builderTabSettings => 'Баптаулар';
+
+  @override
+  String get builderTabPreview => 'Алдын ала қарау';
+
+  @override
+  String get builderSaveDraft => 'Жоба';
+
+  @override
+  String get builderPublish => 'Жариялау';
+
+  @override
+  String get builderSaveChanges => 'Сақтау';
+
+  @override
+  String get builderDraftSaved => 'Курс жобасы сақталды';
+
+  @override
+  String get builderChangesSaved => 'Курс өзгерістері сақталды';
+
+  @override
+  String get builderPublished => 'Курс жарияланды!';
+
+  @override
+  String get builderErrTitleTooShort =>
+      'Курс атауын енгізіңіз (кемінде 2 таңба)';
+
+  @override
+  String get builderErrNoLessons =>
+      'Жарияламас бұрын кемінде бір сабақ қосыңыз';
+
+  @override
+  String get builderErrSave => 'Курсты сақтау мүмкін болмады';
+
+  @override
+  String get builderModuleNameLabel => 'Модуль атауы';
+
+  @override
+  String get builderAddModule => 'Модуль қосу';
+
+  @override
+  String builderNewModuleDefault(int number) {
+    return '$number-модуль';
+  }
+
+  @override
+  String get builderModuleRename => 'Модуль атауын өзгерту';
+
+  @override
+  String get builderMoveUp => 'Жоғары жылжыту';
+
+  @override
+  String get builderMoveDown => 'Төмен жылжыту';
+
+  @override
+  String builderDeleteModuleConfirm(String title) {
+    return '«$title» модулін барлық сабақтарымен бірге өшіру керек пе?';
+  }
+
+  @override
+  String builderDeleteLessonConfirm(String title) {
+    return '«$title» сабағын өшіру керек пе?';
+  }
+
+  @override
+  String get builderLessonMoveTo => 'Басқа модульге ауыстыру';
+
+  @override
+  String get builderDiscardTitle => 'Сақтамай шығу керек пе?';
+
+  @override
+  String get builderDiscardMessage =>
+      'Курстағы сақталмаған өзгерістер жоғалады.';
+
+  @override
+  String get builderDiscardConfirm => 'Шығу';
+
+  @override
+  String get builderKeepEditing => 'Қалу';
+
+  @override
+  String get builderEmptyTitle => 'Әзірге модульдер жоқ';
+
+  @override
+  String get builderEmptySubtitle =>
+      'Алғашқы модульді жасап, ішіне микро-сабақтар қосыңыз';
+
+  @override
+  String get builderModulesTitle => 'Курс бағдарламасы';
+
+  @override
+  String get builderModuleNoLessons => 'Бұл модульде әзірге сабақтар жоқ';
+
+  @override
+  String get builderCoverLabel => 'Курс мұқабасы';
+
+  @override
+  String get builderPublicHint =>
+      'Курс каталогта басқа пайдаланушыларға көрінеді';
+
+  @override
+  String get builderStatusDraft => 'Жоба';
+
+  @override
+  String get builderStatusPublished => 'Жарияланған';
+
+  @override
+  String get lessonBlockExample => 'Код мысалы / талдау';
+
+  @override
+  String get lessonBlockKeyTerm => 'Негізгі термин';
+
+  @override
+  String get lessonExampleTitleLabel => 'Мысал атауы';
+
+  @override
+  String get lessonExampleLanguageLabel => 'Тіл (мысалы, python, dart)';
+
+  @override
+  String get lessonExampleCodeLabel => 'Код немесе үзінді';
+
+  @override
+  String get lessonExampleExplanationLabel => 'Түсіндірме';
+
+  @override
+  String lessonBlockOptionsCount(int count) {
+    return '$count нұсқа';
+  }
+
+  @override
+  String lessonBlockPairsCount(int count) {
+    return '$count жұп';
+  }
+
+  @override
+  String get lessonEditorTypeLabel => 'Сабақ түрі';
+
+  @override
+  String get lessonEditorContentTitle => 'Теория (Markdown)';
+
+  @override
+  String get lessonToolbarCode => 'Код блогы';
+
+  @override
+  String get lessonToolbarList => 'Тізім';
+
+  @override
+  String get lessonEditorTheoryHint =>
+      'Сабақ тақырыбын қысқаша түсіндіріңіз (3–5 минуттық оқу)…';
+
+  @override
+  String get lessonEditorImagesTitle => 'Суреттер';
+
+  @override
+  String get lessonEditorBlocksTitle => 'Тапсырмалар, мысалдар және терминдер';
+
+  @override
+  String get lessonEditorNoBlocks =>
+      'Тест, сәйкестендіру, еркін жауап, мысал немесе термин қосыңыз';
+
+  @override
+  String get lessonEditorAddBlock => 'Блок қосу';
+
+  @override
+  String get lessonEditorSaveLesson => 'Сабақты сақтау';
+
+  @override
+  String get taskEditorTitle => 'Тапсырма редакторы';
+
+  @override
+  String get taskTypeQuiz => 'Квиз';
+
+  @override
+  String get taskTypeMatching => 'Сәйкестендіру';
+
+  @override
+  String get taskTypeFreeAnswer => 'Еркін жауап';
+
+  @override
+  String get taskQuestionLabel => 'Сұрақ мәтіні';
+
+  @override
+  String get taskInstructionLabel => 'Тапсырма нұсқаулығы';
+
+  @override
+  String get taskMultipleCorrectSwitch => 'Бірнеше дұрыс жауап';
+
+  @override
+  String get taskMarkCorrectTooltip => 'Дұрыс деп белгілеу';
+
+  @override
+  String taskOptionLabel(int number) {
+    return '$number-нұсқа';
+  }
+
+  @override
+  String get taskAddOption => 'Нұсқа қосу';
+
+  @override
+  String get taskPairLeftLabel => 'Сол жақта (термин)';
+
+  @override
+  String get taskPairRightLabel => 'Оң жақта (жұп)';
+
+  @override
+  String get taskAddPair => 'Жұп қосу';
+
+  @override
+  String get taskReferenceLabel => 'Үлгі жауап';
+
+  @override
+  String get taskAutoCheckSwitch => 'Дәл сәйкестікті автотексеру';
+
+  @override
+  String get taskAutoCheckHint =>
+      'Онсыз оқушы жауапты өзі тексереді (өзін-өзі тексеру)';
+
+  @override
+  String get taskErrQuestion => 'Сұрақ мәтінін енгізіңіз (кемінде 2 таңба)';
+
+  @override
+  String get taskErrOptions => 'Кемінде 2 жауап нұсқасын толтырыңыз';
+
+  @override
+  String get taskErrCorrect => 'Кемінде бір дұрыс нұсқаны белгілеңіз';
+
+  @override
+  String get taskErrPairs => 'Сәйкестендіру үшін кемінде 2 жұпты толтырыңыз';
+
+  @override
+  String get taskErrReference => 'Үлгі жауапты енгізіңіз';
 }

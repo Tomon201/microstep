@@ -2301,6 +2301,612 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'×{count}'**
   String mistakesRepeatCountBadge(int count);
+
+  /// No description provided for @categoryGeneral.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общее'**
+  String get categoryGeneral;
+
+  /// No description provided for @aiGenHeroSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите тему — ИИ соберёт микро-курс с теорией, примерами и заданиями'**
+  String get aiGenHeroSubtitle;
+
+  /// No description provided for @aiGenGoalsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели обучения'**
+  String get aiGenGoalsLabel;
+
+  /// No description provided for @aiGenGoalsMultiHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно несколько'**
+  String get aiGenGoalsMultiHint;
+
+  /// No description provided for @aiGoalUnderstandTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобраться в теме'**
+  String get aiGoalUnderstandTopic;
+
+  /// No description provided for @aiGoalPractice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше практики'**
+  String get aiGoalPractice;
+
+  /// No description provided for @aiGoalExamPrep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовка к экзамену'**
+  String get aiGoalExamPrep;
+
+  /// No description provided for @aiGoalVocabulary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Термины и словарь'**
+  String get aiGoalVocabulary;
+
+  /// No description provided for @aiGenDurationLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Длительность'**
+  String get aiGenDurationLabel;
+
+  /// No description provided for @aiGenFormatLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Формат'**
+  String get aiGenFormatLabel;
+
+  /// No description provided for @aiGenFormatValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} мини-уроков + тесты'**
+  String aiGenFormatValue(int count);
+
+  /// No description provided for @aiGenExtraSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительные настройки и файл'**
+  String get aiGenExtraSection;
+
+  /// No description provided for @aiGenAttachFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепить конспект (.txt, .md, .csv)'**
+  String get aiGenAttachFile;
+
+  /// No description provided for @aiGenCostLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость генерации'**
+  String get aiGenCostLabel;
+
+  /// No description provided for @aiGenBalanceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш баланс'**
+  String get aiGenBalanceLabel;
+
+  /// No description provided for @aiGenInsufficientCoins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно монет: нужно ₸{cost}, на балансе ₸{balance}'**
+  String aiGenInsufficientCoins(int cost, int balance);
+
+  /// No description provided for @aiGenTopUpAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнить'**
+  String get aiGenTopUpAction;
+
+  /// No description provided for @aiGenPrivateNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс сохранится как личный — опубликовать его можно позже'**
+  String get aiGenPrivateNote;
+
+  /// No description provided for @aiGenStepAnalyze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анализируем тему'**
+  String get aiGenStepAnalyze;
+
+  /// No description provided for @aiGenStepStructure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подбираем структуру курса'**
+  String get aiGenStepStructure;
+
+  /// No description provided for @aiGenStepMaterials.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создаём материалы и примеры'**
+  String get aiGenStepMaterials;
+
+  /// No description provided for @aiGenStepQuiz.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовим задания и мини-тест'**
+  String get aiGenStepQuiz;
+
+  /// No description provided for @aiGenGeneratingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создаём ваш курс…'**
+  String get aiGenGeneratingTitle;
+
+  /// No description provided for @aiGenGeneratingSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычно это занимает 15–40 секунд'**
+  String get aiGenGeneratingSubtitle;
+
+  /// No description provided for @aiGenErrorTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать курс'**
+  String get aiGenErrorTitle;
+
+  /// No description provided for @aiGenSaveErrorHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс сгенерирован, но не удалось сохранить его на сервере. Попробуйте сохранить ещё раз.'**
+  String get aiGenSaveErrorHint;
+
+  /// No description provided for @builderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конструктор курса'**
+  String get builderTitle;
+
+  /// No description provided for @builderDefaultModuleTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основной модуль'**
+  String get builderDefaultModuleTitle;
+
+  /// No description provided for @builderUntitledCourse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый курс без названия'**
+  String get builderUntitledCourse;
+
+  /// No description provided for @builderTabStructure.
+  ///
+  /// In ru, this message translates to:
+  /// **'Структура'**
+  String get builderTabStructure;
+
+  /// No description provided for @builderTabSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get builderTabSettings;
+
+  /// No description provided for @builderTabPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Превью'**
+  String get builderTabPreview;
+
+  /// No description provided for @builderSaveDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик'**
+  String get builderSaveDraft;
+
+  /// No description provided for @builderPublish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликовать'**
+  String get builderPublish;
+
+  /// No description provided for @builderSaveChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get builderSaveChanges;
+
+  /// No description provided for @builderDraftSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик курса сохранён'**
+  String get builderDraftSaved;
+
+  /// No description provided for @builderChangesSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения курса сохранены'**
+  String get builderChangesSaved;
+
+  /// No description provided for @builderPublished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс опубликован!'**
+  String get builderPublished;
+
+  /// No description provided for @builderErrTitleTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название курса (минимум 2 символа)'**
+  String get builderErrTitleTooShort;
+
+  /// No description provided for @builderErrNoLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте хотя бы один урок перед публикацией'**
+  String get builderErrNoLessons;
+
+  /// No description provided for @builderErrSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить курс'**
+  String get builderErrSave;
+
+  /// No description provided for @builderModuleNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название модуля'**
+  String get builderModuleNameLabel;
+
+  /// No description provided for @builderAddModule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить модуль'**
+  String get builderAddModule;
+
+  /// No description provided for @builderNewModuleDefault.
+  ///
+  /// In ru, this message translates to:
+  /// **'Модуль {number}'**
+  String builderNewModuleDefault(int number);
+
+  /// No description provided for @builderModuleRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать модуль'**
+  String get builderModuleRename;
+
+  /// No description provided for @builderMoveUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить выше'**
+  String get builderMoveUp;
+
+  /// No description provided for @builderMoveDown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить ниже'**
+  String get builderMoveDown;
+
+  /// No description provided for @builderDeleteModuleConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить модуль «{title}» вместе со всеми его уроками?'**
+  String builderDeleteModuleConfirm(String title);
+
+  /// No description provided for @builderDeleteLessonConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить урок «{title}»?'**
+  String builderDeleteLessonConfirm(String title);
+
+  /// No description provided for @builderLessonMoveTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести в модуль'**
+  String get builderLessonMoveTo;
+
+  /// No description provided for @builderDiscardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти без сохранения?'**
+  String get builderDiscardTitle;
+
+  /// No description provided for @builderDiscardMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несохранённые изменения в курсе будут потеряны.'**
+  String get builderDiscardMessage;
+
+  /// No description provided for @builderDiscardConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get builderDiscardConfirm;
+
+  /// No description provided for @builderKeepEditing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаться'**
+  String get builderKeepEditing;
+
+  /// No description provided for @builderEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет модулей'**
+  String get builderEmptyTitle;
+
+  /// No description provided for @builderEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте первый модуль и добавьте в него микро-уроки'**
+  String get builderEmptySubtitle;
+
+  /// No description provided for @builderModulesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программа курса'**
+  String get builderModulesTitle;
+
+  /// No description provided for @builderModuleNoLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом модуле пока нет уроков'**
+  String get builderModuleNoLessons;
+
+  /// No description provided for @builderCoverLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обложка курса'**
+  String get builderCoverLabel;
+
+  /// No description provided for @builderPublicHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс будет виден другим пользователям в каталоге'**
+  String get builderPublicHint;
+
+  /// No description provided for @builderStatusDraft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Черновик'**
+  String get builderStatusDraft;
+
+  /// No description provided for @builderStatusPublished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликован'**
+  String get builderStatusPublished;
+
+  /// No description provided for @lessonBlockExample.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пример кода / разбор'**
+  String get lessonBlockExample;
+
+  /// No description provided for @lessonBlockKeyTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевой термин'**
+  String get lessonBlockKeyTerm;
+
+  /// No description provided for @lessonExampleTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заголовок примера'**
+  String get lessonExampleTitleLabel;
+
+  /// No description provided for @lessonExampleLanguageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык (например, python, dart)'**
+  String get lessonExampleLanguageLabel;
+
+  /// No description provided for @lessonExampleCodeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код или фрагмент'**
+  String get lessonExampleCodeLabel;
+
+  /// No description provided for @lessonExampleExplanationLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пояснение'**
+  String get lessonExampleExplanationLabel;
+
+  /// No description provided for @lessonBlockOptionsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} вар.'**
+  String lessonBlockOptionsCount(int count);
+
+  /// No description provided for @lessonBlockPairsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} пар'**
+  String lessonBlockPairsCount(int count);
+
+  /// No description provided for @lessonEditorTypeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип урока'**
+  String get lessonEditorTypeLabel;
+
+  /// No description provided for @lessonEditorContentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теория (Markdown)'**
+  String get lessonEditorContentTitle;
+
+  /// No description provided for @lessonToolbarCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Блок кода'**
+  String get lessonToolbarCode;
+
+  /// No description provided for @lessonToolbarList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get lessonToolbarList;
+
+  /// No description provided for @lessonEditorTheoryHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кратко объясните тему урока (на 3–5 минут чтения)…'**
+  String get lessonEditorTheoryHint;
+
+  /// No description provided for @lessonEditorImagesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иллюстрации'**
+  String get lessonEditorImagesTitle;
+
+  /// No description provided for @lessonEditorBlocksTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задания, примеры и термины'**
+  String get lessonEditorBlocksTitle;
+
+  /// No description provided for @lessonEditorNoBlocks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте тесты, пары, свободный ответ, примеры или термины'**
+  String get lessonEditorNoBlocks;
+
+  /// No description provided for @lessonEditorAddBlock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить блок'**
+  String get lessonEditorAddBlock;
+
+  /// No description provided for @lessonEditorSaveLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить урок'**
+  String get lessonEditorSaveLesson;
+
+  /// No description provided for @taskEditorTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактор задания'**
+  String get taskEditorTitle;
+
+  /// No description provided for @taskTypeQuiz.
+  ///
+  /// In ru, this message translates to:
+  /// **'Квиз'**
+  String get taskTypeQuiz;
+
+  /// No description provided for @taskTypeMatching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Соответствие'**
+  String get taskTypeMatching;
+
+  /// No description provided for @taskTypeFreeAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободный ответ'**
+  String get taskTypeFreeAnswer;
+
+  /// No description provided for @taskQuestionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст вопроса'**
+  String get taskQuestionLabel;
+
+  /// No description provided for @taskInstructionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструкция задания'**
+  String get taskInstructionLabel;
+
+  /// No description provided for @taskMultipleCorrectSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько правильных ответов'**
+  String get taskMultipleCorrectSwitch;
+
+  /// No description provided for @taskMarkCorrectTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить правильным'**
+  String get taskMarkCorrectTooltip;
+
+  /// No description provided for @taskOptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вариант {number}'**
+  String taskOptionLabel(int number);
+
+  /// No description provided for @taskAddOption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вариант'**
+  String get taskAddOption;
+
+  /// No description provided for @taskPairLeftLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слева (термин)'**
+  String get taskPairLeftLabel;
+
+  /// No description provided for @taskPairRightLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справа (пара)'**
+  String get taskPairRightLabel;
+
+  /// No description provided for @taskAddPair.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить пару'**
+  String get taskAddPair;
+
+  /// No description provided for @taskReferenceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эталонный ответ'**
+  String get taskReferenceLabel;
+
+  /// No description provided for @taskAutoCheckSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автопроверка точного совпадения'**
+  String get taskAutoCheckSwitch;
+
+  /// No description provided for @taskAutoCheckHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без этого ученик сравнивает ответ сам (самопроверка)'**
+  String get taskAutoCheckHint;
+
+  /// No description provided for @taskErrQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите текст вопроса (минимум 2 символа)'**
+  String get taskErrQuestion;
+
+  /// No description provided for @taskErrOptions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните минимум 2 варианта ответа'**
+  String get taskErrOptions;
+
+  /// No description provided for @taskErrCorrect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте хотя бы один правильный вариант'**
+  String get taskErrCorrect;
+
+  /// No description provided for @taskErrPairs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните минимум 2 пары для сопоставления'**
+  String get taskErrPairs;
+
+  /// No description provided for @taskErrReference.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите эталонный ответ'**
+  String get taskErrReference;
 }
 
 class _AppLocalizationsDelegate

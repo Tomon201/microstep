@@ -8,35 +8,35 @@ class AiGenerationConfigModel extends AiGenerationConfigEntity {
     super.defaultLessonsCount,
     super.supportedDifficulties,
     super.supportedLanguages,
-    super.statusSteps,
+    super.learningGoals,
+    super.minLessonsCount,
+    super.maxLessonsCount,
   });
 
   factory AiGenerationConfigModel.fromJson(Map<String, dynamic> json) {
+    List<String> strings(String key, List<String> fallback) {
+      final raw = json[key] as List<dynamic>?;
+      if (raw == null || raw.isEmpty) return fallback;
+      return raw.map((e) => e.toString()).toList();
+    }
+
     return AiGenerationConfigModel(
       costCoins: (json['cost_coins'] as num?)?.toInt() ?? 50,
       defaultLessonsCount:
           (json['default_lessons_count'] as num?)?.toInt() ?? 5,
-      supportedDifficulties:
-          (json['supported_difficulties'] as List<dynamic>? ??
-                  const ['beginner', 'intermediate', 'advanced'])
-              .map((e) => e.toString())
-              .toList(),
+      supportedDifficulties: strings(
+        'supported_difficulties',
+        const ['beginner', 'intermediate', 'advanced'],
+      ),
       supportedLanguages:
-          (json['supported_languages'] as List<dynamic>? ?? const ['ru', 'en'])
-              .map((e) => e.toString())
-              .toList(),
-      statusSteps: (json['status_steps'] as List<dynamic>? ??
-              const [
-                'Составляем план…',
-                'Пишем уроки 1–5…',
-                'Готово',
-              ])
-          .map((e) => e.toString())
-          .toList(),
+          strings('supported_languages', const ['ru', 'kk', 'en']),
+      learningGoals: strings(
+        'learning_goals',
+        const ['understand_topic', 'practice', 'exam_prep', 'vocabulary'],
+      ),
     );
   }
 }
-
 class AiGeneratedCourseDraftModel extends AiGeneratedCourseDraftEntity {
   const AiGeneratedCourseDraftModel({
     required super.title,
@@ -55,6 +55,7 @@ class AiGeneratedCourseDraftModel extends AiGeneratedCourseDraftEntity {
       return LessonDraftInput(
         title: (map['title'] as String?) ?? '',
         orderIndex: (map['order_index'] as num?)?.toInt(),
+        lessonType: (map['lesson_type'] as String?) ?? 'theory',
         estimatedMinutes: (map['estimated_minutes'] as num?)?.toInt() ?? 5,
         theoryMarkdown: (map['theory_markdown'] as String?) ?? '',
         imageUrls: (map['image_urls'] as List<dynamic>? ?? const [])

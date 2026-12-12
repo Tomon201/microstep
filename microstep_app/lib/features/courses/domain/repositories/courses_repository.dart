@@ -10,8 +10,14 @@ abstract interface class CoursesRepository {
     String? difficulty,
     String sort = 'newest',
     bool mineOnly = false,
+    bool bookmarked = false,
     int limit = 20,
     int offset = 0,
+  });
+
+  Future<Result<bool>> toggleCourseBookmark({
+    required String courseId,
+    required bool bookmark,
   });
 
   Future<Result<CourseDetailEntity>> getCourseDetail(String courseId);

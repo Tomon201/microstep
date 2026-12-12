@@ -14,6 +14,7 @@ final class CoursesFeedRequested extends CoursesFeedEvent {
     this.difficulty,
     this.sort = 'newest',
     this.mineOnly = false,
+    this.bookmarked = false,
   });
 
   final String? query;
@@ -21,9 +22,17 @@ final class CoursesFeedRequested extends CoursesFeedEvent {
   final String? difficulty;
   final String sort; // 'newest' | 'top' | 'free'
   final bool mineOnly;
+  final bool bookmarked;
 
   @override
-  List<Object?> get props => [query, category, difficulty, sort, mineOnly];
+  List<Object?> get props => [
+        query,
+        category,
+        difficulty,
+        sort,
+        mineOnly,
+        bookmarked,
+      ];
 }
 
 final class CoursesFeedRefreshed extends CoursesFeedEvent {
@@ -32,4 +41,17 @@ final class CoursesFeedRefreshed extends CoursesFeedEvent {
 
 final class CoursesFeedNextPageRequested extends CoursesFeedEvent {
   const CoursesFeedNextPageRequested();
+}
+
+final class CoursesFeedBookmarkToggled extends CoursesFeedEvent {
+  const CoursesFeedBookmarkToggled({
+    required this.courseId,
+    required this.bookmark,
+  });
+
+  final String courseId;
+  final bool bookmark;
+
+  @override
+  List<Object?> get props => [courseId, bookmark];
 }

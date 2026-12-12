@@ -1743,6 +1743,330 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Цены условные. Это внутренняя валюта, реальные деньги не списываются.'**
   String get walletConditionalDisclaimer;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привет, {name}!'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeGreetingSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'5 минут в день — и тема освоена'**
+  String get homeGreetingSubtitle;
+
+  /// No description provided for @homeNotificationsTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания об учёбе'**
+  String get homeNotificationsTooltip;
+
+  /// No description provided for @homeRemindersDisabledNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневные напоминания выключены'**
+  String get homeRemindersDisabledNote;
+
+  /// No description provided for @homeOpenSettingsAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get homeOpenSettingsAction;
+
+  /// No description provided for @continueLearningFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить обучение'**
+  String get continueLearningFull;
+
+  /// No description provided for @quickActionContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get quickActionContinue;
+
+  /// No description provided for @quickActionCreateAi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать с ИИ'**
+  String get quickActionCreateAi;
+
+  /// No description provided for @quickActionCreateCourse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать курс'**
+  String get quickActionCreateCourse;
+
+  /// No description provided for @quickActionImportWords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт слов'**
+  String get quickActionImportWords;
+
+  /// No description provided for @quickActionNoContinueCourse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте любой курс из каталога, чтобы начать'**
+  String get quickActionNoContinueCourse;
+
+  /// No description provided for @quickImportDialogTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый импорт слов'**
+  String get quickImportDialogTitle;
+
+  /// No description provided for @quickImportStartAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать'**
+  String get quickImportStartAction;
+
+  /// No description provided for @quickImportOpenFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть папки'**
+  String get quickImportOpenFolders;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get categoryAll;
+
+  /// No description provided for @categoryProgramming.
+  ///
+  /// In ru, this message translates to:
+  /// **'Программирование'**
+  String get categoryProgramming;
+
+  /// No description provided for @categoryLanguages.
+  ///
+  /// In ru, this message translates to:
+  /// **'Языки'**
+  String get categoryLanguages;
+
+  /// No description provided for @categoryDesign.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дизайн'**
+  String get categoryDesign;
+
+  /// No description provided for @categoryBusiness.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бизнес'**
+  String get categoryBusiness;
+
+  /// No description provided for @categoryScience.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наука'**
+  String get categoryScience;
+
+  /// No description provided for @coursesFilterBookmarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладки'**
+  String get coursesFilterBookmarked;
+
+  /// No description provided for @coursesResetFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get coursesResetFilters;
+
+  /// No description provided for @coursesLoadMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить ещё'**
+  String get coursesLoadMore;
+
+  /// No description provided for @coursesBookmarkAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить в закладки'**
+  String get coursesBookmarkAdd;
+
+  /// No description provided for @coursesBookmarkRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать из закладок'**
+  String get coursesBookmarkRemove;
+
+  /// No description provided for @coursesBookmarkedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс добавлен в закладки'**
+  String get coursesBookmarkedSuccess;
+
+  /// No description provided for @coursesUnbookmarkedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс удалён из закладок'**
+  String get coursesUnbookmarkedSuccess;
+
+  /// No description provided for @walletTopUpBannerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнить баланс'**
+  String get walletTopUpBannerTitle;
+
+  /// No description provided for @walletTopUpButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнить'**
+  String get walletTopUpButton;
+
+  /// No description provided for @courseShareAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get courseShareAction;
+
+  /// No description provided for @courseShareSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться курсом'**
+  String get courseShareSheetTitle;
+
+  /// No description provided for @courseShareCopyButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать описание'**
+  String get courseShareCopyButton;
+
+  /// No description provided for @courseShareCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание курса скопировано'**
+  String get courseShareCopied;
+
+  /// No description provided for @courseProgressTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс курса'**
+  String get courseProgressTitle;
+
+  /// No description provided for @courseProgressLessonsRatio.
+  ///
+  /// In ru, this message translates to:
+  /// **'{completed} из {total} уроков'**
+  String courseProgressLessonsRatio(int completed, int total);
+
+  /// No description provided for @courseTabAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'О курсе'**
+  String get courseTabAbout;
+
+  /// No description provided for @courseTabLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятия'**
+  String get courseTabLessons;
+
+  /// No description provided for @courseTabReviews.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отзывы'**
+  String get courseTabReviews;
+
+  /// No description provided for @courseStartButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать курс'**
+  String get courseStartButton;
+
+  /// No description provided for @courseContinueButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить курс'**
+  String get courseContinueButton;
+
+  /// No description provided for @courseAboutDescriptionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание курса'**
+  String get courseAboutDescriptionTitle;
+
+  /// No description provided for @courseAboutNoDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор пока не добавил подробное описание.'**
+  String get courseAboutNoDescription;
+
+  /// No description provided for @courseAboutTagsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get courseAboutTagsTitle;
+
+  /// No description provided for @courseAboutDetailsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'О программе'**
+  String get courseAboutDetailsTitle;
+
+  /// No description provided for @courseEnrolledStudents.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} уч.'**
+  String courseEnrolledStudents(int count);
+
+  /// No description provided for @courseOtherLessonsModule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительные занятия'**
+  String get courseOtherLessonsModule;
+
+  /// No description provided for @lessonTypeTheory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теория'**
+  String get lessonTypeTheory;
+
+  /// No description provided for @lessonTypePractice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Практика'**
+  String get lessonTypePractice;
+
+  /// No description provided for @lessonTypeQuiz.
+  ///
+  /// In ru, this message translates to:
+  /// **'Квиз'**
+  String get lessonTypeQuiz;
+
+  /// No description provided for @courseEnrolledSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы успешно записались на курс!'**
+  String get courseEnrolledSuccess;
+
+  /// No description provided for @courseOfflineSavedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс сохранён для работы оффлайн'**
+  String get courseOfflineSavedSuccess;
+
+  /// No description provided for @courseOfflineRemovedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс удалён из оффлайн-памяти'**
+  String get courseOfflineRemovedSuccess;
+
+  /// No description provided for @courseReviewSubmittedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отзыв опубликован!'**
+  String get courseReviewSubmittedSuccess;
+
+  /// No description provided for @courseReviewDeletedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш отзыв удалён'**
+  String get courseReviewDeletedSuccess;
 }
 
 class _AppLocalizationsDelegate

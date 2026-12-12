@@ -3,6 +3,16 @@ import 'package:equatable/equatable.dart';
 import '../../../domain/entities/course_entities.dart';
 import '../../../domain/entities/review_entities.dart';
 
+enum CourseDetailActionSuccess {
+  enrolled,
+  downloadedOffline,
+  removedOffline,
+  bookmarked,
+  unbookmarked,
+  reviewSubmitted,
+  reviewDeleted,
+}
+
 sealed class CourseDetailState extends Equatable {
   const CourseDetailState();
 
@@ -28,18 +38,20 @@ final class CourseDetailLoaded extends CourseDetailState {
     required this.reviews,
     this.isEnrolling = false,
     this.isDownloadingOffline = false,
+    this.isTogglingBookmark = false,
     this.isSubmittingReview = false,
     this.actionError,
-    this.actionSuccessMessage,
+    this.actionSuccess,
   });
 
   final CourseDetailEntity course;
   final CourseReviewsListEntity reviews;
   final bool isEnrolling;
   final bool isDownloadingOffline;
+  final bool isTogglingBookmark;
   final bool isSubmittingReview;
   final String? actionError;
-  final String? actionSuccessMessage;
+  final CourseDetailActionSuccess? actionSuccess;
 
   bool get hasNoLessons => course.lessons.isEmpty;
   bool get hasNoReviews => reviews.items.isEmpty;
@@ -49,10 +61,11 @@ final class CourseDetailLoaded extends CourseDetailState {
     CourseReviewsListEntity? reviews,
     bool? isEnrolling,
     bool? isDownloadingOffline,
+    bool? isTogglingBookmark,
     bool? isSubmittingReview,
     String? actionError,
     bool clearActionError = false,
-    String? actionSuccessMessage,
+    CourseDetailActionSuccess? actionSuccess,
     bool clearActionSuccess = false,
   }) {
     return CourseDetailLoaded(
@@ -60,12 +73,12 @@ final class CourseDetailLoaded extends CourseDetailState {
       reviews: reviews ?? this.reviews,
       isEnrolling: isEnrolling ?? this.isEnrolling,
       isDownloadingOffline: isDownloadingOffline ?? this.isDownloadingOffline,
+      isTogglingBookmark: isTogglingBookmark ?? this.isTogglingBookmark,
       isSubmittingReview: isSubmittingReview ?? this.isSubmittingReview,
       actionError:
           clearActionError ? null : (actionError ?? this.actionError),
-      actionSuccessMessage: clearActionSuccess
-          ? null
-          : (actionSuccessMessage ?? this.actionSuccessMessage),
+      actionSuccess:
+          clearActionSuccess ? null : (actionSuccess ?? this.actionSuccess),
     );
   }
 
@@ -75,8 +88,9 @@ final class CourseDetailLoaded extends CourseDetailState {
         reviews,
         isEnrolling,
         isDownloadingOffline,
+        isTogglingBookmark,
         isSubmittingReview,
         actionError,
-        actionSuccessMessage,
+        actionSuccess,
       ];
 }

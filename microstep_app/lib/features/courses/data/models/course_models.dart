@@ -35,6 +35,37 @@ class ContinueLearningModel extends ContinueLearningEntity {
       };
 }
 
+class CourseModuleModel extends CourseModuleEntity {
+  const CourseModuleModel({
+    required super.id,
+    required super.courseId,
+    required super.title,
+    required super.orderIndex,
+    super.lessonsCount,
+    super.estimatedMinutes,
+  });
+
+  factory CourseModuleModel.fromJson(Map<String, dynamic> json) {
+    return CourseModuleModel(
+      id: json['id'] as String,
+      courseId: (json['course_id'] as String?) ?? '',
+      title: (json['title'] as String?) ?? '',
+      orderIndex: (json['order_index'] as num?)?.toInt() ?? 1,
+      lessonsCount: (json['lessons_count'] as num?)?.toInt() ?? 0,
+      estimatedMinutes: (json['estimated_minutes'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'course_id': courseId,
+        'title': title,
+        'order_index': orderIndex,
+        'lessons_count': lessonsCount,
+        'estimated_minutes': estimatedMinutes,
+      };
+}
+
 class CourseCardModel extends CourseCardEntity {
   const CourseCardModel({
     required super.id,
@@ -48,12 +79,15 @@ class CourseCardModel extends CourseCardEntity {
     super.tags,
     required super.difficulty,
     required super.isPublic,
+    super.isDraft,
     required super.priceCoins,
     required super.isAiGenerated,
     required super.averageRating,
     required super.reviewsCount,
     required super.lessonsCount,
+    super.enrolledCount,
     super.isEnrolled,
+    super.isBookmarked,
     super.progressPercent,
     required super.createdAt,
     super.isDownloadedOffline,
@@ -77,12 +111,15 @@ class CourseCardModel extends CourseCardEntity {
           .toList(),
       difficulty: (json['difficulty'] as String?) ?? 'beginner',
       isPublic: (json['is_public'] as bool?) ?? true,
+      isDraft: (json['is_draft'] as bool?) ?? false,
       priceCoins: (json['price_coins'] as num?)?.toInt() ?? 0,
       isAiGenerated: (json['is_ai_generated'] as bool?) ?? false,
       averageRating: (json['average_rating'] as num?)?.toDouble() ?? 0.0,
       reviewsCount: (json['reviews_count'] as num?)?.toInt() ?? 0,
       lessonsCount: (json['lessons_count'] as num?)?.toInt() ?? 0,
+      enrolledCount: (json['enrolled_count'] as num?)?.toInt() ?? 0,
       isEnrolled: (json['is_enrolled'] as bool?) ?? false,
+      isBookmarked: (json['is_bookmarked'] as bool?) ?? false,
       progressPercent: (json['progress_percent'] as num?)?.toDouble() ?? 0.0,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ??
           DateTime.now().toUtc(),
@@ -102,12 +139,15 @@ class CourseCardModel extends CourseCardEntity {
         'tags': tags,
         'difficulty': difficulty,
         'is_public': isPublic,
+        'is_draft': isDraft,
         'price_coins': priceCoins,
         'is_ai_generated': isAiGenerated,
         'average_rating': averageRating,
         'reviews_count': reviewsCount,
         'lessons_count': lessonsCount,
+        'enrolled_count': enrolledCount,
         'is_enrolled': isEnrolled,
+        'is_bookmarked': isBookmarked,
         'progress_percent': progressPercent,
         'created_at': createdAt.toIso8601String(),
       };
@@ -176,15 +216,19 @@ class CourseDetailModel extends CourseDetailEntity {
     super.tags,
     required super.difficulty,
     required super.isPublic,
+    super.isDraft,
     required super.priceCoins,
     required super.isAiGenerated,
     required super.averageRating,
     required super.reviewsCount,
     required super.lessonsCount,
+    super.enrolledCount,
     super.isEnrolled,
+    super.isBookmarked,
     super.progressPercent,
     required super.createdAt,
     super.isDownloadedOffline,
+    super.modules,
     super.lessons,
   });
 
@@ -196,6 +240,10 @@ class CourseDetailModel extends CourseDetailEntity {
       json,
       isDownloadedOffline: isDownloadedOffline,
     );
+    final modulesList = (json['modules'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((m) => CourseModuleModel.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
     final lessonsList = (json['lessons'] as List<dynamic>? ?? const [])
         .whereType<Map>()
         .map((l) => LessonSummaryModel.fromJson(Map<String, dynamic>.from(l)))
@@ -213,15 +261,19 @@ class CourseDetailModel extends CourseDetailEntity {
       tags: base.tags,
       difficulty: base.difficulty,
       isPublic: base.isPublic,
+      isDraft: base.isDraft,
       priceCoins: base.priceCoins,
       isAiGenerated: base.isAiGenerated,
       averageRating: base.averageRating,
       reviewsCount: base.reviewsCount,
       lessonsCount: base.lessonsCount,
+      enrolledCount: base.enrolledCount,
       isEnrolled: base.isEnrolled,
+      isBookmarked: base.isBookmarked,
       progressPercent: base.progressPercent,
       createdAt: base.createdAt,
       isDownloadedOffline: base.isDownloadedOffline,
+      modules: modulesList,
       lessons: lessonsList,
     );
   }
@@ -240,20 +292,28 @@ class CourseOfflineBundleModel extends CourseOfflineBundleEntity {
     super.tags,
     required super.difficulty,
     required super.isPublic,
+    super.isDraft,
     required super.priceCoins,
     required super.isAiGenerated,
     required super.averageRating,
     required super.reviewsCount,
     required super.lessonsCount,
+    super.enrolledCount,
     super.isEnrolled,
+    super.isBookmarked,
     super.progressPercent,
     required super.createdAt,
     super.isDownloadedOffline = true,
+    super.modules,
     super.lessons,
   });
 
   factory CourseOfflineBundleModel.fromJson(Map<String, dynamic> json) {
     final base = CourseCardModel.fromJson(json, isDownloadedOffline: true);
+    final modulesList = (json['modules'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((m) => CourseModuleModel.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
     final lessonsList = (json['lessons'] as List<dynamic>? ?? const [])
         .whereType<Map>()
         .map((l) => LessonModel.fromJson(Map<String, dynamic>.from(l)))
@@ -271,14 +331,18 @@ class CourseOfflineBundleModel extends CourseOfflineBundleEntity {
       tags: base.tags,
       difficulty: base.difficulty,
       isPublic: base.isPublic,
+      isDraft: base.isDraft,
       priceCoins: base.priceCoins,
       isAiGenerated: base.isAiGenerated,
       averageRating: base.averageRating,
       reviewsCount: base.reviewsCount,
       lessonsCount: base.lessonsCount,
+      enrolledCount: base.enrolledCount,
       isEnrolled: base.isEnrolled,
+      isBookmarked: base.isBookmarked,
       progressPercent: base.progressPercent,
       createdAt: base.createdAt,
+      modules: modulesList,
       lessons: lessonsList,
     );
   }
@@ -296,21 +360,27 @@ class CourseOfflineBundleModel extends CourseOfflineBundleEntity {
       tags: tags,
       difficulty: difficulty,
       isPublic: isPublic,
+      isDraft: isDraft,
       priceCoins: priceCoins,
       isAiGenerated: isAiGenerated,
       averageRating: averageRating,
       reviewsCount: reviewsCount,
       lessonsCount: lessons.length,
+      enrolledCount: enrolledCount,
       isEnrolled: isEnrolled,
+      isBookmarked: isBookmarked,
       progressPercent: progressPercent,
       createdAt: createdAt,
       isDownloadedOffline: true,
+      modules: modules,
       lessons: lessons
           .map(
             (l) => LessonSummaryModel(
               id: l.id,
+              moduleId: l.moduleId,
               orderIndex: l.orderIndex,
               title: l.title,
+              lessonType: l.lessonType,
               estimatedMinutes: l.estimatedMinutes,
               rewardCoins: l.rewardCoins,
               quizzesCount: l.quizzes.length,

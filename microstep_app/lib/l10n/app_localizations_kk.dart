@@ -898,4 +898,174 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get walletConditionalDisclaimer =>
       'Бағалар шартты. Бұл ішкі валюта, нақты ақша шешілмейді.';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Сәлем, $name!';
+  }
+
+  @override
+  String get homeGreetingSubtitle => 'Күніне 5 минут — тақырып меңгеріледі';
+
+  @override
+  String get homeNotificationsTooltip => 'Оқу еске салғыштары';
+
+  @override
+  String get homeRemindersDisabledNote => 'Күнделікті еске салғыштар өшірулі';
+
+  @override
+  String get homeOpenSettingsAction => 'Баптауларды ашу';
+
+  @override
+  String get continueLearningFull => 'Оқуды жалғастыру';
+
+  @override
+  String get quickActionContinue => 'Жалғастыру';
+
+  @override
+  String get quickActionCreateAi => 'ЖИ-мен жасау';
+
+  @override
+  String get quickActionCreateCourse => 'Курс жасау';
+
+  @override
+  String get quickActionImportWords => 'Сөз импорттау';
+
+  @override
+  String get quickActionNoContinueCourse =>
+      'Бастау үшін каталогтан кез келген курсты ашыңыз';
+
+  @override
+  String get quickImportDialogTitle => 'Сөздерді жылдам импорттау';
+
+  @override
+  String get quickImportStartAction => 'Импорттау';
+
+  @override
+  String get quickImportOpenFolders => 'Қалталарды ашу';
+
+  @override
+  String get categoryAll => 'Барлығы';
+
+  @override
+  String get categoryProgramming => 'Бағдарламалау';
+
+  @override
+  String get categoryLanguages => 'Тілдер';
+
+  @override
+  String get categoryDesign => 'Дизайн';
+
+  @override
+  String get categoryBusiness => 'Бизнес';
+
+  @override
+  String get categoryScience => 'Ғылым';
+
+  @override
+  String get coursesFilterBookmarked => 'Бетбелгілер';
+
+  @override
+  String get coursesResetFilters => 'Сүзгілерді тазарту';
+
+  @override
+  String get coursesLoadMore => 'Тағы жүктеу';
+
+  @override
+  String get coursesBookmarkAdd => 'Бетбелгіге қосу';
+
+  @override
+  String get coursesBookmarkRemove => 'Бетбелгіден алу';
+
+  @override
+  String get coursesBookmarkedSuccess => 'Курс бетбелгіге қосылды';
+
+  @override
+  String get coursesUnbookmarkedSuccess => 'Курс бетбелгіден алынды';
+
+  @override
+  String get walletTopUpBannerTitle => 'Балансты толтыру';
+
+  @override
+  String get walletTopUpButton => 'Толтыру';
+
+  @override
+  String get courseShareAction => 'Бөлісу';
+
+  @override
+  String get courseShareSheetTitle => 'Курспен бөлісу';
+
+  @override
+  String get courseShareCopyButton => 'Сипаттаманы көшіру';
+
+  @override
+  String get courseShareCopied => 'Курс сипаттамасы көшірілді';
+
+  @override
+  String get courseProgressTitle => 'Курс прогресі';
+
+  @override
+  String courseProgressLessonsRatio(int completed, int total) {
+    return '$total сабақтың $completed-і';
+  }
+
+  @override
+  String get courseTabAbout => 'Курс туралы';
+
+  @override
+  String get courseTabLessons => 'Сабақтар';
+
+  @override
+  String get courseTabReviews => 'Пікірлер';
+
+  @override
+  String get courseStartButton => 'Курсты бастау';
+
+  @override
+  String get courseContinueButton => 'Курсты жалғастыру';
+
+  @override
+  String get courseAboutDescriptionTitle => 'Курс сипаттамасы';
+
+  @override
+  String get courseAboutNoDescription =>
+      'Автор әзірге толық сипаттама қоспаған.';
+
+  @override
+  String get courseAboutTagsTitle => 'Тегтер';
+
+  @override
+  String get courseAboutDetailsTitle => 'Бағдарлама туралы';
+
+  @override
+  String courseEnrolledStudents(int count) {
+    return '$count оқушы';
+  }
+
+  @override
+  String get courseOtherLessonsModule => 'Қосымша сабақтар';
+
+  @override
+  String get lessonTypeTheory => 'Теория';
+
+  @override
+  String get lessonTypePractice => 'Тәжірибе';
+
+  @override
+  String get lessonTypeQuiz => 'Квиз';
+
+  @override
+  String get courseEnrolledSuccess => 'Курсқа сәтті жазылдыңыз!';
+
+  @override
+  String get courseOfflineSavedSuccess => 'Курс офлайн режимге сақталды';
+
+  @override
+  String get courseOfflineRemovedSuccess => 'Курс офлайн жадыдан өшірілді';
+
+  @override
+  String get courseReviewSubmittedSuccess => 'Пікір жарияланды!';
+
+  @override
+  String get courseReviewDeletedSuccess => 'Пікіріңіз өшірілді';
 }

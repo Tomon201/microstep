@@ -897,4 +897,174 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get walletConditionalDisclaimer =>
       'Цены условные. Это внутренняя валюта, реальные деньги не списываются.';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Привет, $name!';
+  }
+
+  @override
+  String get homeGreetingSubtitle => '5 минут в день — и тема освоена';
+
+  @override
+  String get homeNotificationsTooltip => 'Напоминания об учёбе';
+
+  @override
+  String get homeRemindersDisabledNote => 'Ежедневные напоминания выключены';
+
+  @override
+  String get homeOpenSettingsAction => 'Открыть настройки';
+
+  @override
+  String get continueLearningFull => 'Продолжить обучение';
+
+  @override
+  String get quickActionContinue => 'Продолжить';
+
+  @override
+  String get quickActionCreateAi => 'Создать с ИИ';
+
+  @override
+  String get quickActionCreateCourse => 'Создать курс';
+
+  @override
+  String get quickActionImportWords => 'Импорт слов';
+
+  @override
+  String get quickActionNoContinueCourse =>
+      'Откройте любой курс из каталога, чтобы начать';
+
+  @override
+  String get quickImportDialogTitle => 'Быстрый импорт слов';
+
+  @override
+  String get quickImportStartAction => 'Импортировать';
+
+  @override
+  String get quickImportOpenFolders => 'Открыть папки';
+
+  @override
+  String get categoryAll => 'Все';
+
+  @override
+  String get categoryProgramming => 'Программирование';
+
+  @override
+  String get categoryLanguages => 'Языки';
+
+  @override
+  String get categoryDesign => 'Дизайн';
+
+  @override
+  String get categoryBusiness => 'Бизнес';
+
+  @override
+  String get categoryScience => 'Наука';
+
+  @override
+  String get coursesFilterBookmarked => 'Закладки';
+
+  @override
+  String get coursesResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get coursesLoadMore => 'Загрузить ещё';
+
+  @override
+  String get coursesBookmarkAdd => 'Добавить в закладки';
+
+  @override
+  String get coursesBookmarkRemove => 'Убрать из закладок';
+
+  @override
+  String get coursesBookmarkedSuccess => 'Курс добавлен в закладки';
+
+  @override
+  String get coursesUnbookmarkedSuccess => 'Курс удалён из закладок';
+
+  @override
+  String get walletTopUpBannerTitle => 'Пополнить баланс';
+
+  @override
+  String get walletTopUpButton => 'Пополнить';
+
+  @override
+  String get courseShareAction => 'Поделиться';
+
+  @override
+  String get courseShareSheetTitle => 'Поделиться курсом';
+
+  @override
+  String get courseShareCopyButton => 'Скопировать описание';
+
+  @override
+  String get courseShareCopied => 'Описание курса скопировано';
+
+  @override
+  String get courseProgressTitle => 'Прогресс курса';
+
+  @override
+  String courseProgressLessonsRatio(int completed, int total) {
+    return '$completed из $total уроков';
+  }
+
+  @override
+  String get courseTabAbout => 'О курсе';
+
+  @override
+  String get courseTabLessons => 'Занятия';
+
+  @override
+  String get courseTabReviews => 'Отзывы';
+
+  @override
+  String get courseStartButton => 'Начать курс';
+
+  @override
+  String get courseContinueButton => 'Продолжить курс';
+
+  @override
+  String get courseAboutDescriptionTitle => 'Описание курса';
+
+  @override
+  String get courseAboutNoDescription =>
+      'Автор пока не добавил подробное описание.';
+
+  @override
+  String get courseAboutTagsTitle => 'Теги';
+
+  @override
+  String get courseAboutDetailsTitle => 'О программе';
+
+  @override
+  String courseEnrolledStudents(int count) {
+    return '$count уч.';
+  }
+
+  @override
+  String get courseOtherLessonsModule => 'Дополнительные занятия';
+
+  @override
+  String get lessonTypeTheory => 'Теория';
+
+  @override
+  String get lessonTypePractice => 'Практика';
+
+  @override
+  String get lessonTypeQuiz => 'Квиз';
+
+  @override
+  String get courseEnrolledSuccess => 'Вы успешно записались на курс!';
+
+  @override
+  String get courseOfflineSavedSuccess => 'Курс сохранён для работы оффлайн';
+
+  @override
+  String get courseOfflineRemovedSuccess => 'Курс удалён из оффлайн-памяти';
+
+  @override
+  String get courseReviewSubmittedSuccess => 'Отзыв опубликован!';
+
+  @override
+  String get courseReviewDeletedSuccess => 'Ваш отзыв удалён';
 }

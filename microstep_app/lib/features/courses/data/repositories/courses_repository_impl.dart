@@ -25,6 +25,7 @@ final class CoursesRepositoryImpl implements CoursesRepository {
     String? difficulty,
     String sort = 'newest',
     bool mineOnly = false,
+    bool bookmarked = false,
     int limit = 20,
     int offset = 0,
   }) async {
@@ -35,6 +36,7 @@ final class CoursesRepositoryImpl implements CoursesRepository {
         difficulty: difficulty,
         sort: sort,
         mineOnly: mineOnly,
+        bookmarked: bookmarked,
         limit: limit,
         offset: offset,
       );
@@ -42,6 +44,7 @@ final class CoursesRepositoryImpl implements CoursesRepository {
           category == null &&
           difficulty == null &&
           !mineOnly &&
+          !bookmarked &&
           offset == 0;
       if (isDefaultFeed) {
         await _local.cacheFeedRaw(raw);
@@ -56,6 +59,21 @@ final class CoursesRepositoryImpl implements CoursesRepository {
         return Success(cached);
       }
       return Err(Failure.fromException(e));
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
+  Future<Result<bool>> toggleCourseBookmark({
+    required String courseId,
+    required bool bookmark,
+  }) async {
+    try {
+      final res = bookmark
+          ? await _remote.bookmarkCourse(courseId)
+          : await _remote.unbookmarkCourse(courseId);
+      return Success(res);
     } catch (e) {
       return Err(Failure.fromException(e));
     }

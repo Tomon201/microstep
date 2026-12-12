@@ -14,6 +14,7 @@ final class CoursesFeedQuery extends Equatable {
     this.difficulty,
     this.sort = 'newest',
     this.mineOnly = false,
+    this.bookmarked = false,
     this.limit = 20,
     this.offset = 0,
   });
@@ -23,6 +24,7 @@ final class CoursesFeedQuery extends Equatable {
   final String? difficulty;
   final String sort;
   final bool mineOnly;
+  final bool bookmarked;
   final int limit;
   final int offset;
 
@@ -33,6 +35,7 @@ final class CoursesFeedQuery extends Equatable {
         difficulty,
         sort,
         mineOnly,
+        bookmarked,
         limit,
         offset,
       ];
@@ -51,8 +54,35 @@ class GetCoursesFeedUseCase
         difficulty: params.difficulty,
         sort: params.sort,
         mineOnly: params.mineOnly,
+        bookmarked: params.bookmarked,
         limit: params.limit,
         offset: params.offset,
+      );
+}
+
+final class ToggleCourseBookmarkParams extends Equatable {
+  const ToggleCourseBookmarkParams({
+    required this.courseId,
+    required this.bookmark,
+  });
+
+  final String courseId;
+  final bool bookmark;
+
+  @override
+  List<Object?> get props => [courseId, bookmark];
+}
+
+class ToggleCourseBookmarkUseCase
+    implements UseCase<bool, ToggleCourseBookmarkParams> {
+  const ToggleCourseBookmarkUseCase(this._repository);
+  final CoursesRepository _repository;
+
+  @override
+  Future<Result<bool>> call(ToggleCourseBookmarkParams params) =>
+      _repository.toggleCourseBookmark(
+        courseId: params.courseId,
+        bookmark: params.bookmark,
       );
 }
 

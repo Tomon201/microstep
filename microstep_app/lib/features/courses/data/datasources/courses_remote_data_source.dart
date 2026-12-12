@@ -13,9 +13,14 @@ abstract interface class CoursesRemoteDataSource {
     String? difficulty,
     String sort = 'newest',
     bool mineOnly = false,
+    bool bookmarked = false,
     int limit = 20,
     int offset = 0,
   });
+
+  Future<bool> bookmarkCourse(String courseId);
+
+  Future<bool> unbookmarkCourse(String courseId);
 
   Future<CourseDetailModel> getCourseDetail(
     String courseId, {
@@ -95,6 +100,7 @@ final class CoursesRemoteDataSourceImpl implements CoursesRemoteDataSource {
     String? difficulty,
     String sort = 'newest',
     bool mineOnly = false,
+    bool bookmarked = false,
     int limit = 20,
     int offset = 0,
   }) {
@@ -108,10 +114,27 @@ final class CoursesRemoteDataSourceImpl implements CoursesRemoteDataSource {
           'difficulty': difficulty.trim(),
         'sort': sort,
         'mine_only': mineOnly,
+        'bookmarked': bookmarked,
         'limit': limit,
         'offset': offset,
       },
     );
+  }
+
+  @override
+  Future<bool> bookmarkCourse(String courseId) async {
+    final json = await _dioClient.post<Map<String, dynamic>>(
+      ApiEndpoints.courseBookmark(courseId),
+    );
+    return (json['is_bookmarked'] as bool?) ?? true;
+  }
+
+  @override
+  Future<bool> unbookmarkCourse(String courseId) async {
+    final json = await _dioClient.delete<Map<String, dynamic>>(
+      ApiEndpoints.courseBookmark(courseId),
+    );
+    return (json?['is_bookmarked'] as bool?) ?? false;
   }
 
   @override

@@ -106,8 +106,10 @@ class LessonKeyTermEntity extends Equatable {
 class LessonSummaryEntity extends Equatable {
   const LessonSummaryEntity({
     required this.id,
+    this.moduleId,
     required this.orderIndex,
     required this.title,
+    this.lessonType = 'theory',
     required this.estimatedMinutes,
     required this.rewardCoins,
     required this.quizzesCount,
@@ -116,8 +118,10 @@ class LessonSummaryEntity extends Equatable {
   });
 
   final String id;
+  final String? moduleId;
   final int orderIndex;
   final String title;
+  final String lessonType; // 'theory' | 'practice' | 'quiz'
   final int estimatedMinutes;
   final int rewardCoins;
   final int quizzesCount;
@@ -127,8 +131,10 @@ class LessonSummaryEntity extends Equatable {
   LessonSummaryEntity copyWith({bool? isCompleted}) {
     return LessonSummaryEntity(
       id: id,
+      moduleId: moduleId,
       orderIndex: orderIndex,
       title: title,
+      lessonType: lessonType,
       estimatedMinutes: estimatedMinutes,
       rewardCoins: rewardCoins,
       quizzesCount: quizzesCount,
@@ -140,8 +146,10 @@ class LessonSummaryEntity extends Equatable {
   @override
   List<Object?> get props => [
         id,
+        moduleId,
         orderIndex,
         title,
+        lessonType,
         estimatedMinutes,
         rewardCoins,
         quizzesCount,
@@ -154,8 +162,10 @@ class LessonEntity extends Equatable {
   const LessonEntity({
     required this.id,
     required this.courseId,
+    this.moduleId,
     required this.orderIndex,
     required this.title,
+    this.lessonType = 'theory',
     required this.estimatedMinutes,
     required this.theoryMarkdown,
     this.imageUrls = const [],
@@ -168,8 +178,10 @@ class LessonEntity extends Equatable {
 
   final String id;
   final String courseId;
+  final String? moduleId;
   final int orderIndex;
   final String title;
+  final String lessonType; // 'theory' | 'practice' | 'quiz'
   final int estimatedMinutes;
   final String theoryMarkdown;
   final List<String> imageUrls;
@@ -183,8 +195,10 @@ class LessonEntity extends Equatable {
     return LessonEntity(
       id: id,
       courseId: courseId,
+      moduleId: moduleId,
       orderIndex: orderIndex,
       title: title,
+      lessonType: lessonType,
       estimatedMinutes: estimatedMinutes,
       theoryMarkdown: theoryMarkdown,
       imageUrls: imageUrls,
@@ -200,8 +214,10 @@ class LessonEntity extends Equatable {
   List<Object?> get props => [
         id,
         courseId,
+        moduleId,
         orderIndex,
         title,
+        lessonType,
         estimatedMinutes,
         theoryMarkdown,
         imageUrls,

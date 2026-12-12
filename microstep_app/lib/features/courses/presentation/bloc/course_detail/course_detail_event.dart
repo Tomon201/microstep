@@ -23,6 +23,10 @@ final class CourseOfflineDownloadToggled extends CourseDetailEvent {
   const CourseOfflineDownloadToggled();
 }
 
+final class CourseBookmarkToggled extends CourseDetailEvent {
+  const CourseBookmarkToggled();
+}
+
 final class CourseReviewSubmitted extends CourseDetailEvent {
   const CourseReviewSubmitted({
     required this.rating,

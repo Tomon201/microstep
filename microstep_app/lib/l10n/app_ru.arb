@@ -433,5 +433,79 @@
   "mediaUploadSuccess": "Изображение загружено",
   "mediaRemoveImage": "Удалить изображение",
 
-  "walletConditionalDisclaimer": "Цены условные. Это внутренняя валюта, реальные деньги не списываются."
+  "walletConditionalDisclaimer": "Цены условные. Это внутренняя валюта, реальные деньги не списываются.",
+
+  "homeGreeting": "Привет, {name}!",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeGreetingSubtitle": "5 минут в день — и тема освоена",
+  "homeNotificationsTooltip": "Напоминания об учёбе",
+  "homeRemindersDisabledNote": "Ежедневные напоминания выключены",
+  "homeOpenSettingsAction": "Открыть настройки",
+
+  "continueLearningFull": "Продолжить обучение",
+  "quickActionContinue": "Продолжить",
+  "quickActionCreateAi": "Создать с ИИ",
+  "quickActionCreateCourse": "Создать курс",
+  "quickActionImportWords": "Импорт слов",
+  "quickActionNoContinueCourse": "Откройте любой курс из каталога, чтобы начать",
+  "quickImportDialogTitle": "Быстрый импорт слов",
+  "quickImportStartAction": "Импортировать",
+  "quickImportOpenFolders": "Открыть папки",
+
+  "categoryAll": "Все",
+  "categoryProgramming": "Программирование",
+  "categoryLanguages": "Языки",
+  "categoryDesign": "Дизайн",
+  "categoryBusiness": "Бизнес",
+  "categoryScience": "Наука",
+  "coursesFilterBookmarked": "Закладки",
+  "coursesResetFilters": "Сбросить фильтры",
+  "coursesLoadMore": "Загрузить ещё",
+  "coursesBookmarkAdd": "Добавить в закладки",
+  "coursesBookmarkRemove": "Убрать из закладок",
+  "coursesBookmarkedSuccess": "Курс добавлен в закладки",
+  "coursesUnbookmarkedSuccess": "Курс удалён из закладок",
+  "walletTopUpBannerTitle": "Пополнить баланс",
+  "walletTopUpButton": "Пополнить",
+
+  "courseShareAction": "Поделиться",
+  "courseShareSheetTitle": "Поделиться курсом",
+  "courseShareCopyButton": "Скопировать описание",
+  "courseShareCopied": "Описание курса скопировано",
+  "courseProgressTitle": "Прогресс курса",
+  "courseProgressLessonsRatio": "{completed} из {total} уроков",
+  "@courseProgressLessonsRatio": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "courseTabAbout": "О курсе",
+  "courseTabLessons": "Занятия",
+  "courseTabReviews": "Отзывы",
+  "courseStartButton": "Начать курс",
+  "courseContinueButton": "Продолжить курс",
+  "courseAboutDescriptionTitle": "Описание курса",
+  "courseAboutNoDescription": "Автор пока не добавил подробное описание.",
+  "courseAboutTagsTitle": "Теги",
+  "courseAboutDetailsTitle": "О программе",
+  "courseEnrolledStudents": "{count} уч.",
+  "@courseEnrolledStudents": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "courseOtherLessonsModule": "Дополнительные занятия",
+  "lessonTypeTheory": "Теория",
+  "lessonTypePractice": "Практика",
+  "lessonTypeQuiz": "Квиз",
+  "courseEnrolledSuccess": "Вы успешно записались на курс!",
+  "courseOfflineSavedSuccess": "Курс сохранён для работы оффлайн",
+  "courseOfflineRemovedSuccess": "Курс удалён из оффлайн-памяти",
+  "courseReviewSubmittedSuccess": "Отзыв опубликован!",
+  "courseReviewDeletedSuccess": "Ваш отзыв удалён"
 }

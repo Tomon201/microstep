@@ -185,6 +185,7 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => LogoutUseCase(sl()))
     // Courses & Reviews
     ..registerLazySingleton(() => GetCoursesFeedUseCase(sl()))
+    ..registerLazySingleton(() => ToggleCourseBookmarkUseCase(sl()))
     ..registerLazySingleton(() => GetCourseDetailUseCase(sl()))
     ..registerLazySingleton(() => EnrollCourseUseCase(sl()))
     ..registerLazySingleton(() => DownloadCourseOfflineBundleUseCase(sl()))
@@ -236,7 +237,10 @@ Future<void> initDependencies() async {
       ),
     )
     ..registerFactory<CoursesFeedBloc>(
-      () => CoursesFeedBloc(getCoursesFeed: sl()),
+      () => CoursesFeedBloc(
+        getCoursesFeed: sl(),
+        toggleCourseBookmark: sl(),
+      ),
     )
     ..registerFactory<CourseDetailBloc>(
       () => CourseDetailBloc(repository: sl()),

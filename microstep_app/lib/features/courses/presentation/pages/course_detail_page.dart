@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/controller_dialog.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/entities/course_entities.dart';
 import '../../domain/entities/review_entities.dart';
 import '../bloc/course_detail/course_detail_bloc.dart';
 import '../bloc/course_detail/course_detail_event.dart';
 import '../bloc/course_detail/course_detail_state.dart';
+import '../widgets/course_detail_header.dart';
+import '../widgets/course_detail_tabs.dart';
 import 'lesson_player_page.dart';
 
-/// Course Detail page styled after Photos 8, 9 & 15: Hero cover card, 4-stat
-/// strip, progress card with trophy icon, 3-tab segmented switch (Lessons /
-/// Reviews / About), and sticky bottom CTA bar.
+/// Course Detail page: cover hero with category badge, bookmark/share/offline
+/// actions, 4-metric meta block, course progress card with trophy icon, 3 tabs
+/// (About / Lessons & Modules / Reviews), and sticky bottom start/continue CTA.
 class CourseDetailPage extends StatelessWidget {
   const CourseDetailPage({super.key, required this.courseId});
 
@@ -43,7 +46,114 @@ class _CourseDetailView extends StatefulWidget {
 }
 
 class _CourseDetailViewState extends State<_CourseDetailView> {
-  int _selectedSection = 0; // 0: Lessons, 1: Reviews
+  int _selectedTab = 0; // 0: About, 1: Lessons/Modules, 2: Reviews
+
+  String _localizedSuccess(
+    AppLocalizations l10n,
+    CourseDetailActionSuccess kind,
+  ) {
+    switch (kind) {
+      case CourseDetailActionSuccess.enrolled:
+        return l10n.courseEnrolledSuccess;
+      case CourseDetailActionSuccess.downloadedOffline:
+        return l10n.courseOfflineSavedSuccess;
+      case CourseDetailActionSuccess.removedOffline:
+        return l10n.courseOfflineRemovedSuccess;
+      case CourseDetailActionSuccess.bookmarked:
+        return l10n.coursesBookmarkedSuccess;
+      case CourseDetailActionSuccess.unbookmarked:
+        return l10n.coursesUnbookmarkedSuccess;
+      case CourseDetailActionSuccess.reviewSubmitted:
+        return l10n.courseReviewSubmittedSuccess;
+      case CourseDetailActionSuccess.reviewDeleted:
+        return l10n.courseReviewDeletedSuccess;
+    }
+  }
+
+  Future<void> _showShareSheet(
+    BuildContext context,
+    CourseDetailEntity course,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final shareSummary = [
+      course.title,
+      if (course.description.trim().isNotEmpty) course.description.trim(),
+      '${l10n.commonLessonsCount(course.lessonsCount)} · ~${course.totalMinutes} ${l10n.commonMinutesShort} · ★ ${course.averageRating.toStringAsFixed(1)}',
+    ].join('\n\n');
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.courseShareSheetTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: colors.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    course.title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (course.description.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      course.description.trim(),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    '${l10n.commonLessonsCount(course.lessonsCount)} · ~${course.totalMinutes} ${l10n.commonMinutesShort} · ★ ${course.averageRating.toStringAsFixed(1)}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: shareSummary));
+                if (!sheetCtx.mounted) return;
+                Navigator.of(sheetCtx).pop();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.courseShareCopied)),
+                );
+              },
+              icon: const Icon(Icons.copy_rounded),
+              label: Text(l10n.courseShareCopyButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _showReviewDialog(
     BuildContext context, {
@@ -113,15 +223,39 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
     );
   }
 
-  String _localizedDifficulty(AppLocalizations l10n, String raw) {
-    switch (raw) {
-      case 'intermediate':
-        return l10n.difficultyIntermediate;
-      case 'advanced':
-        return l10n.difficultyAdvanced;
-      default:
-        return l10n.difficultyBeginner;
+  Future<void> _openLesson(String courseId, String lessonId) async {
+    final completed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => LessonPlayerPage(
+          courseId: courseId,
+          lessonId: lessonId,
+        ),
+      ),
+    );
+    if (completed == true && mounted) {
+      context
+          .read<CourseDetailBloc>()
+          .add(CourseDetailRequested(widget.courseId));
     }
+  }
+
+  Future<void> _handlePrimaryAction(
+    CourseDetailLoaded state,
+    CourseDetailEntity course,
+  ) async {
+    if (!course.isEnrolled) {
+      context.read<CourseDetailBloc>().add(const CourseEnrollRequested());
+      return;
+    }
+    if (course.lessons.isEmpty) {
+      setState(() => _selectedTab = 1);
+      return;
+    }
+    final nextLesson = course.lessons.firstWhere(
+      (l) => !l.isCompleted,
+      orElse: () => course.lessons.first,
+    );
+    await _openLesson(course.id, nextLesson.id);
   }
 
   @override
@@ -138,40 +272,75 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.actionError!)),
             );
-          } else if (state.actionSuccessMessage != null) {
+          } else if (state.actionSuccess != null) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.actionSuccessMessage!)),
+              SnackBar(
+                content: Text(_localizedSuccess(l10n, state.actionSuccess!)),
+              ),
             );
           }
         }
       },
       builder: (context, state) {
-        final loadedCourse = state is CourseDetailLoaded ? state.course : null;
+        final loadedState = state is CourseDetailLoaded ? state : null;
+        final loadedCourse = loadedState?.course;
 
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.navCourses),
             actions: [
-              if (loadedCourse != null)
+              if (loadedCourse != null && loadedState != null) ...[
+                IconButton(
+                  tooltip: loadedCourse.isBookmarked
+                      ? l10n.coursesBookmarkRemove
+                      : l10n.coursesBookmarkAdd,
+                  icon: Icon(
+                    loadedCourse.isBookmarked
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: loadedCourse.isBookmarked
+                        ? theme.colorScheme.primary
+                        : null,
+                  ),
+                  onPressed: loadedState.isTogglingBookmark
+                      ? null
+                      : () => context
+                          .read<CourseDetailBloc>()
+                          .add(const CourseBookmarkToggled()),
+                ),
+                IconButton(
+                  tooltip: l10n.courseShareAction,
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () => _showShareSheet(context, loadedCourse),
+                ),
                 IconButton(
                   tooltip: loadedCourse.isDownloadedOffline
                       ? l10n.coursesDownloadedOffline
                       : l10n.coursesDownloadOffline,
-                  icon: Icon(
-                    loadedCourse.isDownloadedOffline
-                        ? Icons.offline_pin_rounded
-                        : Icons.download_for_offline_outlined,
-                    color: loadedCourse.isDownloadedOffline
-                        ? colors.success
-                        : null,
-                  ),
-                  onPressed: () => context
-                      .read<CourseDetailBloc>()
-                      .add(const CourseOfflineDownloadToggled()),
+                  icon: loadedState.isDownloadingOffline
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          loadedCourse.isDownloadedOffline
+                              ? Icons.offline_pin_rounded
+                              : Icons.download_for_offline_outlined,
+                          color: loadedCourse.isDownloadedOffline
+                              ? colors.success
+                              : null,
+                        ),
+                  onPressed: loadedState.isDownloadingOffline
+                      ? null
+                      : () => context
+                          .read<CourseDetailBloc>()
+                          .add(const CourseOfflineDownloadToggled()),
                 ),
+              ],
             ],
           ),
-          bottomNavigationBar: loadedCourse == null
+          bottomNavigationBar: (loadedCourse == null || loadedState == null)
               ? null
               : SafeArea(
                   child: Container(
@@ -180,44 +349,39 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                       color: theme.colorScheme.surface,
                       border: Border(top: BorderSide(color: colors.cardBorder)),
                     ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 840),
-                      child: FilledButton.icon(
-                        onPressed: () async {
-                          if (!loadedCourse.isEnrolled) {
-                            context
-                                .read<CourseDetailBloc>()
-                                .add(const CourseEnrollRequested());
-                            return;
-                          }
-                          if (loadedCourse.lessons.isEmpty) return;
-                          final nextLesson = loadedCourse.lessons.firstWhere(
-                            (l) => !l.isCompleted,
-                            orElse: () => loadedCourse.lessons.first,
-                          );
-                          final done = await Navigator.of(context).push<bool>(
-                            MaterialPageRoute(
-                              builder: (_) => LessonPlayerPage(
-                                courseId: loadedCourse.id,
-                                lessonId: nextLesson.id,
-                              ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 840),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: loadedState.isEnrolling
+                                ? null
+                                : () => _handlePrimaryAction(
+                                      loadedState,
+                                      loadedCourse,
+                                    ),
+                            icon: loadedState.isEnrolling
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Icon(
+                                    loadedCourse.isEnrolled
+                                        ? Icons.play_arrow_rounded
+                                        : Icons.school_outlined,
+                                  ),
+                            label: Text(
+                              loadedCourse.isEnrolled &&
+                                      loadedCourse.progressPercent > 0
+                                  ? l10n.courseContinueButton
+                                  : l10n.courseStartButton,
                             ),
-                          );
-                          if (done == true && context.mounted) {
-                            context
-                                .read<CourseDetailBloc>()
-                                .add(CourseDetailRequested(widget.courseId));
-                          }
-                        },
-                        icon: Icon(
-                          loadedCourse.isEnrolled
-                              ? Icons.play_arrow_rounded
-                              : Icons.school_outlined,
-                        ),
-                        label: Text(
-                          loadedCourse.isEnrolled
-                              ? l10n.continueLearning
-                              : l10n.coursesEnrollButton,
+                          ),
                         ),
                       ),
                     ),
@@ -243,20 +407,6 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
 
               final course = state.course;
               final reviews = state.reviews;
-              CourseReviewEntity? myReview;
-              if (currentUserId != null) {
-                for (final r in reviews.items) {
-                  if (r.userId == currentUserId) {
-                    myReview = r;
-                    break;
-                  }
-                }
-              }
-
-              final totalMinutes = course.lessons.fold<int>(
-                0,
-                (sum, l) => sum + l.estimatedMinutes,
-              );
 
               return SingleChildScrollView(
                 child: AdaptiveContentContainer(
@@ -264,395 +414,45 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Hero Cover Banner (Photo 15)
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              theme.colorScheme.primary,
-                              theme.colorScheme.primary.withValues(alpha: 0.72),
-                            ],
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.22),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    course.category,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                if (course.isAiGenerated)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: colors.warningAmber,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      l10n.coursesAiBadge,
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              course.title,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (course.description.isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                course.description,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 10),
-                            Text(
-                              l10n.coursesAuthorPrefix(course.authorName),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      CourseDetailHeroCard(course: course),
                       const SizedBox(height: 14),
-                      // 4-metric info bar (Photo 15)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _MiniMetric(
-                              icon: Icons.layers_outlined,
-                              label: l10n.commonLessonsCount(
-                                course.lessonsCount,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: _MiniMetric(
-                              icon: Icons.schedule_outlined,
-                              label:
-                                  '~${totalMinutes > 0 ? totalMinutes : course.lessonsCount * 5} ${l10n.commonMinutesShort}',
-                            ),
-                          ),
-                          Expanded(
-                            child: _MiniMetric(
-                              icon: Icons.bar_chart_rounded,
-                              label: _localizedDifficulty(
-                                l10n,
-                                course.difficulty,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: _MiniMetric(
-                              icon: Icons.star_rounded,
-                              iconColor: colors.warningAmber,
-                              label:
-                                  '${course.averageRating.toStringAsFixed(1)} (${course.reviewsCount})',
-                            ),
-                          ),
-                        ],
-                      ),
+                      CourseMetaBar(course: course),
                       const SizedBox(height: 14),
-                      // Course Progress Card with trophy icon (Photo 15)
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          l10n.coursesProgressLabel(
-                                            course.progressPercent.round(),
-                                          ),
-                                          style: theme.textTheme.titleSmall
-                                              ?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        const Spacer(),
-                                        Text(
-                                          course.priceCoins == 0
-                                              ? l10n.commonFree
-                                              : '${course.priceCoins} ${l10n.commonCoinsShort}',
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            color: course.priceCoins == 0
-                                                ? colors.success
-                                                : colors.warningAmber,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    LinearProgressIndicator(
-                                      value: (course.progressPercent / 100.0)
-                                          .clamp(0.0, 1.0),
-                                      minHeight: 8,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              TintedIconBadge(
-                                icon: Icons.emoji_events_outlined,
-                                color: colors.warningAmber,
-                                size: 46,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      CourseProgressCard(course: course),
                       const SizedBox(height: 18),
-                      // Segmented Switch: Lessons | Reviews (Photo 8/9/15)
-                      SegmentedButton<int>(
-                        segments: [
-                          ButtonSegment(
-                            value: 0,
-                            label: Text(
-                              '${l10n.coursesLessonsSection} (${course.lessons.length})',
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            label: Text(
-                              '${l10n.coursesReviewsSection} (${reviews.reviewsCount})',
-                            ),
-                          ),
-                        ],
-                        selected: {_selectedSection},
-                        onSelectionChanged: (sel) =>
-                            setState(() => _selectedSection = sel.first),
+                      CourseDetailTabBar(
+                        selectedIndex: _selectedTab,
+                        lessonsCount: course.lessons.length,
+                        reviewsCount: reviews.reviewsCount,
+                        onSelected: (idx) =>
+                            setState(() => _selectedTab = idx),
                       ),
                       const SizedBox(height: 16),
-                      if (_selectedSection == 0) ...[
-                        if (state.hasNoLessons)
-                          EmptyStateView(
-                            icon: Icons.menu_book_outlined,
-                            title: l10n.coursesNoLessonsYet,
-                          )
-                        else
-                          ...course.lessons.map((lesson) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Card(
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 4,
-                                  ),
-                                  leading: Container(
-                                    width: 38,
-                                    height: 38,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: (lesson.isCompleted
-                                              ? colors.success
-                                              : theme.colorScheme.primary)
-                                          .withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      '${lesson.orderIndex + 1}',
-                                      style:
-                                          theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        color: lesson.isCompleted
-                                            ? colors.success
-                                            : theme.colorScheme.primary,
-                                      ),
-                                    ),
-                                  ),
-                                  title: Text(
-                                    lesson.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  subtitle: Text(
-                                    '${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · +${lesson.rewardCoins} ${l10n.commonCoinsShort}',
-                                  ),
-                                  trailing: lesson.isCompleted
-                                      ? Icon(
-                                          Icons.check_circle_rounded,
-                                          color: colors.success,
-                                        )
-                                      : const Icon(Icons.chevron_right_rounded),
-                                  onTap: () async {
-                                    final completed =
-                                        await Navigator.of(context).push<bool>(
-                                      MaterialPageRoute(
-                                        builder: (_) => LessonPlayerPage(
-                                          courseId: course.id,
-                                          lessonId: lesson.id,
-                                        ),
-                                      ),
-                                    );
-                                    if (completed == true && context.mounted) {
-                                      context.read<CourseDetailBloc>().add(
-                                            CourseDetailRequested(
-                                              widget.courseId,
-                                            ),
-                                          );
-                                    }
-                                  },
-                                ),
-                              ),
-                            );
-                          }),
-                      ] else ...[
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: OutlinedButton.icon(
-                            onPressed: state.isSubmittingReview
-                                ? null
-                                : () => _showReviewDialog(
-                                      context,
-                                      existing: myReview,
-                                    ),
-                            icon: const Icon(Icons.rate_review_outlined),
-                            label: Text(
-                              myReview == null
-                                  ? l10n.coursesWriteReview
-                                  : l10n.coursesEditReview,
-                            ),
-                          ),
+                      if (_selectedTab == 0)
+                        CourseAboutTab(
+                          course: course,
+                          isDownloadingOffline: state.isDownloadingOffline,
+                          onToggleOffline: () => context
+                              .read<CourseDetailBloc>()
+                              .add(const CourseOfflineDownloadToggled()),
+                        )
+                      else if (_selectedTab == 1)
+                        CourseLessonsTab(
+                          course: course,
+                          onLessonTap: (lesson) =>
+                              _openLesson(course.id, lesson.id),
+                        )
+                      else
+                        CourseReviewsTab(
+                          reviews: reviews,
+                          currentUserId: currentUserId,
+                          isSubmitting: state.isSubmittingReview,
+                          onWriteOrEditReview: (existing) =>
+                              _showReviewDialog(context, existing: existing),
+                          onDeleteMyReview: () => context
+                              .read<CourseDetailBloc>()
+                              .add(const CourseMyReviewDeleted()),
                         ),
-                        const SizedBox(height: 12),
-                        if (state.hasNoReviews)
-                          EmptyStateView(
-                            icon: Icons.reviews_outlined,
-                            title: l10n.reviewsEmptyTitle,
-                          )
-                        else
-                          ...reviews.items.map((review) {
-                            final isMine = review.userId == currentUserId;
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Card(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 16,
-                                            backgroundColor: theme
-                                                .colorScheme.primary
-                                                .withValues(alpha: 0.14),
-                                            child: Text(
-                                              review.userName.isNotEmpty
-                                                  ? review.userName[0]
-                                                      .toUpperCase()
-                                                  : '?',
-                                              style: TextStyle(
-                                                color:
-                                                    theme.colorScheme.primary,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  review.userName,
-                                                  style: theme
-                                                      .textTheme.titleSmall
-                                                      ?.copyWith(
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                                Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: List.generate(
-                                                    5,
-                                                    (i) => Icon(
-                                                      i < review.rating
-                                                          ? Icons.star_rounded
-                                                          : Icons
-                                                              .star_border_rounded,
-                                                      size: 15,
-                                                      color:
-                                                          colors.warningAmber,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          if (isMine)
-                                            IconButton(
-                                              icon: const Icon(
-                                                Icons.delete_outline,
-                                              ),
-                                              onPressed: () => context
-                                                  .read<CourseDetailBloc>()
-                                                  .add(
-                                                    const CourseMyReviewDeleted(),
-                                                  ),
-                                            ),
-                                        ],
-                                      ),
-                                      if (review.comment.isNotEmpty) ...[
-                                        const SizedBox(height: 8),
-                                        Text(review.comment),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                      ],
                     ],
                   ),
                 ),
@@ -661,45 +461,6 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
           ),
         );
       },
-    );
-  }
-}
-
-class _MiniMetric extends StatelessWidget {
-  const _MiniMetric({
-    required this.icon,
-    required this.label,
-    this.iconColor,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color? iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 16,
-          color: iconColor ?? theme.colorScheme.onSurface.withValues(alpha: 0.7),
-        ),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

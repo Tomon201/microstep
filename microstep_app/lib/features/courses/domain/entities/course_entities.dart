@@ -36,6 +36,34 @@ class ContinueLearningEntity extends Equatable {
       ];
 }
 
+class CourseModuleEntity extends Equatable {
+  const CourseModuleEntity({
+    required this.id,
+    required this.courseId,
+    required this.title,
+    required this.orderIndex,
+    this.lessonsCount = 0,
+    this.estimatedMinutes = 0,
+  });
+
+  final String id;
+  final String courseId;
+  final String title;
+  final int orderIndex;
+  final int lessonsCount;
+  final int estimatedMinutes;
+
+  @override
+  List<Object?> get props => [
+        id,
+        courseId,
+        title,
+        orderIndex,
+        lessonsCount,
+        estimatedMinutes,
+      ];
+}
+
 class CourseCardEntity extends Equatable {
   const CourseCardEntity({
     required this.id,
@@ -49,12 +77,15 @@ class CourseCardEntity extends Equatable {
     this.tags = const [],
     required this.difficulty,
     required this.isPublic,
+    this.isDraft = false,
     required this.priceCoins,
     required this.isAiGenerated,
     required this.averageRating,
     required this.reviewsCount,
     required this.lessonsCount,
+    this.enrolledCount = 0,
     this.isEnrolled = false,
+    this.isBookmarked = false,
     this.progressPercent = 0.0,
     required this.createdAt,
     this.isDownloadedOffline = false,
@@ -71,20 +102,28 @@ class CourseCardEntity extends Equatable {
   final List<String> tags;
   final String difficulty; // 'beginner' | 'intermediate' | 'advanced'
   final bool isPublic;
+  final bool isDraft;
   final int priceCoins;
   final bool isAiGenerated;
   final double averageRating;
   final int reviewsCount;
   final int lessonsCount;
+  final int enrolledCount;
   final bool isEnrolled;
+  final bool isBookmarked;
   final double progressPercent;
   final DateTime createdAt;
   final bool isDownloadedOffline;
 
+  int get estimatedMinutes => lessonsCount * 5;
+
   CourseCardEntity copyWith({
+    bool? isDraft,
     double? averageRating,
     int? reviewsCount,
+    int? enrolledCount,
     bool? isEnrolled,
+    bool? isBookmarked,
     double? progressPercent,
     bool? isDownloadedOffline,
   }) {
@@ -100,12 +139,15 @@ class CourseCardEntity extends Equatable {
       tags: tags,
       difficulty: difficulty,
       isPublic: isPublic,
+      isDraft: isDraft ?? this.isDraft,
       priceCoins: priceCoins,
       isAiGenerated: isAiGenerated,
       averageRating: averageRating ?? this.averageRating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
       lessonsCount: lessonsCount,
+      enrolledCount: enrolledCount ?? this.enrolledCount,
       isEnrolled: isEnrolled ?? this.isEnrolled,
+      isBookmarked: isBookmarked ?? this.isBookmarked,
       progressPercent: progressPercent ?? this.progressPercent,
       createdAt: createdAt,
       isDownloadedOffline: isDownloadedOffline ?? this.isDownloadedOffline,
@@ -125,12 +167,15 @@ class CourseCardEntity extends Equatable {
         tags,
         difficulty,
         isPublic,
+        isDraft,
         priceCoins,
         isAiGenerated,
         averageRating,
         reviewsCount,
         lessonsCount,
+        enrolledCount,
         isEnrolled,
+        isBookmarked,
         progressPercent,
         createdAt,
         isDownloadedOffline,
@@ -178,26 +223,42 @@ class CourseDetailEntity extends CourseCardEntity {
     super.tags,
     required super.difficulty,
     required super.isPublic,
+    super.isDraft,
     required super.priceCoins,
     required super.isAiGenerated,
     required super.averageRating,
     required super.reviewsCount,
     required super.lessonsCount,
+    super.enrolledCount,
     super.isEnrolled,
+    super.isBookmarked,
     super.progressPercent,
     required super.createdAt,
     super.isDownloadedOffline,
+    this.modules = const [],
     this.lessons = const [],
   });
 
+  final List<CourseModuleEntity> modules;
   final List<LessonSummaryEntity> lessons;
 
+  int get totalMinutes {
+    final sum = lessons.fold<int>(0, (acc, l) => acc + l.estimatedMinutes);
+    return sum > 0 ? sum : lessonsCount * 5;
+  }
+
+  int get completedLessonsCount => lessons.where((l) => l.isCompleted).length;
+
   CourseDetailEntity copyWithDetail({
+    bool? isDraft,
     double? averageRating,
     int? reviewsCount,
+    int? enrolledCount,
     bool? isEnrolled,
+    bool? isBookmarked,
     double? progressPercent,
     bool? isDownloadedOffline,
+    List<CourseModuleEntity>? modules,
     List<LessonSummaryEntity>? lessons,
   }) {
     return CourseDetailEntity(
@@ -212,21 +273,25 @@ class CourseDetailEntity extends CourseCardEntity {
       tags: tags,
       difficulty: difficulty,
       isPublic: isPublic,
+      isDraft: isDraft ?? this.isDraft,
       priceCoins: priceCoins,
       isAiGenerated: isAiGenerated,
       averageRating: averageRating ?? this.averageRating,
       reviewsCount: reviewsCount ?? this.reviewsCount,
       lessonsCount: lessons?.length ?? lessonsCount,
+      enrolledCount: enrolledCount ?? this.enrolledCount,
       isEnrolled: isEnrolled ?? this.isEnrolled,
+      isBookmarked: isBookmarked ?? this.isBookmarked,
       progressPercent: progressPercent ?? this.progressPercent,
       createdAt: createdAt,
       isDownloadedOffline: isDownloadedOffline ?? this.isDownloadedOffline,
+      modules: modules ?? this.modules,
       lessons: lessons ?? this.lessons,
     );
   }
 
   @override
-  List<Object?> get props => [...super.props, lessons];
+  List<Object?> get props => [...super.props, modules, lessons];
 }
 
 class CourseOfflineBundleEntity extends CourseCardEntity {
@@ -242,22 +307,27 @@ class CourseOfflineBundleEntity extends CourseCardEntity {
     super.tags,
     required super.difficulty,
     required super.isPublic,
+    super.isDraft,
     required super.priceCoins,
     required super.isAiGenerated,
     required super.averageRating,
     required super.reviewsCount,
     required super.lessonsCount,
+    super.enrolledCount,
     super.isEnrolled,
+    super.isBookmarked,
     super.progressPercent,
     required super.createdAt,
     super.isDownloadedOffline = true,
+    this.modules = const [],
     this.lessons = const [],
   });
 
+  final List<CourseModuleEntity> modules;
   final List<LessonEntity> lessons;
 
   @override
-  List<Object?> get props => [...super.props, lessons];
+  List<Object?> get props => [...super.props, modules, lessons];
 }
 
 class CourseDraftInput extends Equatable {

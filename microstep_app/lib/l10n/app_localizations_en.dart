@@ -895,4 +895,175 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walletConditionalDisclaimer =>
       'Prices are simulated. This is in-app currency; no real money is charged.';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hi, $name!';
+  }
+
+  @override
+  String get homeGreetingSubtitle => '5 minutes a day to master a new skill';
+
+  @override
+  String get homeNotificationsTooltip => 'Study reminders';
+
+  @override
+  String get homeRemindersDisabledNote => 'Daily reminders are turned off';
+
+  @override
+  String get homeOpenSettingsAction => 'Open Settings';
+
+  @override
+  String get continueLearningFull => 'Continue learning';
+
+  @override
+  String get quickActionContinue => 'Continue';
+
+  @override
+  String get quickActionCreateAi => 'Create with AI';
+
+  @override
+  String get quickActionCreateCourse => 'Create course';
+
+  @override
+  String get quickActionImportWords => 'Import words';
+
+  @override
+  String get quickActionNoContinueCourse =>
+      'Open any course from the catalog to get started';
+
+  @override
+  String get quickImportDialogTitle => 'Quick word import';
+
+  @override
+  String get quickImportStartAction => 'Import';
+
+  @override
+  String get quickImportOpenFolders => 'Open folders';
+
+  @override
+  String get categoryAll => 'All';
+
+  @override
+  String get categoryProgramming => 'Programming';
+
+  @override
+  String get categoryLanguages => 'Languages';
+
+  @override
+  String get categoryDesign => 'Design';
+
+  @override
+  String get categoryBusiness => 'Business';
+
+  @override
+  String get categoryScience => 'Science';
+
+  @override
+  String get coursesFilterBookmarked => 'Bookmarked';
+
+  @override
+  String get coursesResetFilters => 'Reset filters';
+
+  @override
+  String get coursesLoadMore => 'Load more';
+
+  @override
+  String get coursesBookmarkAdd => 'Add bookmark';
+
+  @override
+  String get coursesBookmarkRemove => 'Remove bookmark';
+
+  @override
+  String get coursesBookmarkedSuccess => 'Course added to bookmarks';
+
+  @override
+  String get coursesUnbookmarkedSuccess => 'Course removed from bookmarks';
+
+  @override
+  String get walletTopUpBannerTitle => 'Top up balance';
+
+  @override
+  String get walletTopUpButton => 'Top up';
+
+  @override
+  String get courseShareAction => 'Share';
+
+  @override
+  String get courseShareSheetTitle => 'Share course';
+
+  @override
+  String get courseShareCopyButton => 'Copy summary';
+
+  @override
+  String get courseShareCopied => 'Course summary copied';
+
+  @override
+  String get courseProgressTitle => 'Course progress';
+
+  @override
+  String courseProgressLessonsRatio(int completed, int total) {
+    return '$completed of $total lessons';
+  }
+
+  @override
+  String get courseTabAbout => 'About';
+
+  @override
+  String get courseTabLessons => 'Lessons';
+
+  @override
+  String get courseTabReviews => 'Reviews';
+
+  @override
+  String get courseStartButton => 'Start course';
+
+  @override
+  String get courseContinueButton => 'Continue course';
+
+  @override
+  String get courseAboutDescriptionTitle => 'Course description';
+
+  @override
+  String get courseAboutNoDescription =>
+      'The author hasn\'t added a detailed description yet.';
+
+  @override
+  String get courseAboutTagsTitle => 'Tags';
+
+  @override
+  String get courseAboutDetailsTitle => 'Course overview';
+
+  @override
+  String courseEnrolledStudents(int count) {
+    return '$count students';
+  }
+
+  @override
+  String get courseOtherLessonsModule => 'Additional lessons';
+
+  @override
+  String get lessonTypeTheory => 'Theory';
+
+  @override
+  String get lessonTypePractice => 'Practice';
+
+  @override
+  String get lessonTypeQuiz => 'Quiz';
+
+  @override
+  String get courseEnrolledSuccess => 'Enrolled in course!';
+
+  @override
+  String get courseOfflineSavedSuccess => 'Course saved for offline use';
+
+  @override
+  String get courseOfflineRemovedSuccess =>
+      'Course removed from offline storage';
+
+  @override
+  String get courseReviewSubmittedSuccess => 'Review published!';
+
+  @override
+  String get courseReviewDeletedSuccess => 'Your review was deleted';
 }

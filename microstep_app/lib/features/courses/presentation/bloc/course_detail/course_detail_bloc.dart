@@ -12,6 +12,7 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
     on<CourseDetailRequested>(_onRequested);
     on<CourseEnrollRequested>(_onEnrollRequested);
     on<CourseOfflineDownloadToggled>(_onOfflineDownloadToggled);
+    on<CourseBookmarkToggled>(_onBookmarkToggled);
     on<CourseReviewSubmitted>(_onReviewSubmitted);
     on<CourseMyReviewDeleted>(_onMyReviewDeleted);
   }
@@ -69,9 +70,12 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
           isEnrolling: false,
           course: current.course.copyWithDetail(
             isEnrolled: true,
+            enrolledCount: card.enrolledCount > 0
+                ? card.enrolledCount
+                : current.course.enrolledCount + 1,
             progressPercent: card.progressPercent,
           ),
-          actionSuccessMessage: 'Вы успешно записались на курс!',
+          actionSuccess: CourseDetailActionSuccess.enrolled,
         ),
       ),
     );
@@ -105,7 +109,7 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
           current.copyWith(
             isDownloadingOffline: false,
             course: current.course.copyWithDetail(isDownloadedOffline: false),
-            actionSuccessMessage: 'Курс удалён из оффлайн-памяти.',
+            actionSuccess: CourseDetailActionSuccess.removedOffline,
           ),
         ),
       );
@@ -122,11 +126,55 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
           current.copyWith(
             isDownloadingOffline: false,
             course: current.course.copyWithDetail(isDownloadedOffline: true),
-            actionSuccessMessage: 'Курс сохранён для работы без интернета.',
+            actionSuccess: CourseDetailActionSuccess.downloadedOffline,
           ),
         ),
       );
     }
+  }
+
+  Future<void> _onBookmarkToggled(
+    CourseBookmarkToggled event,
+    Emitter<CourseDetailState> emit,
+  ) async {
+    final current = state;
+    if (current is! CourseDetailLoaded || current.isTogglingBookmark) return;
+
+    final previous = current.course.isBookmarked;
+    final nextValue = !previous;
+
+    emit(
+      current.copyWith(
+        isTogglingBookmark: true,
+        course: current.course.copyWithDetail(isBookmarked: nextValue),
+        clearActionError: true,
+        clearActionSuccess: true,
+      ),
+    );
+
+    final res = await _repository.toggleCourseBookmark(
+      courseId: current.course.id,
+      bookmark: nextValue,
+    );
+
+    res.fold(
+      onFailure: (f) => emit(
+        current.copyWith(
+          isTogglingBookmark: false,
+          course: current.course.copyWithDetail(isBookmarked: previous),
+          actionError: f.message,
+        ),
+      ),
+      onSuccess: (confirmed) => emit(
+        current.copyWith(
+          isTogglingBookmark: false,
+          course: current.course.copyWithDetail(isBookmarked: confirmed),
+          actionSuccess: confirmed
+              ? CourseDetailActionSuccess.bookmarked
+              : CourseDetailActionSuccess.unbookmarked,
+        ),
+      ),
+    );
   }
 
   Future<void> _onReviewSubmitted(
@@ -175,7 +223,7 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
               reviewsCount: summary.reviewsCount,
             ),
             reviews: refreshed.dataOrNull ?? current.reviews,
-            actionSuccessMessage: 'Отзыв опубликован!',
+            actionSuccess: CourseDetailActionSuccess.reviewSubmitted,
           ),
         );
       },
@@ -216,7 +264,7 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
               reviewsCount: summary.reviewsCount,
             ),
             reviews: refreshed.dataOrNull ?? current.reviews,
-            actionSuccessMessage: 'Ваш отзыв удалён.',
+            actionSuccess: CourseDetailActionSuccess.reviewDeleted,
           ),
         );
       },

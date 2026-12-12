@@ -64,8 +64,10 @@ class LessonKeyTermModel extends LessonKeyTermEntity {
 class LessonSummaryModel extends LessonSummaryEntity {
   const LessonSummaryModel({
     required super.id,
+    super.moduleId,
     required super.orderIndex,
     required super.title,
+    super.lessonType,
     required super.estimatedMinutes,
     required super.rewardCoins,
     required super.quizzesCount,
@@ -76,8 +78,10 @@ class LessonSummaryModel extends LessonSummaryEntity {
   factory LessonSummaryModel.fromJson(Map<String, dynamic> json) {
     return LessonSummaryModel(
       id: json['id'] as String,
+      moduleId: json['module_id'] as String?,
       orderIndex: (json['order_index'] as num?)?.toInt() ?? 1,
       title: (json['title'] as String?) ?? '',
+      lessonType: (json['lesson_type'] as String?) ?? 'theory',
       estimatedMinutes: (json['estimated_minutes'] as num?)?.toInt() ?? 5,
       rewardCoins: (json['reward_coins'] as num?)?.toInt() ?? 10,
       quizzesCount: (json['quizzes_count'] as num?)?.toInt() ?? 0,
@@ -88,8 +92,10 @@ class LessonSummaryModel extends LessonSummaryEntity {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'module_id': moduleId,
         'order_index': orderIndex,
         'title': title,
+        'lesson_type': lessonType,
         'estimated_minutes': estimatedMinutes,
         'reward_coins': rewardCoins,
         'quizzes_count': quizzesCount,
@@ -102,8 +108,10 @@ class LessonModel extends LessonEntity {
   const LessonModel({
     required super.id,
     required super.courseId,
+    super.moduleId,
     required super.orderIndex,
     required super.title,
+    super.lessonType,
     required super.estimatedMinutes,
     required super.theoryMarkdown,
     super.imageUrls,
@@ -118,8 +126,10 @@ class LessonModel extends LessonEntity {
     return LessonModel(
       id: json['id'] as String,
       courseId: json['course_id'] as String,
+      moduleId: json['module_id'] as String?,
       orderIndex: (json['order_index'] as num?)?.toInt() ?? 1,
       title: (json['title'] as String?) ?? '',
+      lessonType: (json['lesson_type'] as String?) ?? 'theory',
       estimatedMinutes: (json['estimated_minutes'] as num?)?.toInt() ?? 5,
       theoryMarkdown: (json['theory_markdown'] as String?) ?? '',
       imageUrls: (json['image_urls'] as List<dynamic>? ?? const [])
@@ -143,8 +153,10 @@ class LessonModel extends LessonEntity {
   Map<String, dynamic> toJson() => {
         'id': id,
         'course_id': courseId,
+        'module_id': moduleId,
         'order_index': orderIndex,
         'title': title,
+        'lesson_type': lessonType,
         'estimated_minutes': estimatedMinutes,
         'theory_markdown': theoryMarkdown,
         'image_urls': imageUrls,

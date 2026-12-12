@@ -5,8 +5,7 @@ import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
 
-/// Pinned «Продолжить» hero card styled after Photos 9 & 14 (soft teal surface,
-/// progress bar, percentage, and rounded teal play button).
+/// Pinned «Продолжить обучение» hero card with progress bar & 1-click entry.
 class ContinueLearningCard extends StatelessWidget {
   const ContinueLearningCard({
     super.key,
@@ -31,7 +30,7 @@ class ContinueLearningCard extends StatelessWidget {
         color: theme.colorScheme.primary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.22),
+          color: theme.colorScheme.primary.withValues(alpha: 0.24),
         ),
       ),
       child: InkWell(
@@ -57,7 +56,7 @@ class ContinueLearningCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            l10n.continueLearning,
+                            l10n.continueLearningFull,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.onPrimary,
                               fontWeight: FontWeight.w700,
@@ -127,8 +126,8 @@ class ContinueLearningCard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
                   borderRadius: BorderRadius.circular(14),
@@ -136,7 +135,7 @@ class ContinueLearningCard extends StatelessWidget {
                 child: Icon(
                   Icons.play_arrow_rounded,
                   color: theme.colorScheme.onPrimary,
-                  size: 26,
+                  size: 28,
                 ),
               ),
             ],
@@ -147,23 +146,27 @@ class ContinueLearningCard extends StatelessWidget {
   }
 }
 
-/// Top featured course card styled after Photo 8 ("Рекомендуем") with a teal
-/// visual header banner, rating star, and lessons count.
+/// Top featured course card («Топ курсов») with cover image/gradient fallback,
+/// category badge, bookmark button, rating star, duration, and lessons count.
 class FeaturedCourseCard extends StatelessWidget {
   const FeaturedCourseCard({
     super.key,
     required this.course,
     required this.onTap,
+    this.onBookmarkTap,
   });
 
   final CourseCardEntity course;
   final VoidCallback onTap;
+  final VoidCallback? onBookmarkTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
+    final hasCover =
+        course.coverUrl != null && course.coverUrl!.trim().isNotEmpty;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -172,64 +175,115 @@ class FeaturedCourseCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 82,
+            SizedBox(
+              height: 92,
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    theme.colorScheme.primary,
-                    theme.colorScheme.primary.withValues(alpha: 0.65),
-                  ],
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
+                  DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      course.category,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          theme.colorScheme.primary,
+                          theme.colorScheme.primary.withValues(alpha: 0.65),
+                        ],
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  if (course.isAiGenerated)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.warningAmber,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        l10n.coursesAiBadge,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w800,
-                        ),
+                  if (hasCover)
+                    Image.network(
+                      course.coverUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.35),
+                          Colors.black.withValues(alpha: 0.12),
+                        ],
                       ),
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            course.category,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        if (course.isAiGenerated) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.warningAmber,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              l10n.coursesAiBadge,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        if (onBookmarkTap != null)
+                          InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: onBookmarkTap,
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                course.isBookmarked
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                size: 16,
+                                color: course.isBookmarked
+                                    ? colors.warningAmber
+                                    : Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -246,19 +300,19 @@ class FeaturedCourseCard extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.star_rounded,
-                        size: 16,
+                        size: 15,
                         color: colors.warningAmber,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 3),
                       Text(
-                        '${course.averageRating.toStringAsFixed(1)} (${course.reviewsCount})',
+                        course.averageRating.toStringAsFixed(1),
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const Spacer(),
                       Text(
-                        l10n.commonLessonsCount(course.lessonsCount),
+                        '${l10n.commonLessonsCount(course.lessonsCount)} · ~${course.estimatedMinutes} ${l10n.commonMinutesShort}',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.65),
@@ -276,23 +330,27 @@ class FeaturedCourseCard extends StatelessWidget {
   }
 }
 
-/// Clean horizontal-row Course card matching Photos 8, 9 & 14 (left icon badge,
-/// title, rating + lessons metadata, progress bar, right teal play pill).
+/// Course catalog card with thumbnail/icon badge, title, duration, lessons count,
+/// rating ★, optional progress bar, and bookmark toggle button.
 class CourseCardWidget extends StatelessWidget {
   const CourseCardWidget({
     super.key,
     required this.course,
     required this.onTap,
+    this.onBookmarkTap,
   });
 
   final CourseCardEntity course;
   final VoidCallback onTap;
+  final VoidCallback? onBookmarkTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
+    final hasCover =
+        course.coverUrl != null && course.coverUrl!.trim().isNotEmpty;
 
     return Card(
       child: InkWell(
@@ -302,18 +360,40 @@ class CourseCardWidget extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              TintedIconBadge(
-                icon: course.isAiGenerated
-                    ? Icons.auto_awesome_rounded
-                    : Icons.menu_book_rounded,
-                color: course.isAiGenerated
-                    ? colors.warningAmber
-                    : theme.colorScheme.primary,
-                size: 50,
-                iconSize: 24,
-                borderRadius: 14,
-              ),
-              const SizedBox(width: 14),
+              if (hasCover)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.network(
+                    course.coverUrl!,
+                    width: 52,
+                    height: 52,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => TintedIconBadge(
+                      icon: course.isAiGenerated
+                          ? Icons.auto_awesome_rounded
+                          : Icons.menu_book_rounded,
+                      color: course.isAiGenerated
+                          ? colors.warningAmber
+                          : theme.colorScheme.primary,
+                      size: 52,
+                      iconSize: 24,
+                      borderRadius: 14,
+                    ),
+                  ),
+                )
+              else
+                TintedIconBadge(
+                  icon: course.isAiGenerated
+                      ? Icons.auto_awesome_rounded
+                      : Icons.menu_book_rounded,
+                  color: course.isAiGenerated
+                      ? colors.warningAmber
+                      : theme.colorScheme.primary,
+                  size: 52,
+                  iconSize: 24,
+                  borderRadius: 14,
+                ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,29 +422,55 @@ class CourseCardWidget extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Row(
+                    const SizedBox(height: 5),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: 15,
-                          color: colors.warningAmber,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_outlined,
+                              size: 13,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.62),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '~${course.estimatedMinutes} ${l10n.commonMinutesShort}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.72),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 3),
                         Text(
-                          course.averageRating.toStringAsFixed(1),
+                          l10n.commonLessonsCount(course.lessonsCount),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          ' (${course.reviewsCount}) · ${l10n.commonLessonsCount(course.lessonsCount)}',
-                          style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.65),
+                                .withValues(alpha: 0.72),
                           ),
                         ),
-                        const Spacer(),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: colors.warningAmber,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              course.averageRating.toStringAsFixed(1),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
                         Text(
                           course.priceCoins == 0
                               ? l10n.commonFree
@@ -403,18 +509,19 @@ class CourseCardWidget extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: theme.colorScheme.onPrimary,
-                  size: 20,
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: course.isBookmarked
+                    ? l10n.coursesBookmarkRemove
+                    : l10n.coursesBookmarkAdd,
+                onPressed: onBookmarkTap,
+                icon: Icon(
+                  course.isBookmarked
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: course.isBookmarked
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface.withValues(alpha: 0.55),
                 ),
               ),
             ],

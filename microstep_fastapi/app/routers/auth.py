@@ -1,7 +1,9 @@
+import secrets
 from typing import Annotated
+import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 import jwt
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -86,14 +88,48 @@ def login_user(
     payload: LoginRequest,
     db: Annotated[Session, Depends(get_db)],
 ) -> AuthTokensResponse:
-    username_clean = payload.username.strip().lower()
-    user = db.scalar(select(User).where(User.username == username_clean))
+    ident = payload.username.strip().lower()
+    user = db.scalar(select(User).where(or_(User.username == ident, User.email == ident)))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Неверный логин или пароль.",
         )
 
+    return AuthTokensResponse(
+        access_token=create_access_token(user.id),
+        refresh_token=create_refresh_token(user.id),
+        user=UserSummaryResponse.model_validate(user),
+    )
+
+
+@router.post("/guest", response_model=AuthTokensResponse, status_code=status.HTTP_201_CREATED)
+def guest_login(
+    db: Annotated[Session, Depends(get_db)],
+) -> AuthTokensResponse:
+    guest_username = f"guest_{uuid.uuid4().hex[:10]}"
+    user = User(
+        username=guest_username,
+        password_hash=hash_password(secrets.token_urlsafe(16)),
+        display_name="Гость",
+        is_guest=True,
+        coins_balance=settings.welcome_bonus_coins,
+    )
+    db.add(user)
+    db.flush()
+
+    if settings.welcome_bonus_coins > 0:
+        db.add(
+            CoinTransaction(
+                user_id=user.id,
+                amount=settings.welcome_bonus_coins,
+                tx_type="welcome_bonus",
+                description="Стартовый бонус гостя",
+            )
+        )
+
+    db.commit()
+    db.refresh(user)
     return AuthTokensResponse(
         access_token=create_access_token(user.id),
         refresh_token=create_refresh_token(user.id),
@@ -145,7 +181,25 @@ def bind_email(
             status_code=status.HTTP_409_CONFLICT,
             detail="Этот email уже используется другим пользователем.",
         )
+    if payload.username:
+        username_clean = payload.username.strip().lower()
+        username_taken = db.scalar(
+            select(User).where(User.username == username_clean, User.id != current_user.id)
+        )
+        if username_taken is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Пользователь с таким логином уже существует.",
+            )
+        current_user.username = username_clean
+    if payload.password:
+        current_user.password_hash = hash_password(payload.password)
+    if payload.display_name is not None and payload.display_name.strip():
+        current_user.display_name = payload.display_name.strip()
+
     current_user.email = payload.email
+    if current_user.is_guest:
+        current_user.is_guest = False
     db.commit()
     db.refresh(current_user)
     return UserSummaryResponse.model_validate(current_user)

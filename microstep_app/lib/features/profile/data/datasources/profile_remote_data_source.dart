@@ -1,0 +1,76 @@
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../auth/data/models/user_model.dart';
+import '../../domain/entities/profile_entities.dart';
+import '../models/profile_models.dart';
+
+abstract interface class ProfileRemoteDataSource {
+  Future<ProfileDashboardModel> getProfileDashboard();
+
+  Future<UserModel> updateProfile({
+    String? displayName,
+    String? bio,
+    String? avatarUrl,
+  });
+
+  Future<WalletModel> getWallet();
+
+  Future<WalletModel> purchaseSimulatedCoins({
+    required CoinPackId packId,
+    int? customAmount,
+  });
+}
+
+final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
+  const ProfileRemoteDataSourceImpl(this._dioClient);
+  final DioClient _dioClient;
+
+  @override
+  Future<ProfileDashboardModel> getProfileDashboard() async {
+    final json = await _dioClient.get<Map<String, dynamic>>(
+      ApiEndpoints.profileMe,
+    );
+    return ProfileDashboardModel.fromJson(json);
+  }
+
+  @override
+  Future<UserModel> updateProfile({
+    String? displayName,
+    String? bio,
+    String? avatarUrl,
+  }) async {
+    final json = await _dioClient.patch<Map<String, dynamic>>(
+      ApiEndpoints.profileMe,
+      data: {
+        if (displayName != null) 'display_name': displayName.trim(),
+        if (bio != null) 'bio': bio.trim(),
+        'avatar_url': ?avatarUrl,
+      },
+    );
+    return UserModel.fromJson(json);
+  }
+
+  @override
+  Future<WalletModel> getWallet() async {
+    final json = await _dioClient.get<Map<String, dynamic>>(
+      ApiEndpoints.wallet,
+    );
+    return WalletModel.fromJson(json);
+  }
+
+  @override
+  Future<WalletModel> purchaseSimulatedCoins({
+    required CoinPackId packId,
+    int? customAmount,
+  }) async {
+    final json = await _dioClient.post<Map<String, dynamic>>(
+      ApiEndpoints.walletPurchaseSimulated,
+      data: {
+        'pack_id': packId.apiValue,
+        if (packId == CoinPackId.custom && customAmount != null)
+          'custom_amount': customAmount,
+      },
+    );
+    return WalletModel.fromJson(json);
+  }
+}

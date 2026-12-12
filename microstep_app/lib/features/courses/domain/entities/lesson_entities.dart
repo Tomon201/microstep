@@ -1,0 +1,378 @@
+import 'package:equatable/equatable.dart';
+
+enum QuizQuestionType {
+  singleChoice('single_choice'),
+  multipleChoice('multiple_choice'),
+  textInput('text_input'),
+  trueFalse('true_false');
+
+  const QuizQuestionType(this.apiValue);
+  final String apiValue;
+
+  static QuizQuestionType fromApi(String? raw) {
+    return QuizQuestionType.values.firstWhere(
+      (e) => e.apiValue == raw,
+      orElse: () => QuizQuestionType.singleChoice,
+    );
+  }
+}
+
+class QuizQuestionEntity extends Equatable {
+  const QuizQuestionEntity({
+    required this.question,
+    this.questionType = QuizQuestionType.singleChoice,
+    this.options = const [],
+    this.correctOptionIndex,
+    this.correctOptionIndices = const [],
+    this.correctText,
+    this.explanation = '',
+  });
+
+  final String question;
+  final QuizQuestionType questionType;
+  final List<String> options;
+  final int? correctOptionIndex;
+  final List<int> correctOptionIndices;
+  final String? correctText;
+  final String explanation;
+
+  /// Evaluates user answer across all 4 quiz mechanics supported by FastAPI.
+  bool evaluateAnswer({
+    int? selectedOptionIndex,
+    List<int> selectedOptionIndices = const [],
+    String typedText = '',
+  }) {
+    switch (questionType) {
+      case QuizQuestionType.singleChoice:
+      case QuizQuestionType.trueFalse:
+        return selectedOptionIndex != null &&
+            selectedOptionIndex == correctOptionIndex;
+      case QuizQuestionType.multipleChoice:
+        if (correctOptionIndices.isEmpty) return false;
+        final expected = correctOptionIndices.toSet();
+        final actual = selectedOptionIndices.toSet();
+        return expected.length == actual.length && expected.containsAll(actual);
+      case QuizQuestionType.textInput:
+        final expected = (correctText ?? '').trim().toLowerCase();
+        return expected.isNotEmpty && typedText.trim().toLowerCase() == expected;
+    }
+  }
+
+  String readableCorrectAnswer() {
+    switch (questionType) {
+      case QuizQuestionType.singleChoice:
+      case QuizQuestionType.trueFalse:
+        final idx = correctOptionIndex;
+        if (idx != null && idx >= 0 && idx < options.length) {
+          return options[idx];
+        }
+        return '';
+      case QuizQuestionType.multipleChoice:
+        return correctOptionIndices
+            .where((i) => i >= 0 && i < options.length)
+            .map((i) => options[i])
+            .join(', ');
+      case QuizQuestionType.textInput:
+        return correctText ?? '';
+    }
+  }
+
+  @override
+  List<Object?> get props => [
+        question,
+        questionType,
+        options,
+        correctOptionIndex,
+        correctOptionIndices,
+        correctText,
+        explanation,
+      ];
+}
+
+/// v9 Stepik x Quizlet bridge: key terms embedded inside a 5-minute lesson.
+class LessonKeyTermEntity extends Equatable {
+  const LessonKeyTermEntity({
+    required this.term,
+    required this.definition,
+  });
+
+  final String term;
+  final String definition;
+
+  @override
+  List<Object?> get props => [term, definition];
+}
+
+class LessonSummaryEntity extends Equatable {
+  const LessonSummaryEntity({
+    required this.id,
+    required this.orderIndex,
+    required this.title,
+    required this.estimatedMinutes,
+    required this.rewardCoins,
+    required this.quizzesCount,
+    this.keyTermsCount = 0,
+    this.isCompleted = false,
+  });
+
+  final String id;
+  final int orderIndex;
+  final String title;
+  final int estimatedMinutes;
+  final int rewardCoins;
+  final int quizzesCount;
+  final int keyTermsCount;
+  final bool isCompleted;
+
+  LessonSummaryEntity copyWith({bool? isCompleted}) {
+    return LessonSummaryEntity(
+      id: id,
+      orderIndex: orderIndex,
+      title: title,
+      estimatedMinutes: estimatedMinutes,
+      rewardCoins: rewardCoins,
+      quizzesCount: quizzesCount,
+      keyTermsCount: keyTermsCount,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        id,
+        orderIndex,
+        title,
+        estimatedMinutes,
+        rewardCoins,
+        quizzesCount,
+        keyTermsCount,
+        isCompleted,
+      ];
+}
+
+class LessonEntity extends Equatable {
+  const LessonEntity({
+    required this.id,
+    required this.courseId,
+    required this.orderIndex,
+    required this.title,
+    required this.estimatedMinutes,
+    required this.theoryMarkdown,
+    this.imageUrls = const [],
+    this.quizzes = const [],
+    this.keyTerms = const [],
+    this.rewardCoins = 10,
+    this.isCompleted = false,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String courseId;
+  final int orderIndex;
+  final String title;
+  final int estimatedMinutes;
+  final String theoryMarkdown;
+  final List<String> imageUrls;
+  final List<QuizQuestionEntity> quizzes;
+  final List<LessonKeyTermEntity> keyTerms;
+  final int rewardCoins;
+  final bool isCompleted;
+  final DateTime createdAt;
+
+  LessonEntity copyWith({bool? isCompleted}) {
+    return LessonEntity(
+      id: id,
+      courseId: courseId,
+      orderIndex: orderIndex,
+      title: title,
+      estimatedMinutes: estimatedMinutes,
+      theoryMarkdown: theoryMarkdown,
+      imageUrls: imageUrls,
+      quizzes: quizzes,
+      keyTerms: keyTerms,
+      rewardCoins: rewardCoins,
+      isCompleted: isCompleted ?? this.isCompleted,
+      createdAt: createdAt,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        id,
+        courseId,
+        orderIndex,
+        title,
+        estimatedMinutes,
+        theoryMarkdown,
+        imageUrls,
+        quizzes,
+        keyTerms,
+        rewardCoins,
+        isCompleted,
+        createdAt,
+      ];
+}
+
+class LessonMistakeInputEntity extends Equatable {
+  const LessonMistakeInputEntity({
+    required this.prompt,
+    required this.correctAnswer,
+    this.userAnswer = '',
+    this.options = const [],
+    this.explanation = '',
+  });
+
+  final String prompt;
+  final String correctAnswer;
+  final String userAnswer;
+  final List<String> options;
+  final String explanation;
+
+  @override
+  List<Object?> get props => [
+        prompt,
+        correctAnswer,
+        userAnswer,
+        options,
+        explanation,
+      ];
+}
+
+class LessonCompletionResultEntity extends Equatable {
+  const LessonCompletionResultEntity({
+    required this.lessonId,
+    required this.courseId,
+    required this.firstTimeCompleted,
+    required this.xpAwarded,
+    required this.newXpTotal,
+    required this.level,
+    required this.leveledUp,
+    required this.rankCode,
+    required this.rankTitle,
+    required this.coinsAwarded,
+    required this.streakBonusAwarded,
+    required this.newCoinsBalance,
+    required this.currentStreak,
+    required this.courseProgressPercent,
+    required this.courseCompleted,
+    this.mistakesRecorded = 0,
+    this.availableKeyTermsCount = 0,
+    this.queuedOffline = false,
+  });
+
+  final String lessonId;
+  final String courseId;
+  final bool firstTimeCompleted;
+  final int xpAwarded;
+  final int newXpTotal;
+  final int level;
+  final bool leveledUp;
+  final String rankCode;
+  final String rankTitle;
+  final int coinsAwarded;
+  final int streakBonusAwarded;
+  final int newCoinsBalance;
+  final int currentStreak;
+  final double courseProgressPercent;
+  final bool courseCompleted;
+  final int mistakesRecorded;
+  final int availableKeyTermsCount;
+  final bool queuedOffline;
+
+  @override
+  List<Object?> get props => [
+        lessonId,
+        courseId,
+        firstTimeCompleted,
+        xpAwarded,
+        newXpTotal,
+        level,
+        leveledUp,
+        rankCode,
+        rankTitle,
+        coinsAwarded,
+        streakBonusAwarded,
+        newCoinsBalance,
+        currentStreak,
+        courseProgressPercent,
+        courseCompleted,
+        mistakesRecorded,
+        availableKeyTermsCount,
+        queuedOffline,
+      ];
+}
+
+class ExportedTermsModuleEntity extends Equatable {
+  const ExportedTermsModuleEntity({
+    required this.id,
+    required this.title,
+    this.folderId,
+    required this.termsCount,
+    required this.isPublic,
+  });
+
+  final String id;
+  final String title;
+  final String? folderId;
+  final int termsCount;
+  final bool isPublic;
+
+  @override
+  List<Object?> get props => [id, title, folderId, termsCount, isPublic];
+}
+
+class LessonDraftInput extends Equatable {
+  const LessonDraftInput({
+    required this.title,
+    this.orderIndex,
+    this.estimatedMinutes = 5,
+    required this.theoryMarkdown,
+    this.imageUrls = const [],
+    this.quizzes = const [],
+    this.keyTerms = const [],
+    this.rewardCoins = 10,
+  });
+
+  final String title;
+  final int? orderIndex;
+  final int estimatedMinutes;
+  final String theoryMarkdown;
+  final List<String> imageUrls;
+  final List<QuizQuestionEntity> quizzes;
+  final List<LessonKeyTermEntity> keyTerms;
+  final int rewardCoins;
+
+  LessonDraftInput copyWith({
+    String? title,
+    int? orderIndex,
+    int? estimatedMinutes,
+    String? theoryMarkdown,
+    List<String>? imageUrls,
+    List<QuizQuestionEntity>? quizzes,
+    List<LessonKeyTermEntity>? keyTerms,
+    int? rewardCoins,
+  }) {
+    return LessonDraftInput(
+      title: title ?? this.title,
+      orderIndex: orderIndex ?? this.orderIndex,
+      estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
+      theoryMarkdown: theoryMarkdown ?? this.theoryMarkdown,
+      imageUrls: imageUrls ?? this.imageUrls,
+      quizzes: quizzes ?? this.quizzes,
+      keyTerms: keyTerms ?? this.keyTerms,
+      rewardCoins: rewardCoins ?? this.rewardCoins,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        title,
+        orderIndex,
+        estimatedMinutes,
+        theoryMarkdown,
+        imageUrls,
+        quizzes,
+        keyTerms,
+        rewardCoins,
+      ];
+}

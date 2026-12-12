@@ -10,10 +10,21 @@ class ProfileUpdateRequest(BaseModel):
 
 
 class UserSettingsUpdateRequest(BaseModel):
-    preferred_lang: Literal["ru", "en"] | None = None
+    preferred_lang: Literal["ru", "kk", "en"] | None = None
     reminder_enabled: bool | None = None
     reminder_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     fcm_token: str | None = Field(default=None, max_length=512)
+
+
+class AchievementItem(BaseModel):
+    code: str
+    title: str
+    description: str
+    icon: str
+    progress: int
+    target: int
+    is_unlocked: bool
+    unlocked_at: datetime | None = None
 
 
 class LevelProgressInfo(BaseModel):
@@ -48,6 +59,10 @@ class ProfileStatsSummary(BaseModel):
     total_minutes_spent: int
     created_courses_count: int
     enrolled_courses_count: int
+    completed_courses_count: int = 0
+    average_score_percent: float = 0.0
+    bookmarked_courses_count: int = 0
+    mastered_words_count: int = 0
     created_folders_count: int
     created_modules_count: int
 
@@ -72,6 +87,7 @@ class ProfileDashboardResponse(BaseModel):
     email: str | None = None
     bio: str
     avatar_url: str | None = None
+    is_guest: bool = False
     coins_balance: int
     level_info: LevelProgressInfo
     current_streak: int
@@ -82,14 +98,56 @@ class ProfileDashboardResponse(BaseModel):
     reminder_enabled: bool
     reminder_time: str
     stats: ProfileStatsSummary
+    achievements: list[AchievementItem] = Field(default_factory=list)
     heatmap: list[HeatmapDayItem]
     created_courses: list[ProfileCourseItem]
     enrolled_courses: list[ProfileCourseItem]
 
 
+class StatsBarItem(BaseModel):
+    label: str
+    date_key: str
+    minutes_spent: int = 0
+    lessons_completed: int = 0
+    cards_reviewed: int = 0
+    xp_earned: int = 0
+
+
+class ProfileDetailedStatsResponse(BaseModel):
+    period: Literal["week", "month", "year"]
+    total_minutes: int
+    total_lessons: int
+    completed_courses_count: int
+    mastered_words_count: int
+    average_score_percent: float
+    current_streak: int
+    longest_streak: int
+    bars: list[StatsBarItem]
+    heatmap: list[HeatmapDayItem]
+
+
 class SimulatedPurchaseRequest(BaseModel):
-    pack_id: Literal["small_100", "medium_300", "large_1000", "custom"] = "small_100"
+    pack_id: Literal[
+        "small_100",
+        "medium_300",
+        "large_1000",
+        "pack_100",
+        "pack_300",
+        "pack_600",
+        "pack_1200",
+        "pack_2500",
+        "custom",
+    ] = "pack_100"
     custom_amount: int | None = Field(default=None, ge=10, le=5000)
+
+
+class CoinPackInfo(BaseModel):
+    pack_id: str
+    coins: int
+    price_kzt: int
+    subtitle: str
+    bonus_badge: str | None = None
+    is_popular: bool = False
 
 
 class CoinTransactionResponse(BaseModel):
@@ -106,4 +164,6 @@ class WalletResponse(BaseModel):
     coins_balance: int
     added_coins: int = 0
     ai_course_cost_coins: int
+    disclaimer: str = "Цены условные. Это внутренняя валюта, реальные деньги не списываются."
+    packs: list[CoinPackInfo] = Field(default_factory=list)
     recent_transactions: list[CoinTransactionResponse]

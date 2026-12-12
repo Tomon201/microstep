@@ -1,0 +1,898 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'MicroStep';
+
+  @override
+  String get navCourses => 'Courses';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navFolders => 'Folders';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get continueLearning => 'Continue';
+
+  @override
+  String get mistakesWorkoutTitle => 'Mistakes Workout';
+
+  @override
+  String get mistakesEmptyTitle => 'No mistakes — great job!';
+
+  @override
+  String get mistakesEmptySubtitle =>
+      'Keep completing 5-minute lessons and flashcard decks.';
+
+  @override
+  String get topCoursesTitle => 'Top Courses';
+
+  @override
+  String get coursesEmptyTitle => 'No courses found yet';
+
+  @override
+  String get coursesEmptyCta => 'Create Course';
+
+  @override
+  String get foldersEmptyTitle => 'No folders yet';
+
+  @override
+  String get foldersEmptyCta => 'Create Folder';
+
+  @override
+  String get favoritesEmptyTitle => 'No favorite terms yet';
+
+  @override
+  String get reviewsEmptyTitle => 'No reviews yet — be the first!';
+
+  @override
+  String get saveLessonTermsToCards => 'Save lesson terms to flashcards';
+
+  @override
+  String get repeatHardTerms => 'Repeat hard terms';
+
+  @override
+  String get studyAllTerms => 'Study all terms';
+
+  @override
+  String get studyOnlyFavorites => 'Favorites only';
+
+  @override
+  String get modeFlashcards => 'Flashcards';
+
+  @override
+  String get modeLearn => 'Learn';
+
+  @override
+  String get modeMatch => 'Match';
+
+  @override
+  String get modeTest => 'Test';
+
+  @override
+  String get masteryNew => 'New';
+
+  @override
+  String get masteryLearning => 'In progress';
+
+  @override
+  String get masteryMastered => 'Mastered';
+
+  @override
+  String get aiStepPlanning => 'Planning course…';
+
+  @override
+  String get aiStepWritingLessons => 'Writing lessons 1–5…';
+
+  @override
+  String get aiStepDone => 'Done';
+
+  @override
+  String get retryAction => 'Retry';
+
+  @override
+  String get errorNetwork =>
+      'No internet connection. Downloaded courses and flashcards remain available.';
+
+  @override
+  String get errorServerColdStart =>
+      'Server is waking up or temporarily unavailable. Please try again.';
+
+  @override
+  String get errorAiInvalidResponse =>
+      'Could not parse AI response. Try refining the topic.';
+
+  @override
+  String get errorUnauthorized => 'Session expired. Please sign in again.';
+
+  @override
+  String get authSubtitle => '5-minute lessons, AI courses & flashcard decks';
+
+  @override
+  String get authLoginTab => 'Sign In';
+
+  @override
+  String get authRegisterTab => 'Sign Up';
+
+  @override
+  String get authUsernameLabel => 'Username';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authDisplayNameLabel => 'Display name (optional)';
+
+  @override
+  String get authEmailOptionalLabel => 'Recovery email (optional)';
+
+  @override
+  String get authLoginButton => 'Sign In';
+
+  @override
+  String get authRegisterButton => 'Create Account';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authResetPasswordTitle => 'Reset Password';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authSendResetToken => 'Send reset code';
+
+  @override
+  String get authResetTokenLabel => 'Reset code';
+
+  @override
+  String get authNewPasswordLabel => 'New password';
+
+  @override
+  String get authResetPasswordButton => 'Reset Password';
+
+  @override
+  String get authFieldRequired => 'This field is required';
+
+  @override
+  String get authPasswordTooShort => 'Minimum 6 characters';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get commonFinish => 'Finish';
+
+  @override
+  String get commonCheck => 'Check';
+
+  @override
+  String get commonSearch => 'Search…';
+
+  @override
+  String get commonPublic => 'Public';
+
+  @override
+  String get commonPrivate => 'Private';
+
+  @override
+  String get commonFree => 'Free';
+
+  @override
+  String get commonCoinsShort => 'coins';
+
+  @override
+  String get commonMinutesShort => 'min';
+
+  @override
+  String commonLessonsCount(int count) {
+    return '$count les.';
+  }
+
+  @override
+  String commonTermsCount(int count) {
+    return '$count terms';
+  }
+
+  @override
+  String commonModulesCount(int count) {
+    return '$count mod.';
+  }
+
+  @override
+  String commonLevelShort(int level) {
+    return 'Lv. $level';
+  }
+
+  @override
+  String commonXpAwarded(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get coursesAllTitle => 'All Courses';
+
+  @override
+  String get coursesSearchHint => 'Search courses…';
+
+  @override
+  String get coursesSortNewest => 'Newest';
+
+  @override
+  String get coursesSortTop => 'Top Rated';
+
+  @override
+  String get coursesSortFree => 'Free';
+
+  @override
+  String get coursesFilterMine => 'Mine';
+
+  @override
+  String get coursesCreateManual => 'Create Course Manually';
+
+  @override
+  String get coursesCreateWithAi => 'Generate Course with AI';
+
+  @override
+  String get coursesAiBadge => 'AI';
+
+  @override
+  String get coursesOfflineBadge => 'Offline';
+
+  @override
+  String coursesPendingMistakes(int count) {
+    return '$count mistakes ready — 2-min quick workout';
+  }
+
+  @override
+  String get coursesOpenButton => 'Open';
+
+  @override
+  String get coursesEnrollButton => 'Enroll in Course';
+
+  @override
+  String get coursesEnrolledLabel => 'Enrolled';
+
+  @override
+  String get coursesDownloadOffline => 'Save Offline';
+
+  @override
+  String get coursesDownloadedOffline => 'Available Offline';
+
+  @override
+  String get coursesLessonsSection => 'Course Lessons';
+
+  @override
+  String get coursesNoLessonsYet => 'No lessons in this course yet';
+
+  @override
+  String get coursesReviewsSection => 'Ratings & Reviews';
+
+  @override
+  String get coursesWriteReview => 'Write a Review';
+
+  @override
+  String get coursesEditReview => 'Edit Review';
+
+  @override
+  String get coursesReviewHint => 'Share your thoughts about this course…';
+
+  @override
+  String get coursesSubmitReview => 'Submit Review';
+
+  @override
+  String coursesAuthorPrefix(String name) {
+    return 'By $name';
+  }
+
+  @override
+  String coursesProgressLabel(int percent) {
+    return 'Progress: $percent%';
+  }
+
+  @override
+  String get difficultyBeginner => 'Beginner';
+
+  @override
+  String get difficultyIntermediate => 'Intermediate';
+
+  @override
+  String get difficultyAdvanced => 'Advanced';
+
+  @override
+  String get lessonTheoryTitle => 'Theory';
+
+  @override
+  String get lessonKeyTermsTitle => 'Key Lesson Terms';
+
+  @override
+  String get lessonStartQuiz => 'Start Quiz';
+
+  @override
+  String get lessonCompleteWithoutQuiz => 'Complete Lesson';
+
+  @override
+  String lessonQuestionProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get lessonTypeAnswerHint => 'Type your answer…';
+
+  @override
+  String get lessonCorrectFeedback => 'Correct!';
+
+  @override
+  String lessonWrongFeedback(String answer) {
+    return 'Incorrect. Correct answer: $answer';
+  }
+
+  @override
+  String get lessonCompletedTitle => 'Lesson Completed!';
+
+  @override
+  String lessonScoreLabel(int score, int maxScore) {
+    return 'Score: $score / $maxScore';
+  }
+
+  @override
+  String lessonMistakesRecorded(int count) {
+    return 'Mistakes added to workout: $count';
+  }
+
+  @override
+  String lessonTermsExportedSuccess(String title) {
+    return 'Terms saved to module \"$title\"';
+  }
+
+  @override
+  String get lessonModuleTitleHint => 'New flashcard module title';
+
+  @override
+  String get lessonBackToCourse => 'Back to Course';
+
+  @override
+  String get courseEditorTitle => 'Create Course';
+
+  @override
+  String get courseTitleLabel => 'Course title';
+
+  @override
+  String get courseDescriptionLabel => 'Description';
+
+  @override
+  String get courseCoverUrlLabel => 'Cover URL (optional)';
+
+  @override
+  String get courseCategoryLabel => 'Category';
+
+  @override
+  String get courseTagsLabel => 'Tags (comma-separated)';
+
+  @override
+  String get courseDifficultyLabel => 'Difficulty';
+
+  @override
+  String get coursePriceCoinsLabel => 'Price (coins, 0 = free)';
+
+  @override
+  String get coursePublicSwitch => 'Make course public';
+
+  @override
+  String get courseAddLessonButton => 'Add Lesson';
+
+  @override
+  String get coursePublishButton => 'Save Course';
+
+  @override
+  String get lessonEditorTitle => 'Lesson';
+
+  @override
+  String get lessonTitleLabel => 'Lesson title';
+
+  @override
+  String get lessonMinutesLabel => 'Duration (min)';
+
+  @override
+  String get lessonTheoryLabel => 'Theory text (Markdown)';
+
+  @override
+  String get lessonQuizzesSection => 'Quiz Questions';
+
+  @override
+  String get lessonAddQuizButton => 'Add Question';
+
+  @override
+  String get lessonQuizPromptLabel => 'Question prompt';
+
+  @override
+  String get lessonQuizTypeLabel => 'Question type';
+
+  @override
+  String get lessonQuizTypeSingle => 'Single choice';
+
+  @override
+  String get lessonQuizTypeMultiple => 'Multiple choice';
+
+  @override
+  String get lessonQuizTypeTrueFalse => 'True / False';
+
+  @override
+  String get lessonQuizTypeText => 'Text input';
+
+  @override
+  String get lessonQuizOptionsLabel => 'Options (one per line)';
+
+  @override
+  String get lessonQuizCorrectIndexLabel => 'Correct option number (1-based)';
+
+  @override
+  String get lessonQuizCorrectTextLabel => 'Correct answer';
+
+  @override
+  String get lessonQuizExplanationLabel => 'Explanation (optional)';
+
+  @override
+  String get lessonAddTermButton => 'Add Term';
+
+  @override
+  String get lessonTermLabel => 'Term';
+
+  @override
+  String get lessonDefinitionLabel => 'Definition';
+
+  @override
+  String get aiCourseTitle => 'Generate Course with AI';
+
+  @override
+  String get aiTopicLabel => 'Course topic';
+
+  @override
+  String get aiTopicHint => 'e.g. Flutter BLoC Fundamentals';
+
+  @override
+  String get aiLanguageLabel => 'Course language';
+
+  @override
+  String get aiLessonsCountLabel => 'Number of lessons';
+
+  @override
+  String get aiExtraPromptLabel => 'Extra instructions (optional)';
+
+  @override
+  String get aiNotesLabel => 'Source notes (optional)';
+
+  @override
+  String aiCostNotice(int coins) {
+    return 'Generation cost: $coins coins';
+  }
+
+  @override
+  String get aiGenerateButton => 'Generate Course';
+
+  @override
+  String get aiPreviewTitle => 'Course Preview';
+
+  @override
+  String get aiPreviewHint =>
+      'You can edit the title, description, and lessons before saving.';
+
+  @override
+  String get aiSaveCourseButton => 'Save Course';
+
+  @override
+  String get foldersTabMy => 'My Folders';
+
+  @override
+  String get foldersTabPublic => 'Public';
+
+  @override
+  String get foldersSearchHint => 'Search folders…';
+
+  @override
+  String get foldersCreateFolder => 'New Folder';
+
+  @override
+  String get foldersCreateModule => 'New Module';
+
+  @override
+  String get foldersTitleLabel => 'Folder name';
+
+  @override
+  String get foldersDescriptionLabel => 'Description';
+
+  @override
+  String get foldersSaveAction => 'Save to Mine';
+
+  @override
+  String get foldersSavedLabel => 'Saved';
+
+  @override
+  String get foldersModulesSection => 'Modules in Folder';
+
+  @override
+  String get foldersNoModulesYet => 'No modules in this folder yet';
+
+  @override
+  String get moduleTitleLabel => 'Module title';
+
+  @override
+  String get moduleDescriptionLabel => 'Module description';
+
+  @override
+  String get moduleDisplaySettings => 'Display settings';
+
+  @override
+  String get moduleShowTermFirst => 'Term first';
+
+  @override
+  String get moduleShowDefFirst => 'Definition first';
+
+  @override
+  String get moduleShuffleTerms => 'Shuffle order';
+
+  @override
+  String get moduleAddTerm => 'Add Term';
+
+  @override
+  String get moduleSmartImport => 'Smart Import';
+
+  @override
+  String get moduleTermsSection => 'Terms';
+
+  @override
+  String get moduleNoTermsYet => 'No terms in this module yet';
+
+  @override
+  String get moduleTapToFlip => 'Tap card to flip';
+
+  @override
+  String get moduleFrontSide => 'Term';
+
+  @override
+  String get moduleBackSide => 'Definition';
+
+  @override
+  String get moduleStillLearning => 'Still Learning';
+
+  @override
+  String get moduleKnowIt => 'Know It';
+
+  @override
+  String get moduleMatchInstruction => 'Match terms with their definitions';
+
+  @override
+  String get moduleSessionFinished => 'Study Session Complete!';
+
+  @override
+  String moduleLearnedCount(int count) {
+    return 'Learned: $count';
+  }
+
+  @override
+  String moduleMistakesCount(int count) {
+    return 'Mistakes: $count';
+  }
+
+  @override
+  String get moduleBackToModule => 'Back to Module';
+
+  @override
+  String get smartImportTitle => 'Smart Word Import';
+
+  @override
+  String get smartImportPasteLabel => 'Paste your terms text';
+
+  @override
+  String get smartImportPasteHint =>
+      'Example:\napple[niko]яблоко\nbook[niko]книга';
+
+  @override
+  String get smartImportTermDelimiter => 'Term & definition delimiter';
+
+  @override
+  String get smartImportCardDelimiter => 'Card delimiter (newline by default)';
+
+  @override
+  String get smartImportReplaceSwitch => 'Replace existing terms';
+
+  @override
+  String smartImportPreviewCount(int count) {
+    return 'Parsed cards: $count';
+  }
+
+  @override
+  String smartImportSkippedCount(int count) {
+    return 'Skipped lines: $count';
+  }
+
+  @override
+  String smartImportCommitButton(int count) {
+    return 'Import ($count)';
+  }
+
+  @override
+  String get mistakesSourceLesson => 'From Lesson';
+
+  @override
+  String get mistakesSourceFlashcard => 'From Flashcards';
+
+  @override
+  String mistakesEstimatedTime(int minutes, int count) {
+    return '~$minutes min · Left: $count';
+  }
+
+  @override
+  String get mistakesCompletedTitle => 'Mistakes Fixed!';
+
+  @override
+  String mistakesResolvedCount(int count) {
+    return 'Resolved: $count';
+  }
+
+  @override
+  String mistakesRemainingCount(int count) {
+    return 'Still unresolved: $count';
+  }
+
+  @override
+  String get profileEditTitle => 'Edit Profile';
+
+  @override
+  String get profileDisplayNameLabel => 'Display Name';
+
+  @override
+  String get profileBioLabel => 'Bio';
+
+  @override
+  String get profileAvatarUrlLabel => 'Avatar URL';
+
+  @override
+  String get profileStreakTitle => 'Streak';
+
+  @override
+  String profileStreakDays(int days) {
+    return '$days d.';
+  }
+
+  @override
+  String profileLongestStreak(int days) {
+    return 'Best: $days d.';
+  }
+
+  @override
+  String get profileBalanceTitle => 'Balance';
+
+  @override
+  String get profileGetCoinsButton => 'Get Coins';
+
+  @override
+  String get profileHeatmapTitle => 'Activity';
+
+  @override
+  String get profileHeatmapLess => 'Less';
+
+  @override
+  String get profileHeatmapMore => 'More';
+
+  @override
+  String profileHeatmapDayDetails(String date, int lessons, int cards, int xp) {
+    return '$date: $lessons lessons, $cards cards, +$xp XP';
+  }
+
+  @override
+  String get profileStatsTitle => 'Statistics';
+
+  @override
+  String get profileStatStudyDays => 'Study Days';
+
+  @override
+  String get profileStatLessons => 'Lessons';
+
+  @override
+  String get profileStatCards => 'Cards';
+
+  @override
+  String get profileStatMistakesFixed => 'Mistakes Fixed';
+
+  @override
+  String get profileStatMinutes => 'Minutes';
+
+  @override
+  String get profileCreatedCoursesTitle => 'Created Courses';
+
+  @override
+  String get profileEnrolledCoursesTitle => 'Enrolled Courses';
+
+  @override
+  String get profileNoCoursesYet => 'Nothing here yet';
+
+  @override
+  String get walletTitle => 'In-App Currency';
+
+  @override
+  String get walletCurrentBalance => 'Current Balance';
+
+  @override
+  String get walletSimulatedNote =>
+      'Simulated purchase — no real payment is charged (MVP).';
+
+  @override
+  String get walletPackSmall => 'Starter Pack (+100)';
+
+  @override
+  String get walletPackMedium => 'Standard Pack (+300)';
+
+  @override
+  String get walletPackLarge => 'Max Pack (+1000)';
+
+  @override
+  String get walletTransactionsTitle => 'Recent Transactions';
+
+  @override
+  String get walletNoTransactions => 'No transactions yet';
+
+  @override
+  String walletPurchasedSuccess(int coins) {
+    return 'Added +$coins coins';
+  }
+
+  @override
+  String get settingsAppearanceSection => 'Appearance';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsLanguageSection => 'Language';
+
+  @override
+  String get settingsRemindersSection => 'Study Reminders';
+
+  @override
+  String get settingsRemindersToggle => 'Daily reminder';
+
+  @override
+  String get settingsReminderTimeLabel => 'Reminder time';
+
+  @override
+  String get settingsAccountSection => 'Account';
+
+  @override
+  String get settingsBindEmailButton => 'Bind Email';
+
+  @override
+  String settingsEmailBound(String email) {
+    return 'Email: $email';
+  }
+
+  @override
+  String get settingsLogoutButton => 'Sign Out';
+
+  @override
+  String get settingsOfflineSection => 'Offline Access';
+
+  @override
+  String get settingsOfflineDownloadToggle => 'Download courses for offline';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStartButton => 'Get Started';
+
+  @override
+  String get onboardingSlide1Title => 'Turn learning into a habit';
+
+  @override
+  String get onboardingSlide1Subtitle =>
+      'Short 5-minute micro-lessons without long lectures or overload.';
+
+  @override
+  String get onboardingSlide2Title => 'Flashcards & smart terms';
+
+  @override
+  String get onboardingSlide2Subtitle =>
+      'Save lesson terms to flashcards, practice in 4 modes, and fix mistakes in 2 minutes.';
+
+  @override
+  String get onboardingSlide3Title => 'AI assistant & daily streak';
+
+  @override
+  String get onboardingSlide3Subtitle =>
+      'Generate courses on any topic with AI and track your streak on the activity heatmap.';
+
+  @override
+  String get authLoginOrEmailLabel => 'Username or email';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get authUsernameInvalidFormat =>
+      'Only Latin letters, digits, dot, dash, or _';
+
+  @override
+  String get authOrDivider => 'or';
+
+  @override
+  String get authContinueAsGuest => 'Continue as guest';
+
+  @override
+  String get authNoAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get authHaveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get authSwitchToRegister => 'Sign Up';
+
+  @override
+  String get authSwitchToLogin => 'Sign In';
+
+  @override
+  String get authGuestBadge => 'Guest Mode';
+
+  @override
+  String get mediaPickGalleryOrFile => 'Choose photo from device';
+
+  @override
+  String get mediaPickCamera => 'Take a photo';
+
+  @override
+  String get mediaEnterUrlAction => 'Enter image URL';
+
+  @override
+  String get mediaUploading => 'Uploading image…';
+
+  @override
+  String get mediaUploadSuccess => 'Image uploaded';
+
+  @override
+  String get mediaRemoveImage => 'Remove image';
+
+  @override
+  String get walletConditionalDisclaimer =>
+      'Prices are simulated. This is in-app currency; no real money is charged.';
+}

@@ -20,7 +20,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    username: str = Field(min_length=3, max_length=64)
+    username: str = Field(min_length=3, max_length=255)
     password: str = Field(min_length=1, max_length=128)
 
 
@@ -30,6 +30,9 @@ class RefreshTokenRequest(BaseModel):
 
 class BindEmailRequest(BaseModel):
     email: str = Field(min_length=5, max_length=255)
+    username: str | None = Field(default=None, min_length=3, max_length=64, pattern=r"^[a-zA-Z0-9_.-]+$")
+    password: str | None = Field(default=None, min_length=6, max_length=128)
+    display_name: str | None = Field(default=None, max_length=100)
 
     @field_validator("email")
     @classmethod
@@ -58,6 +61,7 @@ class UserSummaryResponse(BaseModel):
     email: str | None = None
     bio: str = ""
     avatar_url: str | None = None
+    is_guest: bool = False
     xp_total: int = 0
     coins_balance: int
     current_streak: int

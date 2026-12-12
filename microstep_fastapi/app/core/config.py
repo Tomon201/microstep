@@ -17,7 +17,7 @@ def _env_bool(key: str, default: bool) -> bool:
 
 class Settings(BaseModel):
     app_name: str = "Microstep API"
-    app_version: str = "0.9.0"
+    app_version: str = "1.1.0"
     app_env: str = os.getenv("APP_ENV", "development")
     port: int = int(os.getenv("PORT", "8000"))
     cors_origins: str = os.getenv("CORS_ORIGINS", "*")

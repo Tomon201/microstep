@@ -30,6 +30,7 @@ from app.schemas.quizlet import (
     QuizletSessionSubmitRequest,
     QuizletSessionSubmitResponse,
     SmartImportCommitRequest,
+    SmartImportCreateModuleRequest,
     SmartImportPreviewRequest,
     SmartImportPreviewResponse,
     TermCreateInput,
@@ -73,15 +74,22 @@ def _build_folder_response(
     modules_count = int(
         db.scalar(select(func.count(StudyModule.id)).where(StudyModule.folder_id == folder.id)) or 0
     )
+    terms_count = int(
+        db.scalar(select(func.coalesce(func.sum(StudyModule.terms_count), 0)).where(StudyModule.folder_id == folder.id))
+        or 0
+    )
     return FolderResponse(
         id=folder.id,
         owner_id=folder.owner_id,
         owner_name=folder.owner.display_name if folder.owner else "User",
         title=folder.title,
         description=folder.description,
+        color_hex=folder.color_hex or "#0D9488",
+        icon_name=folder.icon_name or "folder",
         is_public=folder.is_public,
         is_saved=folder.id in saved_ids,
         modules_count=modules_count,
+        terms_count=terms_count,
         created_at=folder.created_at,
     )
 
@@ -157,6 +165,8 @@ def create_folder(
         owner_id=current_user.id,
         title=payload.title.strip(),
         description=payload.description.strip(),
+        color_hex=payload.color_hex.strip() or "#0D9488",
+        icon_name=payload.icon_name.strip() or "folder",
         is_public=payload.is_public,
     )
     db.add(folder)
@@ -724,6 +734,7 @@ def preview_smart_import_text(payload: SmartImportPreviewRequest) -> SmartImport
         raw_text=payload.raw_text,
         term_delimiter=payload.term_delimiter,
         card_delimiter=payload.card_delimiter,
+        smart_cleanup=payload.smart_cleanup,
     )
 
 
@@ -732,6 +743,7 @@ async def preview_smart_import_file(
     file: Annotated[UploadFile, File(...)],
     term_delimiter: Annotated[str, Form()] = "[niko]",
     card_delimiter: Annotated[str, Form()] = "\n",
+    smart_cleanup: Annotated[bool, Form()] = True,
 ) -> SmartImportPreviewResponse:
     raw_bytes = await file.read()
     try:
@@ -745,6 +757,119 @@ async def preview_smart_import_file(
         raw_text=decoded_text,
         term_delimiter=term_delimiter,
         card_delimiter=card_delimiter,
+        smart_cleanup=smart_cleanup,
+    )
+
+
+def _create_module_from_preview(
+    db: Session,
+    current_user: User,
+    *,
+    title: str,
+    description: str,
+    folder_id: str | None,
+    is_public: bool,
+    preview: SmartImportPreviewResponse,
+) -> ModuleDetailResponse:
+    if preview.parsed_count == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Не удалось распознать ни одной карточки с указанным разделителем.",
+        )
+    if folder_id:
+        folder = db.get(Folder, folder_id)
+        if folder is None or folder.owner_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Указанная папка не найдена или принадлежит другому пользователю.",
+            )
+
+    module = StudyModule(
+        owner_id=current_user.id,
+        folder_id=folder_id,
+        title=title.strip(),
+        description=description.strip(),
+        is_public=is_public,
+        terms_count=len(preview.cards),
+    )
+    db.add(module)
+    db.flush()
+
+    for idx, item in enumerate(preview.cards, start=1):
+        db.add(
+            FlashcardTerm(
+                module_id=module.id,
+                term=item.term,
+                definition=item.definition,
+                order_index=idx,
+            )
+        )
+
+    current_user.last_active_type = "module"
+    current_user.last_active_id = module.id
+    db.commit()
+    return get_module_detail(module_id=module.id, db=db, current_user=current_user)
+
+
+@router.post("/modules/smart-import/create", response_model=ModuleDetailResponse, status_code=status.HTTP_201_CREATED)
+def create_module_via_smart_import(
+    payload: SmartImportCreateModuleRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> ModuleDetailResponse:
+    preview = parse_smart_import_text(
+        raw_text=payload.raw_text,
+        term_delimiter=payload.term_delimiter,
+        card_delimiter=payload.card_delimiter,
+        smart_cleanup=payload.smart_cleanup,
+    )
+    return _create_module_from_preview(
+        db,
+        current_user,
+        title=payload.title,
+        description=payload.description,
+        folder_id=payload.folder_id,
+        is_public=payload.is_public,
+        preview=preview,
+    )
+
+
+@router.post("/modules/smart-import/create-file", response_model=ModuleDetailResponse, status_code=status.HTTP_201_CREATED)
+async def create_module_via_smart_import_file(
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+    file: Annotated[UploadFile, File(...)],
+    title: Annotated[str, Form(min_length=1, max_length=200)],
+    description: Annotated[str, Form()] = "",
+    folder_id: Annotated[str | None, Form()] = None,
+    is_public: Annotated[bool, Form()] = False,
+    term_delimiter: Annotated[str, Form()] = "[niko]",
+    card_delimiter: Annotated[str, Form()] = "\n",
+    smart_cleanup: Annotated[bool, Form()] = True,
+) -> ModuleDetailResponse:
+    raw_bytes = await file.read()
+    try:
+        decoded_text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Файл должен быть в кодировке UTF-8 (.txt или .csv).",
+        ) from exc
+
+    preview = parse_smart_import_text(
+        raw_text=decoded_text,
+        term_delimiter=term_delimiter,
+        card_delimiter=card_delimiter,
+        smart_cleanup=smart_cleanup,
+    )
+    return _create_module_from_preview(
+        db,
+        current_user,
+        title=title,
+        description=description,
+        folder_id=folder_id or None,
+        is_public=is_public,
+        preview=preview,
     )
 
 
@@ -808,6 +933,7 @@ def commit_smart_import_text(
         raw_text=payload.raw_text,
         term_delimiter=payload.term_delimiter,
         card_delimiter=payload.card_delimiter,
+        smart_cleanup=payload.smart_cleanup,
     )
     _apply_smart_import_to_module(db, module, preview, payload.replace_existing)
     return get_module_detail(module_id=module.id, db=db, current_user=current_user)
@@ -822,6 +948,7 @@ async def commit_smart_import_file(
     term_delimiter: Annotated[str, Form()] = "[niko]",
     card_delimiter: Annotated[str, Form()] = "\n",
     replace_existing: Annotated[bool, Form()] = False,
+    smart_cleanup: Annotated[bool, Form()] = True,
 ) -> ModuleDetailResponse:
     module = db.scalar(
         select(StudyModule)
@@ -846,6 +973,7 @@ async def commit_smart_import_file(
         raw_text=decoded_text,
         term_delimiter=term_delimiter,
         card_delimiter=card_delimiter,
+        smart_cleanup=smart_cleanup,
     )
     _apply_smart_import_to_module(db, module, preview, replace_existing)
     return get_module_detail(module_id=module.id, db=db, current_user=current_user)

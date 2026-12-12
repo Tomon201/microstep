@@ -2,17 +2,35 @@ from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.profile import AchievementItem
 
-QuizQuestionType = Literal["single_choice", "multiple_choice", "text_input", "true_false"]
+
+QuizQuestionType = Literal[
+    "single_choice",
+    "multiple_choice",
+    "text_input",
+    "true_false",
+    "matching",
+    "self_check",
+]
+
+
+class MatchingPairSchema(BaseModel):
+    left: str = Field(min_length=1, max_length=500)
+    right: str = Field(min_length=1, max_length=500)
 
 
 class QuizQuestionSchema(BaseModel):
     question: str = Field(min_length=2, max_length=1000)
     question_type: QuizQuestionType = "single_choice"
+    code_snippet: str | None = None
+    image_url: str | None = Field(default=None, max_length=512)
     options: list[str] = Field(default_factory=list)
     correct_option_index: int | None = None
     correct_option_indices: list[int] = Field(default_factory=list)
     correct_text: str | None = None
+    pairs: list[MatchingPairSchema] = Field(default_factory=list)
+    reference_answer: str | None = None
     explanation: str = ""
 
     @model_validator(mode="after")
@@ -33,6 +51,15 @@ class QuizQuestionSchema(BaseModel):
         elif self.question_type == "text_input":
             if not self.correct_text or not self.correct_text.strip():
                 raise ValueError("text_input requires non-empty correct_text.")
+        elif self.question_type == "matching":
+            if len(self.pairs) < 2:
+                raise ValueError("matching requires at least 2 pairs.")
+        elif self.question_type == "self_check":
+            ref = (self.reference_answer or self.correct_text or "").strip()
+            if not ref:
+                raise ValueError("self_check requires non-empty reference_answer.")
+            self.reference_answer = ref
+            self.correct_text = ref
         return self
 
 
@@ -43,12 +70,22 @@ class LessonKeyTermSchema(BaseModel):
     definition: str = Field(min_length=1, max_length=2000)
 
 
+class LessonExampleSchema(BaseModel):
+    title: str = Field(default="Пример", max_length=200)
+    code: str = ""
+    language: str = ""
+    explanation: str = ""
+
+
 class LessonCreateRequest(BaseModel):
     title: str = Field(min_length=2, max_length=200)
+    module_id: str | None = None
     order_index: int | None = Field(default=None, ge=1)
+    lesson_type: Literal["theory", "practice", "quiz"] = "theory"
     estimated_minutes: int = Field(default=5, ge=1, le=30)
     theory_markdown: str = Field(min_length=1)
     image_urls: list[str] = Field(default_factory=list)
+    examples: list[LessonExampleSchema] = Field(default_factory=list)
     quizzes: list[QuizQuestionSchema] = Field(default_factory=list)
     key_terms: list[LessonKeyTermSchema] = Field(default_factory=list)
     reward_coins: int = Field(default=10, ge=0, le=100)
@@ -56,10 +93,13 @@ class LessonCreateRequest(BaseModel):
 
 class LessonUpdateRequest(BaseModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
+    module_id: str | None = None
     order_index: int | None = Field(default=None, ge=1)
+    lesson_type: Literal["theory", "practice", "quiz"] | None = None
     estimated_minutes: int | None = Field(default=None, ge=1, le=30)
     theory_markdown: str | None = None
     image_urls: list[str] | None = None
+    examples: list[LessonExampleSchema] | None = None
     quizzes: list[QuizQuestionSchema] | None = None
     key_terms: list[LessonKeyTermSchema] | None = None
     reward_coins: int | None = Field(default=None, ge=0, le=100)
@@ -70,11 +110,14 @@ class LessonResponse(BaseModel):
 
     id: str
     course_id: str
+    module_id: str | None = None
     order_index: int
     title: str
+    lesson_type: str = "theory"
     estimated_minutes: int
     theory_markdown: str
     image_urls: list[str]
+    examples: list[LessonExampleSchema] = Field(default_factory=list)
     quizzes: list[QuizQuestionSchema]
     key_terms: list[LessonKeyTermSchema] = Field(default_factory=list)
     reward_coins: int
@@ -84,13 +127,53 @@ class LessonResponse(BaseModel):
 
 class LessonSummaryItem(BaseModel):
     id: str
+    module_id: str | None = None
     order_index: int
     title: str
+    lesson_type: str = "theory"
     estimated_minutes: int
     reward_coins: int
     quizzes_count: int
     key_terms_count: int = 0
     is_completed: bool = False
+
+
+class CourseModuleCreateInput(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    order_index: int | None = Field(default=None, ge=1)
+    lessons: list[LessonCreateRequest] = Field(default_factory=list)
+
+
+class CourseModuleResponse(BaseModel):
+    id: str
+    course_id: str
+    title: str
+    order_index: int
+    lessons_count: int = 0
+    estimated_minutes: int = 0
+
+
+class CourseStructureModuleInput(BaseModel):
+    id: str | None = None
+    title: str = Field(min_length=1, max_length=200)
+    order_index: int = Field(ge=1)
+
+
+class CourseStructureLessonOrderInput(BaseModel):
+    lesson_id: str
+    module_id: str | None = None
+    module_temp_index: int | None = Field(default=None, ge=0)
+    order_index: int = Field(ge=1)
+
+
+class CourseStructureUpdateRequest(BaseModel):
+    modules: list[CourseStructureModuleInput] = Field(default_factory=list)
+    lesson_orders: list[CourseStructureLessonOrderInput] = Field(default_factory=list)
+
+
+class BookmarkToggleResponse(BaseModel):
+    course_id: str
+    is_bookmarked: bool
 
 
 class CourseCreateRequest(BaseModel):
@@ -101,8 +184,10 @@ class CourseCreateRequest(BaseModel):
     tags: list[str] = Field(default_factory=list)
     difficulty: Literal["beginner", "intermediate", "advanced"] = "beginner"
     is_public: bool = True
+    is_draft: bool = False
     price_coins: int = Field(default=0, ge=0, le=10000)
     is_ai_generated: bool = False
+    modules: list[CourseModuleCreateInput] = Field(default_factory=list)
     lessons: list[LessonCreateRequest] = Field(default_factory=list)
 
 
@@ -114,6 +199,7 @@ class CourseUpdateRequest(BaseModel):
     tags: list[str] | None = None
     difficulty: Literal["beginner", "intermediate", "advanced"] | None = None
     is_public: bool | None = None
+    is_draft: bool | None = None
     price_coins: int | None = Field(default=None, ge=0, le=10000)
 
 
@@ -129,12 +215,15 @@ class CourseCardResponse(BaseModel):
     tags: list[str]
     difficulty: str
     is_public: bool
+    is_draft: bool = False
     price_coins: int
     is_ai_generated: bool
     average_rating: float
     reviews_count: int
     lessons_count: int
+    enrolled_count: int = 0
     is_enrolled: bool = False
+    is_bookmarked: bool = False
     progress_percent: float = 0.0
     created_at: datetime
 
@@ -160,12 +249,14 @@ class CoursesFeedResponse(BaseModel):
 
 
 class CourseDetailResponse(CourseCardResponse):
+    modules: list[CourseModuleResponse] = Field(default_factory=list)
     lessons: list[LessonSummaryItem]
 
 
 class CourseOfflineBundleResponse(CourseCardResponse):
     """Full course payload with all lesson theories, quizzes & key_terms for Hive offline caching."""
 
+    modules: list[CourseModuleResponse] = Field(default_factory=list)
     lessons: list[LessonResponse]
 
 
@@ -200,6 +291,9 @@ class LessonCompleteResponse(BaseModel):
     current_streak: int
     course_progress_percent: float
     course_completed: bool
+    accuracy_percent: float = 100.0
+    streak_updated_today: bool = False
+    unlocked_achievements: list[AchievementItem] = Field(default_factory=list)
     mistakes_recorded: int = 0
     available_key_terms_count: int = 0
 

@@ -7,8 +7,9 @@ from app.schemas.courses import LessonCreateRequest
 class AICourseGenerateRequest(BaseModel):
     topic: str = Field(min_length=2, max_length=300)
     difficulty: Literal["beginner", "intermediate", "advanced"] = "beginner"
-    language: Literal["ru", "en"] = "ru"
+    language: Literal["ru", "kk", "en"] = "ru"
     lessons_count: int = Field(default=5, ge=3, le=10)
+    learning_goals: list[str] = Field(default_factory=list)
     extra_prompt: str = Field(default="", max_length=3000)
     source_notes: str = Field(default="", max_length=15000)
     save_immediately: bool = False

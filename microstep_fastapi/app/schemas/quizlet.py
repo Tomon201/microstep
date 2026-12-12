@@ -46,12 +46,16 @@ class TermResponse(BaseModel):
 class FolderCreateRequest(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=2000)
+    color_hex: str = Field(default="#0D9488", max_length=16)
+    icon_name: str = Field(default="folder", max_length=32)
     is_public: bool = True
 
 
 class FolderUpdateRequest(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=2000)
+    color_hex: str | None = Field(default=None, max_length=16)
+    icon_name: str | None = Field(default=None, max_length=32)
     is_public: bool | None = None
 
 
@@ -75,9 +79,12 @@ class FolderResponse(BaseModel):
     owner_name: str
     title: str
     description: str
+    color_hex: str = "#0D9488"
+    icon_name: str = "folder"
     is_public: bool
     is_saved: bool = False
     modules_count: int = 0
+    terms_count: int = 0
     created_at: datetime
 
 
@@ -108,6 +115,7 @@ class SmartImportPreviewRequest(BaseModel):
     raw_text: str = Field(min_length=1)
     term_delimiter: str = Field(default="[niko]", min_length=1, max_length=32)
     card_delimiter: str = Field(default="\n", min_length=1, max_length=32)
+    smart_cleanup: bool = True
 
 
 class ParsedCardPreviewItem(BaseModel):
@@ -125,6 +133,13 @@ class SmartImportCommitRequest(SmartImportPreviewRequest):
     replace_existing: bool = False
 
 
+class SmartImportCreateModuleRequest(SmartImportPreviewRequest):
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    folder_id: str | None = None
+    is_public: bool = False
+
+
 class FavoriteToggleResponse(BaseModel):
     term_id: str
     module_id: str
@@ -132,7 +147,7 @@ class FavoriteToggleResponse(BaseModel):
 
 
 class QuizletSessionSubmitRequest(BaseModel):
-    mode: Literal["flashcards", "learn", "match"]
+    mode: Literal["flashcards", "learn", "match", "test"]
     only_favorites: bool = False
     total_cards: int = Field(ge=1)
     learned_count: int = Field(ge=0)

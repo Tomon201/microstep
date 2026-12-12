@@ -1,0 +1,437 @@
+{
+  "@@locale": "ru",
+  "appTitle": "MicroStep",
+  "navCourses": "Курсы",
+  "navProfile": "Профиль",
+  "navFolders": "Папки",
+  "settingsTitle": "Настройки",
+  "continueLearning": "Продолжить",
+  "mistakesWorkoutTitle": "Работа над ошибками",
+  "mistakesEmptyTitle": "Ошибок нет, отличная работа!",
+  "mistakesEmptySubtitle": "Продолжайте проходить 5-минутные уроки и карточки терминов.",
+  "topCoursesTitle": "Топ курсов",
+  "coursesEmptyTitle": "Курсы пока не найдены",
+  "coursesEmptyCta": "Создать курс",
+  "foldersEmptyTitle": "Папок пока нет",
+  "foldersEmptyCta": "Создать папку",
+  "favoritesEmptyTitle": "В избранном пока нет слов",
+  "reviewsEmptyTitle": "Пока нет отзывов — станьте первым!",
+  "saveLessonTermsToCards": "Сохранить термины из урока в карточки",
+  "repeatHardTerms": "Повторить сложные",
+  "studyAllTerms": "Учить все слова",
+  "studyOnlyFavorites": "Только избранные",
+  "modeFlashcards": "Карточки",
+  "modeLearn": "Заучивание",
+  "modeMatch": "Подбор",
+  "modeTest": "Тест",
+  "masteryNew": "Новые",
+  "masteryLearning": "В процессе",
+  "masteryMastered": "Выучено",
+  "aiStepPlanning": "Составляем план…",
+  "aiStepWritingLessons": "Пишем уроки 1–5…",
+  "aiStepDone": "Готово",
+  "retryAction": "Повторить",
+  "errorNetwork": "Нет подключения к интернету. Доступны скачанные курсы и карточки.",
+  "errorServerColdStart": "Сервер просыпается или временно недоступен. Попробуйте ещё раз.",
+  "errorAiInvalidResponse": "Не удалось распознать ответ ИИ. Попробуйте уточнить тему.",
+  "errorUnauthorized": "Сессия истекла. Войдите в аккаунт снова.",
+
+  "authSubtitle": "5-минутные уроки, ИИ-курсы и карточки терминов",
+  "authLoginTab": "Вход",
+  "authRegisterTab": "Регистрация",
+  "authUsernameLabel": "Логин",
+  "authPasswordLabel": "Пароль",
+  "authDisplayNameLabel": "Имя (необязательно)",
+  "authEmailOptionalLabel": "Почта для восстановления (необязательно)",
+  "authLoginButton": "Войти",
+  "authRegisterButton": "Создать аккаунт",
+  "authForgotPassword": "Забыли пароль?",
+  "authResetPasswordTitle": "Восстановление пароля",
+  "authEmailLabel": "Электронная почта",
+  "authSendResetToken": "Отправить код",
+  "authResetTokenLabel": "Код сброса",
+  "authNewPasswordLabel": "Новый пароль",
+  "authResetPasswordButton": "Сбросить пароль",
+  "authFieldRequired": "Заполните это поле",
+  "authPasswordTooShort": "Минимум 6 символов",
+
+  "commonSave": "Сохранить",
+  "commonCancel": "Отмена",
+  "commonDelete": "Удалить",
+  "commonEdit": "Редактировать",
+  "commonCreate": "Создать",
+  "commonDone": "Готово",
+  "commonNext": "Далее",
+  "commonFinish": "Завершить",
+  "commonCheck": "Проверить",
+  "commonSearch": "Поиск…",
+  "commonPublic": "Публичный",
+  "commonPrivate": "Приватный",
+  "commonFree": "Бесплатно",
+  "commonCoinsShort": "монет",
+  "commonMinutesShort": "мин",
+  "commonLessonsCount": "{count} ур.",
+  "@commonLessonsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonTermsCount": "{count} слов",
+  "@commonTermsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonModulesCount": "{count} мод.",
+  "@commonModulesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonLevelShort": "Ур. {level}",
+  "@commonLevelShort": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "commonXpAwarded": "+{xp} XP",
+  "@commonXpAwarded": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+
+  "coursesAllTitle": "Все курсы",
+  "coursesSearchHint": "Поиск курсов…",
+  "coursesSortNewest": "Новые",
+  "coursesSortTop": "По рейтингу",
+  "coursesSortFree": "Бесплатные",
+  "coursesFilterMine": "Мои",
+  "coursesCreateManual": "Создать курс вручную",
+  "coursesCreateWithAi": "Создать курс с ИИ",
+  "coursesAiBadge": "ИИ",
+  "coursesOfflineBadge": "Оффлайн",
+  "coursesPendingMistakes": "Есть ошибки ({count}) — быстрая тренировка 2 мин",
+  "@coursesPendingMistakes": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "coursesOpenButton": "Открыть",
+  "coursesEnrollButton": "Записаться на курс",
+  "coursesEnrolledLabel": "Вы записаны",
+  "coursesDownloadOffline": "Скачать оффлайн",
+  "coursesDownloadedOffline": "Доступно оффлайн",
+  "coursesLessonsSection": "Уроки курса",
+  "coursesNoLessonsYet": "В курсе пока нет уроков",
+  "coursesReviewsSection": "Комментарии и оценки",
+  "coursesWriteReview": "Оставить отзыв",
+  "coursesEditReview": "Изменить отзыв",
+  "coursesReviewHint": "Поделитесь впечатлением о курсе…",
+  "coursesSubmitReview": "Отправить отзыв",
+  "coursesAuthorPrefix": "Автор: {name}",
+  "@coursesAuthorPrefix": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "coursesProgressLabel": "Прогресс: {percent}%",
+  "@coursesProgressLabel": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+
+  "difficultyBeginner": "Начальный",
+  "difficultyIntermediate": "Средний",
+  "difficultyAdvanced": "Продвинутый",
+
+  "lessonTheoryTitle": "Теория",
+  "lessonKeyTermsTitle": "Ключевые термины урока",
+  "lessonStartQuiz": "Перейти к проверке",
+  "lessonCompleteWithoutQuiz": "Завершить урок",
+  "lessonQuestionProgress": "Вопрос {current} из {total}",
+  "@lessonQuestionProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lessonTypeAnswerHint": "Введите ваш ответ…",
+  "lessonCorrectFeedback": "Правильно!",
+  "lessonWrongFeedback": "Неверно. Правильный ответ: {answer}",
+  "@lessonWrongFeedback": {
+    "placeholders": {
+      "answer": { "type": "String" }
+    }
+  },
+  "lessonCompletedTitle": "Урок пройден!",
+  "lessonScoreLabel": "Результат: {score} / {maxScore}",
+  "@lessonScoreLabel": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "maxScore": { "type": "int" }
+    }
+  },
+  "lessonMistakesRecorded": "Ошибок добавлено в тренировку: {count}",
+  "@lessonMistakesRecorded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "lessonTermsExportedSuccess": "Термины сохранены в модуль «{title}»",
+  "@lessonTermsExportedSuccess": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "lessonModuleTitleHint": "Название нового модуля карточек",
+  "lessonBackToCourse": "Вернуться к курсу",
+
+  "courseEditorTitle": "Создание курса",
+  "courseTitleLabel": "Название курса",
+  "courseDescriptionLabel": "Описание",
+  "courseCoverUrlLabel": "URL обложки (необязательно)",
+  "courseCategoryLabel": "Категория",
+  "courseTagsLabel": "Теги (через запятую)",
+  "courseDifficultyLabel": "Сложность",
+  "coursePriceCoinsLabel": "Стоимость (монеты, 0 — бесплатно)",
+  "coursePublicSwitch": "Опубликовать для всех",
+  "courseAddLessonButton": "Добавить занятие",
+  "coursePublishButton": "Сохранить курс",
+
+  "lessonEditorTitle": "Занятие",
+  "lessonTitleLabel": "Название урока",
+  "lessonMinutesLabel": "Длительность (мин)",
+  "lessonTheoryLabel": "Текст теории (Markdown)",
+  "lessonQuizzesSection": "Проверочные задания",
+  "lessonAddQuizButton": "Добавить вопрос",
+  "lessonQuizPromptLabel": "Текст вопроса",
+  "lessonQuizTypeLabel": "Тип задания",
+  "lessonQuizTypeSingle": "Один вариант",
+  "lessonQuizTypeMultiple": "Несколько вариантов",
+  "lessonQuizTypeTrueFalse": "Верно / Неверно",
+  "lessonQuizTypeText": "Текстовый ввод",
+  "lessonQuizOptionsLabel": "Варианты (по одному на строку)",
+  "lessonQuizCorrectIndexLabel": "Номер правильного варианта (с 1)",
+  "lessonQuizCorrectTextLabel": "Правильный ответ",
+  "lessonQuizExplanationLabel": "Пояснение (необязательно)",
+  "lessonAddTermButton": "Добавить термин",
+  "lessonTermLabel": "Термин",
+  "lessonDefinitionLabel": "Определение",
+
+  "aiCourseTitle": "Создать курс с ИИ",
+  "aiTopicLabel": "Тема курса",
+  "aiTopicHint": "Например: Основы Flutter BLoC",
+  "aiLanguageLabel": "Язык курса",
+  "aiLessonsCountLabel": "Количество уроков",
+  "aiExtraPromptLabel": "Дополнительные пожелания (необязательно)",
+  "aiNotesLabel": "Заметки / конспект (необязательно)",
+  "aiCostNotice": "Стоимость генерации: {coins} монет",
+  "@aiCostNotice": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "aiGenerateButton": "Сгенерировать курс",
+  "aiPreviewTitle": "Предпросмотр курса",
+  "aiPreviewHint": "Вы можете отредактировать название, описание и уроки перед сохранением.",
+  "aiSaveCourseButton": "Сохранить курс",
+
+  "foldersTabMy": "Мои папки",
+  "foldersTabPublic": "Публичные",
+  "foldersSearchHint": "Поиск папок…",
+  "foldersCreateFolder": "Новая папка",
+  "foldersCreateModule": "Новый модуль",
+  "foldersTitleLabel": "Название папки",
+  "foldersDescriptionLabel": "Описание",
+  "foldersSaveAction": "Сохранить себе",
+  "foldersSavedLabel": "Сохранено",
+  "foldersModulesSection": "Модули в папке",
+  "foldersNoModulesYet": "В папке пока нет модулей",
+
+  "moduleTitleLabel": "Название модуля",
+  "moduleDescriptionLabel": "Описание модуля",
+  "moduleDisplaySettings": "Настройки показа",
+  "moduleShowTermFirst": "Сначала термин",
+  "moduleShowDefFirst": "Сначала перевод",
+  "moduleShuffleTerms": "Случайный порядок",
+  "moduleAddTerm": "Добавить слово",
+  "moduleSmartImport": "Умный импорт",
+  "moduleTermsSection": "Список слов",
+  "moduleNoTermsYet": "В модуле пока нет слов",
+  "moduleTapToFlip": "Нажмите на карточку, чтобы перевернуть",
+  "moduleFrontSide": "Термин",
+  "moduleBackSide": "Определение",
+  "moduleStillLearning": "Ещё учу",
+  "moduleKnowIt": "Знаю",
+  "moduleMatchInstruction": "Сопоставьте термины и определения",
+  "moduleSessionFinished": "Тренировка завершена!",
+  "moduleLearnedCount": "Выучено: {count}",
+  "@moduleLearnedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleMistakesCount": "Ошибок: {count}",
+  "@moduleMistakesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleBackToModule": "К модулю",
+
+  "smartImportTitle": "Умный импорт слов",
+  "smartImportPasteLabel": "Вставьте текст со словами",
+  "smartImportPasteHint": "Пример:\napple[niko]яблоко\nbook[niko]книга",
+  "smartImportTermDelimiter": "Разделитель слова и перевода",
+  "smartImportCardDelimiter": "Разделитель карточек (Enter по умолчанию)",
+  "smartImportReplaceSwitch": "Заменить существующие слова",
+  "smartImportPreviewCount": "Распознано карточек: {count}",
+  "@smartImportPreviewCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "smartImportSkippedCount": "Пропущено строк: {count}",
+  "@smartImportSkippedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "smartImportCommitButton": "Импортировать ({count})",
+  "@smartImportCommitButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "mistakesSourceLesson": "Из урока",
+  "mistakesSourceFlashcard": "Из карточек",
+  "mistakesEstimatedTime": "~{minutes} мин · Осталось: {count}",
+  "@mistakesEstimatedTime": {
+    "placeholders": {
+      "minutes": { "type": "int" },
+      "count": { "type": "int" }
+    }
+  },
+  "mistakesCompletedTitle": "Ошибки отработаны!",
+  "mistakesResolvedCount": "Исправлено: {count}",
+  "@mistakesResolvedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mistakesRemainingCount": "Осталось нерешённых: {count}",
+  "@mistakesRemainingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "profileEditTitle": "Редактировать профиль",
+  "profileDisplayNameLabel": "Отображаемое имя",
+  "profileBioLabel": "О себе",
+  "profileAvatarUrlLabel": "URL аватарки",
+  "profileStreakTitle": "Стрик",
+  "profileStreakDays": "{days} дн.",
+  "@profileStreakDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "profileLongestStreak": "Рекорд: {days} дн.",
+  "@profileLongestStreak": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "profileBalanceTitle": "Баланс",
+  "profileGetCoinsButton": "Получить валюту",
+  "profileHeatmapTitle": "Активность",
+  "profileHeatmapLess": "Меньше",
+  "profileHeatmapMore": "Больше",
+  "profileHeatmapDayDetails": "{date}: уроков {lessons}, карточек {cards}, +{xp} XP",
+  "@profileHeatmapDayDetails": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "lessons": { "type": "int" },
+      "cards": { "type": "int" },
+      "xp": { "type": "int" }
+    }
+  },
+  "profileStatsTitle": "Статистика",
+  "profileStatStudyDays": "Дней учёбы",
+  "profileStatLessons": "Уроков",
+  "profileStatCards": "Карточек",
+  "profileStatMistakesFixed": "Исправлено ошибок",
+  "profileStatMinutes": "Минут",
+  "profileCreatedCoursesTitle": "Созданные курсы",
+  "profileEnrolledCoursesTitle": "Изучаемые курсы",
+  "profileNoCoursesYet": "Пока пусто",
+
+  "walletTitle": "Игровая валюта",
+  "walletCurrentBalance": "Текущий баланс",
+  "walletSimulatedNote": "Тестовая покупка без реального списания средств (MVP).",
+  "walletPackSmall": "Стартовый пакет (+100)",
+  "walletPackMedium": "Оптимальный пакет (+300)",
+  "walletPackLarge": "Максимум (+1000)",
+  "walletTransactionsTitle": "История операций",
+  "walletNoTransactions": "Операций пока нет",
+  "walletPurchasedSuccess": "Начислено +{coins} монет",
+  "@walletPurchasedSuccess": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+
+  "settingsAppearanceSection": "Оформление",
+  "settingsThemeSystem": "Системная",
+  "settingsThemeLight": "Светлая",
+  "settingsThemeDark": "Тёмная",
+  "settingsLanguageSection": "Язык интерфейса",
+  "settingsRemindersSection": "Напоминания об учёбе",
+  "settingsRemindersToggle": "Ежедневное напоминание",
+  "settingsReminderTimeLabel": "Время напоминания",
+  "settingsAccountSection": "Аккаунт",
+  "settingsBindEmailButton": "Привязать почту",
+  "settingsEmailBound": "Почта: {email}",
+  "@settingsEmailBound": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "settingsLogoutButton": "Выйти из аккаунта",
+  "settingsOfflineSection": "Офлайн-доступ",
+  "settingsOfflineDownloadToggle": "Скачивание курсов (офлайн)",
+
+  "onboardingSkip": "Пропустить",
+  "onboardingStartButton": "Начать",
+  "onboardingSlide1Title": "Преврати обучение в привычку",
+  "onboardingSlide1Subtitle": "Короткие 5-минутные занятия без длинных лекций и перегрузки.",
+  "onboardingSlide2Title": "Карточки и умные термины",
+  "onboardingSlide2Subtitle": "Сохраняйте термины из уроков в карточки, учите в 4 режимах и исправляйте ошибки за 2 минуты.",
+  "onboardingSlide3Title": "ИИ-ассистент и серия дней",
+  "onboardingSlide3Subtitle": "Создавайте курсы на любую тему с помощью ИИ и отслеживайте прогресс на тепловой карте.",
+
+  "authLoginOrEmailLabel": "Логин или почта",
+  "authConfirmPasswordLabel": "Повторите пароль",
+  "authPasswordsDoNotMatch": "Пароли не совпадают",
+  "authUsernameInvalidFormat": "Только латинские буквы, цифры, точка, дефис или _",
+  "authOrDivider": "или",
+  "authContinueAsGuest": "Войти как гость",
+  "authNoAccountPrompt": "Нет аккаунта?",
+  "authHaveAccountPrompt": "Уже есть аккаунт?",
+  "authSwitchToRegister": "Зарегистрироваться",
+  "authSwitchToLogin": "Войти",
+  "authGuestBadge": "Гостевой режим",
+
+  "mediaPickGalleryOrFile": "Выбрать фото с устройства",
+  "mediaPickCamera": "Сделать фото",
+  "mediaEnterUrlAction": "Указать ссылку (URL)",
+  "mediaUploading": "Загрузка изображения…",
+  "mediaUploadSuccess": "Изображение загружено",
+  "mediaRemoveImage": "Удалить изображение",
+
+  "walletConditionalDisclaimer": "Цены условные. Это внутренняя валюта, реальные деньги не списываются."
+}

@@ -37,9 +37,17 @@ async def upload_media_endpoint(
     request: Request,
     _current_user: Annotated[User, Depends(get_current_user)],
     file: Annotated[UploadFile, File(...)],
-    folder: Annotated[Literal["avatars", "course_covers", "lesson_images"], Form()] = "course_covers",
+    folder: Annotated[
+        Literal["avatars", "course_covers", "lesson_images", "quiz_images", "flashcards", "general"],
+        Form(),
+    ] = "course_covers",
 ) -> MediaUploadResponse:
-    base_url = str(request.base_url).rstrip("/")
+    forwarded_proto = request.headers.get("x-forwarded-proto")
+    forwarded_host = request.headers.get("x-forwarded-host")
+    if forwarded_proto and forwarded_host:
+        base_url = f"{forwarded_proto}://{forwarded_host}".rstrip("/")
+    else:
+        base_url = str(request.base_url).rstrip("/")
     url, provider = await upload_image_media(file=file, folder=folder, base_url=base_url)
     return MediaUploadResponse(url=url, provider=provider, folder=folder)
 

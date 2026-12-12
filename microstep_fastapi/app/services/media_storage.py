@@ -14,6 +14,13 @@ ALLOWED_IMAGE_TYPES = {
     "image/webp": ".webp",
     "image/gif": ".gif",
 }
+EXT_TO_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB
 
 
@@ -24,6 +31,9 @@ async def upload_image_media(
 ) -> tuple[str, str]:
     """Uploads image to Cloudinary (or local_uploads fallback in local dev). Returns (url, provider)."""
     content_type = (file.content_type or "").lower()
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        ext_guess = Path(file.filename or "").suffix.lower()
+        content_type = EXT_TO_MIME.get(ext_guess, content_type)
     if content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

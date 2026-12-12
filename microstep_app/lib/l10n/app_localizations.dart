@@ -1,0 +1,1782 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_kk.dart';
+import 'app_localizations_ru.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('kk'),
+    Locale('ru'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'MicroStep'**
+  String get appTitle;
+
+  /// No description provided for @navCourses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсы'**
+  String get navCourses;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль'**
+  String get navProfile;
+
+  /// No description provided for @navFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папки'**
+  String get navFolders;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get settingsTitle;
+
+  /// No description provided for @continueLearning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get continueLearning;
+
+  /// No description provided for @mistakesWorkoutTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа над ошибками'**
+  String get mistakesWorkoutTitle;
+
+  /// No description provided for @mistakesEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибок нет, отличная работа!'**
+  String get mistakesEmptyTitle;
+
+  /// No description provided for @mistakesEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжайте проходить 5-минутные уроки и карточки терминов.'**
+  String get mistakesEmptySubtitle;
+
+  /// No description provided for @topCoursesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Топ курсов'**
+  String get topCoursesTitle;
+
+  /// No description provided for @coursesEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсы пока не найдены'**
+  String get coursesEmptyTitle;
+
+  /// No description provided for @coursesEmptyCta.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать курс'**
+  String get coursesEmptyCta;
+
+  /// No description provided for @foldersEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папок пока нет'**
+  String get foldersEmptyTitle;
+
+  /// No description provided for @foldersEmptyCta.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать папку'**
+  String get foldersEmptyCta;
+
+  /// No description provided for @favoritesEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'В избранном пока нет слов'**
+  String get favoritesEmptyTitle;
+
+  /// No description provided for @reviewsEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет отзывов — станьте первым!'**
+  String get reviewsEmptyTitle;
+
+  /// No description provided for @saveLessonTermsToCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить термины из урока в карточки'**
+  String get saveLessonTermsToCards;
+
+  /// No description provided for @repeatHardTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить сложные'**
+  String get repeatHardTerms;
+
+  /// No description provided for @studyAllTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учить все слова'**
+  String get studyAllTerms;
+
+  /// No description provided for @studyOnlyFavorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только избранные'**
+  String get studyOnlyFavorites;
+
+  /// No description provided for @modeFlashcards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки'**
+  String get modeFlashcards;
+
+  /// No description provided for @modeLearn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заучивание'**
+  String get modeLearn;
+
+  /// No description provided for @modeMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подбор'**
+  String get modeMatch;
+
+  /// No description provided for @modeTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тест'**
+  String get modeTest;
+
+  /// No description provided for @masteryNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые'**
+  String get masteryNew;
+
+  /// No description provided for @masteryLearning.
+  ///
+  /// In ru, this message translates to:
+  /// **'В процессе'**
+  String get masteryLearning;
+
+  /// No description provided for @masteryMastered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выучено'**
+  String get masteryMastered;
+
+  /// No description provided for @aiStepPlanning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Составляем план…'**
+  String get aiStepPlanning;
+
+  /// No description provided for @aiStepWritingLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пишем уроки 1–5…'**
+  String get aiStepWritingLessons;
+
+  /// No description provided for @aiStepDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get aiStepDone;
+
+  /// No description provided for @retryAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retryAction;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подключения к интернету. Доступны скачанные курсы и карточки.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorServerColdStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер просыпается или временно недоступен. Попробуйте ещё раз.'**
+  String get errorServerColdStart;
+
+  /// No description provided for @errorAiInvalidResponse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось распознать ответ ИИ. Попробуйте уточнить тему.'**
+  String get errorAiInvalidResponse;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия истекла. Войдите в аккаунт снова.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @authSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'5-минутные уроки, ИИ-курсы и карточки терминов'**
+  String get authSubtitle;
+
+  /// No description provided for @authLoginTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход'**
+  String get authLoginTab;
+
+  /// No description provided for @authRegisterTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация'**
+  String get authRegisterTab;
+
+  /// No description provided for @authUsernameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин'**
+  String get authUsernameLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authDisplayNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя (необязательно)'**
+  String get authDisplayNameLabel;
+
+  /// No description provided for @authEmailOptionalLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почта для восстановления (необязательно)'**
+  String get authEmailOptionalLabel;
+
+  /// No description provided for @authLoginButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get authLoginButton;
+
+  /// No description provided for @authRegisterButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get authRegisterButton;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли пароль?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authResetPasswordTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление пароля'**
+  String get authResetPasswordTitle;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Электронная почта'**
+  String get authEmailLabel;
+
+  /// No description provided for @authSendResetToken.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить код'**
+  String get authSendResetToken;
+
+  /// No description provided for @authResetTokenLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код сброса'**
+  String get authResetTokenLabel;
+
+  /// No description provided for @authNewPasswordLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль'**
+  String get authNewPasswordLabel;
+
+  /// No description provided for @authResetPasswordButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить пароль'**
+  String get authResetPasswordButton;
+
+  /// No description provided for @authFieldRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните это поле'**
+  String get authFieldRequired;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 6 символов'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get commonSave;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get commonCancel;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get commonDelete;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get commonEdit;
+
+  /// No description provided for @commonCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get commonCreate;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get commonDone;
+
+  /// No description provided for @commonNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get commonNext;
+
+  /// No description provided for @commonFinish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get commonFinish;
+
+  /// No description provided for @commonCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить'**
+  String get commonCheck;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск…'**
+  String get commonSearch;
+
+  /// No description provided for @commonPublic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публичный'**
+  String get commonPublic;
+
+  /// No description provided for @commonPrivate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приватный'**
+  String get commonPrivate;
+
+  /// No description provided for @commonFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бесплатно'**
+  String get commonFree;
+
+  /// No description provided for @commonCoinsShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'монет'**
+  String get commonCoinsShort;
+
+  /// No description provided for @commonMinutesShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'мин'**
+  String get commonMinutesShort;
+
+  /// No description provided for @commonLessonsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} ур.'**
+  String commonLessonsCount(int count);
+
+  /// No description provided for @commonTermsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} слов'**
+  String commonTermsCount(int count);
+
+  /// No description provided for @commonModulesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} мод.'**
+  String commonModulesCount(int count);
+
+  /// No description provided for @commonLevelShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ур. {level}'**
+  String commonLevelShort(int level);
+
+  /// No description provided for @commonXpAwarded.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{xp} XP'**
+  String commonXpAwarded(int xp);
+
+  /// No description provided for @coursesAllTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все курсы'**
+  String get coursesAllTitle;
+
+  /// No description provided for @coursesSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск курсов…'**
+  String get coursesSearchHint;
+
+  /// No description provided for @coursesSortNewest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые'**
+  String get coursesSortNewest;
+
+  /// No description provided for @coursesSortTop.
+  ///
+  /// In ru, this message translates to:
+  /// **'По рейтингу'**
+  String get coursesSortTop;
+
+  /// No description provided for @coursesSortFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бесплатные'**
+  String get coursesSortFree;
+
+  /// No description provided for @coursesFilterMine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои'**
+  String get coursesFilterMine;
+
+  /// No description provided for @coursesCreateManual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать курс вручную'**
+  String get coursesCreateManual;
+
+  /// No description provided for @coursesCreateWithAi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать курс с ИИ'**
+  String get coursesCreateWithAi;
+
+  /// No description provided for @coursesAiBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИ'**
+  String get coursesAiBadge;
+
+  /// No description provided for @coursesOfflineBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оффлайн'**
+  String get coursesOfflineBadge;
+
+  /// No description provided for @coursesPendingMistakes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть ошибки ({count}) — быстрая тренировка 2 мин'**
+  String coursesPendingMistakes(int count);
+
+  /// No description provided for @coursesOpenButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get coursesOpenButton;
+
+  /// No description provided for @coursesEnrollButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записаться на курс'**
+  String get coursesEnrollButton;
+
+  /// No description provided for @coursesEnrolledLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы записаны'**
+  String get coursesEnrolledLabel;
+
+  /// No description provided for @coursesDownloadOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать оффлайн'**
+  String get coursesDownloadOffline;
+
+  /// No description provided for @coursesDownloadedOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступно оффлайн'**
+  String get coursesDownloadedOffline;
+
+  /// No description provided for @coursesLessonsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уроки курса'**
+  String get coursesLessonsSection;
+
+  /// No description provided for @coursesNoLessonsYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'В курсе пока нет уроков'**
+  String get coursesNoLessonsYet;
+
+  /// No description provided for @coursesReviewsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарии и оценки'**
+  String get coursesReviewsSection;
+
+  /// No description provided for @coursesWriteReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оставить отзыв'**
+  String get coursesWriteReview;
+
+  /// No description provided for @coursesEditReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить отзыв'**
+  String get coursesEditReview;
+
+  /// No description provided for @coursesReviewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделитесь впечатлением о курсе…'**
+  String get coursesReviewHint;
+
+  /// No description provided for @coursesSubmitReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить отзыв'**
+  String get coursesSubmitReview;
+
+  /// No description provided for @coursesAuthorPrefix.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор: {name}'**
+  String coursesAuthorPrefix(String name);
+
+  /// No description provided for @coursesProgressLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс: {percent}%'**
+  String coursesProgressLabel(int percent);
+
+  /// No description provided for @difficultyBeginner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начальный'**
+  String get difficultyBeginner;
+
+  /// No description provided for @difficultyIntermediate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний'**
+  String get difficultyIntermediate;
+
+  /// No description provided for @difficultyAdvanced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продвинутый'**
+  String get difficultyAdvanced;
+
+  /// No description provided for @lessonTheoryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теория'**
+  String get lessonTheoryTitle;
+
+  /// No description provided for @lessonKeyTermsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключевые термины урока'**
+  String get lessonKeyTermsTitle;
+
+  /// No description provided for @lessonStartQuiz.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к проверке'**
+  String get lessonStartQuiz;
+
+  /// No description provided for @lessonCompleteWithoutQuiz.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить урок'**
+  String get lessonCompleteWithoutQuiz;
+
+  /// No description provided for @lessonQuestionProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {current} из {total}'**
+  String lessonQuestionProgress(int current, int total);
+
+  /// No description provided for @lessonTypeAnswerHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ваш ответ…'**
+  String get lessonTypeAnswerHint;
+
+  /// No description provided for @lessonCorrectFeedback.
+  ///
+  /// In ru, this message translates to:
+  /// **'Правильно!'**
+  String get lessonCorrectFeedback;
+
+  /// No description provided for @lessonWrongFeedback.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверно. Правильный ответ: {answer}'**
+  String lessonWrongFeedback(String answer);
+
+  /// No description provided for @lessonCompletedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Урок пройден!'**
+  String get lessonCompletedTitle;
+
+  /// No description provided for @lessonScoreLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат: {score} / {maxScore}'**
+  String lessonScoreLabel(int score, int maxScore);
+
+  /// No description provided for @lessonMistakesRecorded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибок добавлено в тренировку: {count}'**
+  String lessonMistakesRecorded(int count);
+
+  /// No description provided for @lessonTermsExportedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Термины сохранены в модуль «{title}»'**
+  String lessonTermsExportedSuccess(String title);
+
+  /// No description provided for @lessonModuleTitleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название нового модуля карточек'**
+  String get lessonModuleTitleHint;
+
+  /// No description provided for @lessonBackToCourse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к курсу'**
+  String get lessonBackToCourse;
+
+  /// No description provided for @courseEditorTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создание курса'**
+  String get courseEditorTitle;
+
+  /// No description provided for @courseTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название курса'**
+  String get courseTitleLabel;
+
+  /// No description provided for @courseDescriptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get courseDescriptionLabel;
+
+  /// No description provided for @courseCoverUrlLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'URL обложки (необязательно)'**
+  String get courseCoverUrlLabel;
+
+  /// No description provided for @courseCategoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get courseCategoryLabel;
+
+  /// No description provided for @courseTagsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги (через запятую)'**
+  String get courseTagsLabel;
+
+  /// No description provided for @courseDifficultyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сложность'**
+  String get courseDifficultyLabel;
+
+  /// No description provided for @coursePriceCoinsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость (монеты, 0 — бесплатно)'**
+  String get coursePriceCoinsLabel;
+
+  /// No description provided for @coursePublicSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опубликовать для всех'**
+  String get coursePublicSwitch;
+
+  /// No description provided for @courseAddLessonButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить занятие'**
+  String get courseAddLessonButton;
+
+  /// No description provided for @coursePublishButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить курс'**
+  String get coursePublishButton;
+
+  /// No description provided for @lessonEditorTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие'**
+  String get lessonEditorTitle;
+
+  /// No description provided for @lessonTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название урока'**
+  String get lessonTitleLabel;
+
+  /// No description provided for @lessonMinutesLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Длительность (мин)'**
+  String get lessonMinutesLabel;
+
+  /// No description provided for @lessonTheoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст теории (Markdown)'**
+  String get lessonTheoryLabel;
+
+  /// No description provided for @lessonQuizzesSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверочные задания'**
+  String get lessonQuizzesSection;
+
+  /// No description provided for @lessonAddQuizButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вопрос'**
+  String get lessonAddQuizButton;
+
+  /// No description provided for @lessonQuizPromptLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст вопроса'**
+  String get lessonQuizPromptLabel;
+
+  /// No description provided for @lessonQuizTypeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип задания'**
+  String get lessonQuizTypeLabel;
+
+  /// No description provided for @lessonQuizTypeSingle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Один вариант'**
+  String get lessonQuizTypeSingle;
+
+  /// No description provided for @lessonQuizTypeMultiple.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несколько вариантов'**
+  String get lessonQuizTypeMultiple;
+
+  /// No description provided for @lessonQuizTypeTrueFalse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Верно / Неверно'**
+  String get lessonQuizTypeTrueFalse;
+
+  /// No description provided for @lessonQuizTypeText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текстовый ввод'**
+  String get lessonQuizTypeText;
+
+  /// No description provided for @lessonQuizOptionsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Варианты (по одному на строку)'**
+  String get lessonQuizOptionsLabel;
+
+  /// No description provided for @lessonQuizCorrectIndexLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер правильного варианта (с 1)'**
+  String get lessonQuizCorrectIndexLabel;
+
+  /// No description provided for @lessonQuizCorrectTextLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Правильный ответ'**
+  String get lessonQuizCorrectTextLabel;
+
+  /// No description provided for @lessonQuizExplanationLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пояснение (необязательно)'**
+  String get lessonQuizExplanationLabel;
+
+  /// No description provided for @lessonAddTermButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить термин'**
+  String get lessonAddTermButton;
+
+  /// No description provided for @lessonTermLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Термин'**
+  String get lessonTermLabel;
+
+  /// No description provided for @lessonDefinitionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Определение'**
+  String get lessonDefinitionLabel;
+
+  /// No description provided for @aiCourseTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать курс с ИИ'**
+  String get aiCourseTitle;
+
+  /// No description provided for @aiTopicLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема курса'**
+  String get aiTopicLabel;
+
+  /// No description provided for @aiTopicHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: Основы Flutter BLoC'**
+  String get aiTopicHint;
+
+  /// No description provided for @aiLanguageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык курса'**
+  String get aiLanguageLabel;
+
+  /// No description provided for @aiLessonsCountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество уроков'**
+  String get aiLessonsCountLabel;
+
+  /// No description provided for @aiExtraPromptLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительные пожелания (необязательно)'**
+  String get aiExtraPromptLabel;
+
+  /// No description provided for @aiNotesLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки / конспект (необязательно)'**
+  String get aiNotesLabel;
+
+  /// No description provided for @aiCostNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость генерации: {coins} монет'**
+  String aiCostNotice(int coins);
+
+  /// No description provided for @aiGenerateButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сгенерировать курс'**
+  String get aiGenerateButton;
+
+  /// No description provided for @aiPreviewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр курса'**
+  String get aiPreviewTitle;
+
+  /// No description provided for @aiPreviewHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы можете отредактировать название, описание и уроки перед сохранением.'**
+  String get aiPreviewHint;
+
+  /// No description provided for @aiSaveCourseButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить курс'**
+  String get aiSaveCourseButton;
+
+  /// No description provided for @foldersTabMy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои папки'**
+  String get foldersTabMy;
+
+  /// No description provided for @foldersTabPublic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публичные'**
+  String get foldersTabPublic;
+
+  /// No description provided for @foldersSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск папок…'**
+  String get foldersSearchHint;
+
+  /// No description provided for @foldersCreateFolder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая папка'**
+  String get foldersCreateFolder;
+
+  /// No description provided for @foldersCreateModule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый модуль'**
+  String get foldersCreateModule;
+
+  /// No description provided for @foldersTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название папки'**
+  String get foldersTitleLabel;
+
+  /// No description provided for @foldersDescriptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get foldersDescriptionLabel;
+
+  /// No description provided for @foldersSaveAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить себе'**
+  String get foldersSaveAction;
+
+  /// No description provided for @foldersSavedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено'**
+  String get foldersSavedLabel;
+
+  /// No description provided for @foldersModulesSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Модули в папке'**
+  String get foldersModulesSection;
+
+  /// No description provided for @foldersNoModulesYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'В папке пока нет модулей'**
+  String get foldersNoModulesYet;
+
+  /// No description provided for @moduleTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название модуля'**
+  String get moduleTitleLabel;
+
+  /// No description provided for @moduleDescriptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание модуля'**
+  String get moduleDescriptionLabel;
+
+  /// No description provided for @moduleDisplaySettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки показа'**
+  String get moduleDisplaySettings;
+
+  /// No description provided for @moduleShowTermFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала термин'**
+  String get moduleShowTermFirst;
+
+  /// No description provided for @moduleShowDefFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала перевод'**
+  String get moduleShowDefFirst;
+
+  /// No description provided for @moduleShuffleTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Случайный порядок'**
+  String get moduleShuffleTerms;
+
+  /// No description provided for @moduleAddTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить слово'**
+  String get moduleAddTerm;
+
+  /// No description provided for @moduleSmartImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умный импорт'**
+  String get moduleSmartImport;
+
+  /// No description provided for @moduleTermsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список слов'**
+  String get moduleTermsSection;
+
+  /// No description provided for @moduleNoTermsYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'В модуле пока нет слов'**
+  String get moduleNoTermsYet;
+
+  /// No description provided for @moduleTapToFlip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на карточку, чтобы перевернуть'**
+  String get moduleTapToFlip;
+
+  /// No description provided for @moduleFrontSide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Термин'**
+  String get moduleFrontSide;
+
+  /// No description provided for @moduleBackSide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Определение'**
+  String get moduleBackSide;
+
+  /// No description provided for @moduleStillLearning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё учу'**
+  String get moduleStillLearning;
+
+  /// No description provided for @moduleKnowIt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Знаю'**
+  String get moduleKnowIt;
+
+  /// No description provided for @moduleMatchInstruction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сопоставьте термины и определения'**
+  String get moduleMatchInstruction;
+
+  /// No description provided for @moduleSessionFinished.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тренировка завершена!'**
+  String get moduleSessionFinished;
+
+  /// No description provided for @moduleLearnedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выучено: {count}'**
+  String moduleLearnedCount(int count);
+
+  /// No description provided for @moduleMistakesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибок: {count}'**
+  String moduleMistakesCount(int count);
+
+  /// No description provided for @moduleBackToModule.
+  ///
+  /// In ru, this message translates to:
+  /// **'К модулю'**
+  String get moduleBackToModule;
+
+  /// No description provided for @smartImportTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умный импорт слов'**
+  String get smartImportTitle;
+
+  /// No description provided for @smartImportPasteLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вставьте текст со словами'**
+  String get smartImportPasteLabel;
+
+  /// No description provided for @smartImportPasteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пример:\napple[niko]яблоко\nbook[niko]книга'**
+  String get smartImportPasteHint;
+
+  /// No description provided for @smartImportTermDelimiter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделитель слова и перевода'**
+  String get smartImportTermDelimiter;
+
+  /// No description provided for @smartImportCardDelimiter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разделитель карточек (Enter по умолчанию)'**
+  String get smartImportCardDelimiter;
+
+  /// No description provided for @smartImportReplaceSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить существующие слова'**
+  String get smartImportReplaceSwitch;
+
+  /// No description provided for @smartImportPreviewCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Распознано карточек: {count}'**
+  String smartImportPreviewCount(int count);
+
+  /// No description provided for @smartImportSkippedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущено строк: {count}'**
+  String smartImportSkippedCount(int count);
+
+  /// No description provided for @smartImportCommitButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать ({count})'**
+  String smartImportCommitButton(int count);
+
+  /// No description provided for @mistakesSourceLesson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из урока'**
+  String get mistakesSourceLesson;
+
+  /// No description provided for @mistakesSourceFlashcard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из карточек'**
+  String get mistakesSourceFlashcard;
+
+  /// No description provided for @mistakesEstimatedTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'~{minutes} мин · Осталось: {count}'**
+  String mistakesEstimatedTime(int minutes, int count);
+
+  /// No description provided for @mistakesCompletedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибки отработаны!'**
+  String get mistakesCompletedTitle;
+
+  /// No description provided for @mistakesResolvedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исправлено: {count}'**
+  String mistakesResolvedCount(int count);
+
+  /// No description provided for @mistakesRemainingCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось нерешённых: {count}'**
+  String mistakesRemainingCount(int count);
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать профиль'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileDisplayNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отображаемое имя'**
+  String get profileDisplayNameLabel;
+
+  /// No description provided for @profileBioLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'О себе'**
+  String get profileBioLabel;
+
+  /// No description provided for @profileAvatarUrlLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'URL аватарки'**
+  String get profileAvatarUrlLabel;
+
+  /// No description provided for @profileStreakTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стрик'**
+  String get profileStreakTitle;
+
+  /// No description provided for @profileStreakDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days} дн.'**
+  String profileStreakDays(int days);
+
+  /// No description provided for @profileLongestStreak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекорд: {days} дн.'**
+  String profileLongestStreak(int days);
+
+  /// No description provided for @profileBalanceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс'**
+  String get profileBalanceTitle;
+
+  /// No description provided for @profileGetCoinsButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить валюту'**
+  String get profileGetCoinsButton;
+
+  /// No description provided for @profileHeatmapTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность'**
+  String get profileHeatmapTitle;
+
+  /// No description provided for @profileHeatmapLess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меньше'**
+  String get profileHeatmapLess;
+
+  /// No description provided for @profileHeatmapMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше'**
+  String get profileHeatmapMore;
+
+  /// No description provided for @profileHeatmapDayDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date}: уроков {lessons}, карточек {cards}, +{xp} XP'**
+  String profileHeatmapDayDetails(String date, int lessons, int cards, int xp);
+
+  /// No description provided for @profileStatsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get profileStatsTitle;
+
+  /// No description provided for @profileStatStudyDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дней учёбы'**
+  String get profileStatStudyDays;
+
+  /// No description provided for @profileStatLessons.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уроков'**
+  String get profileStatLessons;
+
+  /// No description provided for @profileStatCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточек'**
+  String get profileStatCards;
+
+  /// No description provided for @profileStatMistakesFixed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исправлено ошибок'**
+  String get profileStatMistakesFixed;
+
+  /// No description provided for @profileStatMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минут'**
+  String get profileStatMinutes;
+
+  /// No description provided for @profileCreatedCoursesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Созданные курсы'**
+  String get profileCreatedCoursesTitle;
+
+  /// No description provided for @profileEnrolledCoursesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изучаемые курсы'**
+  String get profileEnrolledCoursesTitle;
+
+  /// No description provided for @profileNoCoursesYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока пусто'**
+  String get profileNoCoursesYet;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Игровая валюта'**
+  String get walletTitle;
+
+  /// No description provided for @walletCurrentBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий баланс'**
+  String get walletCurrentBalance;
+
+  /// No description provided for @walletSimulatedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тестовая покупка без реального списания средств (MVP).'**
+  String get walletSimulatedNote;
+
+  /// No description provided for @walletPackSmall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стартовый пакет (+100)'**
+  String get walletPackSmall;
+
+  /// No description provided for @walletPackMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оптимальный пакет (+300)'**
+  String get walletPackMedium;
+
+  /// No description provided for @walletPackLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Максимум (+1000)'**
+  String get walletPackLarge;
+
+  /// No description provided for @walletTransactionsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'История операций'**
+  String get walletTransactionsTitle;
+
+  /// No description provided for @walletNoTransactions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операций пока нет'**
+  String get walletNoTransactions;
+
+  /// No description provided for @walletPurchasedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начислено +{coins} монет'**
+  String walletPurchasedSuccess(int coins);
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оформление'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системная'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsLanguageSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык интерфейса'**
+  String get settingsLanguageSection;
+
+  /// No description provided for @settingsRemindersSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания об учёбе'**
+  String get settingsRemindersSection;
+
+  /// No description provided for @settingsRemindersToggle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневное напоминание'**
+  String get settingsRemindersToggle;
+
+  /// No description provided for @settingsReminderTimeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время напоминания'**
+  String get settingsReminderTimeLabel;
+
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsBindEmailButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязать почту'**
+  String get settingsBindEmailButton;
+
+  /// No description provided for @settingsEmailBound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почта: {email}'**
+  String settingsEmailBound(String email);
+
+  /// No description provided for @settingsLogoutButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта'**
+  String get settingsLogoutButton;
+
+  /// No description provided for @settingsOfflineSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Офлайн-доступ'**
+  String get settingsOfflineSection;
+
+  /// No description provided for @settingsOfflineDownloadToggle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивание курсов (офлайн)'**
+  String get settingsOfflineDownloadToggle;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingStartButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать'**
+  String get onboardingStartButton;
+
+  /// No description provided for @onboardingSlide1Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Преврати обучение в привычку'**
+  String get onboardingSlide1Title;
+
+  /// No description provided for @onboardingSlide1Subtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Короткие 5-минутные занятия без длинных лекций и перегрузки.'**
+  String get onboardingSlide1Subtitle;
+
+  /// No description provided for @onboardingSlide2Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки и умные термины'**
+  String get onboardingSlide2Title;
+
+  /// No description provided for @onboardingSlide2Subtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняйте термины из уроков в карточки, учите в 4 режимах и исправляйте ошибки за 2 минуты.'**
+  String get onboardingSlide2Subtitle;
+
+  /// No description provided for @onboardingSlide3Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИ-ассистент и серия дней'**
+  String get onboardingSlide3Title;
+
+  /// No description provided for @onboardingSlide3Subtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создавайте курсы на любую тему с помощью ИИ и отслеживайте прогресс на тепловой карте.'**
+  String get onboardingSlide3Subtitle;
+
+  /// No description provided for @authLoginOrEmailLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логин или почта'**
+  String get authLoginOrEmailLabel;
+
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторите пароль'**
+  String get authConfirmPasswordLabel;
+
+  /// No description provided for @authPasswordsDoNotMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароли не совпадают'**
+  String get authPasswordsDoNotMatch;
+
+  /// No description provided for @authUsernameInvalidFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только латинские буквы, цифры, точка, дефис или _'**
+  String get authUsernameInvalidFormat;
+
+  /// No description provided for @authOrDivider.
+  ///
+  /// In ru, this message translates to:
+  /// **'или'**
+  String get authOrDivider;
+
+  /// No description provided for @authContinueAsGuest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти как гость'**
+  String get authContinueAsGuest;
+
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет аккаунта?'**
+  String get authNoAccountPrompt;
+
+  /// No description provided for @authHaveAccountPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть аккаунт?'**
+  String get authHaveAccountPrompt;
+
+  /// No description provided for @authSwitchToRegister.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарегистрироваться'**
+  String get authSwitchToRegister;
+
+  /// No description provided for @authSwitchToLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get authSwitchToLogin;
+
+  /// No description provided for @authGuestBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гостевой режим'**
+  String get authGuestBadge;
+
+  /// No description provided for @mediaPickGalleryOrFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать фото с устройства'**
+  String get mediaPickGalleryOrFile;
+
+  /// No description provided for @mediaPickCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать фото'**
+  String get mediaPickCamera;
+
+  /// No description provided for @mediaEnterUrlAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать ссылку (URL)'**
+  String get mediaEnterUrlAction;
+
+  /// No description provided for @mediaUploading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка изображения…'**
+  String get mediaUploading;
+
+  /// No description provided for @mediaUploadSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изображение загружено'**
+  String get mediaUploadSuccess;
+
+  /// No description provided for @mediaRemoveImage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить изображение'**
+  String get mediaRemoveImage;
+
+  /// No description provided for @walletConditionalDisclaimer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цены условные. Это внутренняя валюта, реальные деньги не списываются.'**
+  String get walletConditionalDisclaimer;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'kk', 'ru'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'kk':
+      return AppLocalizationsKk();
+    case 'ru':
+      return AppLocalizationsRu();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

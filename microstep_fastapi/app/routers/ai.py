@@ -1,3 +1,4 @@
+import json
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
@@ -21,11 +22,13 @@ def get_ai_generation_config() -> dict:
         "cost_coins": settings.ai_course_generation_cost_coins,
         "default_lessons_count": 5,
         "supported_difficulties": ["beginner", "intermediate", "advanced"],
-        "supported_languages": ["ru", "en"],
+        "supported_languages": ["ru", "kk", "en"],
+        "learning_goals": ["understand_topic", "practice", "exam_prep", "vocabulary"],
         "status_steps": [
-            "Составляем план…",
-            "Пишем уроки 1–5…",
-            "Готово",
+            "Анализируем тему",
+            "Подбираем структуру",
+            "Создаём материалы и примеры",
+            "Готовим мини-тест",
         ],
     }
 
@@ -85,7 +88,12 @@ async def _run_ai_generation_flow(
         saved_course_id=saved_course_id,
         coins_charged=cost,
         remaining_coins_balance=current_user.coins_balance,
-        generation_steps=["Составляем план…", f"Пишем уроки 1–{len(draft.lessons)}…", "Готово"],
+        generation_steps=[
+            "Анализируем тему",
+            "Подбираем структуру",
+            f"Создаём материалы и примеры (1–{len(draft.lessons)})",
+            "Готовим мини-тест",
+        ],
         used_fallback=used_fallback,
     )
 
@@ -99,14 +107,29 @@ async def generate_course_json(
     return await _run_ai_generation_flow(db, current_user, payload)
 
 
+def _parse_learning_goals_form(raw: str) -> list[str]:
+    cleaned = raw.strip()
+    if not cleaned:
+        return []
+    if cleaned.startswith("["):
+        try:
+            parsed = json.loads(cleaned)
+            if isinstance(parsed, list):
+                return [str(x).strip() for x in parsed if str(x).strip()]
+        except json.JSONDecodeError:
+            pass
+    return [part.strip() for part in cleaned.split(",") if part.strip()]
+
+
 @router.post("/generate-course-from-file", response_model=AICourseGenerateResponse)
 async def generate_course_from_file(
     db: Annotated[Session, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
     topic: Annotated[str, Form(min_length=2, max_length=300)],
     difficulty: Annotated[Literal["beginner", "intermediate", "advanced"], Form()] = "beginner",
-    language: Annotated[Literal["ru", "en"], Form()] = "ru",
+    language: Annotated[Literal["ru", "kk", "en"], Form()] = "ru",
     lessons_count: Annotated[int, Form(ge=3, le=10)] = 5,
+    learning_goals: Annotated[str, Form()] = "",
     extra_prompt: Annotated[str, Form()] = "",
     save_immediately: Annotated[bool, Form()] = False,
     is_public: Annotated[bool, Form()] = False,
@@ -128,6 +151,7 @@ async def generate_course_from_file(
         difficulty=difficulty,
         language=language,
         lessons_count=lessons_count,
+        learning_goals=_parse_learning_goals_form(learning_goals),
         extra_prompt=extra_prompt,
         source_notes=source_notes,
         save_immediately=save_immediately,

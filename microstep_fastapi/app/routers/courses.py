@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
@@ -6,20 +7,31 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_optional_user
-from app.models.course import Course, CourseEnrollment, Lesson, LessonCompletion
+from app.models.course import (
+    Course,
+    CourseBookmark,
+    CourseEnrollment,
+    CourseModule,
+    Lesson,
+    LessonCompletion,
+)
 from app.models.quizlet import FlashcardTerm, Folder, StudyModule
 from app.models.user import User
 from app.schemas.courses import (
+    BookmarkToggleResponse,
     ContinueLearningItem,
     CourseCardResponse,
     CourseCreateRequest,
     CourseDetailResponse,
+    CourseModuleResponse,
     CourseOfflineBundleResponse,
     CoursesFeedResponse,
+    CourseStructureUpdateRequest,
     CourseUpdateRequest,
     LessonCompleteRequest,
     LessonCompleteResponse,
     LessonCreateRequest,
+    LessonExampleSchema,
     LessonKeyTermSchema,
     LessonResponse,
     LessonSummaryItem,
@@ -35,6 +47,7 @@ from app.services.gamification import (
     record_coin_transaction,
     record_lesson_mistakes,
     record_study_activity,
+    sync_user_achievements,
 )
 
 router = APIRouter(prefix="/courses", tags=["Courses & Lessons"])
@@ -43,7 +56,10 @@ router = APIRouter(prefix="/courses", tags=["Courses & Lessons"])
 def _ensure_course_visible(course: Course | None, user: User | None) -> Course:
     if course is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Курс не найден.")
-    if not course.is_public and (user is None or course.author_id != user.id):
+    is_author = user is not None and course.author_id == user.id
+    if course.is_draft and not is_author:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Этот курс находится в черновике.")
+    if not course.is_public and not is_author:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Этот курс является приватным.")
     return course
 
@@ -51,6 +67,7 @@ def _ensure_course_visible(course: Course | None, user: User | None) -> Course:
 def _build_course_card(
     course: Course,
     enrollment: CourseEnrollment | None = None,
+    is_bookmarked: bool = False,
 ) -> CourseCardResponse:
     author = course.author
     return CourseCardResponse(
@@ -65,26 +82,51 @@ def _build_course_card(
         tags=course.tags or [],
         difficulty=course.difficulty,
         is_public=course.is_public,
+        is_draft=course.is_draft,
         price_coins=course.price_coins,
         is_ai_generated=course.is_ai_generated,
         average_rating=round(course.average_rating, 2),
         reviews_count=course.reviews_count,
         lessons_count=course.lessons_count,
+        enrolled_count=course.enrolled_count,
         is_enrolled=enrollment is not None,
+        is_bookmarked=is_bookmarked,
         progress_percent=enrollment.progress_percent if enrollment else 0.0,
         created_at=course.created_at,
     )
+
+
+def _build_module_responses(course: Course) -> list[CourseModuleResponse]:
+    lessons_by_mod: dict[str, list[Lesson]] = {}
+    for les in course.lessons:
+        if les.module_id:
+            lessons_by_mod.setdefault(les.module_id, []).append(les)
+
+    return [
+        CourseModuleResponse(
+            id=mod.id,
+            course_id=mod.course_id,
+            title=mod.title,
+            order_index=mod.order_index,
+            lessons_count=len(lessons_by_mod.get(mod.id, [])),
+            estimated_minutes=sum(l.estimated_minutes for l in lessons_by_mod.get(mod.id, [])),
+        )
+        for mod in course.modules
+    ]
 
 
 def _build_lesson_response(lesson: Lesson, is_completed: bool = False) -> LessonResponse:
     return LessonResponse(
         id=lesson.id,
         course_id=lesson.course_id,
+        module_id=lesson.module_id,
         order_index=lesson.order_index,
         title=lesson.title,
+        lesson_type=lesson.lesson_type,
         estimated_minutes=lesson.estimated_minutes,
         theory_markdown=lesson.theory_markdown,
         image_urls=lesson.image_urls or [],
+        examples=[LessonExampleSchema.model_validate(ex) for ex in (lesson.examples or [])],
         quizzes=[QuizQuestionSchema.model_validate(q) for q in (lesson.quizzes or [])],
         key_terms=[LessonKeyTermSchema.model_validate(kt) for kt in (lesson.key_terms or [])],
         reward_coins=lesson.reward_coins,
@@ -177,6 +219,7 @@ def list_courses(
     difficulty: str | None = Query(default=None, max_length=32),
     sort: Literal["newest", "top", "free"] = "newest",
     mine_only: bool = False,
+    bookmarked: bool = False,
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> CoursesFeedResponse:
@@ -184,13 +227,33 @@ def list_courses(
         if current_user is None:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется авторизация.")
         visibility_filter = Course.author_id == current_user.id
+    elif bookmarked:
+        if current_user is None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Требуется авторизация.")
+        visibility_filter = or_(
+            (Course.is_public.is_(True) & Course.is_draft.is_(False)),
+            Course.author_id == current_user.id,
+        )
     elif current_user is not None:
-        visibility_filter = or_(Course.is_public.is_(True), Course.author_id == current_user.id)
+        visibility_filter = or_(
+            (Course.is_public.is_(True) & Course.is_draft.is_(False)),
+            Course.author_id == current_user.id,
+        )
     else:
-        visibility_filter = Course.is_public.is_(True)
+        visibility_filter = Course.is_public.is_(True) & Course.is_draft.is_(False)
 
     stmt = select(Course).options(joinedload(Course.author)).where(visibility_filter)
     count_stmt = select(func.count(Course.id)).where(visibility_filter)
+
+    if bookmarked and current_user is not None:
+        stmt = stmt.join(
+            CourseBookmark,
+            (CourseBookmark.course_id == Course.id) & (CourseBookmark.user_id == current_user.id),
+        )
+        count_stmt = count_stmt.join(
+            CourseBookmark,
+            (CourseBookmark.course_id == Course.id) & (CourseBookmark.user_id == current_user.id),
+        )
 
     if q and q.strip():
         pattern = f"%{q.strip()}%"
@@ -221,6 +284,8 @@ def list_courses(
             Course.reviews_count.desc(),
             Course.created_at.desc(),
         )
+    elif bookmarked:
+        stmt = stmt.order_by(CourseBookmark.created_at.desc())
     else:
         stmt = stmt.order_by(Course.created_at.desc())
 
@@ -230,13 +295,14 @@ def list_courses(
     top_stmt = (
         select(Course)
         .options(joinedload(Course.author))
-        .where(Course.is_public.is_(True))
+        .where(Course.is_public.is_(True), Course.is_draft.is_(False))
         .order_by(Course.average_rating.desc(), Course.reviews_count.desc(), Course.created_at.desc())
         .limit(5)
     )
     top_courses_rows = list(db.scalars(top_stmt).unique())
 
     enrollment_map: dict[str, CourseEnrollment] = {}
+    bookmarked_ids: set[str] = set()
     pending_mistakes = 0
     if current_user is not None:
         pending_mistakes = count_pending_mistakes(db, current_user.id)
@@ -249,14 +315,65 @@ def list_courses(
                 )
             )
             enrollment_map = {e.course_id: e for e in enr_rows}
+            bookmarked_ids = set(
+                db.scalars(
+                    select(CourseBookmark.course_id).where(
+                        CourseBookmark.user_id == current_user.id,
+                        CourseBookmark.course_id.in_(all_ids),
+                    )
+                )
+            )
 
     return CoursesFeedResponse(
         continue_item=_resolve_continue_item(db, current_user),
         pending_mistakes_count=pending_mistakes,
-        top_courses=[_build_course_card(c, enrollment_map.get(c.id)) for c in top_courses_rows],
-        items=[_build_course_card(c, enrollment_map.get(c.id)) for c in courses],
+        top_courses=[
+            _build_course_card(c, enrollment_map.get(c.id), is_bookmarked=(c.id in bookmarked_ids))
+            for c in top_courses_rows
+        ],
+        items=[
+            _build_course_card(c, enrollment_map.get(c.id), is_bookmarked=(c.id in bookmarked_ids))
+            for c in courses
+        ],
         total=total,
     )
+
+
+@router.post("/{course_id}/bookmark", response_model=BookmarkToggleResponse)
+def bookmark_course(
+    course_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> BookmarkToggleResponse:
+    course = _ensure_course_visible(db.get(Course, course_id), current_user)
+    existing = db.scalar(
+        select(CourseBookmark).where(
+            CourseBookmark.user_id == current_user.id,
+            CourseBookmark.course_id == course.id,
+        )
+    )
+    if existing is None:
+        db.add(CourseBookmark(user_id=current_user.id, course_id=course.id))
+        db.commit()
+    return BookmarkToggleResponse(course_id=course.id, is_bookmarked=True)
+
+
+@router.delete("/{course_id}/bookmark", response_model=BookmarkToggleResponse)
+def unbookmark_course(
+    course_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> BookmarkToggleResponse:
+    existing = db.scalar(
+        select(CourseBookmark).where(
+            CourseBookmark.user_id == current_user.id,
+            CourseBookmark.course_id == course_id,
+        )
+    )
+    if existing is not None:
+        db.delete(existing)
+        db.commit()
+    return BookmarkToggleResponse(course_id=course_id, is_bookmarked=False)
 
 
 def create_course_with_lessons(
@@ -273,26 +390,63 @@ def create_course_with_lessons(
         tags=payload.tags,
         difficulty=payload.difficulty,
         is_public=payload.is_public,
+        is_draft=payload.is_draft,
         price_coins=payload.price_coins,
         is_ai_generated=payload.is_ai_generated,
-        lessons_count=len(payload.lessons),
+        lessons_count=0,
+        enrolled_count=1,
     )
     db.add(course)
     db.flush()
 
-    for idx, lesson_in in enumerate(payload.lessons, start=1):
-        lesson = Lesson(
+    total_lessons = 0
+    for mod_idx, mod_in in enumerate(payload.modules, start=1):
+        mod_row = CourseModule(
             course_id=course.id,
-            order_index=lesson_in.order_index or idx,
-            title=lesson_in.title.strip(),
-            estimated_minutes=lesson_in.estimated_minutes,
-            theory_markdown=lesson_in.theory_markdown,
-            image_urls=lesson_in.image_urls,
-            quizzes=[q.model_dump() for q in lesson_in.quizzes],
-            key_terms=[kt.model_dump() for kt in lesson_in.key_terms],
-            reward_coins=lesson_in.reward_coins,
+            title=mod_in.title.strip(),
+            order_index=mod_in.order_index or mod_idx,
         )
-        db.add(lesson)
+        db.add(mod_row)
+        db.flush()
+        for lesson_in in mod_in.lessons:
+            total_lessons += 1
+            db.add(
+                Lesson(
+                    course_id=course.id,
+                    module_id=mod_row.id,
+                    order_index=lesson_in.order_index or total_lessons,
+                    title=lesson_in.title.strip(),
+                    lesson_type=lesson_in.lesson_type,
+                    estimated_minutes=lesson_in.estimated_minutes,
+                    theory_markdown=lesson_in.theory_markdown,
+                    image_urls=lesson_in.image_urls,
+                    examples=[ex.model_dump() for ex in lesson_in.examples],
+                    quizzes=[q.model_dump() for q in lesson_in.quizzes],
+                    key_terms=[kt.model_dump() for kt in lesson_in.key_terms],
+                    reward_coins=lesson_in.reward_coins,
+                )
+            )
+
+    for lesson_in in payload.lessons:
+        total_lessons += 1
+        db.add(
+            Lesson(
+                course_id=course.id,
+                module_id=lesson_in.module_id,
+                order_index=lesson_in.order_index or total_lessons,
+                title=lesson_in.title.strip(),
+                lesson_type=lesson_in.lesson_type,
+                estimated_minutes=lesson_in.estimated_minutes,
+                theory_markdown=lesson_in.theory_markdown,
+                image_urls=lesson_in.image_urls,
+                examples=[ex.model_dump() for ex in lesson_in.examples],
+                quizzes=[q.model_dump() for q in lesson_in.quizzes],
+                key_terms=[kt.model_dump() for kt in lesson_in.key_terms],
+                reward_coins=lesson_in.reward_coins,
+            )
+        )
+
+    course.lessons_count = total_lessons
 
     db.add(
         CourseEnrollment(
@@ -309,8 +463,48 @@ def create_course_with_lessons(
     db.commit()
     return db.scalar(
         select(Course)
-        .options(joinedload(Course.author), joinedload(Course.lessons))
+        .options(joinedload(Course.author), joinedload(Course.modules), joinedload(Course.lessons))
         .where(Course.id == course.id)
+    )
+
+
+def _build_course_detail_response(
+    db: Session,
+    course: Course,
+    current_user: User | None,
+    enrollment: CourseEnrollment | None,
+    completed_lesson_ids: set[str],
+) -> CourseDetailResponse:
+    is_bookmarked = False
+    if current_user is not None:
+        is_bookmarked = (
+            db.scalar(
+                select(CourseBookmark.id).where(
+                    CourseBookmark.user_id == current_user.id,
+                    CourseBookmark.course_id == course.id,
+                )
+            )
+            is not None
+        )
+    card = _build_course_card(course, enrollment, is_bookmarked=is_bookmarked)
+    return CourseDetailResponse(
+        **card.model_dump(),
+        modules=_build_module_responses(course),
+        lessons=[
+            LessonSummaryItem(
+                id=les.id,
+                module_id=les.module_id,
+                order_index=les.order_index,
+                title=les.title,
+                lesson_type=les.lesson_type,
+                estimated_minutes=les.estimated_minutes,
+                reward_coins=les.reward_coins,
+                quizzes_count=len(les.quizzes or []),
+                key_terms_count=len(les.key_terms or []),
+                is_completed=les.id in completed_lesson_ids,
+            )
+            for les in course.lessons
+        ],
     )
 
 
@@ -327,23 +521,7 @@ def create_course(
             CourseEnrollment.course_id == course.id,
         )
     )
-    card = _build_course_card(course, enrollment)
-    return CourseDetailResponse(
-        **card.model_dump(),
-        lessons=[
-            LessonSummaryItem(
-                id=les.id,
-                order_index=les.order_index,
-                title=les.title,
-                estimated_minutes=les.estimated_minutes,
-                reward_coins=les.reward_coins,
-                quizzes_count=len(les.quizzes or []),
-                key_terms_count=len(les.key_terms or []),
-                is_completed=False,
-            )
-            for les in course.lessons
-        ],
-    )
+    return _build_course_detail_response(db, course, current_user, enrollment, set())
 
 
 @router.get("/{course_id}", response_model=CourseDetailResponse)
@@ -354,7 +532,7 @@ def get_course_detail(
 ) -> CourseDetailResponse:
     course = db.scalar(
         select(Course)
-        .options(joinedload(Course.author), joinedload(Course.lessons))
+        .options(joinedload(Course.author), joinedload(Course.modules), joinedload(Course.lessons))
         .where(Course.id == course_id)
     )
     course = _ensure_course_visible(course, current_user)
@@ -381,23 +559,80 @@ def get_course_detail(
             current_user.last_active_id = course.id
             db.commit()
 
-    card = _build_course_card(course, enrollment)
-    return CourseDetailResponse(
-        **card.model_dump(),
-        lessons=[
-            LessonSummaryItem(
-                id=les.id,
-                order_index=les.order_index,
-                title=les.title,
-                estimated_minutes=les.estimated_minutes,
-                reward_coins=les.reward_coins,
-                quizzes_count=len(les.quizzes or []),
-                key_terms_count=len(les.key_terms or []),
-                is_completed=les.id in completed_lesson_ids,
-            )
-            for les in course.lessons
-        ],
+    return _build_course_detail_response(db, course, current_user, enrollment, completed_lesson_ids)
+
+
+@router.put("/{course_id}/structure", response_model=CourseDetailResponse)
+def update_course_structure(
+    course_id: str,
+    payload: CourseStructureUpdateRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> CourseDetailResponse:
+    """Reconciles course modules and drag-and-drop lesson ordering."""
+    course = db.scalar(
+        select(Course)
+        .options(joinedload(Course.author), joinedload(Course.modules), joinedload(Course.lessons))
+        .where(Course.id == course_id)
     )
+    if course is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Курс не найден.")
+    if course.author_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Редактировать структуру может только автор.")
+
+    existing_mods = {m.id: m for m in course.modules}
+    keep_mod_ids: set[str] = set()
+    mods_by_index: dict[int, CourseModule] = {}
+
+    for idx, mod_in in enumerate(payload.modules):
+        if mod_in.id and mod_in.id in existing_mods:
+            mod_row = existing_mods[mod_in.id]
+            mod_row.title = mod_in.title.strip()
+            mod_row.order_index = mod_in.order_index
+        else:
+            mod_row = CourseModule(
+                course_id=course.id,
+                title=mod_in.title.strip(),
+                order_index=mod_in.order_index,
+            )
+            db.add(mod_row)
+            db.flush()
+        keep_mod_ids.add(mod_row.id)
+        mods_by_index[idx] = mod_row
+
+    for mod_id, mod_row in existing_mods.items():
+        if mod_id not in keep_mod_ids:
+            db.delete(mod_row)
+    db.flush()
+
+    lessons_by_id = {les.id: les for les in course.lessons}
+    for ord_in in payload.lesson_orders:
+        les = lessons_by_id.get(ord_in.lesson_id)
+        if les is None:
+            continue
+        target_mod_id: str | None = None
+        if ord_in.module_temp_index is not None and ord_in.module_temp_index in mods_by_index:
+            target_mod_id = mods_by_index[ord_in.module_temp_index].id
+        elif ord_in.module_id and ord_in.module_id in keep_mod_ids:
+            target_mod_id = ord_in.module_id
+        les.module_id = target_mod_id
+        les.order_index = ord_in.order_index
+
+    course.lessons_count = len(course.lessons)
+    db.commit()
+
+    course = db.scalar(
+        select(Course)
+        .options(joinedload(Course.author), joinedload(Course.modules), joinedload(Course.lessons))
+        .where(Course.id == course.id)
+    )
+    enrollment = db.scalar(
+        select(CourseEnrollment).where(
+            CourseEnrollment.user_id == current_user.id,
+            CourseEnrollment.course_id == course.id,
+        )
+    )
+    return _build_course_detail_response(db, course, current_user, enrollment, set())
 
 
 @router.patch("/{course_id}", response_model=CourseCardResponse)
@@ -491,6 +726,7 @@ def enroll_in_course(
         is_completed=False,
     )
     db.add(enrollment)
+    course.enrolled_count += 1
     current_user.last_active_type = "course"
     current_user.last_active_id = course.id
     db.commit()
@@ -569,14 +805,24 @@ def add_lesson_to_course(
     if course.author_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Добавлять уроки может только автор курса.")
 
+    if payload.module_id:
+        mod = db.scalar(
+            select(CourseModule).where(CourseModule.id == payload.module_id, CourseModule.course_id == course.id)
+        )
+        if mod is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Указанный модуль не принадлежит курсу.")
+
     next_order = payload.order_index or (course.lessons_count + 1)
     lesson = Lesson(
         course_id=course.id,
+        module_id=payload.module_id,
         order_index=next_order,
         title=payload.title.strip(),
+        lesson_type=payload.lesson_type,
         estimated_minutes=payload.estimated_minutes,
         theory_markdown=payload.theory_markdown,
         image_urls=payload.image_urls,
+        examples=[ex.model_dump() for ex in payload.examples],
         quizzes=[q.model_dump() for q in payload.quizzes],
         key_terms=[kt.model_dump() for kt in payload.key_terms],
         reward_coins=payload.reward_coins,
@@ -639,6 +885,17 @@ def update_lesson(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Занятие не найдено.")
 
     updates = payload.model_dump(exclude_unset=True)
+    if "module_id" in updates and updates["module_id"] is not None:
+        mod = db.scalar(
+            select(CourseModule).where(
+                CourseModule.id == updates["module_id"],
+                CourseModule.course_id == course.id,
+            )
+        )
+        if mod is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Указанный модуль не принадлежит курсу.")
+    if "examples" in updates and payload.examples is not None:
+        updates["examples"] = [ex.model_dump() for ex in payload.examples]
     if "quizzes" in updates and payload.quizzes is not None:
         updates["quizzes"] = [q.model_dump() for q in payload.quizzes]
     if "key_terms" in updates and payload.key_terms is not None:
@@ -731,6 +988,9 @@ def complete_lesson(
         mistakes=payload.mistakes,
     )
 
+    today = datetime.now(timezone.utc).date()
+    streak_updated_today = current_user.last_study_date != today
+
     minutes_spent = max(1, round(payload.time_spent_seconds / 60))
     streak_bonus = record_study_activity(
         db,
@@ -743,10 +1003,18 @@ def complete_lesson(
     current_user.last_active_type = "course"
     current_user.last_active_id = course.id
     enrollment = _recalculate_enrollment_progress(db, current_user.id, course)
+    db.flush()
+    _, unlocked_achievements = sync_user_achievements(db, current_user)
 
     db.commit()
     db.refresh(current_user)
     db.refresh(enrollment)
+
+    accuracy_percent = (
+        round(min(100.0, (payload.score / payload.max_score) * 100.0), 1)
+        if payload.max_score > 0
+        else 100.0
+    )
 
     return LessonCompleteResponse(
         lesson_id=lesson.id,
@@ -764,6 +1032,9 @@ def complete_lesson(
         current_streak=current_user.current_streak,
         course_progress_percent=enrollment.progress_percent,
         course_completed=enrollment.is_completed,
+        accuracy_percent=accuracy_percent,
+        streak_updated_today=streak_updated_today,
+        unlocked_achievements=unlocked_achievements,
         mistakes_recorded=mistakes_recorded,
         available_key_terms_count=len(lesson.key_terms or []),
     )
@@ -884,7 +1155,7 @@ def download_course_offline_bundle(
 ) -> CourseOfflineBundleResponse:
     course = db.scalar(
         select(Course)
-        .options(joinedload(Course.author), joinedload(Course.lessons))
+        .options(joinedload(Course.author), joinedload(Course.modules), joinedload(Course.lessons))
         .where(Course.id == course_id)
     )
     course = _ensure_course_visible(course, current_user)
@@ -892,6 +1163,7 @@ def download_course_offline_bundle(
 
     enrollment: CourseEnrollment | None = None
     completed_ids: set[str] = set()
+    is_bookmarked = False
     if current_user is not None:
         enrollment = db.scalar(
             select(CourseEnrollment).where(
@@ -907,9 +1179,19 @@ def download_course_offline_bundle(
                 )
             )
         )
+        is_bookmarked = (
+            db.scalar(
+                select(CourseBookmark.id).where(
+                    CourseBookmark.user_id == current_user.id,
+                    CourseBookmark.course_id == course.id,
+                )
+            )
+            is not None
+        )
 
-    card = _build_course_card(course, enrollment)
+    card = _build_course_card(course, enrollment, is_bookmarked=is_bookmarked)
     return CourseOfflineBundleResponse(
         **card.model_dump(),
+        modules=_build_module_responses(course),
         lessons=[_build_lesson_response(les, is_completed=les.id in completed_ids) for les in course.lessons],
     )

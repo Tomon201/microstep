@@ -7,6 +7,7 @@ import uvicorn
 
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.core.migrations import run_safe_schema_migrations
 import app.models  # noqa: F401 - register all SQLAlchemy models
 from app.routers import ai, auth, courses, media_and_sync, mistakes, profile, quizlet, reviews
 
@@ -14,6 +15,7 @@ from app.routers import ai, auth, courses, media_and_sync, mistakes, profile, qu
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    run_safe_schema_migrations(engine)
     settings.local_uploads_dir.mkdir(parents=True, exist_ok=True)
     yield
 
@@ -22,11 +24,12 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description=(
-        "Microstep Backend API v9 (Stepik x Quizlet): 5-minute micro-courses, "
-        "pinned Continue card, GitHub-style teal heatmap, XP levels & ranks, "
-        "course ratings & reviews, AI course + key-terms generation, "
-        "3-color Quizlet word mastery, Save Lesson Terms to Flashcards, "
-        "2-minute Mistakes Workout, smart delimiter import, and Hive offline sync."
+        "MicroStep Backend API v11 (Stepik x Quizlet): 5-minute micro-courses & modules, "
+        "pinned Continue card, GitHub/Stepik teal heatmap, XP levels, ranks & achievements, "
+        "course ratings, reviews & bookmarks, 3 lesson task types (quiz, matching, self-check), "
+        "AI course + key-terms generation (RU/KK/EN), 3-color Quizlet word mastery + 4 study modes, "
+        "Save Lesson Terms to Flashcards, 2-minute Mistakes Workout, smart delimiter import, "
+        "Cloudinary media uploads, and Hive offline sync."
     ),
     lifespan=lifespan,
 )

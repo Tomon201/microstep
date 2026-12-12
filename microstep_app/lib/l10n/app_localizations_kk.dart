@@ -1,0 +1,901 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Kazakh (`kk`).
+class AppLocalizationsKk extends AppLocalizations {
+  AppLocalizationsKk([String locale = 'kk']) : super(locale);
+
+  @override
+  String get appTitle => 'MicroStep';
+
+  @override
+  String get navCourses => 'Курстар';
+
+  @override
+  String get navProfile => 'Профиль';
+
+  @override
+  String get navFolders => 'Қалталар';
+
+  @override
+  String get settingsTitle => 'Баптаулар';
+
+  @override
+  String get continueLearning => 'Жалғастыру';
+
+  @override
+  String get mistakesWorkoutTitle => 'Қателермен жұмыс';
+
+  @override
+  String get mistakesEmptyTitle => 'Қателер жоқ, тамаша жұмыс!';
+
+  @override
+  String get mistakesEmptySubtitle =>
+      '5 минуттық сабақтар мен термин карточкаларын өтуді жалғастырыңыз.';
+
+  @override
+  String get topCoursesTitle => 'Үздік курстар';
+
+  @override
+  String get coursesEmptyTitle => 'Курстар әзірге табылмады';
+
+  @override
+  String get coursesEmptyCta => 'Курс жасау';
+
+  @override
+  String get foldersEmptyTitle => 'Әзірге қалталар жоқ';
+
+  @override
+  String get foldersEmptyCta => 'Қалта жасау';
+
+  @override
+  String get favoritesEmptyTitle => 'Таңдаулыда әзірге сөздер жоқ';
+
+  @override
+  String get reviewsEmptyTitle => 'Әзірге пікірлер жоқ — алғашқы болыңыз!';
+
+  @override
+  String get saveLessonTermsToCards => 'Сабақ терминдерін карточкаларға сақтау';
+
+  @override
+  String get repeatHardTerms => 'Қиын сөздерді қайталау';
+
+  @override
+  String get studyAllTerms => 'Барлық сөздерді оқу';
+
+  @override
+  String get studyOnlyFavorites => 'Тек таңдаулылар';
+
+  @override
+  String get modeFlashcards => 'Карточкалар';
+
+  @override
+  String get modeLearn => 'Жаттау';
+
+  @override
+  String get modeMatch => 'Сәйкестендіру';
+
+  @override
+  String get modeTest => 'Тест';
+
+  @override
+  String get masteryNew => 'Жаңа';
+
+  @override
+  String get masteryLearning => 'Үйренуде';
+
+  @override
+  String get masteryMastered => 'Меңгерілді';
+
+  @override
+  String get aiStepPlanning => 'Жоспар құрылуда…';
+
+  @override
+  String get aiStepWritingLessons => '1–5 сабақтар жазылуда…';
+
+  @override
+  String get aiStepDone => 'Дайын';
+
+  @override
+  String get retryAction => 'Қайталау';
+
+  @override
+  String get errorNetwork =>
+      'Интернет байланысы жоқ. Жүктелген курстар мен карточкалар қолжетімді.';
+
+  @override
+  String get errorServerColdStart =>
+      'Сервер оянуда немесе уақытша қолжетімсіз. Қайталап көріңіз.';
+
+  @override
+  String get errorAiInvalidResponse =>
+      'ЖИ жауабын өңдеу мүмкін болмады. Тақырыпты нақтылап көріңіз.';
+
+  @override
+  String get errorUnauthorized => 'Сессия аяқталды. Қайта кіріңіз.';
+
+  @override
+  String get authSubtitle =>
+      '5 минуттық сабақтар, ЖИ-курстар және термин карточкалары';
+
+  @override
+  String get authLoginTab => 'Кіру';
+
+  @override
+  String get authRegisterTab => 'Тіркелу';
+
+  @override
+  String get authUsernameLabel => 'Логин';
+
+  @override
+  String get authPasswordLabel => 'Құпиясөз';
+
+  @override
+  String get authDisplayNameLabel => 'Аты (міндетті емес)';
+
+  @override
+  String get authEmailOptionalLabel =>
+      'Қалпына келтіру поштасы (міндетті емес)';
+
+  @override
+  String get authLoginButton => 'Кіру';
+
+  @override
+  String get authRegisterButton => 'Аккаунт жасау';
+
+  @override
+  String get authForgotPassword => 'Құпиясөзді ұмыттыңыз ба?';
+
+  @override
+  String get authResetPasswordTitle => 'Құпиясөзді қалпына келтіру';
+
+  @override
+  String get authEmailLabel => 'Электрондық пошта';
+
+  @override
+  String get authSendResetToken => 'Код жіберу';
+
+  @override
+  String get authResetTokenLabel => 'Қалпына келтіру коды';
+
+  @override
+  String get authNewPasswordLabel => 'Жаңа құпиясөз';
+
+  @override
+  String get authResetPasswordButton => 'Құпиясөзді жаңарту';
+
+  @override
+  String get authFieldRequired => 'Осы өрісті толтырыңыз';
+
+  @override
+  String get authPasswordTooShort => 'Кемінде 6 таңба';
+
+  @override
+  String get commonSave => 'Сақтау';
+
+  @override
+  String get commonCancel => 'Бас тарту';
+
+  @override
+  String get commonDelete => 'Өшіру';
+
+  @override
+  String get commonEdit => 'Өңдеу';
+
+  @override
+  String get commonCreate => 'Жасау';
+
+  @override
+  String get commonDone => 'Дайын';
+
+  @override
+  String get commonNext => 'Келесі';
+
+  @override
+  String get commonFinish => 'Аяқтау';
+
+  @override
+  String get commonCheck => 'Тексеру';
+
+  @override
+  String get commonSearch => 'Іздеу…';
+
+  @override
+  String get commonPublic => 'Жалпыға ортақ';
+
+  @override
+  String get commonPrivate => 'Жеке';
+
+  @override
+  String get commonFree => 'Тегін';
+
+  @override
+  String get commonCoinsShort => 'тиын';
+
+  @override
+  String get commonMinutesShort => 'мин';
+
+  @override
+  String commonLessonsCount(int count) {
+    return '$count саб.';
+  }
+
+  @override
+  String commonTermsCount(int count) {
+    return '$count сөз';
+  }
+
+  @override
+  String commonModulesCount(int count) {
+    return '$count мод.';
+  }
+
+  @override
+  String commonLevelShort(int level) {
+    return '$level-деңг.';
+  }
+
+  @override
+  String commonXpAwarded(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get coursesAllTitle => 'Барлық курстар';
+
+  @override
+  String get coursesSearchHint => 'Курстарды іздеу…';
+
+  @override
+  String get coursesSortNewest => 'Жаңалары';
+
+  @override
+  String get coursesSortTop => 'Рейтинг бойынша';
+
+  @override
+  String get coursesSortFree => 'Тегін';
+
+  @override
+  String get coursesFilterMine => 'Менікі';
+
+  @override
+  String get coursesCreateManual => 'Қолмен курс жасау';
+
+  @override
+  String get coursesCreateWithAi => 'ЖИ көмегімен курс жасау';
+
+  @override
+  String get coursesAiBadge => 'ЖИ';
+
+  @override
+  String get coursesOfflineBadge => 'Офлайн';
+
+  @override
+  String coursesPendingMistakes(int count) {
+    return 'Қателер бар ($count) — 2 минуттық жаттығу';
+  }
+
+  @override
+  String get coursesOpenButton => 'Ашу';
+
+  @override
+  String get coursesEnrollButton => 'Курсқа жазылу';
+
+  @override
+  String get coursesEnrolledLabel => 'Сіз жазылдыңыз';
+
+  @override
+  String get coursesDownloadOffline => 'Офлайн жүктеу';
+
+  @override
+  String get coursesDownloadedOffline => 'Офлайн қолжетімді';
+
+  @override
+  String get coursesLessonsSection => 'Курс сабақтары';
+
+  @override
+  String get coursesNoLessonsYet => 'Бұл курста әзірге сабақтар жоқ';
+
+  @override
+  String get coursesReviewsSection => 'Пікірлер мен бағалар';
+
+  @override
+  String get coursesWriteReview => 'Пікір қалдыру';
+
+  @override
+  String get coursesEditReview => 'Пікірді өңдеу';
+
+  @override
+  String get coursesReviewHint => 'Курс туралы әсеріңізбен бөлісіңіз…';
+
+  @override
+  String get coursesSubmitReview => 'Пікір жіберу';
+
+  @override
+  String coursesAuthorPrefix(String name) {
+    return 'Авторы: $name';
+  }
+
+  @override
+  String coursesProgressLabel(int percent) {
+    return 'Прогресс: $percent%';
+  }
+
+  @override
+  String get difficultyBeginner => 'Бастапқы';
+
+  @override
+  String get difficultyIntermediate => 'Орташа';
+
+  @override
+  String get difficultyAdvanced => 'Күрделі';
+
+  @override
+  String get lessonTheoryTitle => 'Теория';
+
+  @override
+  String get lessonKeyTermsTitle => 'Сабақтың негізгі терминдері';
+
+  @override
+  String get lessonStartQuiz => 'Тексеруге өту';
+
+  @override
+  String get lessonCompleteWithoutQuiz => 'Сабақты аяқтау';
+
+  @override
+  String lessonQuestionProgress(int current, int total) {
+    return '$total сұрақтың $current-і';
+  }
+
+  @override
+  String get lessonTypeAnswerHint => 'Жауабыңызды жазыңыз…';
+
+  @override
+  String get lessonCorrectFeedback => 'Дұрыс!';
+
+  @override
+  String lessonWrongFeedback(String answer) {
+    return 'Қате. Дұрыс жауап: $answer';
+  }
+
+  @override
+  String get lessonCompletedTitle => 'Сабақ аяқталды!';
+
+  @override
+  String lessonScoreLabel(int score, int maxScore) {
+    return 'Нәтиже: $score / $maxScore';
+  }
+
+  @override
+  String lessonMistakesRecorded(int count) {
+    return 'Жаттығуға қосылған қателер: $count';
+  }
+
+  @override
+  String lessonTermsExportedSuccess(String title) {
+    return 'Терминдер «$title» модуліне сақталды';
+  }
+
+  @override
+  String get lessonModuleTitleHint => 'Жаңа карточка модулінің атауы';
+
+  @override
+  String get lessonBackToCourse => 'Курсқа оралу';
+
+  @override
+  String get courseEditorTitle => 'Курс жасау';
+
+  @override
+  String get courseTitleLabel => 'Курс атауы';
+
+  @override
+  String get courseDescriptionLabel => 'Сипаттама';
+
+  @override
+  String get courseCoverUrlLabel => 'Мұқаба сілтемесі (міндетті емес)';
+
+  @override
+  String get courseCategoryLabel => 'Санат';
+
+  @override
+  String get courseTagsLabel => 'Тегтер (үтір арқылы)';
+
+  @override
+  String get courseDifficultyLabel => 'Күрделілік';
+
+  @override
+  String get coursePriceCoinsLabel => 'Бағасы (тиын, 0 — тегін)';
+
+  @override
+  String get coursePublicSwitch => 'Барлығына жариялау';
+
+  @override
+  String get courseAddLessonButton => 'Сабақ қосу';
+
+  @override
+  String get coursePublishButton => 'Курсты сақтау';
+
+  @override
+  String get lessonEditorTitle => 'Сабақ';
+
+  @override
+  String get lessonTitleLabel => 'Сабақ атауы';
+
+  @override
+  String get lessonMinutesLabel => 'Ұзақтығы (мин)';
+
+  @override
+  String get lessonTheoryLabel => 'Теория мәтіні (Markdown)';
+
+  @override
+  String get lessonQuizzesSection => 'Тексеру тапсырмалары';
+
+  @override
+  String get lessonAddQuizButton => 'Тапсырма қосу';
+
+  @override
+  String get lessonQuizPromptLabel => 'Сұрақ мәтіні';
+
+  @override
+  String get lessonQuizTypeLabel => 'Тапсырма түрі';
+
+  @override
+  String get lessonQuizTypeSingle => 'Бір жауап';
+
+  @override
+  String get lessonQuizTypeMultiple => 'Бірнеше жауап';
+
+  @override
+  String get lessonQuizTypeTrueFalse => 'Дұрыс / Бұрыс';
+
+  @override
+  String get lessonQuizTypeText => 'Мәтіндік жауап';
+
+  @override
+  String get lessonQuizOptionsLabel => 'Нұсқалар (әр жолда біреуден)';
+
+  @override
+  String get lessonQuizCorrectIndexLabel => 'Дұрыс нұсқа нөмірі (1-ден)';
+
+  @override
+  String get lessonQuizCorrectTextLabel => 'Дұрыс жауап';
+
+  @override
+  String get lessonQuizExplanationLabel => 'Түсіндірме (міндетті емес)';
+
+  @override
+  String get lessonAddTermButton => 'Термин қосу';
+
+  @override
+  String get lessonTermLabel => 'Термин';
+
+  @override
+  String get lessonDefinitionLabel => 'Анықтама';
+
+  @override
+  String get aiCourseTitle => 'ЖИ-мен курс жасау';
+
+  @override
+  String get aiTopicLabel => 'Курс тақырыбы';
+
+  @override
+  String get aiTopicHint => 'Мысалы: Python негіздері';
+
+  @override
+  String get aiLanguageLabel => 'Курс тілі';
+
+  @override
+  String get aiLessonsCountLabel => 'Сабақтар саны';
+
+  @override
+  String get aiExtraPromptLabel => 'Қосымша тілектер (міндетті емес)';
+
+  @override
+  String get aiNotesLabel => 'Конспект / жазбалар (міндетті емес)';
+
+  @override
+  String aiCostNotice(int coins) {
+    return 'Жасау құны: $coins тиын';
+  }
+
+  @override
+  String get aiGenerateButton => 'Курс жасау';
+
+  @override
+  String get aiPreviewTitle => 'Курсты алдын ала қарау';
+
+  @override
+  String get aiPreviewHint =>
+      'Сақтау алдында атауын, сипаттамасын және сабақтарын өңдей аласыз.';
+
+  @override
+  String get aiSaveCourseButton => 'Курсты сақтау';
+
+  @override
+  String get foldersTabMy => 'Менің қалталарым';
+
+  @override
+  String get foldersTabPublic => 'Жалпыға ортақ';
+
+  @override
+  String get foldersSearchHint => 'Қалталарды іздеу…';
+
+  @override
+  String get foldersCreateFolder => 'Жаңа қалта';
+
+  @override
+  String get foldersCreateModule => 'Жаңа модуль';
+
+  @override
+  String get foldersTitleLabel => 'Қалта атауы';
+
+  @override
+  String get foldersDescriptionLabel => 'Сипаттама';
+
+  @override
+  String get foldersSaveAction => 'Өзіме сақтау';
+
+  @override
+  String get foldersSavedLabel => 'Сақталды';
+
+  @override
+  String get foldersModulesSection => 'Қалтадағы модульдер';
+
+  @override
+  String get foldersNoModulesYet => 'Қалтада әзірге модульдер жоқ';
+
+  @override
+  String get moduleTitleLabel => 'Модуль атауы';
+
+  @override
+  String get moduleDescriptionLabel => 'Модуль сипаттамасы';
+
+  @override
+  String get moduleDisplaySettings => 'Көрсету баптаулары';
+
+  @override
+  String get moduleShowTermFirst => 'Алдымен термин';
+
+  @override
+  String get moduleShowDefFirst => 'Алдымен аударма';
+
+  @override
+  String get moduleShuffleTerms => 'Кездейсоқ рет';
+
+  @override
+  String get moduleAddTerm => 'Сөз қосу';
+
+  @override
+  String get moduleSmartImport => 'Ақылды импорт';
+
+  @override
+  String get moduleTermsSection => 'Сөздер тізімі';
+
+  @override
+  String get moduleNoTermsYet => 'Модульде әзірге сөздер жоқ';
+
+  @override
+  String get moduleTapToFlip => 'Аудару үшін карточканы басыңыз';
+
+  @override
+  String get moduleFrontSide => 'Термин';
+
+  @override
+  String get moduleBackSide => 'Анықтама';
+
+  @override
+  String get moduleStillLearning => 'Әлі оқып жатырмын';
+
+  @override
+  String get moduleKnowIt => 'Білемін';
+
+  @override
+  String get moduleMatchInstruction =>
+      'Терминдер мен анықтамаларды сәйкестендіріңіз';
+
+  @override
+  String get moduleSessionFinished => 'Жаттығу аяқталды!';
+
+  @override
+  String moduleLearnedCount(int count) {
+    return 'Меңгерілді: $count';
+  }
+
+  @override
+  String moduleMistakesCount(int count) {
+    return 'Қателер: $count';
+  }
+
+  @override
+  String get moduleBackToModule => 'Модульге оралу';
+
+  @override
+  String get smartImportTitle => 'Сөздерді ақылды импорттау';
+
+  @override
+  String get smartImportPasteLabel => 'Сөздер мәтінін қойыңыз';
+
+  @override
+  String get smartImportPasteHint =>
+      'Мысалы:\napple[niko]алма\nbook[niko]кітап';
+
+  @override
+  String get smartImportTermDelimiter => 'Сөз бен аударма бөлгіші';
+
+  @override
+  String get smartImportCardDelimiter => 'Карточка бөлгіші (әдепкіде Enter)';
+
+  @override
+  String get smartImportReplaceSwitch => 'Бар сөздерді ауыстыру';
+
+  @override
+  String smartImportPreviewCount(int count) {
+    return 'Табылған жұптар: $count';
+  }
+
+  @override
+  String smartImportSkippedCount(int count) {
+    return 'Өткізілген жолдар: $count';
+  }
+
+  @override
+  String smartImportCommitButton(int count) {
+    return 'Импорттау ($count)';
+  }
+
+  @override
+  String get mistakesSourceLesson => 'Сабақтан';
+
+  @override
+  String get mistakesSourceFlashcard => 'Карточкадан';
+
+  @override
+  String mistakesEstimatedTime(int minutes, int count) {
+    return '~$minutes мин · Қалды: $count';
+  }
+
+  @override
+  String get mistakesCompletedTitle => 'Қателер түзетілді!';
+
+  @override
+  String mistakesResolvedCount(int count) {
+    return 'Түзетілді: $count';
+  }
+
+  @override
+  String mistakesRemainingCount(int count) {
+    return 'Шешілмегені қалды: $count';
+  }
+
+  @override
+  String get profileEditTitle => 'Профильді өңдеу';
+
+  @override
+  String get profileDisplayNameLabel => 'Көрсетілетін аты';
+
+  @override
+  String get profileBioLabel => 'Өзім туралы';
+
+  @override
+  String get profileAvatarUrlLabel => 'Аватар сілтемесі';
+
+  @override
+  String get profileStreakTitle => 'Серия';
+
+  @override
+  String profileStreakDays(int days) {
+    return '$days күн';
+  }
+
+  @override
+  String profileLongestStreak(int days) {
+    return 'Рекорд: $days күн';
+  }
+
+  @override
+  String get profileBalanceTitle => 'Баланс';
+
+  @override
+  String get profileGetCoinsButton => 'Тиын алу';
+
+  @override
+  String get profileHeatmapTitle => 'Белсенділік';
+
+  @override
+  String get profileHeatmapLess => 'Аз';
+
+  @override
+  String get profileHeatmapMore => 'Көп';
+
+  @override
+  String profileHeatmapDayDetails(String date, int lessons, int cards, int xp) {
+    return '$date: $lessons сабақ, $cards карточка, +$xp XP';
+  }
+
+  @override
+  String get profileStatsTitle => 'Статистика';
+
+  @override
+  String get profileStatStudyDays => 'Оқу күндері';
+
+  @override
+  String get profileStatLessons => 'Сабақтар';
+
+  @override
+  String get profileStatCards => 'Карточкалар';
+
+  @override
+  String get profileStatMistakesFixed => 'Түзетілген қате';
+
+  @override
+  String get profileStatMinutes => 'Минут';
+
+  @override
+  String get profileCreatedCoursesTitle => 'Жасалған курстар';
+
+  @override
+  String get profileEnrolledCoursesTitle => 'Оқып жатқан курстар';
+
+  @override
+  String get profileNoCoursesYet => 'Әзірге бос';
+
+  @override
+  String get walletTitle => 'Балансты толтыру';
+
+  @override
+  String get walletCurrentBalance => 'Ағымдағы баланс';
+
+  @override
+  String get walletSimulatedNote =>
+      'Нақты ақша шешілмейтін сынақтық сатып алу (MVP).';
+
+  @override
+  String get walletPackSmall => 'Бастапқы (+100)';
+
+  @override
+  String get walletPackMedium => 'Оңтайлы (+300)';
+
+  @override
+  String get walletPackLarge => 'Максимум (+1000)';
+
+  @override
+  String get walletTransactionsTitle => 'Операциялар тарихы';
+
+  @override
+  String get walletNoTransactions => 'Әзірге операциялар жоқ';
+
+  @override
+  String walletPurchasedSuccess(int coins) {
+    return '+$coins тиын есептелді';
+  }
+
+  @override
+  String get settingsAppearanceSection => 'Безендіру';
+
+  @override
+  String get settingsThemeSystem => 'Жүйелік';
+
+  @override
+  String get settingsThemeLight => 'Жарық';
+
+  @override
+  String get settingsThemeDark => 'Қараңғы';
+
+  @override
+  String get settingsLanguageSection => 'Интерфейс тілі';
+
+  @override
+  String get settingsRemindersSection => 'Оқу туралы еске салғыштар';
+
+  @override
+  String get settingsRemindersToggle => 'Күнделікті еске салу';
+
+  @override
+  String get settingsReminderTimeLabel => 'Еске салу уақыты';
+
+  @override
+  String get settingsAccountSection => 'Аккаунт';
+
+  @override
+  String get settingsBindEmailButton => 'Поштаны байланыстыру';
+
+  @override
+  String settingsEmailBound(String email) {
+    return 'Пошта: $email';
+  }
+
+  @override
+  String get settingsLogoutButton => 'Аккаунттан шығу';
+
+  @override
+  String get settingsOfflineSection => 'Офлайн қолжетімділік';
+
+  @override
+  String get settingsOfflineDownloadToggle => 'Курстарды жүктеу (офлайн)';
+
+  @override
+  String get onboardingSkip => 'Өткізіп жіберу';
+
+  @override
+  String get onboardingStartButton => 'Бастау';
+
+  @override
+  String get onboardingSlide1Title => 'Оқуды әдетке айналдыр';
+
+  @override
+  String get onboardingSlide1Subtitle =>
+      'Ұзақ дәрістерсіз және артық жүктемесіз қысқа 5 минуттық сабақтар.';
+
+  @override
+  String get onboardingSlide2Title => 'Карточкалар мен ақылды терминдер';
+
+  @override
+  String get onboardingSlide2Subtitle =>
+      'Сабақтағы терминдерді карточкаларға сақтап, 4 режимде жаттаңыз және қателермен 2 минутта жұмыс істеңіз.';
+
+  @override
+  String get onboardingSlide3Title => 'ЖИ-көмекші және күндер сериясы';
+
+  @override
+  String get onboardingSlide3Subtitle =>
+      'ЖИ көмегімен кез келген тақырыпта курс жасап, прогресті жылу картасынан бақылаңыз.';
+
+  @override
+  String get authLoginOrEmailLabel => 'Логин немесе пошта';
+
+  @override
+  String get authConfirmPasswordLabel => 'Құпиясөзді қайталаңыз';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Құпиясөздер сәйкес келмейді';
+
+  @override
+  String get authUsernameInvalidFormat =>
+      'Тек латын әріптері, сандар, нүкте, дефис немесе _';
+
+  @override
+  String get authOrDivider => 'немесе';
+
+  @override
+  String get authContinueAsGuest => 'Қонақ ретінде кіру';
+
+  @override
+  String get authNoAccountPrompt => 'Аккаунтыңыз жоқ па?';
+
+  @override
+  String get authHaveAccountPrompt => 'Аккаунтыңыз бар ма?';
+
+  @override
+  String get authSwitchToRegister => 'Тіркелу';
+
+  @override
+  String get authSwitchToLogin => 'Кіру';
+
+  @override
+  String get authGuestBadge => 'Қонақ режимі';
+
+  @override
+  String get mediaPickGalleryOrFile => 'Құрылғыдан фото таңдау';
+
+  @override
+  String get mediaPickCamera => 'Фотоға түсіру';
+
+  @override
+  String get mediaEnterUrlAction => 'Сілтемені (URL) енгізу';
+
+  @override
+  String get mediaUploading => 'Сурет жүктелуде…';
+
+  @override
+  String get mediaUploadSuccess => 'Сурет жүктелді';
+
+  @override
+  String get mediaRemoveImage => 'Суретті өшіру';
+
+  @override
+  String get walletConditionalDisclaimer =>
+      'Бағалар шартты. Бұл ішкі валюта, нақты ақша шешілмейді.';
+}

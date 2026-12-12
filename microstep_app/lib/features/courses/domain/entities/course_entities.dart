@@ -1,0 +1,301 @@
+import 'package:equatable/equatable.dart';
+
+import 'lesson_entities.dart';
+
+/// Pinned «Продолжить» card at the top of the Home feed (Plan v9).
+class ContinueLearningEntity extends Equatable {
+  const ContinueLearningEntity({
+    required this.itemType,
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    this.coverUrl,
+    required this.progressPercent,
+    this.nextLessonId,
+  });
+
+  final String itemType; // 'course' | 'module'
+  final String id;
+  final String title;
+  final String subtitle;
+  final String? coverUrl;
+  final double progressPercent;
+  final String? nextLessonId;
+
+  bool get isCourse => itemType == 'course';
+
+  @override
+  List<Object?> get props => [
+        itemType,
+        id,
+        title,
+        subtitle,
+        coverUrl,
+        progressPercent,
+        nextLessonId,
+      ];
+}
+
+class CourseCardEntity extends Equatable {
+  const CourseCardEntity({
+    required this.id,
+    required this.authorId,
+    required this.authorName,
+    this.authorAvatarUrl,
+    required this.title,
+    required this.description,
+    this.coverUrl,
+    required this.category,
+    this.tags = const [],
+    required this.difficulty,
+    required this.isPublic,
+    required this.priceCoins,
+    required this.isAiGenerated,
+    required this.averageRating,
+    required this.reviewsCount,
+    required this.lessonsCount,
+    this.isEnrolled = false,
+    this.progressPercent = 0.0,
+    required this.createdAt,
+    this.isDownloadedOffline = false,
+  });
+
+  final String id;
+  final String authorId;
+  final String authorName;
+  final String? authorAvatarUrl;
+  final String title;
+  final String description;
+  final String? coverUrl;
+  final String category;
+  final List<String> tags;
+  final String difficulty; // 'beginner' | 'intermediate' | 'advanced'
+  final bool isPublic;
+  final int priceCoins;
+  final bool isAiGenerated;
+  final double averageRating;
+  final int reviewsCount;
+  final int lessonsCount;
+  final bool isEnrolled;
+  final double progressPercent;
+  final DateTime createdAt;
+  final bool isDownloadedOffline;
+
+  CourseCardEntity copyWith({
+    double? averageRating,
+    int? reviewsCount,
+    bool? isEnrolled,
+    double? progressPercent,
+    bool? isDownloadedOffline,
+  }) {
+    return CourseCardEntity(
+      id: id,
+      authorId: authorId,
+      authorName: authorName,
+      authorAvatarUrl: authorAvatarUrl,
+      title: title,
+      description: description,
+      coverUrl: coverUrl,
+      category: category,
+      tags: tags,
+      difficulty: difficulty,
+      isPublic: isPublic,
+      priceCoins: priceCoins,
+      isAiGenerated: isAiGenerated,
+      averageRating: averageRating ?? this.averageRating,
+      reviewsCount: reviewsCount ?? this.reviewsCount,
+      lessonsCount: lessonsCount,
+      isEnrolled: isEnrolled ?? this.isEnrolled,
+      progressPercent: progressPercent ?? this.progressPercent,
+      createdAt: createdAt,
+      isDownloadedOffline: isDownloadedOffline ?? this.isDownloadedOffline,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        id,
+        authorId,
+        authorName,
+        authorAvatarUrl,
+        title,
+        description,
+        coverUrl,
+        category,
+        tags,
+        difficulty,
+        isPublic,
+        priceCoins,
+        isAiGenerated,
+        averageRating,
+        reviewsCount,
+        lessonsCount,
+        isEnrolled,
+        progressPercent,
+        createdAt,
+        isDownloadedOffline,
+      ];
+}
+
+class CoursesFeedEntity extends Equatable {
+  const CoursesFeedEntity({
+    this.continueItem,
+    this.pendingMistakesCount = 0,
+    this.topCourses = const [],
+    this.items = const [],
+    this.total = 0,
+    this.isFromOfflineCache = false,
+  });
+
+  final ContinueLearningEntity? continueItem;
+  final int pendingMistakesCount;
+  final List<CourseCardEntity> topCourses;
+  final List<CourseCardEntity> items;
+  final int total;
+  final bool isFromOfflineCache;
+
+  @override
+  List<Object?> get props => [
+        continueItem,
+        pendingMistakesCount,
+        topCourses,
+        items,
+        total,
+        isFromOfflineCache,
+      ];
+}
+
+class CourseDetailEntity extends CourseCardEntity {
+  const CourseDetailEntity({
+    required super.id,
+    required super.authorId,
+    required super.authorName,
+    super.authorAvatarUrl,
+    required super.title,
+    required super.description,
+    super.coverUrl,
+    required super.category,
+    super.tags,
+    required super.difficulty,
+    required super.isPublic,
+    required super.priceCoins,
+    required super.isAiGenerated,
+    required super.averageRating,
+    required super.reviewsCount,
+    required super.lessonsCount,
+    super.isEnrolled,
+    super.progressPercent,
+    required super.createdAt,
+    super.isDownloadedOffline,
+    this.lessons = const [],
+  });
+
+  final List<LessonSummaryEntity> lessons;
+
+  CourseDetailEntity copyWithDetail({
+    double? averageRating,
+    int? reviewsCount,
+    bool? isEnrolled,
+    double? progressPercent,
+    bool? isDownloadedOffline,
+    List<LessonSummaryEntity>? lessons,
+  }) {
+    return CourseDetailEntity(
+      id: id,
+      authorId: authorId,
+      authorName: authorName,
+      authorAvatarUrl: authorAvatarUrl,
+      title: title,
+      description: description,
+      coverUrl: coverUrl,
+      category: category,
+      tags: tags,
+      difficulty: difficulty,
+      isPublic: isPublic,
+      priceCoins: priceCoins,
+      isAiGenerated: isAiGenerated,
+      averageRating: averageRating ?? this.averageRating,
+      reviewsCount: reviewsCount ?? this.reviewsCount,
+      lessonsCount: lessons?.length ?? lessonsCount,
+      isEnrolled: isEnrolled ?? this.isEnrolled,
+      progressPercent: progressPercent ?? this.progressPercent,
+      createdAt: createdAt,
+      isDownloadedOffline: isDownloadedOffline ?? this.isDownloadedOffline,
+      lessons: lessons ?? this.lessons,
+    );
+  }
+
+  @override
+  List<Object?> get props => [...super.props, lessons];
+}
+
+class CourseOfflineBundleEntity extends CourseCardEntity {
+  const CourseOfflineBundleEntity({
+    required super.id,
+    required super.authorId,
+    required super.authorName,
+    super.authorAvatarUrl,
+    required super.title,
+    required super.description,
+    super.coverUrl,
+    required super.category,
+    super.tags,
+    required super.difficulty,
+    required super.isPublic,
+    required super.priceCoins,
+    required super.isAiGenerated,
+    required super.averageRating,
+    required super.reviewsCount,
+    required super.lessonsCount,
+    super.isEnrolled,
+    super.progressPercent,
+    required super.createdAt,
+    super.isDownloadedOffline = true,
+    this.lessons = const [],
+  });
+
+  final List<LessonEntity> lessons;
+
+  @override
+  List<Object?> get props => [...super.props, lessons];
+}
+
+class CourseDraftInput extends Equatable {
+  const CourseDraftInput({
+    required this.title,
+    this.description = '',
+    this.coverUrl,
+    this.category = 'General',
+    this.tags = const [],
+    this.difficulty = 'beginner',
+    this.isPublic = true,
+    this.priceCoins = 0,
+    this.isAiGenerated = false,
+    this.lessons = const [],
+  });
+
+  final String title;
+  final String description;
+  final String? coverUrl;
+  final String category;
+  final List<String> tags;
+  final String difficulty;
+  final bool isPublic;
+  final int priceCoins;
+  final bool isAiGenerated;
+  final List<LessonDraftInput> lessons;
+
+  @override
+  List<Object?> get props => [
+        title,
+        description,
+        coverUrl,
+        category,
+        tags,
+        difficulty,
+        isPublic,
+        priceCoins,
+        isAiGenerated,
+        lessons,
+      ];
+}

@@ -24,6 +24,7 @@ class User(Base):
     email: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     bio: Mapped[str] = mapped_column(Text, default="", nullable=False)
     avatar_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    is_guest: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Gamification: XP / Levels (v9), Streaks & Simulated Currency
     xp_total: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -52,6 +53,25 @@ class User(Base):
     activity_days = relationship("StudyActivityDay", back_populates="user", cascade="all, delete-orphan")
     transactions = relationship("CoinTransaction", back_populates="user", cascade="all, delete-orphan")
     mistakes = relationship("UserMistakeItem", back_populates="user", cascade="all, delete-orphan")
+    achievements = relationship("UserAchievement", back_populates="user", cascade="all, delete-orphan")
+
+
+class UserAchievement(Base):
+    """Stores unlocked achievements and progress per user (v11)."""
+
+    __tablename__ = "user_achievements"
+    __table_args__ = (UniqueConstraint("user_id", "code", name="uq_user_achievement_code"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    code: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    progress: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    target: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    unlocked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", back_populates="achievements")
 
 
 class StudyActivityDay(Base):

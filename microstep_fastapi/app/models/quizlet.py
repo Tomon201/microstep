@@ -24,6 +24,8 @@ class Folder(Base):
     )
     title: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    color_hex: Mapped[str] = mapped_column(String(16), default="#0D9488", nullable=False)
+    icon_name: Mapped[str] = mapped_column(String(32), default="folder", nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, index=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -62,6 +64,8 @@ class StudyModule(Base):
     )
     title: Mapped[str] = mapped_column(String(200), index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    color_hex: Mapped[str] = mapped_column(String(16), default="#0D9488", nullable=False)
+    icon_name: Mapped[str] = mapped_column(String(32), default="folder", nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, index=True, nullable=False)
     terms_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

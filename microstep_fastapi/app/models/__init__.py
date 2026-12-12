@@ -1,6 +1,8 @@
 from app.models.course import (
     Course,
+    CourseBookmark,
     CourseEnrollment,
+    CourseModule,
     CourseReview,
     Lesson,
     LessonCompletion,
@@ -14,14 +16,17 @@ from app.models.quizlet import (
     UserSavedFolder,
     UserTermProgress,
 )
-from app.models.user import CoinTransaction, StudyActivityDay, User, UserMistakeItem
+from app.models.user import CoinTransaction, StudyActivityDay, User, UserAchievement, UserMistakeItem
 
 __all__ = [
     "User",
+    "UserAchievement",
     "StudyActivityDay",
     "CoinTransaction",
     "UserMistakeItem",
     "Course",
+    "CourseModule",
+    "CourseBookmark",
     "Lesson",
     "CourseEnrollment",
     "LessonCompletion",

@@ -4,10 +4,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.models.course import CourseEnrollment, LessonCompletion
 from app.models.quizlet import FlashcardTerm, StudyModule, UserTermProgress
-from app.models.user import CoinTransaction, StudyActivityDay, User, UserMistakeItem
+from app.models.user import CoinTransaction, StudyActivityDay, User, UserAchievement, UserMistakeItem, utcnow
 from app.schemas.courses import LessonMistakeInput
-from app.schemas.profile import HeatmapDayItem, LevelProgressInfo
+from app.schemas.profile import AchievementItem, HeatmapDayItem, LevelProgressInfo
 from app.schemas.quizlet import ModuleMasteryBreakdown
 
 RANKS_BY_MIN_LEVEL: list[tuple[int, str, str]] = [
@@ -342,3 +343,126 @@ def count_pending_mistakes(db: Session, user_id: str) -> int:
         )
         or 0
     )
+
+
+ACHIEVEMENT_DEFINITIONS: list[tuple[str, str, str, str, int]] = [
+    ("first_course", "Первый курс", "Завершите свой первый курс", "menu_book", 1),
+    ("streak_7", "Серия 7 дней", "Учитесь 7 дней подряд", "local_fire_department", 7),
+    ("courses_5", "5 курсов", "Пройдите 5 курсов", "track_changes", 5),
+    ("lessons_50", "50 уроков", "Завершите 50 пятиминутных уроков", "bolt", 50),
+    ("words_1000", "1000 слов", "Выучите 1000 терминов в карточках", "workspace_premium", 1000),
+    ("mistakes_fixer", "Мастер работы над ошибками", "Исправьте 10 ошибок", "verified", 10),
+]
+
+
+def compute_average_score_percent(db: Session, user_id: str) -> float:
+    rows = db.execute(
+        select(LessonCompletion.score, LessonCompletion.max_score).where(
+            LessonCompletion.user_id == user_id,
+            LessonCompletion.max_score > 0,
+        )
+    ).all()
+    if not rows:
+        return 0.0
+    total_score = sum(r[0] for r in rows)
+    total_max = sum(r[1] for r in rows)
+    if total_max <= 0:
+        return 0.0
+    return round(min(100.0, (total_score / total_max) * 100.0), 1)
+
+
+def sync_user_achievements(db: Session, user: User) -> tuple[list[AchievementItem], list[AchievementItem]]:
+    """Evaluates user progress across 6 MVP achievements, upserts DB rows, and returns (all, newly_unlocked)."""
+    completed_courses = int(
+        db.scalar(
+            select(func.count(CourseEnrollment.id)).where(
+                CourseEnrollment.user_id == user.id,
+                CourseEnrollment.is_completed.is_(True),
+            )
+        )
+        or 0
+    )
+    total_lessons = int(
+        db.scalar(
+            select(func.coalesce(func.sum(StudyActivityDay.lessons_completed), 0)).where(
+                StudyActivityDay.user_id == user.id
+            )
+        )
+        or 0
+    )
+    total_mistakes_fixed = int(
+        db.scalar(
+            select(func.coalesce(func.sum(StudyActivityDay.mistakes_fixed), 0)).where(
+                StudyActivityDay.user_id == user.id
+            )
+        )
+        or 0
+    )
+    mastered_words = int(
+        db.scalar(
+            select(func.count(UserTermProgress.id)).where(
+                UserTermProgress.user_id == user.id,
+                UserTermProgress.status == "mastered",
+            )
+        )
+        or 0
+    )
+    best_streak = max(user.current_streak, user.longest_streak)
+
+    metric_by_code = {
+        "first_course": completed_courses,
+        "streak_7": best_streak,
+        "courses_5": completed_courses,
+        "lessons_50": total_lessons,
+        "words_1000": mastered_words,
+        "mistakes_fixer": total_mistakes_fixed,
+    }
+
+    existing_rows = {
+        row.code: row
+        for row in db.scalars(select(UserAchievement).where(UserAchievement.user_id == user.id))
+    }
+
+    all_items: list[AchievementItem] = []
+    newly_unlocked: list[AchievementItem] = []
+    now = utcnow()
+
+    for code, title, description, icon, target in ACHIEVEMENT_DEFINITIONS:
+        raw_val = metric_by_code.get(code, 0)
+        progress = min(raw_val, target)
+        unlocked_now = raw_val >= target
+
+        row = existing_rows.get(code)
+        was_unlocked = row is not None and row.unlocked_at is not None
+
+        if row is None:
+            row = UserAchievement(
+                user_id=user.id,
+                code=code,
+                progress=progress,
+                target=target,
+                unlocked_at=now if unlocked_now else None,
+            )
+            db.add(row)
+        else:
+            row.progress = max(row.progress, progress)
+            row.target = target
+            if unlocked_now and row.unlocked_at is None:
+                row.unlocked_at = now
+
+        is_unlocked = row.unlocked_at is not None
+        item = AchievementItem(
+            code=code,
+            title=title,
+            description=description,
+            icon=icon,
+            progress=row.progress,
+            target=row.target,
+            is_unlocked=is_unlocked,
+            unlocked_at=row.unlocked_at,
+        )
+        all_items.append(item)
+        if is_unlocked and not was_unlocked:
+            newly_unlocked.append(item)
+
+    return all_items, newly_unlocked

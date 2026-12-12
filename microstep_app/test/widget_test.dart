@@ -1,30 +1,436 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:microstep_app/core/errors/failures.dart';
+import 'package:microstep_app/core/navigation/navigation_cubit.dart';
+import 'package:microstep_app/features/courses/data/models/course_models.dart';
+import 'package:microstep_app/features/courses/data/models/lesson_models.dart';
+import 'package:microstep_app/features/courses/domain/entities/course_entities.dart';
+import 'package:microstep_app/features/courses/domain/entities/lesson_entities.dart';
+import 'package:microstep_app/features/courses/domain/repositories/courses_repository.dart';
+import 'package:microstep_app/features/courses/domain/usecases/courses_usecases.dart';
+import 'package:microstep_app/features/courses/presentation/bloc/courses_feed/courses_feed_bloc.dart';
+import 'package:microstep_app/features/courses/presentation/bloc/courses_feed/courses_feed_event.dart';
+import 'package:microstep_app/features/courses/presentation/bloc/courses_feed/courses_feed_state.dart';
+import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_bloc.dart';
+import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_event.dart';
+import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_state.dart';
+import 'package:microstep_app/features/mistakes/domain/entities/mistake_entities.dart';
+import 'package:microstep_app/features/mistakes/domain/repositories/mistakes_repository.dart';
+import 'package:microstep_app/features/mistakes/domain/usecases/mistakes_usecases.dart';
+import 'package:microstep_app/features/mistakes/presentation/bloc/mistakes_workout_bloc.dart';
+import 'package:microstep_app/features/mistakes/presentation/bloc/mistakes_workout_event.dart';
+import 'package:microstep_app/features/mistakes/presentation/bloc/mistakes_workout_state.dart';
+import 'package:microstep_app/features/profile/data/models/profile_models.dart';
+import 'package:microstep_app/features/quizlet/domain/entities/quizlet_entities.dart';
+import 'package:microstep_app/features/quizlet/domain/repositories/quizlet_repository.dart';
+import 'package:microstep_app/features/quizlet/presentation/bloc/quizlet_study/quizlet_study_bloc.dart';
+import 'package:microstep_app/features/quizlet/presentation/bloc/quizlet_study/quizlet_study_event.dart';
+import 'package:microstep_app/features/quizlet/presentation/bloc/quizlet_study/quizlet_study_state.dart';
+import 'package:microstep_app/features/quizlet/presentation/bloc/smart_import/smart_import_bloc.dart';
+import 'package:microstep_app/features/quizlet/presentation/bloc/smart_import/smart_import_event.dart';
+import 'package:mocktail/mocktail.dart';
 
-import 'package:microstep_app/main.dart';
+class _MockCoursesRepository extends Mock implements CoursesRepository {}
+
+class _MockQuizletRepository extends Mock implements QuizletRepository {}
+
+class _MockMistakesRepository extends Mock implements MistakesRepository {}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() {
+    registerFallbackValue(
+      const QuizletSessionSubmitParams(
+        moduleId: 'm1',
+        mode: QuizletStudyMode.flashcards,
+        totalCards: 1,
+        learnedCount: 1,
+        durationSeconds: 10,
+      ),
+    );
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('Core NavigationCubit (3 tabs with Profile in center)', () {
+    test('Profile tab is index 1 (center) per Plan v9', () {
+      expect(MainNavTab.courses.index, 0);
+      expect(MainNavTab.profile.index, 1);
+      expect(MainNavTab.folders.index, 2);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      final cubit = NavigationCubit();
+      cubit.selectTab(MainNavTab.profile);
+      expect(cubit.state.selectedIndex, 1);
+      cubit.setShellNavigationVisible(false);
+      expect(cubit.state.isShellNavigationVisible, isFalse);
+      cubit.close();
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  group('Models & Entities v9 Contracts', () {
+    test('CoursesFeedModel parses pinned Continue card and pending mistakes', () {
+      final feed = CoursesFeedModel.fromJson({
+        'continue_item': {
+          'item_type': 'course',
+          'id': 'c-1',
+          'title': 'Flutter BLoC за 5 минут',
+          'subtitle': 'Урок 2: BlocBuilder',
+          'progress_percent': 40.0,
+          'next_lesson_id': 'l-2',
+        },
+        'pending_mistakes_count': 3,
+        'top_courses': const [],
+        'items': const [],
+        'total': 0,
+      });
+
+      expect(feed.continueItem?.title, 'Flutter BLoC за 5 минут');
+      expect(feed.continueItem?.progressPercent, 40.0);
+      expect(feed.pendingMistakesCount, 3);
+    });
+
+    test('ProfileDashboardModel parses XP level_info & GitHub heatmap 0..4', () {
+      final profile = ProfileDashboardModel.fromJson({
+        'id': 'u-1',
+        'username': 'alex',
+        'display_name': 'Alex',
+        'bio': 'Microlearner',
+        'coins_balance': 250,
+        'level_info': {
+          'xp_total': 125,
+          'level': 2,
+          'current_level_xp': 25,
+          'next_level_xp': 150,
+          'level_progress_percent': 16.7,
+          'rank_code': 'explorer',
+          'rank_title': 'Исследователь',
+        },
+        'current_streak': 5,
+        'longest_streak': 9,
+        'preferred_lang': 'ru',
+        'reminder_enabled': true,
+        'reminder_time': '20:00',
+        'stats': {'total_lessons_completed': 12},
+        'heatmap': [
+          {
+            'study_date': '2026-12-08',
+            'lessons_completed': 2,
+            'cards_reviewed': 10,
+            'mistakes_fixed': 3,
+            'minutes_spent': 14,
+            'xp_earned': 65,
+            'coins_earned': 35,
+            'activity_units': 5,
+            'intensity_level': 3,
+          },
+        ],
+      });
+
+      expect(profile.levelInfo.rankTitle, 'Исследователь');
+      expect(profile.heatmap.single.intensityLevel, 3);
+      expect(profile.stats.totalLessonsCompleted, 12);
+    });
+
+    test('SmartImportPreviewEntity parses [niko] delimiter and skips bad lines', () {
+      final preview = SmartImportPreviewEntity.parseLocally(
+        rawText: 'State [niko] Состояние\nInvalid line\nEvent [niko] Событие',
+      );
+      expect(preview.parsedCount, 2);
+      expect(preview.skippedLines, ['Invalid line']);
+      expect(preview.cards.first.term, 'State');
+      expect(preview.cards.first.definition, 'Состояние');
+    });
+
+    test('ModuleMasteryBreakdownEntity computes 3-color ratios accurately', () {
+      final now = DateTime.utc(2026, 12, 9);
+      final breakdown = ModuleMasteryBreakdownEntity.fromTerms([
+        FlashcardTermEntity(
+          id: '1',
+          moduleId: 'm1',
+          term: 'A',
+          definition: '1',
+          orderIndex: 1,
+          masteryStatus: TermMasteryStatus.newTerm,
+          createdAt: now,
+        ),
+        FlashcardTermEntity(
+          id: '2',
+          moduleId: 'm1',
+          term: 'B',
+          definition: '2',
+          orderIndex: 2,
+          masteryStatus: TermMasteryStatus.learning,
+          createdAt: now,
+        ),
+        FlashcardTermEntity(
+          id: '3',
+          moduleId: 'm1',
+          term: 'C',
+          definition: '3',
+          orderIndex: 3,
+          masteryStatus: TermMasteryStatus.mastered,
+          createdAt: now,
+        ),
+        FlashcardTermEntity(
+          id: '4',
+          moduleId: 'm1',
+          term: 'D',
+          definition: '4',
+          orderIndex: 4,
+          masteryStatus: TermMasteryStatus.mastered,
+          createdAt: now,
+        ),
+      ]);
+
+      expect(breakdown.newCount, 1);
+      expect(breakdown.learningCount, 1);
+      expect(breakdown.masteredCount, 2);
+      expect(breakdown.masteredPercent, 50.0);
+    });
+  });
+
+  group('CoursesFeedBloc & LessonPlayerBloc', () {
+    late _MockCoursesRepository coursesRepo;
+
+    setUp(() {
+      coursesRepo = _MockCoursesRepository();
+    });
+
+    blocTest<CoursesFeedBloc, CoursesFeedState>(
+      'emits [Loading, Empty] when feed has no courses',
+      build: () {
+        when(
+          () => coursesRepo.getCoursesFeed(
+            query: any(named: 'query'),
+            category: any(named: 'category'),
+            difficulty: any(named: 'difficulty'),
+            sort: any(named: 'sort'),
+            mineOnly: any(named: 'mineOnly'),
+            limit: any(named: 'limit'),
+            offset: any(named: 'offset'),
+          ),
+        ).thenAnswer(
+          (_) async => const Success(CoursesFeedEntity(pendingMistakesCount: 2)),
+        );
+        return CoursesFeedBloc(
+          getCoursesFeed: GetCoursesFeedUseCase(coursesRepo),
+        );
+      },
+      act: (bloc) => bloc.add(const CoursesFeedRequested()),
+      expect: () => [
+        const CoursesFeedLoading(),
+        const CoursesFeedEmpty(pendingMistakesCount: 2),
+      ],
+    );
+
+    blocTest<LessonPlayerBloc, LessonPlayerState>(
+      'records wrong quiz answer into mistakes and exports key_terms to Quizlet',
+      build: () {
+        final lesson = LessonModel.fromJson({
+          'id': 'l-1',
+          'course_id': 'c-1',
+          'order_index': 1,
+          'title': 'BLoC Основы',
+          'estimated_minutes': 5,
+          'theory_markdown': '# BLoC',
+          'image_urls': const [],
+          'quizzes': [
+            {
+              'question': 'Что принимает BLoC на вход?',
+              'question_type': 'single_choice',
+              'options': ['Events', 'Widgets'],
+              'correct_option_index': 0,
+              'explanation': 'Events -> BLoC -> States',
+            },
+          ],
+          'key_terms': [
+            {'term': 'Event', 'definition': 'Входное событие BLoC'},
+          ],
+          'reward_coins': 10,
+          'created_at': '2026-12-09T10:00:00Z',
+        });
+
+        when(
+          () => coursesRepo.getLesson(courseId: 'c-1', lessonId: 'l-1'),
+        ).thenAnswer((_) async => Success(lesson));
+
+        when(
+          () => coursesRepo.completeLesson(
+            courseId: 'c-1',
+            lessonId: 'l-1',
+            score: 0,
+            maxScore: 1,
+            timeSpentSeconds: any(named: 'timeSpentSeconds'),
+            mistakes: any(named: 'mistakes'),
+          ),
+        ).thenAnswer(
+          (_) async => const Success(
+            LessonCompletionResultEntity(
+              lessonId: 'l-1',
+              courseId: 'c-1',
+              firstTimeCompleted: true,
+              xpAwarded: 25,
+              newXpTotal: 125,
+              level: 2,
+              leveledUp: true,
+              rankCode: 'explorer',
+              rankTitle: 'Исследователь',
+              coinsAwarded: 10,
+              streakBonusAwarded: 5,
+              newCoinsBalance: 115,
+              currentStreak: 3,
+              courseProgressPercent: 20.0,
+              courseCompleted: false,
+              mistakesRecorded: 1,
+              availableKeyTermsCount: 1,
+            ),
+          ),
+        );
+
+        when(
+          () => coursesRepo.saveLessonTermsToModule(
+            courseId: 'c-1',
+            lessonId: 'l-1',
+            targetModuleId: any(named: 'targetModuleId'),
+            newModuleTitle: any(named: 'newModuleTitle'),
+            folderId: any(named: 'folderId'),
+            isPublic: any(named: 'isPublic'),
+            customTerms: any(named: 'customTerms'),
+          ),
+        ).thenAnswer(
+          (_) async => const Success(
+            ExportedTermsModuleEntity(
+              id: 'mod-99',
+              title: 'Термины: BLoC Основы',
+              termsCount: 1,
+              isPublic: false,
+            ),
+          ),
+        );
+
+        return LessonPlayerBloc(repository: coursesRepo);
+      },
+      act: (bloc) async {
+        bloc.add(const LessonPlayerStarted(courseId: 'c-1', lessonId: 'l-1'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LessonProceedToQuizPressed());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LessonQuizAnswerSubmitted(selectedOptionIndex: 1));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LessonNextQuestionPressed());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LessonSaveTermsToCardsRequested());
+      },
+      verify: (bloc) {
+        final finalState = bloc.state;
+        expect(finalState, isA<LessonPlayerCompleted>());
+        final completed = finalState as LessonPlayerCompleted;
+        expect(completed.result.mistakesRecorded, 1);
+        expect(completed.exportedModule?.id, 'mod-99');
+      },
+    );
+  });
+
+  group('Quizlet SmartImportBloc, QuizletStudyBloc & MistakesWorkoutBloc', () {
+    late _MockQuizletRepository quizletRepo;
+    late _MockMistakesRepository mistakesRepo;
+
+    setUp(() {
+      quizletRepo = _MockQuizletRepository();
+      mistakesRepo = _MockMistakesRepository();
+    });
+
+    test('SmartImportBloc updates live preview immediately on text paste', () async {
+      final bloc = SmartImportBloc(repository: quizletRepo);
+      bloc.add(
+        const SmartImportInputChanged(
+          rawText: 'Cubit [niko] Упрощённый BLoC без событий',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.preview.parsedCount, 1);
+      expect(bloc.state.canCommit, isTrue);
+      await bloc.close();
+    });
+
+    blocTest<QuizletStudyBloc, QuizletStudyState>(
+      'Flashcards study mode grades cards and submits session',
+      build: () {
+        final now = DateTime.utc(2026, 12, 9);
+        final card = FlashcardTermEntity(
+          id: 't-1',
+          moduleId: 'm-1',
+          term: 'Stream',
+          definition: 'Поток асинхронных событий',
+          orderIndex: 1,
+          createdAt: now,
+        );
+        when(() => quizletRepo.submitStudySession(any())).thenAnswer(
+          (_) async => Success(
+            QuizletSessionResultEntity(
+              sessionId: 's-1',
+              learnedCount: 0,
+              mistakesCount: 1,
+              hardTerms: [card],
+              mastery: const ModuleMasteryBreakdownEntity(learningCount: 1),
+              xpAwarded: 15,
+              newXpTotal: 140,
+              level: 2,
+              leveledUp: false,
+              streakBonusAwarded: 0,
+              currentStreak: 3,
+              coinsBalance: 115,
+            ),
+          ),
+        );
+        return QuizletStudyBloc(repository: quizletRepo);
+      },
+      act: (bloc) async {
+        final now = DateTime.utc(2026, 12, 9);
+        bloc.add(
+          QuizletStudyStarted(
+            moduleId: 'm-1',
+            mode: QuizletStudyMode.flashcards,
+            preloadedTerms: [
+              FlashcardTermEntity(
+                id: 't-1',
+                moduleId: 'm-1',
+                term: 'Stream',
+                definition: 'Поток асинхронных событий',
+                orderIndex: 1,
+                createdAt: now,
+              ),
+            ],
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const FlashcardFlipped());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const FlashcardGraded(knewIt: false));
+      },
+      verify: (bloc) {
+        expect(bloc.state, isA<QuizletStudyFinished>());
+        final finished = bloc.state as QuizletStudyFinished;
+        expect(finished.canRepeatHardTerms, isTrue);
+        expect(finished.result.mistakesCount, 1);
+      },
+    );
+
+    blocTest<MistakesWorkoutBloc, MistakesWorkoutState>(
+      'MistakesWorkoutBloc emits Empty state when queue has 0 unresolved mistakes',
+      build: () {
+        when(() => mistakesRepo.getMistakesQueue(limit: 15)).thenAnswer(
+          (_) async => const Success(
+            MistakesWorkoutQueueEntity(totalUnresolved: 0, items: []),
+          ),
+        );
+        return MistakesWorkoutBloc(
+          getMistakesQueue: GetMistakesQueueUseCase(mistakesRepo),
+          completeSession: CompleteMistakesSessionUseCase(mistakesRepo),
+        );
+      },
+      act: (bloc) => bloc.add(const MistakesWorkoutRequested()),
+      expect: () => [
+        const MistakesWorkoutLoading(),
+        const MistakesWorkoutEmpty(),
+      ],
+    );
   });
 }

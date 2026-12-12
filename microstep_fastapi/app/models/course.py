@@ -30,13 +30,15 @@ class Course(Base):
     tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     difficulty: Mapped[str] = mapped_column(String(32), default="beginner", nullable=False)
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, index=True, nullable=False)
+    is_draft: Mapped[bool] = mapped_column(Boolean, default=False, index=True, nullable=False)
     price_coins: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_ai_generated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    # Denormalized v8 aggregates for fast card feeds & Top Courses sorting
+    # Denormalized v8/v11 aggregates for fast card feeds & Top Courses sorting
     average_rating: Mapped[float] = mapped_column(Float, default=0.0, index=True, nullable=False)
     reviews_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     lessons_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    enrolled_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -44,6 +46,12 @@ class Course(Base):
     )
 
     author = relationship("User", back_populates="courses")
+    modules = relationship(
+        "CourseModule",
+        back_populates="course",
+        cascade="all, delete-orphan",
+        order_by="CourseModule.order_index",
+    )
     lessons = relationship(
         "Lesson",
         back_populates="course",
@@ -52,6 +60,38 @@ class Course(Base):
     )
     reviews = relationship("CourseReview", back_populates="course", cascade="all, delete-orphan")
     enrollments = relationship("CourseEnrollment", back_populates="course", cascade="all, delete-orphan")
+    bookmarks = relationship("CourseBookmark", back_populates="course", cascade="all, delete-orphan")
+
+
+class CourseModule(Base):
+    __tablename__ = "course_modules"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    course_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("courses.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    order_index: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    course = relationship("Course", back_populates="modules")
+    lessons = relationship("Lesson", back_populates="module", order_by="Lesson.order_index")
+
+
+class CourseBookmark(Base):
+    __tablename__ = "course_bookmarks"
+    __table_args__ = (UniqueConstraint("user_id", "course_id", name="uq_user_course_bookmark"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    course_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("courses.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    course = relationship("Course", back_populates="bookmarks")
 
 
 class Lesson(Base):
@@ -61,17 +101,23 @@ class Lesson(Base):
     course_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("courses.id", ondelete="CASCADE"), index=True, nullable=False
     )
+    module_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("course_modules.id", ondelete="SET NULL"), index=True, nullable=True
+    )
     order_index: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
+    lesson_type: Mapped[str] = mapped_column(String(24), default="theory", nullable=False)
     estimated_minutes: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
     theory_markdown: Mapped[str] = mapped_column(Text, default="", nullable=False)
     image_urls: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    examples: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
     quizzes: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
     key_terms: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
     reward_coins: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     course = relationship("Course", back_populates="lessons")
+    module = relationship("CourseModule", back_populates="lessons")
 
 
 class CourseEnrollment(Base):

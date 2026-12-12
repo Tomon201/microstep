@@ -1,0 +1,75 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/errors/failures.dart';
+import '../../../../core/usecases/usecase.dart';
+import '../../../auth/domain/entities/user_entity.dart';
+import '../entities/profile_entities.dart';
+import '../repositories/profile_repository.dart';
+
+class GetProfileDashboardUseCase
+    implements UseCase<ProfileDashboardEntity, NoParams> {
+  const GetProfileDashboardUseCase(this._repository);
+  final ProfileRepository _repository;
+
+  @override
+  Future<Result<ProfileDashboardEntity>> call(NoParams params) =>
+      _repository.getProfileDashboard();
+}
+
+final class UpdateProfileParams extends Equatable {
+  const UpdateProfileParams({this.displayName, this.bio, this.avatarUrl});
+
+  final String? displayName;
+  final String? bio;
+  final String? avatarUrl;
+
+  @override
+  List<Object?> get props => [displayName, bio, avatarUrl];
+}
+
+class UpdateProfileUseCase implements UseCase<UserEntity, UpdateProfileParams> {
+  const UpdateProfileUseCase(this._repository);
+  final ProfileRepository _repository;
+
+  @override
+  Future<Result<UserEntity>> call(UpdateProfileParams params) =>
+      _repository.updateProfile(
+        displayName: params.displayName,
+        bio: params.bio,
+        avatarUrl: params.avatarUrl,
+      );
+}
+
+class GetWalletUseCase implements UseCase<WalletEntity, NoParams> {
+  const GetWalletUseCase(this._repository);
+  final ProfileRepository _repository;
+
+  @override
+  Future<Result<WalletEntity>> call(NoParams params) => _repository.getWallet();
+}
+
+final class SimulatedPurchaseParams extends Equatable {
+  const SimulatedPurchaseParams({
+    required this.packId,
+    this.customAmount,
+  });
+
+  final CoinPackId packId;
+  final int? customAmount;
+
+  @override
+  List<Object?> get props => [packId, customAmount];
+}
+
+class PurchaseSimulatedCoinsUseCase
+    implements UseCase<WalletEntity, SimulatedPurchaseParams> {
+  const PurchaseSimulatedCoinsUseCase(this._repository);
+  final ProfileRepository _repository;
+
+  @override
+  Future<Result<WalletEntity>> call(SimulatedPurchaseParams params) =>
+      _repository.purchaseSimulatedCoins(
+        packId: params.packId,
+        customAmount: params.customAmount,
+      );
+}

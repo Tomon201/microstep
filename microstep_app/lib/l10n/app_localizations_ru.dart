@@ -1067,4 +1067,140 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get courseReviewDeletedSuccess => 'Ваш отзыв удалён';
+
+  @override
+  String lessonStepProgress(int current, int total) {
+    return 'Занятие $current из $total';
+  }
+
+  @override
+  String get lessonEmptyContentTitle => 'В этом уроке пока нет материалов';
+
+  @override
+  String get lessonExamplesTitle => 'Примеры';
+
+  @override
+  String get lessonExampleDefaultTitle => 'Пример';
+
+  @override
+  String get lessonCopyCodeTooltip => 'Копировать код';
+
+  @override
+  String get lessonCodeCopied => 'Код скопирован';
+
+  @override
+  String get lessonMatchingTitle => 'Сопоставление пар';
+
+  @override
+  String get lessonMatchingInstruction =>
+      'Соотнесите каждый термин с его определением';
+
+  @override
+  String get lessonMatchingWrongFeedback => 'Некоторые пары соединены неверно';
+
+  @override
+  String get lessonQuizTypeMatching => 'Сопоставление пар';
+
+  @override
+  String get lessonQuizTypeSelfCheck => 'Свободный ответ (самопроверка)';
+
+  @override
+  String get lessonSelfCheckHint => 'Напишите ответ своими словами…';
+
+  @override
+  String get lessonShowReferenceAnswer => 'Показать эталонный ответ';
+
+  @override
+  String get lessonReferenceAnswerLabel => 'Эталонный ответ';
+
+  @override
+  String get lessonYourAnswerLabel => 'Ваш ответ';
+
+  @override
+  String get lessonSelfCheckPrompt => 'Сравните свой ответ с эталоном:';
+
+  @override
+  String get lessonSelfCheckCorrectBtn => 'Я ответил верно';
+
+  @override
+  String get lessonSelfCheckWrongBtn => 'Была ошибка';
+
+  @override
+  String get courseCompletedTitle => 'Курс завершён!';
+
+  @override
+  String courseCompletedSubtitle(String title) {
+    return 'Отличная работа! Вы прошли курс «$title»';
+  }
+
+  @override
+  String get lessonAccuracyLabel => 'Точность';
+
+  @override
+  String lessonCorrectAnswersCount(int score, int maxScore) {
+    return '$score из $maxScore';
+  }
+
+  @override
+  String get lessonCorrectAnswersSubtitle => 'Верных ответов';
+
+  @override
+  String get lessonTheoryCompletedLabel => 'Теория изучена';
+
+  @override
+  String get lessonTimeSpentSubtitle => 'Время прохождения';
+
+  @override
+  String get lessonYourRewardTitle => 'Ваша награда';
+
+  @override
+  String lessonCoinsTengeEarned(int coins) {
+    return '+$coins ₸';
+  }
+
+  @override
+  String lessonStreakBonusLabel(int coins) {
+    return 'Бонус серии +$coins ₸';
+  }
+
+  @override
+  String get lessonRepeatNoCoinsNote => 'Повтор урока';
+
+  @override
+  String get lessonLevelUpBadge => 'Новый уровень!';
+
+  @override
+  String lessonUnlockedBadgeLabel(String title) {
+    return 'Значок «$title»';
+  }
+
+  @override
+  String get lessonStatsSectionTitle => 'Статистика';
+
+  @override
+  String get lessonCurrentStreakLabel => 'Текущая серия';
+
+  @override
+  String get lessonCourseProgressLabel => 'Прогресс курса';
+
+  @override
+  String get lessonNextLessonButton => 'Следующий урок';
+
+  @override
+  String get lessonToCourseButton => 'К курсу';
+
+  @override
+  String lessonPracticeMistakesButton(int count) {
+    return 'Работа над ошибками ($count)';
+  }
+
+  @override
+  String mistakesPreviousAnswerLabel(String answer) {
+    return 'Ваш прошлый ответ: $answer';
+  }
+
+  @override
+  String mistakesRepeatCountBadge(int count) {
+    return '×$count';
+  }
 }

@@ -4,15 +4,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/confetti_celebration_widget.dart';
+import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../courses/presentation/widgets/lesson_quiz_task_widgets.dart';
+import '../../../courses/presentation/widgets/lesson_step_progress_bar.dart';
 import '../../domain/entities/mistake_entities.dart';
 import '../bloc/mistakes_workout_bloc.dart';
 import '../bloc/mistakes_workout_event.dart';
 import '../bloc/mistakes_workout_state.dart';
 
+/// «Работа над ошибками» (`MistakesWorkoutPage`):
+/// - Fast 2-minute workout over unresolved mistakes from lesson tasks & flashcards.
+/// - Supports multiple-choice radio cards + free-response with auto-check and
+///   self-check fallback («Показать эталонный ответ» -> «Я ответил верно» / «Была ошибка»).
+/// - Pops remaining unresolved mistakes count so Home `pendingMistakesCount` updates immediately.
 class MistakesWorkoutPage extends StatelessWidget {
   const MistakesWorkoutPage({super.key});
 
@@ -35,6 +44,9 @@ class _MistakesWorkoutView extends StatefulWidget {
 
 class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
   final _answerCtrl = TextEditingController();
+  String? _selectedOption;
+  bool _isReferenceRevealed = false;
+  int? _completedRemainingCount;
 
   @override
   void dispose() {
@@ -42,255 +54,448 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
     super.dispose();
   }
 
+  void _resetItemInputs() {
+    _answerCtrl.clear();
+    _selectedOption = null;
+    _isReferenceRevealed = false;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return BlocConsumer<MistakesWorkoutBloc, MistakesWorkoutState>(
+      listener: (context, state) {
+        if (state is MistakesWorkoutCompleted) {
+          _completedRemainingCount = state.result.remainingUnresolved;
+          context.read<AuthBloc>().add(
+                AuthUserSnapshotUpdated(
+                  xpTotal: state.result.newXpTotal,
+                  coinsBalance: state.result.coinsBalance,
+                  currentStreak: state.result.currentStreak,
+                ),
+              );
+        } else if (state is MistakesWorkoutEmpty) {
+          _completedRemainingCount = 0;
+        }
+      },
+      builder: (context, state) {
+        return PopScope(
+          canPop: _completedRemainingCount == null,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && mounted) {
+              Navigator.of(context).pop(_completedRemainingCount);
+            }
+          },
+          child: Scaffold(
+            appBar: AppBar(title: Text(l10n.mistakesWorkoutTitle)),
+            body: _buildBody(context, state),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(BuildContext context, MistakesWorkoutState state) {
+    final l10n = AppLocalizations.of(context);
+
+    if (state is MistakesWorkoutLoading) {
+      return const AdaptiveContentContainer(
+        maxWidth: 700,
+        child: SkeletonListView(itemCount: 3),
+      );
+    }
+    if (state is MistakesWorkoutEmpty) {
+      return EmptyStateView(
+        icon: Icons.verified_outlined,
+        title: l10n.mistakesEmptyTitle,
+        subtitle: l10n.mistakesEmptySubtitle,
+        ctaLabel: l10n.commonDone,
+        onCtaPressed: () => Navigator.of(context).pop(0),
+      );
+    }
+    if (state is MistakesWorkoutError) {
+      return ErrorStateView(
+        message: state.message,
+        onRetry: () => context
+            .read<MistakesWorkoutBloc>()
+            .add(const MistakesWorkoutRequested()),
+      );
+    }
+    if (state is MistakesWorkoutCompleted) {
+      return _buildCompleted(context, state.result);
+    }
+    if (state is! MistakesWorkoutActive) return const SizedBox.shrink();
+    final item = state.currentMistake;
+    if (item == null) return const SizedBox.shrink();
+
+    final total = state.queue.items.length;
+    final current = state.currentIndex + 1;
+
+    return SingleChildScrollView(
+      child: AdaptiveContentContainer(
+        maxWidth: 700,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Chip(
+                  label: Text(
+                    item.sourceType == MistakeSourceType.lessonQuiz
+                        ? l10n.mistakesSourceLesson
+                        : l10n.mistakesSourceFlashcard,
+                  ),
+                ),
+                if (item.wrongCount > 1) ...[
+                  const SizedBox(width: 8),
+                  Chip(
+                    label: Text(l10n.mistakesRepeatCountBadge(item.wrongCount)),
+                  ),
+                ],
+                const Spacer(),
+                Text(
+                  l10n.mistakesEstimatedTime(
+                    state.queue.estimatedMinutes,
+                    total - state.currentIndex,
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LessonStepProgressBar(currentStep: current, totalSteps: total),
+            const SizedBox(height: 18),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              child: KeyedSubtree(
+                key: ValueKey('mistake_${item.id}_${state.currentIndex}'),
+                child: _buildMistakeCard(context, state, item),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMistakeCard(
+    BuildContext context,
+    MistakesWorkoutActive state,
+    MistakeItemEntity item,
+  ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.microstepColors;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.mistakesWorkoutTitle)),
-      body: BlocConsumer<MistakesWorkoutBloc, MistakesWorkoutState>(
-        listener: (context, state) {
-          if (state is MistakesWorkoutCompleted) {
-            context.read<AuthBloc>().add(
-                  AuthUserSnapshotUpdated(
-                    xpTotal: state.result.newXpTotal,
-                    coinsBalance: state.result.coinsBalance,
-                    currentStreak: state.result.currentStreak,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  item.prompt,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                );
-          }
-        },
-        builder: (context, state) {
-          if (state is MistakesWorkoutLoading) {
-            return const AdaptiveContentContainer(
-              maxWidth: 700,
-              child: SkeletonListView(itemCount: 3),
-            );
-          }
-          if (state is MistakesWorkoutEmpty) {
-            return EmptyStateView(
-              icon: Icons.verified_outlined,
-              title: l10n.mistakesEmptyTitle,
-              subtitle: l10n.mistakesEmptySubtitle,
-            );
-          }
-          if (state is MistakesWorkoutError) {
-            return ErrorStateView(
-              message: state.message,
-              onRetry: () => context
-                  .read<MistakesWorkoutBloc>()
-                  .add(const MistakesWorkoutRequested()),
-            );
-          }
-          if (state is MistakesWorkoutCompleted) {
-            final res = state.result;
-            return SingleChildScrollView(
-              child: AdaptiveContentContainer(
-                maxWidth: 640,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Icon(
-                          Icons.task_alt_rounded,
-                          size: 64,
-                          color: colors.success,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.mistakesCompletedTitle,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
+                ),
+                if (item.userAnswer.trim().isNotEmpty &&
+                    !state.isAnswerChecked) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.mistakesPreviousAnswerLabel(item.userAnswer.trim()),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (item.hasMultipleChoiceOptions) ...[
+          ...item.options.map((opt) {
+            final isChecked = state.isAnswerChecked;
+            final isSelected = _selectedOption == opt;
+            final isCorrectOption = item.checkAnswer(opt);
+
+            Color? bg;
+            Color border = colors.cardBorder;
+            Widget? trailing;
+            if (isChecked && isCorrectOption) {
+              bg = colors.success.withValues(alpha: 0.12);
+              border = colors.success;
+              trailing = Icon(Icons.check_circle, color: colors.success);
+            } else if (isChecked && isSelected && !isCorrectOption) {
+              bg = theme.colorScheme.error.withValues(alpha: 0.12);
+              border = theme.colorScheme.error;
+              trailing = Icon(Icons.cancel, color: theme.colorScheme.error);
+            } else if (isSelected) {
+              bg = theme.colorScheme.primary.withValues(alpha: 0.10);
+              border = theme.colorScheme.primary;
+            }
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: isChecked
+                    ? null
+                    : () {
+                        setState(() => _selectedOption = opt);
+                        context
+                            .read<MistakesWorkoutBloc>()
+                            .add(MistakeAnswerSubmitted(opt));
+                      },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bg ?? theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: border,
+                      width: (isSelected || (isChecked && isCorrectOption))
+                          ? 1.6
+                          : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isSelected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color: isSelected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface
+                                .withValues(alpha: 0.45),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          opt,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 12,
-                          runSpacing: 8,
-                          children: [
-                            Chip(
-                              label: Text(
-                                l10n.mistakesResolvedCount(res.resolvedCount),
-                              ),
-                            ),
-                            Chip(
-                              label: Text(
-                                l10n.mistakesRemainingCount(
-                                  res.remainingUnresolved,
-                                ),
-                              ),
-                            ),
-                            Chip(
-                              avatar: Icon(
-                                Icons.bolt,
-                                color: colors.warningAmber,
-                              ),
-                              label: Text(l10n.commonXpAwarded(res.xpAwarded)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: () => Navigator.of(context).pop(true),
-                          child: Text(l10n.commonDone),
-                        ),
-                      ],
-                    ),
+                      ),
+                      ?trailing,
+                    ],
                   ),
                 ),
               ),
             );
-          }
-
-          if (state is! MistakesWorkoutActive) return const SizedBox.shrink();
-          final item = state.currentMistake;
-          if (item == null) return const SizedBox.shrink();
-
-          final total = state.queue.items.length;
-          final current = state.currentIndex + 1;
-
-          return SingleChildScrollView(
-            child: AdaptiveContentContainer(
-              maxWidth: 700,
+          }),
+        ] else ...[
+          TextField(
+            controller: _answerCtrl,
+            enabled: !state.isAnswerChecked && !_isReferenceRevealed,
+            minLines: 1,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: l10n.lessonTypeAnswerHint,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (!state.isAnswerChecked && !_isReferenceRevealed)
+            FilledButton(
+              onPressed: () {
+                final typed = _answerCtrl.text.trim();
+                if (typed.isNotEmpty && item.checkAnswer(typed)) {
+                  context
+                      .read<MistakesWorkoutBloc>()
+                      .add(MistakeAnswerSubmitted(typed));
+                } else {
+                  setState(() => _isReferenceRevealed = true);
+                }
+              },
+              child: Text(l10n.commonCheck),
+            )
+          else if (!state.isAnswerChecked && _isReferenceRevealed) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.35),
+                ),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Chip(
-                        label: Text(
-                          item.sourceType == MistakeSourceType.lessonQuiz
-                              ? l10n.mistakesSourceLesson
-                              : l10n.mistakesSourceFlashcard,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        l10n.mistakesEstimatedTime(
-                          state.queue.estimatedMinutes,
-                          total - state.currentIndex,
-                        ),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  LinearProgressIndicator(
-                    value: total == 0 ? 0 : current / total,
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  const SizedBox(height: 20),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        item.prompt,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  Text(
+                    l10n.lessonReferenceAnswerLabel,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  if (item.hasMultipleChoiceOptions)
-                    ...item.options.map(
-                      (opt) => Card(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          title: Text(opt),
-                          onTap: state.isAnswerChecked
-                              ? null
-                              : () => context
-                                  .read<MistakesWorkoutBloc>()
-                                  .add(MistakeAnswerSubmitted(opt)),
-                        ),
-                      ),
-                    )
-                  else ...[
-                    TextField(
-                      controller: _answerCtrl,
-                      enabled: !state.isAnswerChecked,
-                      decoration: InputDecoration(
-                        hintText: l10n.lessonTypeAnswerHint,
-                      ),
+                  const SizedBox(height: 6),
+                  SelectableText(
+                    item.correctAnswer,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 12),
-                    if (!state.isAnswerChecked)
-                      FilledButton(
-                        onPressed: () => context
-                            .read<MistakesWorkoutBloc>()
-                            .add(MistakeAnswerSubmitted(_answerCtrl.text)),
-                        child: Text(l10n.commonCheck),
-                      ),
-                  ],
-                  if (state.isAnswerChecked) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: (state.isLastCorrect == true
-                                ? colors.success
-                                : theme.colorScheme.error)
-                            .withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: state.isLastCorrect == true
-                              ? colors.success
-                              : theme.colorScheme.error,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            state.isLastCorrect == true
-                                ? l10n.lessonCorrectFeedback
-                                : l10n.lessonWrongFeedback(item.correctAnswer),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: state.isLastCorrect == true
-                                  ? colors.success
-                                  : theme.colorScheme.error,
-                            ),
-                          ),
-                          if (item.explanation.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            Text(item.explanation),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: state.isSubmitting
-                          ? null
-                          : () {
-                              _answerCtrl.clear();
-                              context
-                                  .read<MistakesWorkoutBloc>()
-                                  .add(const MistakeNextItemPressed());
-                            },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        child: Text(
-                          state.isLastItem ? l10n.commonFinish : l10n.commonNext,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
               ),
             ),
-          );
-        },
-      ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      side: BorderSide(color: theme.colorScheme.error),
+                    ),
+                    onPressed: () => context.read<MistakesWorkoutBloc>().add(
+                          MistakeSelfEvaluated(
+                            isCorrect: false,
+                            userAnswer: _answerCtrl.text.trim(),
+                          ),
+                        ),
+                    icon: const Icon(Icons.close_rounded),
+                    label: Text(l10n.lessonSelfCheckWrongBtn),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.success,
+                      foregroundColor: theme.colorScheme.onPrimary,
+                    ),
+                    onPressed: () => context.read<MistakesWorkoutBloc>().add(
+                          MistakeSelfEvaluated(
+                            isCorrect: true,
+                            userAnswer: _answerCtrl.text.trim(),
+                          ),
+                        ),
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(l10n.lessonSelfCheckCorrectBtn),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+        if (state.isAnswerChecked) ...[
+          const SizedBox(height: 14),
+          LessonFeedbackBanner(
+            isCorrect: state.isLastCorrect == true,
+            feedbackTitle: state.isLastCorrect == true
+                ? l10n.lessonCorrectFeedback
+                : l10n.lessonWrongFeedback(item.correctAnswer),
+            explanation: item.explanation,
+            isLastQuestion: state.isLastItem,
+            isSubmitting: state.isSubmitting,
+            onNextPressed: () {
+              setState(_resetItemInputs);
+              context
+                  .read<MistakesWorkoutBloc>()
+                  .add(const MistakeNextItemPressed());
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCompleted(
+    BuildContext context,
+    MistakesSessionCompleteResultEntity res,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          child: AdaptiveContentContainer(
+            maxWidth: 640,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: TintedIconBadge(
+                        icon: Icons.task_alt_rounded,
+                        color: colors.success,
+                        size: 76,
+                        iconSize: 42,
+                        borderRadius: 38,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.mistakesCompletedTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: [
+                        Chip(
+                          label: Text(
+                            l10n.mistakesResolvedCount(res.resolvedCount),
+                          ),
+                        ),
+                        Chip(
+                          label: Text(
+                            l10n.mistakesRemainingCount(
+                              res.remainingUnresolved,
+                            ),
+                          ),
+                        ),
+                        Chip(
+                          avatar: Icon(Icons.bolt, color: colors.warningAmber),
+                          label: Text(l10n.commonXpAwarded(res.xpAwarded)),
+                        ),
+                        if (res.currentStreak > 0)
+                          Chip(
+                            avatar: Icon(
+                              Icons.local_fire_department_rounded,
+                              color: colors.warningAmber,
+                            ),
+                            label: Text(
+                              l10n.profileStreakDays(res.currentStreak),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop(res.remainingUnresolved),
+                      child: Text(l10n.commonDone),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (res.resolvedCount > 0)
+          const Positioned.fill(child: ConfettiCelebrationWidget()),
+      ],
     );
   }
 }

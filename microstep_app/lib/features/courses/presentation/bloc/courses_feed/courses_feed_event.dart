@@ -55,3 +55,12 @@ final class CoursesFeedBookmarkToggled extends CoursesFeedEvent {
   @override
   List<Object?> get props => [courseId, bookmark];
 }
+
+final class CoursesFeedPendingMistakesUpdated extends CoursesFeedEvent {
+  const CoursesFeedPendingMistakesUpdated(this.count);
+
+  final int count;
+
+  @override
+  List<Object?> get props => [count];
+}

@@ -1066,4 +1066,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseReviewDeletedSuccess => 'Your review was deleted';
+
+  @override
+  String lessonStepProgress(int current, int total) {
+    return 'Lesson $current of $total';
+  }
+
+  @override
+  String get lessonEmptyContentTitle => 'This lesson has no content yet';
+
+  @override
+  String get lessonExamplesTitle => 'Examples';
+
+  @override
+  String get lessonExampleDefaultTitle => 'Example';
+
+  @override
+  String get lessonCopyCodeTooltip => 'Copy code';
+
+  @override
+  String get lessonCodeCopied => 'Code copied';
+
+  @override
+  String get lessonMatchingTitle => 'Match pairs';
+
+  @override
+  String get lessonMatchingInstruction => 'Match each term with its definition';
+
+  @override
+  String get lessonMatchingWrongFeedback =>
+      'Some pairs are matched incorrectly';
+
+  @override
+  String get lessonQuizTypeMatching => 'Matching pairs';
+
+  @override
+  String get lessonQuizTypeSelfCheck => 'Free answer (self-check)';
+
+  @override
+  String get lessonSelfCheckHint => 'Write your answer in your own words…';
+
+  @override
+  String get lessonShowReferenceAnswer => 'Show reference answer';
+
+  @override
+  String get lessonReferenceAnswerLabel => 'Reference answer';
+
+  @override
+  String get lessonYourAnswerLabel => 'Your answer';
+
+  @override
+  String get lessonSelfCheckPrompt => 'Compare your answer with the reference:';
+
+  @override
+  String get lessonSelfCheckCorrectBtn => 'I answered correctly';
+
+  @override
+  String get lessonSelfCheckWrongBtn => 'I made a mistake';
+
+  @override
+  String get courseCompletedTitle => 'Course completed!';
+
+  @override
+  String courseCompletedSubtitle(String title) {
+    return 'Great job! You completed \"$title\"';
+  }
+
+  @override
+  String get lessonAccuracyLabel => 'Accuracy';
+
+  @override
+  String lessonCorrectAnswersCount(int score, int maxScore) {
+    return '$score of $maxScore';
+  }
+
+  @override
+  String get lessonCorrectAnswersSubtitle => 'Correct answers';
+
+  @override
+  String get lessonTheoryCompletedLabel => 'Theory studied';
+
+  @override
+  String get lessonTimeSpentSubtitle => 'Time spent';
+
+  @override
+  String get lessonYourRewardTitle => 'Your reward';
+
+  @override
+  String lessonCoinsTengeEarned(int coins) {
+    return '+$coins ₸';
+  }
+
+  @override
+  String lessonStreakBonusLabel(int coins) {
+    return 'Streak bonus +$coins ₸';
+  }
+
+  @override
+  String get lessonRepeatNoCoinsNote => 'Lesson replay';
+
+  @override
+  String get lessonLevelUpBadge => 'Level up!';
+
+  @override
+  String lessonUnlockedBadgeLabel(String title) {
+    return 'Badge \"$title\"';
+  }
+
+  @override
+  String get lessonStatsSectionTitle => 'Statistics';
+
+  @override
+  String get lessonCurrentStreakLabel => 'Current streak';
+
+  @override
+  String get lessonCourseProgressLabel => 'Course progress';
+
+  @override
+  String get lessonNextLessonButton => 'Next lesson';
+
+  @override
+  String get lessonToCourseButton => 'To course';
+
+  @override
+  String lessonPracticeMistakesButton(int count) {
+    return 'Practice mistakes ($count)';
+  }
+
+  @override
+  String mistakesPreviousAnswerLabel(String answer) {
+    return 'Your previous answer: $answer';
+  }
+
+  @override
+  String mistakesRepeatCountBadge(int count) {
+    return '×$count';
+  }
 }

@@ -60,6 +60,11 @@ class AiGeneratedCourseDraftModel extends AiGeneratedCourseDraftEntity {
         imageUrls: (map['image_urls'] as List<dynamic>? ?? const [])
             .map((e) => e.toString())
             .toList(),
+        examples: (map['examples'] as List<dynamic>? ?? const [])
+            .whereType<Map>()
+            .map((ex) =>
+                LessonExampleModel.fromJson(Map<String, dynamic>.from(ex)))
+            .toList(),
         quizzes: (map['quizzes'] as List<dynamic>? ?? const [])
             .whereType<Map>()
             .map((q) => QuizQuestionModel.fromJson(Map<String, dynamic>.from(q)))

@@ -141,10 +141,16 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
   }
 
   Future<void> _openMistakes() async {
-    await Navigator.of(context).push(
+    final remaining = await Navigator.of(context).push<int>(
       MaterialPageRoute(builder: (_) => const MistakesWorkoutPage()),
     );
-    if (mounted) _reload();
+    if (!mounted) return;
+    if (remaining != null) {
+      context
+          .read<CoursesFeedBloc>()
+          .add(CoursesFeedPendingMistakesUpdated(remaining));
+    }
+    _reload();
   }
 
   Future<void> _openSmartImportFlow() async {

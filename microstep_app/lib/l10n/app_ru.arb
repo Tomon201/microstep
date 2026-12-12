@@ -507,5 +507,92 @@
   "courseOfflineSavedSuccess": "Курс сохранён для работы оффлайн",
   "courseOfflineRemovedSuccess": "Курс удалён из оффлайн-памяти",
   "courseReviewSubmittedSuccess": "Отзыв опубликован!",
-  "courseReviewDeletedSuccess": "Ваш отзыв удалён"
+  "courseReviewDeletedSuccess": "Ваш отзыв удалён",
+
+  "lessonStepProgress": "Занятие {current} из {total}",
+  "@lessonStepProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "lessonEmptyContentTitle": "В этом уроке пока нет материалов",
+  "lessonExamplesTitle": "Примеры",
+  "lessonExampleDefaultTitle": "Пример",
+  "lessonCopyCodeTooltip": "Копировать код",
+  "lessonCodeCopied": "Код скопирован",
+  "lessonMatchingTitle": "Сопоставление пар",
+  "lessonMatchingInstruction": "Соотнесите каждый термин с его определением",
+  "lessonMatchingWrongFeedback": "Некоторые пары соединены неверно",
+  "lessonQuizTypeMatching": "Сопоставление пар",
+  "lessonQuizTypeSelfCheck": "Свободный ответ (самопроверка)",
+  "lessonSelfCheckHint": "Напишите ответ своими словами…",
+  "lessonShowReferenceAnswer": "Показать эталонный ответ",
+  "lessonReferenceAnswerLabel": "Эталонный ответ",
+  "lessonYourAnswerLabel": "Ваш ответ",
+  "lessonSelfCheckPrompt": "Сравните свой ответ с эталоном:",
+  "lessonSelfCheckCorrectBtn": "Я ответил верно",
+  "lessonSelfCheckWrongBtn": "Была ошибка",
+  "courseCompletedTitle": "Курс завершён!",
+  "courseCompletedSubtitle": "Отличная работа! Вы прошли курс «{title}»",
+  "@courseCompletedSubtitle": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "lessonAccuracyLabel": "Точность",
+  "lessonCorrectAnswersCount": "{score} из {maxScore}",
+  "@lessonCorrectAnswersCount": {
+    "placeholders": {
+      "score": { "type": "int" },
+      "maxScore": { "type": "int" }
+    }
+  },
+  "lessonCorrectAnswersSubtitle": "Верных ответов",
+  "lessonTheoryCompletedLabel": "Теория изучена",
+  "lessonTimeSpentSubtitle": "Время прохождения",
+  "lessonYourRewardTitle": "Ваша награда",
+  "lessonCoinsTengeEarned": "+{coins} ₸",
+  "@lessonCoinsTengeEarned": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "lessonStreakBonusLabel": "Бонус серии +{coins} ₸",
+  "@lessonStreakBonusLabel": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "lessonRepeatNoCoinsNote": "Повтор урока",
+  "lessonLevelUpBadge": "Новый уровень!",
+  "lessonUnlockedBadgeLabel": "Значок «{title}»",
+  "@lessonUnlockedBadgeLabel": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "lessonStatsSectionTitle": "Статистика",
+  "lessonCurrentStreakLabel": "Текущая серия",
+  "lessonCourseProgressLabel": "Прогресс курса",
+  "lessonNextLessonButton": "Следующий урок",
+  "lessonToCourseButton": "К курсу",
+  "lessonPracticeMistakesButton": "Работа над ошибками ({count})",
+  "@lessonPracticeMistakesButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mistakesPreviousAnswerLabel": "Ваш прошлый ответ: {answer}",
+  "@mistakesPreviousAnswerLabel": {
+    "placeholders": {
+      "answer": { "type": "String" }
+    }
+  },
+  "mistakesRepeatCountBadge": "×{count}",
+  "@mistakesRepeatCountBadge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

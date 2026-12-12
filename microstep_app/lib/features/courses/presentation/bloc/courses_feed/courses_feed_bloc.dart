@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../mistakes/domain/repositories/mistakes_repository.dart';
 import '../../../domain/entities/course_entities.dart';
 import '../../../domain/usecases/courses_usecases.dart';
 import 'courses_feed_event.dart';
@@ -9,6 +12,7 @@ class CoursesFeedBloc extends Bloc<CoursesFeedEvent, CoursesFeedState> {
   CoursesFeedBloc({
     required GetCoursesFeedUseCase getCoursesFeed,
     ToggleCourseBookmarkUseCase? toggleCourseBookmark,
+    MistakesRepository? mistakesRepository,
   })  : _getCoursesFeed = getCoursesFeed,
         _toggleCourseBookmark = toggleCourseBookmark,
         super(const CoursesFeedLoading()) {
@@ -16,12 +20,54 @@ class CoursesFeedBloc extends Bloc<CoursesFeedEvent, CoursesFeedState> {
     on<CoursesFeedRefreshed>(_onRefreshed);
     on<CoursesFeedNextPageRequested>(_onNextPageRequested);
     on<CoursesFeedBookmarkToggled>(_onBookmarkToggled);
+    on<CoursesFeedPendingMistakesUpdated>(_onPendingMistakesUpdated);
+
+    if (mistakesRepository != null) {
+      try {
+        _mistakesSub = mistakesRepository.pendingMistakesCountStream.listen(
+          (count) => add(CoursesFeedPendingMistakesUpdated(count)),
+        );
+      } catch (_) {}
+    }
   }
 
   static const int _pageSize = 20;
   final GetCoursesFeedUseCase _getCoursesFeed;
   final ToggleCourseBookmarkUseCase? _toggleCourseBookmark;
+  StreamSubscription<int>? _mistakesSub;
   CoursesFeedQuery _lastQuery = const CoursesFeedQuery();
+
+  @override
+  Future<void> close() async {
+    await _mistakesSub?.cancel();
+    return super.close();
+  }
+
+  void _onPendingMistakesUpdated(
+    CoursesFeedPendingMistakesUpdated event,
+    Emitter<CoursesFeedState> emit,
+  ) {
+    final normalized = event.count < 0 ? 0 : event.count;
+    final current = state;
+    if (current is CoursesFeedLoaded) {
+      emit(
+        current.copyWith(
+          feed: current.feed.copyWith(pendingMistakesCount: normalized),
+        ),
+      );
+    } else if (current is CoursesFeedEmpty) {
+      emit(
+        CoursesFeedEmpty(
+          continueItem: current.continueItem,
+          pendingMistakesCount: normalized,
+          activeQuery: current.activeQuery,
+          activeCategory: current.activeCategory,
+          bookmarked: current.bookmarked,
+          mineOnly: current.mineOnly,
+        ),
+      );
+    }
+  }
 
   Future<void> _onRequested(
     CoursesFeedRequested event,

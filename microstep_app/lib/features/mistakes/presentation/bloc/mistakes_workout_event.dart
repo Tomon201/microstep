@@ -23,6 +23,19 @@ final class MistakeAnswerSubmitted extends MistakesWorkoutEvent {
   List<Object?> get props => [answer];
 }
 
+final class MistakeSelfEvaluated extends MistakesWorkoutEvent {
+  const MistakeSelfEvaluated({
+    required this.isCorrect,
+    this.userAnswer = '',
+  });
+
+  final bool isCorrect;
+  final String userAnswer;
+
+  @override
+  List<Object?> get props => [isCorrect, userAnswer];
+}
+
 final class MistakeNextItemPressed extends MistakesWorkoutEvent {
   const MistakeNextItemPressed();
 }

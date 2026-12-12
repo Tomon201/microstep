@@ -1068,4 +1068,140 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get courseReviewDeletedSuccess => 'Пікіріңіз өшірілді';
+
+  @override
+  String lessonStepProgress(int current, int total) {
+    return '$total сабақтың $current-і';
+  }
+
+  @override
+  String get lessonEmptyContentTitle => 'Бұл сабақта әзірге материалдар жоқ';
+
+  @override
+  String get lessonExamplesTitle => 'Мысалдар';
+
+  @override
+  String get lessonExampleDefaultTitle => 'Мысал';
+
+  @override
+  String get lessonCopyCodeTooltip => 'Кодты көшіру';
+
+  @override
+  String get lessonCodeCopied => 'Код көшірілді';
+
+  @override
+  String get lessonMatchingTitle => 'Жұптарды сәйкестендіру';
+
+  @override
+  String get lessonMatchingInstruction =>
+      'Әр терминді оның анықтамасымен сәйкестендіріңіз';
+
+  @override
+  String get lessonMatchingWrongFeedback => 'Кейбір жұптар қате қосылған';
+
+  @override
+  String get lessonQuizTypeMatching => 'Жұптарды сәйкестендіру';
+
+  @override
+  String get lessonQuizTypeSelfCheck => 'Еркін жауап (өзін-өзі тексеру)';
+
+  @override
+  String get lessonSelfCheckHint => 'Жауапты өз сөзіңізбен жазыңыз…';
+
+  @override
+  String get lessonShowReferenceAnswer => 'Үлгі жауапты көрсету';
+
+  @override
+  String get lessonReferenceAnswerLabel => 'Үлгі жауап';
+
+  @override
+  String get lessonYourAnswerLabel => 'Сіздің жауабыңыз';
+
+  @override
+  String get lessonSelfCheckPrompt => 'Жауабыңызды үлгімен салыстырыңыз:';
+
+  @override
+  String get lessonSelfCheckCorrectBtn => 'Дұрыс жауап бердім';
+
+  @override
+  String get lessonSelfCheckWrongBtn => 'Қате болды';
+
+  @override
+  String get courseCompletedTitle => 'Курс аяқталды!';
+
+  @override
+  String courseCompletedSubtitle(String title) {
+    return 'Керемет жұмыс! Сіз «$title» курсын аяқтадыңыз';
+  }
+
+  @override
+  String get lessonAccuracyLabel => 'Дәлдік';
+
+  @override
+  String lessonCorrectAnswersCount(int score, int maxScore) {
+    return '$maxScore ішінен $score';
+  }
+
+  @override
+  String get lessonCorrectAnswersSubtitle => 'Дұрыс жауап';
+
+  @override
+  String get lessonTheoryCompletedLabel => 'Теория оқылды';
+
+  @override
+  String get lessonTimeSpentSubtitle => 'Өту уақыты';
+
+  @override
+  String get lessonYourRewardTitle => 'Сіздің марапатыңыз';
+
+  @override
+  String lessonCoinsTengeEarned(int coins) {
+    return '+$coins ₸';
+  }
+
+  @override
+  String lessonStreakBonusLabel(int coins) {
+    return 'Серия бонусы +$coins ₸';
+  }
+
+  @override
+  String get lessonRepeatNoCoinsNote => 'Сабақты қайталау';
+
+  @override
+  String get lessonLevelUpBadge => 'Жаңа деңгей!';
+
+  @override
+  String lessonUnlockedBadgeLabel(String title) {
+    return '«$title» белгісі';
+  }
+
+  @override
+  String get lessonStatsSectionTitle => 'Статистика';
+
+  @override
+  String get lessonCurrentStreakLabel => 'Ағымдағы серия';
+
+  @override
+  String get lessonCourseProgressLabel => 'Курс прогресі';
+
+  @override
+  String get lessonNextLessonButton => 'Келесі сабақ';
+
+  @override
+  String get lessonToCourseButton => 'Курсқа оралу';
+
+  @override
+  String lessonPracticeMistakesButton(int count) {
+    return 'Қатемен жұмыс ($count)';
+  }
+
+  @override
+  String mistakesPreviousAnswerLabel(String answer) {
+    return 'Алдыңғы жауабыңыз: $answer';
+  }
+
+  @override
+  String mistakesRepeatCountBadge(int count) {
+    return '×$count';
+  }
 }

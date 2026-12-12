@@ -2067,6 +2067,240 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ваш отзыв удалён'**
   String get courseReviewDeletedSuccess;
+
+  /// No description provided for @lessonStepProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занятие {current} из {total}'**
+  String lessonStepProgress(int current, int total);
+
+  /// No description provided for @lessonEmptyContentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этом уроке пока нет материалов'**
+  String get lessonEmptyContentTitle;
+
+  /// No description provided for @lessonExamplesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Примеры'**
+  String get lessonExamplesTitle;
+
+  /// No description provided for @lessonExampleDefaultTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пример'**
+  String get lessonExampleDefaultTitle;
+
+  /// No description provided for @lessonCopyCodeTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копировать код'**
+  String get lessonCopyCodeTooltip;
+
+  /// No description provided for @lessonCodeCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код скопирован'**
+  String get lessonCodeCopied;
+
+  /// No description provided for @lessonMatchingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сопоставление пар'**
+  String get lessonMatchingTitle;
+
+  /// No description provided for @lessonMatchingInstruction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Соотнесите каждый термин с его определением'**
+  String get lessonMatchingInstruction;
+
+  /// No description provided for @lessonMatchingWrongFeedback.
+  ///
+  /// In ru, this message translates to:
+  /// **'Некоторые пары соединены неверно'**
+  String get lessonMatchingWrongFeedback;
+
+  /// No description provided for @lessonQuizTypeMatching.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сопоставление пар'**
+  String get lessonQuizTypeMatching;
+
+  /// No description provided for @lessonQuizTypeSelfCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободный ответ (самопроверка)'**
+  String get lessonQuizTypeSelfCheck;
+
+  /// No description provided for @lessonSelfCheckHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите ответ своими словами…'**
+  String get lessonSelfCheckHint;
+
+  /// No description provided for @lessonShowReferenceAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать эталонный ответ'**
+  String get lessonShowReferenceAnswer;
+
+  /// No description provided for @lessonReferenceAnswerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эталонный ответ'**
+  String get lessonReferenceAnswerLabel;
+
+  /// No description provided for @lessonYourAnswerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш ответ'**
+  String get lessonYourAnswerLabel;
+
+  /// No description provided for @lessonSelfCheckPrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сравните свой ответ с эталоном:'**
+  String get lessonSelfCheckPrompt;
+
+  /// No description provided for @lessonSelfCheckCorrectBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я ответил верно'**
+  String get lessonSelfCheckCorrectBtn;
+
+  /// No description provided for @lessonSelfCheckWrongBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Была ошибка'**
+  String get lessonSelfCheckWrongBtn;
+
+  /// No description provided for @courseCompletedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курс завершён!'**
+  String get courseCompletedTitle;
+
+  /// No description provided for @courseCompletedSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отличная работа! Вы прошли курс «{title}»'**
+  String courseCompletedSubtitle(String title);
+
+  /// No description provided for @lessonAccuracyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точность'**
+  String get lessonAccuracyLabel;
+
+  /// No description provided for @lessonCorrectAnswersCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{score} из {maxScore}'**
+  String lessonCorrectAnswersCount(int score, int maxScore);
+
+  /// No description provided for @lessonCorrectAnswersSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Верных ответов'**
+  String get lessonCorrectAnswersSubtitle;
+
+  /// No description provided for @lessonTheoryCompletedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теория изучена'**
+  String get lessonTheoryCompletedLabel;
+
+  /// No description provided for @lessonTimeSpentSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время прохождения'**
+  String get lessonTimeSpentSubtitle;
+
+  /// No description provided for @lessonYourRewardTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша награда'**
+  String get lessonYourRewardTitle;
+
+  /// No description provided for @lessonCoinsTengeEarned.
+  ///
+  /// In ru, this message translates to:
+  /// **'+{coins} ₸'**
+  String lessonCoinsTengeEarned(int coins);
+
+  /// No description provided for @lessonStreakBonusLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бонус серии +{coins} ₸'**
+  String lessonStreakBonusLabel(int coins);
+
+  /// No description provided for @lessonRepeatNoCoinsNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повтор урока'**
+  String get lessonRepeatNoCoinsNote;
+
+  /// No description provided for @lessonLevelUpBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый уровень!'**
+  String get lessonLevelUpBadge;
+
+  /// No description provided for @lessonUnlockedBadgeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Значок «{title}»'**
+  String lessonUnlockedBadgeLabel(String title);
+
+  /// No description provided for @lessonStatsSectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get lessonStatsSectionTitle;
+
+  /// No description provided for @lessonCurrentStreakLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая серия'**
+  String get lessonCurrentStreakLabel;
+
+  /// No description provided for @lessonCourseProgressLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс курса'**
+  String get lessonCourseProgressLabel;
+
+  /// No description provided for @lessonNextLessonButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий урок'**
+  String get lessonNextLessonButton;
+
+  /// No description provided for @lessonToCourseButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'К курсу'**
+  String get lessonToCourseButton;
+
+  /// No description provided for @lessonPracticeMistakesButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа над ошибками ({count})'**
+  String lessonPracticeMistakesButton(int count);
+
+  /// No description provided for @mistakesPreviousAnswerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш прошлый ответ: {answer}'**
+  String mistakesPreviousAnswerLabel(String answer);
+
+  /// No description provided for @mistakesRepeatCountBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'×{count}'**
+  String mistakesRepeatCountBadge(int count);
 }
 
 class _AppLocalizationsDelegate

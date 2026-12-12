@@ -199,6 +199,24 @@ class CoursesFeedEntity extends Equatable {
   final int total;
   final bool isFromOfflineCache;
 
+  CoursesFeedEntity copyWith({
+    ContinueLearningEntity? continueItem,
+    int? pendingMistakesCount,
+    List<CourseCardEntity>? topCourses,
+    List<CourseCardEntity>? items,
+    int? total,
+    bool? isFromOfflineCache,
+  }) {
+    return CoursesFeedEntity(
+      continueItem: continueItem ?? this.continueItem,
+      pendingMistakesCount: pendingMistakesCount ?? this.pendingMistakesCount,
+      topCourses: topCourses ?? this.topCourses,
+      items: items ?? this.items,
+      total: total ?? this.total,
+      isFromOfflineCache: isFromOfflineCache ?? this.isFromOfflineCache,
+    );
+  }
+
   @override
   List<Object?> get props => [
         continueItem,

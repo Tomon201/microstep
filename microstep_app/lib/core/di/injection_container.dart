@@ -240,6 +240,7 @@ Future<void> initDependencies() async {
       () => CoursesFeedBloc(
         getCoursesFeed: sl(),
         toggleCourseBookmark: sl(),
+        mistakesRepository: sl(),
       ),
     )
     ..registerFactory<CourseDetailBloc>(

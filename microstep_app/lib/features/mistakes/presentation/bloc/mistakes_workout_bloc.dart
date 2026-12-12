@@ -14,6 +14,7 @@ class MistakesWorkoutBloc
         super(const MistakesWorkoutLoading()) {
     on<MistakesWorkoutRequested>(_onRequested);
     on<MistakeAnswerSubmitted>(_onAnswerSubmitted);
+    on<MistakeSelfEvaluated>(_onSelfEvaluated);
     on<MistakeNextItemPressed>(_onNextPressed);
   }
 
@@ -57,6 +58,29 @@ class MistakesWorkoutBloc
         resolvedIds:
             isCorrect ? [...current.resolvedIds, item.id] : current.resolvedIds,
         stillWrongIds: isCorrect
+            ? current.stillWrongIds
+            : [...current.stillWrongIds, item.id],
+      ),
+    );
+  }
+
+  void _onSelfEvaluated(
+    MistakeSelfEvaluated event,
+    Emitter<MistakesWorkoutState> emit,
+  ) {
+    final current = state;
+    if (current is! MistakesWorkoutActive || current.isAnswerChecked) return;
+    final item = current.currentMistake;
+    if (item == null) return;
+
+    emit(
+      current.copyWith(
+        isAnswerChecked: true,
+        isLastCorrect: event.isCorrect,
+        resolvedIds: event.isCorrect
+            ? [...current.resolvedIds, item.id]
+            : current.resolvedIds,
+        stillWrongIds: event.isCorrect
             ? current.stillWrongIds
             : [...current.stillWrongIds, item.id],
       ),

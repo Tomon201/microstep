@@ -223,12 +223,18 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
     );
   }
 
-  Future<void> _openLesson(String courseId, String lessonId) async {
+  Future<void> _openLesson(
+    String courseId,
+    String lessonId, {
+    CourseDetailEntity? course,
+  }) async {
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => LessonPlayerPage(
           courseId: courseId,
           lessonId: lessonId,
+          courseTitle: course?.title,
+          courseLessons: course?.lessons,
         ),
       ),
     );
@@ -255,7 +261,7 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
       (l) => !l.isCompleted,
       orElse: () => course.lessons.first,
     );
-    await _openLesson(course.id, nextLesson.id);
+    await _openLesson(course.id, nextLesson.id, course: course);
   }
 
   @override
@@ -439,8 +445,11 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                       else if (_selectedTab == 1)
                         CourseLessonsTab(
                           course: course,
-                          onLessonTap: (lesson) =>
-                              _openLesson(course.id, lesson.id),
+                          onLessonTap: (lesson) => _openLesson(
+                            course.id,
+                            lesson.id,
+                            course: course,
+                          ),
                         )
                       else
                         CourseReviewsTab(

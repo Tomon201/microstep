@@ -4,7 +4,9 @@ enum QuizQuestionType {
   singleChoice('single_choice'),
   multipleChoice('multiple_choice'),
   textInput('text_input'),
-  trueFalse('true_false');
+  trueFalse('true_false'),
+  matching('matching'),
+  selfCheck('self_check');
 
   const QuizQuestionType(this.apiValue);
   final String apiValue;
@@ -17,30 +19,76 @@ enum QuizQuestionType {
   }
 }
 
+class MatchingPairEntity extends Equatable {
+  const MatchingPairEntity({
+    required this.left,
+    required this.right,
+  });
+
+  final String left;
+  final String right;
+
+  @override
+  List<Object?> get props => [left, right];
+}
+
+class LessonExampleEntity extends Equatable {
+  const LessonExampleEntity({
+    this.title = '',
+    this.code = '',
+    this.language = '',
+    this.explanation = '',
+  });
+
+  final String title;
+  final String code;
+  final String language;
+  final String explanation;
+
+  @override
+  List<Object?> get props => [title, code, language, explanation];
+}
+
 class QuizQuestionEntity extends Equatable {
   const QuizQuestionEntity({
     required this.question,
     this.questionType = QuizQuestionType.singleChoice,
+    this.codeSnippet,
+    this.imageUrl,
     this.options = const [],
     this.correctOptionIndex,
     this.correctOptionIndices = const [],
     this.correctText,
+    this.pairs = const [],
+    this.referenceAnswer,
     this.explanation = '',
   });
 
   final String question;
   final QuizQuestionType questionType;
+  final String? codeSnippet;
+  final String? imageUrl;
   final List<String> options;
   final int? correctOptionIndex;
   final List<int> correctOptionIndices;
   final String? correctText;
+  final List<MatchingPairEntity> pairs;
+  final String? referenceAnswer;
   final String explanation;
 
-  /// Evaluates user answer across all 4 quiz mechanics supported by FastAPI.
+  String get effectiveReferenceAnswer {
+    final ref = (referenceAnswer ?? '').trim();
+    if (ref.isNotEmpty) return ref;
+    return (correctText ?? '').trim();
+  }
+
+  /// Evaluates user answer across all quiz & task formats supported by FastAPI v11.
   bool evaluateAnswer({
     int? selectedOptionIndex,
     List<int> selectedOptionIndices = const [],
     String typedText = '',
+    Map<int, int> matchedPairIndices = const {},
+    bool? selfCheckPassed,
   }) {
     switch (questionType) {
       case QuizQuestionType.singleChoice:
@@ -55,6 +103,18 @@ class QuizQuestionEntity extends Equatable {
       case QuizQuestionType.textInput:
         final expected = (correctText ?? '').trim().toLowerCase();
         return expected.isNotEmpty && typedText.trim().toLowerCase() == expected;
+      case QuizQuestionType.matching:
+        if (pairs.isEmpty || matchedPairIndices.length != pairs.length) {
+          return false;
+        }
+        for (var i = 0; i < pairs.length; i++) {
+          final r = matchedPairIndices[i];
+          if (r == null || r < 0 || r >= pairs.length) return false;
+          if (pairs[i].right.trim() != pairs[r].right.trim()) return false;
+        }
+        return true;
+      case QuizQuestionType.selfCheck:
+        return selfCheckPassed == true;
     }
   }
 
@@ -74,6 +134,10 @@ class QuizQuestionEntity extends Equatable {
             .join(', ');
       case QuizQuestionType.textInput:
         return correctText ?? '';
+      case QuizQuestionType.matching:
+        return pairs.map((p) => '${p.left} — ${p.right}').join('; ');
+      case QuizQuestionType.selfCheck:
+        return effectiveReferenceAnswer;
     }
   }
 
@@ -81,10 +145,14 @@ class QuizQuestionEntity extends Equatable {
   List<Object?> get props => [
         question,
         questionType,
+        codeSnippet,
+        imageUrl,
         options,
         correctOptionIndex,
         correctOptionIndices,
         correctText,
+        pairs,
+        referenceAnswer,
         explanation,
       ];
 }
@@ -169,6 +237,7 @@ class LessonEntity extends Equatable {
     required this.estimatedMinutes,
     required this.theoryMarkdown,
     this.imageUrls = const [],
+    this.examples = const [],
     this.quizzes = const [],
     this.keyTerms = const [],
     this.rewardCoins = 10,
@@ -185,11 +254,18 @@ class LessonEntity extends Equatable {
   final int estimatedMinutes;
   final String theoryMarkdown;
   final List<String> imageUrls;
+  final List<LessonExampleEntity> examples;
   final List<QuizQuestionEntity> quizzes;
   final List<LessonKeyTermEntity> keyTerms;
   final int rewardCoins;
   final bool isCompleted;
   final DateTime createdAt;
+
+  bool get hasTheoryContent =>
+      theoryMarkdown.trim().isNotEmpty ||
+      examples.isNotEmpty ||
+      imageUrls.isNotEmpty ||
+      keyTerms.isNotEmpty;
 
   LessonEntity copyWith({bool? isCompleted}) {
     return LessonEntity(
@@ -202,6 +278,7 @@ class LessonEntity extends Equatable {
       estimatedMinutes: estimatedMinutes,
       theoryMarkdown: theoryMarkdown,
       imageUrls: imageUrls,
+      examples: examples,
       quizzes: quizzes,
       keyTerms: keyTerms,
       rewardCoins: rewardCoins,
@@ -221,6 +298,7 @@ class LessonEntity extends Equatable {
         estimatedMinutes,
         theoryMarkdown,
         imageUrls,
+        examples,
         quizzes,
         keyTerms,
         rewardCoins,
@@ -271,6 +349,9 @@ class LessonCompletionResultEntity extends Equatable {
     required this.currentStreak,
     required this.courseProgressPercent,
     required this.courseCompleted,
+    this.accuracyPercent = 100.0,
+    this.streakUpdatedToday = false,
+    this.unlockedAchievementTitles = const [],
     this.mistakesRecorded = 0,
     this.availableKeyTermsCount = 0,
     this.queuedOffline = false,
@@ -291,6 +372,9 @@ class LessonCompletionResultEntity extends Equatable {
   final int currentStreak;
   final double courseProgressPercent;
   final bool courseCompleted;
+  final double accuracyPercent;
+  final bool streakUpdatedToday;
+  final List<String> unlockedAchievementTitles;
   final int mistakesRecorded;
   final int availableKeyTermsCount;
   final bool queuedOffline;
@@ -312,6 +396,9 @@ class LessonCompletionResultEntity extends Equatable {
         currentStreak,
         courseProgressPercent,
         courseCompleted,
+        accuracyPercent,
+        streakUpdatedToday,
+        unlockedAchievementTitles,
         mistakesRecorded,
         availableKeyTermsCount,
         queuedOffline,
@@ -344,6 +431,7 @@ class LessonDraftInput extends Equatable {
     this.estimatedMinutes = 5,
     required this.theoryMarkdown,
     this.imageUrls = const [],
+    this.examples = const [],
     this.quizzes = const [],
     this.keyTerms = const [],
     this.rewardCoins = 10,
@@ -354,6 +442,7 @@ class LessonDraftInput extends Equatable {
   final int estimatedMinutes;
   final String theoryMarkdown;
   final List<String> imageUrls;
+  final List<LessonExampleEntity> examples;
   final List<QuizQuestionEntity> quizzes;
   final List<LessonKeyTermEntity> keyTerms;
   final int rewardCoins;
@@ -364,6 +453,7 @@ class LessonDraftInput extends Equatable {
     int? estimatedMinutes,
     String? theoryMarkdown,
     List<String>? imageUrls,
+    List<LessonExampleEntity>? examples,
     List<QuizQuestionEntity>? quizzes,
     List<LessonKeyTermEntity>? keyTerms,
     int? rewardCoins,
@@ -374,6 +464,7 @@ class LessonDraftInput extends Equatable {
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       theoryMarkdown: theoryMarkdown ?? this.theoryMarkdown,
       imageUrls: imageUrls ?? this.imageUrls,
+      examples: examples ?? this.examples,
       quizzes: quizzes ?? this.quizzes,
       keyTerms: keyTerms ?? this.keyTerms,
       rewardCoins: rewardCoins ?? this.rewardCoins,
@@ -387,6 +478,7 @@ class LessonDraftInput extends Equatable {
         estimatedMinutes,
         theoryMarkdown,
         imageUrls,
+        examples,
         quizzes,
         keyTerms,
         rewardCoins,

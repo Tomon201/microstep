@@ -50,9 +50,18 @@ final class CoursesRepositoryImpl implements CoursesRepository {
         await _local.cacheFeedRaw(raw);
       }
       final downloadedIds = _local.getDownloadedCourseIds();
-      return Success(
-        CoursesFeedModel.fromJson(raw, offlineCourseIds: downloadedIds),
-      );
+      final parsedFeed =
+          CoursesFeedModel.fromJson(raw, offlineCourseIds: downloadedIds);
+      final localExtraMistakes = _local.countUnsyncedLocalMistakes();
+      if (localExtraMistakes > 0) {
+        return Success(
+          parsedFeed.copyWith(
+            pendingMistakesCount:
+                parsedFeed.pendingMistakesCount + localExtraMistakes,
+          ),
+        );
+      }
+      return Success(parsedFeed);
     } on NetworkException catch (e) {
       final cached = _local.readOfflineFeed();
       if (cached != null) {
@@ -274,6 +283,13 @@ final class CoursesRepositoryImpl implements CoursesRepository {
       );
       return Success(offlineResult);
     } catch (e) {
+      if (mistakes.isNotEmpty) {
+        await _local.appendLocalMistakes(
+          courseId: courseId,
+          lessonId: lessonId,
+          mistakes: mistakes,
+        );
+      }
       return Err(Failure.fromException(e));
     }
   }

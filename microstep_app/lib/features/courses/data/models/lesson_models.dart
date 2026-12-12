@@ -1,13 +1,61 @@
 import '../../domain/entities/lesson_entities.dart';
 
+class MatchingPairModel extends MatchingPairEntity {
+  const MatchingPairModel({
+    required super.left,
+    required super.right,
+  });
+
+  factory MatchingPairModel.fromJson(Map<String, dynamic> json) {
+    return MatchingPairModel(
+      left: (json['left'] as String?) ?? '',
+      right: (json['right'] as String?) ?? '',
+    );
+  }
+
+  static Map<String, dynamic> entityToJson(MatchingPairEntity entity) => {
+        'left': entity.left,
+        'right': entity.right,
+      };
+}
+
+class LessonExampleModel extends LessonExampleEntity {
+  const LessonExampleModel({
+    super.title,
+    super.code,
+    super.language,
+    super.explanation,
+  });
+
+  factory LessonExampleModel.fromJson(Map<String, dynamic> json) {
+    return LessonExampleModel(
+      title: (json['title'] as String?) ?? '',
+      code: (json['code'] as String?) ?? '',
+      language: (json['language'] as String?) ?? '',
+      explanation: (json['explanation'] as String?) ?? '',
+    );
+  }
+
+  static Map<String, dynamic> entityToJson(LessonExampleEntity entity) => {
+        'title': entity.title,
+        'code': entity.code,
+        'language': entity.language,
+        'explanation': entity.explanation,
+      };
+}
+
 class QuizQuestionModel extends QuizQuestionEntity {
   const QuizQuestionModel({
     required super.question,
     super.questionType,
+    super.codeSnippet,
+    super.imageUrl,
     super.options,
     super.correctOptionIndex,
     super.correctOptionIndices,
     super.correctText,
+    super.pairs,
+    super.referenceAnswer,
     super.explanation,
   });
 
@@ -15,6 +63,8 @@ class QuizQuestionModel extends QuizQuestionEntity {
     return QuizQuestionModel(
       question: (json['question'] as String?) ?? '',
       questionType: QuizQuestionType.fromApi(json['question_type'] as String?),
+      codeSnippet: json['code_snippet'] as String?,
+      imageUrl: json['image_url'] as String?,
       options: (json['options'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(),
@@ -25,6 +75,11 @@ class QuizQuestionModel extends QuizQuestionEntity {
               .map((e) => e.toInt())
               .toList(),
       correctText: json['correct_text'] as String?,
+      pairs: (json['pairs'] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((p) => MatchingPairModel.fromJson(Map<String, dynamic>.from(p)))
+          .toList(),
+      referenceAnswer: json['reference_answer'] as String?,
       explanation: (json['explanation'] as String?) ?? '',
     );
   }
@@ -33,10 +88,16 @@ class QuizQuestionModel extends QuizQuestionEntity {
     return {
       'question': entity.question,
       'question_type': entity.questionType.apiValue,
+      if (entity.codeSnippet != null) 'code_snippet': entity.codeSnippet,
+      if (entity.imageUrl != null) 'image_url': entity.imageUrl,
       'options': entity.options,
       'correct_option_index': entity.correctOptionIndex,
       'correct_option_indices': entity.correctOptionIndices,
       'correct_text': entity.correctText,
+      if (entity.pairs.isNotEmpty)
+        'pairs': entity.pairs.map(MatchingPairModel.entityToJson).toList(),
+      if (entity.referenceAnswer != null)
+        'reference_answer': entity.referenceAnswer,
       'explanation': entity.explanation,
     };
   }
@@ -115,6 +176,7 @@ class LessonModel extends LessonEntity {
     required super.estimatedMinutes,
     required super.theoryMarkdown,
     super.imageUrls,
+    super.examples,
     super.quizzes,
     super.keyTerms,
     super.rewardCoins,
@@ -134,6 +196,10 @@ class LessonModel extends LessonEntity {
       theoryMarkdown: (json['theory_markdown'] as String?) ?? '',
       imageUrls: (json['image_urls'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
+          .toList(),
+      examples: (json['examples'] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((ex) => LessonExampleModel.fromJson(Map<String, dynamic>.from(ex)))
           .toList(),
       quizzes: (json['quizzes'] as List<dynamic>? ?? const [])
           .whereType<Map>()
@@ -160,6 +226,7 @@ class LessonModel extends LessonEntity {
         'estimated_minutes': estimatedMinutes,
         'theory_markdown': theoryMarkdown,
         'image_urls': imageUrls,
+        'examples': examples.map(LessonExampleModel.entityToJson).toList(),
         'quizzes': quizzes.map(QuizQuestionModel.entityToJson).toList(),
         'key_terms': keyTerms.map(LessonKeyTermModel.entityToJson).toList(),
         'reward_coins': rewardCoins,
@@ -174,6 +241,7 @@ class LessonModel extends LessonEntity {
       'estimated_minutes': draft.estimatedMinutes,
       'theory_markdown': draft.theoryMarkdown,
       'image_urls': draft.imageUrls,
+      'examples': draft.examples.map(LessonExampleModel.entityToJson).toList(),
       'quizzes': draft.quizzes.map(QuizQuestionModel.entityToJson).toList(),
       'key_terms': draft.keyTerms.map(LessonKeyTermModel.entityToJson).toList(),
       'reward_coins': draft.rewardCoins,
@@ -210,12 +278,22 @@ class LessonCompletionResultModel extends LessonCompletionResultEntity {
     required super.currentStreak,
     required super.courseProgressPercent,
     required super.courseCompleted,
+    super.accuracyPercent,
+    super.streakUpdatedToday,
+    super.unlockedAchievementTitles,
     super.mistakesRecorded,
     super.availableKeyTermsCount,
     super.queuedOffline,
   });
 
   factory LessonCompletionResultModel.fromJson(Map<String, dynamic> json) {
+    final achievementTitles =
+        (json['unlocked_achievements'] as List<dynamic>? ?? const [])
+            .whereType<Map>()
+            .map((a) => (a['title'] as String?)?.trim() ?? '')
+            .where((t) => t.isNotEmpty)
+            .toList();
+
     return LessonCompletionResultModel(
       lessonId: json['lesson_id'] as String,
       courseId: json['course_id'] as String,
@@ -233,6 +311,10 @@ class LessonCompletionResultModel extends LessonCompletionResultEntity {
       courseProgressPercent:
           (json['course_progress_percent'] as num?)?.toDouble() ?? 0.0,
       courseCompleted: (json['course_completed'] as bool?) ?? false,
+      accuracyPercent:
+          (json['accuracy_percent'] as num?)?.toDouble() ?? 100.0,
+      streakUpdatedToday: (json['streak_updated_today'] as bool?) ?? false,
+      unlockedAchievementTitles: achievementTitles,
       mistakesRecorded: (json['mistakes_recorded'] as num?)?.toInt() ?? 0,
       availableKeyTermsCount:
           (json['available_key_terms_count'] as num?)?.toInt() ?? 0,

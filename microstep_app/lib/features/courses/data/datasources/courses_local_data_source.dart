@@ -38,10 +38,16 @@ class CoursesLocalDataSource {
 
   CoursesFeedModel? readOfflineFeed() {
     final downloadedIds = getDownloadedCourseIds();
+    final localMistakesCount =
+        (_hive.getMistakesQueue()?['total_unresolved'] as num?)?.toInt();
     final snapshot = _hive.getFeedSnapshot();
     if (snapshot != null) {
+      final adjusted = Map<String, dynamic>.from(snapshot);
+      if (localMistakesCount != null) {
+        adjusted['pending_mistakes_count'] = localMistakesCount;
+      }
       return CoursesFeedModel.fromJson(
-        snapshot,
+        adjusted,
         offlineCourseIds: downloadedIds,
         isFromOfflineCache: true,
       );
@@ -58,10 +64,85 @@ class CoursesLocalDataSource {
       continueItem: lastContinue != null
           ? ContinueLearningModel.fromJson(lastContinue)
           : null,
+      pendingMistakesCount: localMistakesCount ?? 0,
       items: cards,
       total: cards.length,
       isFromOfflineCache: true,
     );
+  }
+
+  int countUnsyncedLocalMistakes() {
+    final queue = _hive.getMistakesQueue();
+    if (queue == null) return 0;
+    final items = (queue['items'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .toList();
+    return items.where((m) {
+      final id = m['id']?.toString() ?? '';
+      return id.startsWith('offline_') || id.startsWith('local_');
+    }).length;
+  }
+
+  Future<void> appendLocalMistakes({
+    required String courseId,
+    required String lessonId,
+    required List<LessonMistakeInputEntity> mistakes,
+  }) async {
+    if (mistakes.isEmpty) return;
+    final existingQueue = _hive.getMistakesQueue() ??
+        {
+          'total_unresolved': 0,
+          'estimated_minutes': 2,
+          'items': <Map<String, dynamic>>[],
+        };
+    final currentItems = (existingQueue['items'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((m) => Map<String, dynamic>.from(m))
+        .toList();
+    final now = DateTime.now().toUtc();
+    final nowIso = now.toIso8601String();
+    final stamp = now.microsecondsSinceEpoch;
+
+    for (var i = 0; i < mistakes.length; i++) {
+      final m = mistakes[i];
+      final normalizedPrompt = m.prompt.trim().toLowerCase();
+      final existingIdx = currentItems.indexWhere(
+        (item) =>
+            (item['prompt']?.toString() ?? '').trim().toLowerCase() ==
+            normalizedPrompt,
+      );
+      if (existingIdx >= 0) {
+        final prev = currentItems[existingIdx];
+        currentItems[existingIdx] = {
+          ...prev,
+          'correct_answer': m.correctAnswer,
+          'user_answer': m.userAnswer,
+          'options': m.options,
+          'explanation': m.explanation,
+          'wrong_count': ((prev['wrong_count'] as num?)?.toInt() ?? 1) + 1,
+        };
+      } else {
+        currentItems.insert(0, {
+          'id': 'local_${lessonId}_${stamp}_$i',
+          'source_type': 'lesson_quiz',
+          'course_id': courseId,
+          'lesson_id': lessonId,
+          'prompt': m.prompt,
+          'correct_answer': m.correctAnswer,
+          'user_answer': m.userAnswer,
+          'options': m.options,
+          'explanation': m.explanation,
+          'wrong_count': 1,
+          'created_at': nowIso,
+        });
+      }
+    }
+
+    await _hive.saveMistakesQueue({
+      'total_unresolved': currentItems.length,
+      'estimated_minutes': 2,
+      'items': currentItems,
+    });
   }
 
   Future<CourseOfflineBundleModel> cacheOfflineBundleRaw(
@@ -158,40 +239,18 @@ class CoursesLocalDataSource {
 
     // Also append offline mistakes to the local mistakes workout queue!
     if (mistakes.isNotEmpty) {
-      final existingQueue = _hive.getMistakesQueue() ??
-          {
-            'total_unresolved': 0,
-            'estimated_minutes': 2,
-            'items': <Map<String, dynamic>>[],
-          };
-      final currentItems =
-          (existingQueue['items'] as List<dynamic>? ?? const [])
-              .whereType<Map>()
-              .map((m) => Map<String, dynamic>.from(m))
-              .toList();
-      final nowIso = DateTime.now().toUtc().toIso8601String();
-      for (var i = 0; i < mistakes.length; i++) {
-        final m = mistakes[i];
-        currentItems.insert(0, {
-          'id': 'offline_${lessonId}_$i',
-          'source_type': 'lesson_quiz',
-          'course_id': courseId,
-          'lesson_id': lessonId,
-          'prompt': m.prompt,
-          'correct_answer': m.correctAnswer,
-          'user_answer': m.userAnswer,
-          'options': m.options,
-          'explanation': m.explanation,
-          'wrong_count': 1,
-          'created_at': nowIso,
-        });
-      }
-      await _hive.saveMistakesQueue({
-        'total_unresolved': currentItems.length,
-        'estimated_minutes': 2,
-        'items': currentItems,
-      });
+      await appendLocalMistakes(
+        courseId: courseId,
+        lessonId: lessonId,
+        mistakes: mistakes,
+      );
     }
+
+    final double accuracyPercent = maxScore > 0
+        ? double.parse(
+            ((score / maxScore) * 100.0).clamp(0.0, 100.0).toStringAsFixed(1),
+          )
+        : 100.0;
 
     return LessonCompletionResultEntity(
       lessonId: lessonId,
@@ -209,6 +268,7 @@ class CoursesLocalDataSource {
       currentStreak: 0,
       courseProgressPercent: updatedProgress,
       courseCompleted: updatedProgress >= 100.0,
+      accuracyPercent: accuracyPercent,
       mistakesRecorded: mistakes.length,
       availableKeyTermsCount: keyTermsCount,
       queuedOffline: true,

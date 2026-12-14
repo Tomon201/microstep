@@ -3055,25 +3055,25 @@ abstract class AppLocalizations {
   /// No description provided for @moduleModeFlashcardsSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Переворот и свайп'**
+  /// **'Повторение терминов'**
   String get moduleModeFlashcardsSubtitle;
 
   /// No description provided for @moduleModeLearnSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Выбор и ввод ответа'**
+  /// **'Адаптивный режим'**
   String get moduleModeLearnSubtitle;
 
   /// No description provided for @moduleModeMatchSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Сопоставление пар'**
+  /// **'Соотнеси термины и значения'**
   String get moduleModeMatchSubtitle;
 
   /// No description provided for @moduleModeTestSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Тест, правда/ложь, ввод'**
+  /// **'Проверь свои знания'**
   String get moduleModeTestSubtitle;
 
   /// No description provided for @moduleOfflineCachedBadge.
@@ -3315,6 +3315,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сохранено офлайн — синхронизируется при подключении'**
   String get studyOfflineQueuedNote;
+
+  /// No description provided for @folderTabModules.
+  ///
+  /// In ru, this message translates to:
+  /// **'Модули ({count})'**
+  String folderTabModules(int count);
+
+  /// No description provided for @folderTabTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Термины ({count})'**
+  String folderTabTerms(int count);
+
+  /// No description provided for @folderCreateModuleButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать модуль'**
+  String get folderCreateModuleButton;
+
+  /// No description provided for @quizletCreateSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get quizletCreateSheetTitle;
+
+  /// No description provided for @studyMatchMatchedFeedback.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пара найдена!'**
+  String get studyMatchMatchedFeedback;
+
+  /// No description provided for @studyMatchMismatchFeedback.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не совпадает — попробуйте ещё раз'**
+  String get studyMatchMismatchFeedback;
+
+  /// No description provided for @studyStatLearnedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выучено'**
+  String get studyStatLearnedLabel;
+
+  /// No description provided for @studyStatMistakesLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибок'**
+  String get studyStatMistakesLabel;
+
+  /// No description provided for @deckBuilderVisibilityHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колода будет видна другим пользователям'**
+  String get deckBuilderVisibilityHint;
 }
 
 class _AppLocalizationsDelegate

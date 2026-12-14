@@ -778,10 +778,10 @@
   "moduleSearchTermsHint": "Поиск по терминам…",
   "moduleFilterAllMastery": "Все статусы",
   "moduleTermImageLabel": "Изображение карточки (необязательно)",
-  "moduleModeFlashcardsSubtitle": "Переворот и свайп",
-  "moduleModeLearnSubtitle": "Выбор и ввод ответа",
-  "moduleModeMatchSubtitle": "Сопоставление пар",
-  "moduleModeTestSubtitle": "Тест, правда/ложь, ввод",
+  "moduleModeFlashcardsSubtitle": "Повторение терминов",
+  "moduleModeLearnSubtitle": "Адаптивный режим",
+  "moduleModeMatchSubtitle": "Соотнеси термины и значения",
+  "moduleModeTestSubtitle": "Проверь свои знания",
   "moduleOfflineCachedBadge": "Из кэша",
 
   "deckBuilderCreateTitle": "Новая колода",
@@ -877,5 +877,25 @@
       "count": { "type": "int" }
     }
   },
-  "studyOfflineQueuedNote": "Сохранено офлайн — синхронизируется при подключении"
+  "studyOfflineQueuedNote": "Сохранено офлайн — синхронизируется при подключении",
+
+  "folderTabModules": "Модули ({count})",
+  "@folderTabModules": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "folderTabTerms": "Термины ({count})",
+  "@folderTabTerms": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "folderCreateModuleButton": "Создать модуль",
+  "quizletCreateSheetTitle": "Создать",
+  "studyMatchMatchedFeedback": "Пара найдена!",
+  "studyMatchMismatchFeedback": "Не совпадает — попробуйте ещё раз",
+  "studyStatLearnedLabel": "Выучено",
+  "studyStatMistakesLabel": "Ошибок",
+  "deckBuilderVisibilityHint": "Колода будет видна другим пользователям"
 }

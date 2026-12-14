@@ -1611,16 +1611,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moduleTermImageLabel => 'Card image (optional)';
 
   @override
-  String get moduleModeFlashcardsSubtitle => 'Flip & swipe';
+  String get moduleModeFlashcardsSubtitle => 'Review terms';
 
   @override
-  String get moduleModeLearnSubtitle => 'Choices & typing';
+  String get moduleModeLearnSubtitle => 'Adaptive mode';
 
   @override
-  String get moduleModeMatchSubtitle => 'Match pairs';
+  String get moduleModeMatchSubtitle => 'Match terms and meanings';
 
   @override
-  String get moduleModeTestSubtitle => 'Quiz, true/false, typed';
+  String get moduleModeTestSubtitle => 'Test your knowledge';
 
   @override
   String get moduleOfflineCachedBadge => 'Offline cache';
@@ -1763,4 +1763,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studyOfflineQueuedNote => 'Saved offline — will sync when online';
+
+  @override
+  String folderTabModules(int count) {
+    return 'Modules ($count)';
+  }
+
+  @override
+  String folderTabTerms(int count) {
+    return 'Terms ($count)';
+  }
+
+  @override
+  String get folderCreateModuleButton => 'Create module';
+
+  @override
+  String get quizletCreateSheetTitle => 'Create';
+
+  @override
+  String get studyMatchMatchedFeedback => 'Match found!';
+
+  @override
+  String get studyMatchMismatchFeedback => 'Not a match — try again';
+
+  @override
+  String get studyStatLearnedLabel => 'Learned';
+
+  @override
+  String get studyStatMistakesLabel => 'Mistakes';
+
+  @override
+  String get deckBuilderVisibilityHint =>
+      'Deck will be visible to other learners';
 }

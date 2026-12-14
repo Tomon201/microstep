@@ -16,12 +16,14 @@ import '../../domain/entities/quizlet_entities.dart';
 import '../bloc/module_detail/module_detail_bloc.dart';
 import '../bloc/module_detail/module_detail_event.dart';
 import '../bloc/module_detail/module_detail_state.dart';
+import '../widgets/quizlet_v11_widgets.dart';
 import 'module_editor_page.dart';
 import 'quizlet_study_page.dart';
 import 'smart_import_page.dart';
 
-/// Module Detail v11: 3-color mastery bar, 4 study mode cards
-/// (Flashcards, Learn, Match, Test), search & mastery filters, and Term CRUD.
+/// Module Detail v11 («Academic Vocabulary»):
+/// 4 vertical full-width study mode cards at top, mastery bar,
+/// favorites/search/status filters, and Term CRUD.
 class ModuleDetailPage extends StatelessWidget {
   const ModuleDetailPage({super.key, required this.moduleId});
 
@@ -281,18 +283,17 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                     }
                   },
                 ),
-                IconButton(
-                  tooltip: l10n.moduleAddTerm,
-                  icon: const Icon(Icons.add),
-                  onPressed: () => _showTermDialog(context),
-                ),
                 PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert_rounded),
                   onSelected: (val) {
-                    if (val == 'delete') {
-                      _confirmDeleteModule(context, module);
-                    }
+                    if (val == 'add') _showTermDialog(context);
+                    if (val == 'delete') _confirmDeleteModule(context, module);
                   },
                   itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'add',
+                      child: Text(l10n.moduleAddTerm),
+                    ),
                     PopupMenuItem(
                       value: 'delete',
                       child: Text(l10n.moduleDeleteDeckAction),
@@ -417,10 +418,40 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header & 3-Color Mastery Bar
+              // Top Section: 4 Vertical Full-Width Study Mode Cards (v11 mockup)
+              _StudyModeCard(
+                icon: Icons.style_rounded,
+                title: l10n.modeFlashcards,
+                subtitle: l10n.moduleModeFlashcardsSubtitle,
+                onTap: () => launchStudy(QuizletStudyMode.flashcards),
+              ),
+              const SizedBox(height: 10),
+              _StudyModeCard(
+                icon: Icons.school_rounded,
+                title: l10n.modeLearn,
+                subtitle: l10n.moduleModeLearnSubtitle,
+                onTap: () => launchStudy(QuizletStudyMode.learn),
+              ),
+              const SizedBox(height: 10),
+              _StudyModeCard(
+                icon: Icons.link_rounded,
+                title: l10n.modeMatch,
+                subtitle: l10n.moduleModeMatchSubtitle,
+                onTap: () => launchStudy(QuizletStudyMode.match),
+              ),
+              const SizedBox(height: 10),
+              _StudyModeCard(
+                icon: Icons.fact_check_rounded,
+                title: l10n.modeTest,
+                subtitle: l10n.moduleModeTestSubtitle,
+                onTap: () => launchStudy(QuizletStudyMode.test),
+              ),
+              const SizedBox(height: 18),
+
+              // Mastery & Metadata Card
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -448,15 +479,8 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        module.title,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                       if (module.description.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 10),
                         Text(
                           module.description,
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -465,88 +489,35 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       MasteryProgressBar(
                         mastery: module.mastery,
                         showLegend: true,
-                        height: 10,
+                        height: 8,
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              // 4 Study Modes Grid (Flashcards, Learn, Match, Test)
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final twoCols = constraints.maxWidth >= 520;
-                  final itemWidth = twoCols
-                      ? (constraints.maxWidth - 10) / 2
-                      : constraints.maxWidth;
-                  return Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      SizedBox(
-                        width: itemWidth,
-                        child: _StudyModeCard(
-                          icon: Icons.style_rounded,
-                          title: l10n.modeFlashcards,
-                          subtitle: l10n.moduleModeFlashcardsSubtitle,
-                          highlighted: true,
-                          onTap: () => launchStudy(QuizletStudyMode.flashcards),
-                        ),
-                      ),
-                      SizedBox(
-                        width: itemWidth,
-                        child: _StudyModeCard(
-                          icon: Icons.school_rounded,
-                          title: l10n.modeLearn,
-                          subtitle: l10n.moduleModeLearnSubtitle,
-                          onTap: () => launchStudy(QuizletStudyMode.learn),
-                        ),
-                      ),
-                      SizedBox(
-                        width: itemWidth,
-                        child: _StudyModeCard(
-                          icon: Icons.grid_view_rounded,
-                          title: l10n.modeMatch,
-                          subtitle: l10n.moduleModeMatchSubtitle,
-                          onTap: () => launchStudy(QuizletStudyMode.match),
-                        ),
-                      ),
-                      SizedBox(
-                        width: itemWidth,
-                        child: _StudyModeCard(
-                          icon: Icons.quiz_rounded,
-                          title: l10n.modeTest,
-                          subtitle: l10n.moduleModeTestSubtitle,
-                          onTap: () => launchStudy(QuizletStudyMode.test),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 18),
+
               // Filter & Display Controls
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(
+              QuizletPillTabBar<bool>(
+                selectedValue: state.onlyFavorites,
+                options: [
+                  QuizletPillTabOption(
                     value: false,
-                    label: Text(l10n.studyAllTerms),
+                    label: l10n.studyAllTerms,
                   ),
-                  ButtonSegment(
+                  QuizletPillTabOption(
                     value: true,
-                    label: Text(
-                      '${l10n.studyOnlyFavorites} (${module.favoritesCount})',
-                    ),
+                    label:
+                        '${l10n.studyOnlyFavorites} (${module.favoritesCount})',
                   ),
                 ],
-                selected: {state.onlyFavorites},
-                onSelectionChanged: (sel) => context
+                onChanged: (v) => context
                     .read<ModuleDetailBloc>()
-                    .add(ModuleOnlyFavoritesToggled(sel.first)),
+                    .add(ModuleOnlyFavoritesToggled(v)),
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -610,7 +581,8 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                     const SizedBox(width: 8),
                     ChoiceChip(
                       label: Text(l10n.masteryNew),
-                      selected: state.masteryFilter == TermMasteryStatus.newTerm,
+                      selected:
+                          state.masteryFilter == TermMasteryStatus.newTerm,
                       onSelected: (_) => context.read<ModuleDetailBloc>().add(
                             const ModuleMasteryFilterChanged(
                               TermMasteryStatus.newTerm,
@@ -828,14 +800,12 @@ class _StudyModeCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.highlighted = false,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -846,19 +816,16 @@ class _StudyModeCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: highlighted ? theme.colorScheme.primary : colors.cardBorder,
-            width: highlighted ? 1.6 : 1,
-          ),
+          border: Border.all(color: colors.cardBorder),
         ),
         child: Row(
           children: [
-            TintedIconBadge(icon: icon, size: 44),
-            const SizedBox(width: 12),
+            TintedIconBadge(icon: icon, size: 46, iconSize: 22),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -867,7 +834,7 @@ class _StudyModeCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -878,13 +845,16 @@ class _StudyModeCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color:
-                          theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                          theme.colorScheme.onSurface.withValues(alpha: 0.68),
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+            ),
           ],
         ),
       ),

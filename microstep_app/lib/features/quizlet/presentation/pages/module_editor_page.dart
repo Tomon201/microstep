@@ -12,8 +12,9 @@ import '../../../sync_and_media/domain/entities/sync_media_entities.dart';
 import '../bloc/module_editor/module_editor_bloc.dart';
 import '../bloc/module_editor/module_editor_event.dart';
 import '../bloc/module_editor/module_editor_state.dart';
+import '../widgets/quizlet_v11_widgets.dart';
 
-/// Deck Builder & Editor (create new or edit existing flashcard deck).
+/// Deck Builder & Editor v11 (create new or edit existing flashcard deck).
 /// Pops with `true` after a successful save.
 class ModuleEditorPage extends StatelessWidget {
   const ModuleEditorPage({
@@ -208,53 +209,91 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
                                 labelText: l10n.moduleDescriptionLabel,
                               ),
                             ),
-                            if (state.availableFolders.isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              DropdownButtonFormField<String?>(
-                                initialValue: state.availableFolders
-                                        .any((f) => f.id == state.folderId)
-                                    ? state.folderId
-                                    : null,
-                                decoration: InputDecoration(
-                                  labelText: l10n.deckBuilderFolderLabel,
-                                ),
-                                items: [
-                                  DropdownMenuItem<String?>(
-                                    value: null,
-                                    child: Text(l10n.deckBuilderNoFolder),
-                                  ),
-                                  ...state.availableFolders.map(
-                                    (f) => DropdownMenuItem<String?>(
-                                      value: f.id,
-                                      child: Text(f.title),
-                                    ),
-                                  ),
-                                ],
-                                onChanged: isSaving
-                                    ? null
-                                    : (val) => bloc.add(
-                                          ModuleEditorMetadataChanged(
-                                            folderId: val,
-                                            clearFolderId: val == null,
-                                          ),
-                                        ),
-                              ),
-                            ],
-                            const SizedBox(height: 8),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(l10n.commonPublic),
-                              value: state.isPublic,
-                              onChanged: isSaving
-                                  ? null
-                                  : (v) => bloc.add(
-                                        ModuleEditorMetadataChanged(
-                                          isPublic: v,
-                                        ),
-                                      ),
-                            ),
                           ],
                         ),
+                      ),
+                    ),
+                    if (state.availableFolders.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.folder_outlined,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.72),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: DropdownButtonFormField<String?>(
+                                  initialValue: state.availableFolders
+                                          .any((f) => f.id == state.folderId)
+                                      ? state.folderId
+                                      : null,
+                                  decoration: InputDecoration(
+                                    labelText: l10n.deckBuilderFolderLabel,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    filled: false,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                  items: [
+                                    DropdownMenuItem<String?>(
+                                      value: null,
+                                      child: Text(l10n.deckBuilderNoFolder),
+                                    ),
+                                    ...state.availableFolders.map(
+                                      (f) => DropdownMenuItem<String?>(
+                                        value: f.id,
+                                        child: Text(f.title),
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: isSaving
+                                      ? null
+                                      : (val) => bloc.add(
+                                            ModuleEditorMetadataChanged(
+                                              folderId: val,
+                                              clearFolderId: val == null,
+                                            ),
+                                          ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Card(
+                      child: SwitchListTile(
+                        secondary: Icon(
+                          Icons.public_rounded,
+                          color: theme.colorScheme.primary,
+                        ),
+                        title: Text(
+                          l10n.commonPublic,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(
+                          l10n.deckBuilderVisibilityHint,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.65),
+                          ),
+                        ),
+                        value: state.isPublic,
+                        onChanged: isSaving
+                            ? null
+                            : (v) => bloc.add(
+                                  ModuleEditorMetadataChanged(isPublic: v),
+                                ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -276,137 +315,142 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
                       return Padding(
                         key: ValueKey(card.localKey),
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary
-                                            .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        l10n.deckBuilderCardNumber(idx + 1),
-                                        style: theme.textTheme.labelMedium
-                                            ?.copyWith(
-                                          color: theme.colorScheme.primary,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: colors.cardBorder),
+                          ),
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
                                     ),
-                                    const Spacer(),
-                                    IconButton(
-                                      tooltip: l10n.moduleTermImageLabel,
-                                      icon: Icon(
-                                        Icons.image_outlined,
-                                        color: showImageField
-                                            ? theme.colorScheme.primary
-                                            : null,
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      l10n.deckBuilderCardNumber(idx + 1),
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                        color: theme.colorScheme.primary,
+                                        fontWeight: FontWeight.w800,
                                       ),
-                                      onPressed: isSaving
-                                          ? null
-                                          : () => setState(() {
-                                                if (_expandedImages
-                                                    .contains(card.localKey)) {
-                                                  _expandedImages
-                                                      .remove(card.localKey);
-                                                } else {
-                                                  _expandedImages
-                                                      .add(card.localKey);
-                                                }
-                                              }),
-                                    ),
-                                    IconButton(
-                                      tooltip: l10n.deckBuilderSwapSides,
-                                      icon: const Icon(Icons.swap_horiz_rounded),
-                                      onPressed: isSaving
-                                          ? null
-                                          : () => bloc.add(
-                                                ModuleEditorCardSwapped(idx),
-                                              ),
-                                    ),
-                                    IconButton(
-                                      tooltip: l10n.commonDelete,
-                                      icon: Icon(
-                                        Icons.delete_outline_rounded,
-                                        color: theme.colorScheme.error,
-                                      ),
-                                      onPressed: isSaving
-                                          ? null
-                                          : () => bloc.add(
-                                                ModuleEditorCardRemoved(idx),
-                                              ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                _SyncedTextField(
-                                  initialValue: card.term,
-                                  enabled: !isSaving,
-                                  labelText: l10n.lessonTermLabel,
-                                  onChanged: (v) => bloc.add(
-                                    ModuleEditorCardUpdated(
-                                      index: idx,
-                                      term: v,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                _SyncedTextField(
-                                  initialValue: card.definition,
-                                  enabled: !isSaving,
-                                  labelText: l10n.lessonDefinitionLabel,
-                                  maxLines: 2,
-                                  onChanged: (v) => bloc.add(
-                                    ModuleEditorCardUpdated(
-                                      index: idx,
-                                      definition: v,
+                                  const Spacer(),
+                                  IconButton(
+                                    tooltip: l10n.moduleTermImageLabel,
+                                    icon: Icon(
+                                      Icons.image_outlined,
+                                      color: showImageField
+                                          ? theme.colorScheme.primary
+                                          : null,
                                     ),
+                                    onPressed: isSaving
+                                        ? null
+                                        : () => setState(() {
+                                              if (_expandedImages
+                                                  .contains(card.localKey)) {
+                                                _expandedImages
+                                                    .remove(card.localKey);
+                                              } else {
+                                                _expandedImages
+                                                    .add(card.localKey);
+                                              }
+                                            }),
                                   ),
-                                ),
-                                if (showImageField) ...[
-                                  const SizedBox(height: 10),
-                                  ImageUploadField(
-                                    imageUrl: card.imageUrl,
-                                    folder: MediaUploadFolder.flashcards,
-                                    compact: true,
-                                    label: l10n.moduleTermImageLabel,
-                                    onChanged: (url) => bloc.add(
-                                      ModuleEditorCardUpdated(
-                                        index: idx,
-                                        imageUrl: url,
-                                        clearImage: url == null,
-                                      ),
+                                  IconButton(
+                                    tooltip: l10n.deckBuilderSwapSides,
+                                    icon: const Icon(Icons.swap_horiz_rounded),
+                                    onPressed: isSaving
+                                        ? null
+                                        : () => bloc.add(
+                                              ModuleEditorCardSwapped(idx),
+                                            ),
+                                  ),
+                                  IconButton(
+                                    tooltip: l10n.commonDelete,
+                                    icon: Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: theme.colorScheme.error,
                                     ),
+                                    onPressed: isSaving
+                                        ? null
+                                        : () => bloc.add(
+                                              ModuleEditorCardRemoved(idx),
+                                            ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(height: 10),
+                              _SyncedTextField(
+                                initialValue: card.term,
+                                enabled: !isSaving,
+                                labelText: l10n.lessonTermLabel,
+                                onChanged: (v) => bloc.add(
+                                  ModuleEditorCardUpdated(
+                                    index: idx,
+                                    term: v,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              _SyncedTextField(
+                                initialValue: card.definition,
+                                enabled: !isSaving,
+                                labelText: l10n.lessonDefinitionLabel,
+                                maxLines: 2,
+                                onChanged: (v) => bloc.add(
+                                  ModuleEditorCardUpdated(
+                                    index: idx,
+                                    definition: v,
+                                  ),
+                                ),
+                              ),
+                              if (showImageField) ...[
+                                const SizedBox(height: 10),
+                                ImageUploadField(
+                                  imageUrl: card.imageUrl,
+                                  folder: MediaUploadFolder.flashcards,
+                                  compact: true,
+                                  label: l10n.moduleTermImageLabel,
+                                  onChanged: (url) => bloc.add(
+                                    ModuleEditorCardUpdated(
+                                      index: idx,
+                                      imageUrl: url,
+                                      clearImage: url == null,
+                                    ),
+                                  ),
+                                ),
                               ],
-                            ),
+                            ],
                           ),
                         ),
                       );
                     }),
-                    OutlinedButton.icon(
+                    QuizletTintedActionButton(
+                      icon: Icons.add_rounded,
+                      label: l10n.deckBuilderAddCard,
                       onPressed: isSaving
                           ? null
                           : () => bloc.add(const ModuleEditorCardAdded()),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.deckBuilderAddCard),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: colors.warningAmber,
-                        foregroundColor: theme.colorScheme.onSecondary,
+                        minimumSize: const Size(double.infinity, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
                       onPressed: isSaving
                           ? null

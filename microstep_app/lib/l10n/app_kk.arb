@@ -533,10 +533,10 @@
   "moduleSearchTermsHint": "Терминдер бойынша іздеу…",
   "moduleFilterAllMastery": "Барлық күйлер",
   "moduleTermImageLabel": "Карточка суреті (міндетті емес)",
-  "moduleModeFlashcardsSubtitle": "Аудару және свайп",
-  "moduleModeLearnSubtitle": "Таңдау және жазу",
-  "moduleModeMatchSubtitle": "Жұптарды сәйкестендіру",
-  "moduleModeTestSubtitle": "Тест, шын/жалған, жазу",
+  "moduleModeFlashcardsSubtitle": "Терминдерді қайталау",
+  "moduleModeLearnSubtitle": "Бейімделгіш режим",
+  "moduleModeMatchSubtitle": "Терминдер мен мағыналарды сәйкестендіру",
+  "moduleModeTestSubtitle": "Біліміңді тексер",
   "moduleOfflineCachedBadge": "Кэштен",
 
   "deckBuilderCreateTitle": "Жаңа колода",
@@ -632,5 +632,25 @@
       "count": { "type": "int" }
     }
   },
-  "studyOfflineQueuedNote": "Офлайн сақталды — желіге қосылғанда синхрондалады"
+  "studyOfflineQueuedNote": "Офлайн сақталды — желіге қосылғанда синхрондалады",
+
+  "folderTabModules": "Модульдер ({count})",
+  "@folderTabModules": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "folderTabTerms": "Терминдер ({count})",
+  "@folderTabTerms": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "folderCreateModuleButton": "Модуль құру",
+  "quizletCreateSheetTitle": "Құру",
+  "studyMatchMatchedFeedback": "Жұп табылды!",
+  "studyMatchMismatchFeedback": "Сәйкес келмейді — қайта көріңіз",
+  "studyStatLearnedLabel": "Үйренілді",
+  "studyStatMistakesLabel": "Қателер",
+  "deckBuilderVisibilityHint": "Колода басқа қолданушыларға көрінеді"
 }

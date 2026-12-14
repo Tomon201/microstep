@@ -1615,16 +1615,17 @@ class AppLocalizationsKk extends AppLocalizations {
   String get moduleTermImageLabel => 'Карточка суреті (міндетті емес)';
 
   @override
-  String get moduleModeFlashcardsSubtitle => 'Аудару және свайп';
+  String get moduleModeFlashcardsSubtitle => 'Терминдерді қайталау';
 
   @override
-  String get moduleModeLearnSubtitle => 'Таңдау және жазу';
+  String get moduleModeLearnSubtitle => 'Бейімделгіш режим';
 
   @override
-  String get moduleModeMatchSubtitle => 'Жұптарды сәйкестендіру';
+  String get moduleModeMatchSubtitle =>
+      'Терминдер мен мағыналарды сәйкестендіру';
 
   @override
-  String get moduleModeTestSubtitle => 'Тест, шын/жалған, жазу';
+  String get moduleModeTestSubtitle => 'Біліміңді тексер';
 
   @override
   String get moduleOfflineCachedBadge => 'Кэштен';
@@ -1768,4 +1769,36 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get studyOfflineQueuedNote =>
       'Офлайн сақталды — желіге қосылғанда синхрондалады';
+
+  @override
+  String folderTabModules(int count) {
+    return 'Модульдер ($count)';
+  }
+
+  @override
+  String folderTabTerms(int count) {
+    return 'Терминдер ($count)';
+  }
+
+  @override
+  String get folderCreateModuleButton => 'Модуль құру';
+
+  @override
+  String get quizletCreateSheetTitle => 'Құру';
+
+  @override
+  String get studyMatchMatchedFeedback => 'Жұп табылды!';
+
+  @override
+  String get studyMatchMismatchFeedback => 'Сәйкес келмейді — қайта көріңіз';
+
+  @override
+  String get studyStatLearnedLabel => 'Үйренілді';
+
+  @override
+  String get studyStatMistakesLabel => 'Қателер';
+
+  @override
+  String get deckBuilderVisibilityHint =>
+      'Колода басқа қолданушыларға көрінеді';
 }

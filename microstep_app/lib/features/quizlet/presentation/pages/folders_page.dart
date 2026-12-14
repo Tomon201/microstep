@@ -18,12 +18,13 @@ import '../bloc/folders/folders_bloc.dart';
 import '../bloc/folders/folders_event.dart';
 import '../bloc/folders/folders_state.dart';
 import '../widgets/folder_appearance.dart';
+import '../widgets/quizlet_v11_widgets.dart';
 import 'folder_detail_page.dart';
 import 'module_detail_page.dart';
 import 'module_editor_page.dart';
 import 'smart_import_page.dart';
 
-/// Quizlet Hub tab (Flashcard Decks & Folders) styled after v11 design system.
+/// Quizlet Hub tab («Папки» & «Колоды») aligned with v11 mockups.
 class FoldersPage extends StatelessWidget {
   const FoldersPage({super.key});
 
@@ -58,6 +59,64 @@ class _FoldersViewState extends State<_FoldersView> {
     context.read<FoldersBloc>().add(
           FoldersRequested(tab: _activeTab, query: q.isEmpty ? null : q),
         );
+  }
+
+  Future<void> _showCreateSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: theme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.quizletCreateSheetTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _CreateSheetTile(
+                icon: Icons.create_new_folder_rounded,
+                title: l10n.foldersCreateFolder,
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _showFolderDialog();
+                },
+              ),
+              const SizedBox(height: 8),
+              _CreateSheetTile(
+                icon: Icons.style_rounded,
+                title: l10n.quizletCreateDeckManual,
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _openDeckBuilder();
+                },
+              ),
+              const SizedBox(height: 8),
+              _CreateSheetTile(
+                icon: Icons.upload_file_rounded,
+                title: l10n.quizletCreateDeckImport,
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _openSmartImportCreate();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _showFolderDialog({FolderEntity? existing}) async {
@@ -306,15 +365,13 @@ class _FoldersViewState extends State<_FoldersView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
     final currentUserId = context.select<AuthBloc, String?>(
       (b) => b.state.user?.id,
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.quizletHubTitle),
+        title: Text(l10n.navFolders),
         actions: [
           IconButton(
             tooltip: l10n.mistakesWorkoutTitle,
@@ -326,7 +383,7 @@ class _FoldersViewState extends State<_FoldersView> {
           BlocBuilder<AuthBloc, AuthState>(
             builder: (context, authState) {
               return Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.only(right: 8),
                 child: CoinsBalancePill(
                   balance: authState.user?.coinsBalance ?? 0,
                   onTap: () => Navigator.of(context).push(
@@ -335,6 +392,13 @@ class _FoldersViewState extends State<_FoldersView> {
                 ),
               );
             },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: QuizletIconAddButton(
+              tooltip: l10n.quizletCreateSheetTitle,
+              onPressed: _showCreateSheet,
+            ),
           ),
         ],
       ),
@@ -361,122 +425,82 @@ class _FoldersViewState extends State<_FoldersView> {
           return Column(
             children: [
               AdaptiveContentContainer(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     TextField(
                       controller: _searchCtrl,
                       onSubmitted: (_) => _reload(),
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         hintText: l10n.quizletSearchHint,
                         prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_searchCtrl.text.isNotEmpty)
-                              IconButton(
+                        suffixIcon: _searchCtrl.text.isNotEmpty
+                            ? IconButton(
                                 icon: const Icon(Icons.clear_rounded),
                                 onPressed: () {
                                   _searchCtrl.clear();
                                   _reload();
                                 },
+                              )
+                            : IconButton(
+                                icon: const Icon(Icons.arrow_forward_rounded),
+                                onPressed: _reload,
                               ),
-                            IconButton(
-                              icon: const Icon(Icons.arrow_forward_rounded),
-                              onPressed: _reload,
-                            ),
-                          ],
-                        ),
                       ),
-                      onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SegmentedButton<String>(
-                            segments: [
-                              ButtonSegment(
-                                value: 'my',
-                                label: Text(l10n.foldersTabMy),
-                              ),
-                              ButtonSegment(
-                                value: 'public',
-                                label: Text(l10n.foldersTabPublic),
-                              ),
-                            ],
-                            selected: {_activeTab},
-                            onSelectionChanged: (sel) {
-                              setState(() => _activeTab = sel.first);
-                              _reload();
-                            },
-                          ),
+                    QuizletPillTabBar<String>(
+                      selectedValue: _activeTab,
+                      options: [
+                        QuizletPillTabOption(
+                          value: 'my',
+                          label: l10n.foldersTabMy,
+                        ),
+                        QuizletPillTabOption(
+                          value: 'public',
+                          label: l10n.foldersTabPublic,
                         ),
                       ],
+                      onChanged: (val) {
+                        setState(() => _activeTab = val);
+                        _reload();
+                      },
                     ),
                     const SizedBox(height: 10),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          ChoiceChip(
-                            label: Text(l10n.quizletFilterAll),
+                          _FilterPillChip(
+                            label: l10n.quizletFilterAll,
                             selected: activeFilter == QuizletHubFilter.all,
-                            onSelected: (_) => context.read<FoldersBloc>().add(
+                            onTap: () => context.read<FoldersBloc>().add(
                                   const FoldersContentFilterChanged(
                                     QuizletHubFilter.all,
                                   ),
                                 ),
                           ),
                           const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text(l10n.quizletFilterDecks),
-                            selected: activeFilter == QuizletHubFilter.decks,
-                            onSelected: (_) => context.read<FoldersBloc>().add(
-                                  const FoldersContentFilterChanged(
-                                    QuizletHubFilter.decks,
-                                  ),
-                                ),
-                          ),
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text(l10n.quizletFilterFolders),
+                          _FilterPillChip(
+                            label: l10n.quizletFilterFolders,
                             selected: activeFilter == QuizletHubFilter.folders,
-                            onSelected: (_) => context.read<FoldersBloc>().add(
+                            onTap: () => context.read<FoldersBloc>().add(
                                   const FoldersContentFilterChanged(
                                     QuizletHubFilter.folders,
                                   ),
                                 ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _QuickHubActionButton(
-                            icon: Icons.add_box_rounded,
-                            label: l10n.quizletCreateDeckManual,
-                            color: colors.warningAmber,
-                            filled: true,
-                            onTap: () => _openDeckBuilder(),
-                          ),
                           const SizedBox(width: 8),
-                          _QuickHubActionButton(
-                            icon: Icons.upload_file_rounded,
-                            label: l10n.quizletCreateDeckImport,
-                            color: theme.colorScheme.primary,
-                            onTap: _openSmartImportCreate,
-                          ),
-                          const SizedBox(width: 8),
-                          _QuickHubActionButton(
-                            icon: Icons.create_new_folder_outlined,
-                            label: l10n.quizletCreateFolderAction,
-                            color: theme.colorScheme.primary,
-                            onTap: () => _showFolderDialog(),
+                          _FilterPillChip(
+                            label: l10n.quizletFilterDecks,
+                            selected: activeFilter == QuizletHubFilter.decks,
+                            onTap: () => context.read<FoldersBloc>().add(
+                                  const FoldersContentFilterChanged(
+                                    QuizletHubFilter.decks,
+                                  ),
+                                ),
                           ),
                         ],
                       ),
@@ -502,7 +526,7 @@ class _FoldersViewState extends State<_FoldersView> {
                     }
                     if (state is FoldersEmpty) {
                       return EmptyStateView(
-                        icon: Icons.style_outlined,
+                        icon: Icons.folder_open_outlined,
                         title: l10n.quizletEmptyTitle,
                         subtitle: l10n.quizletEmptySubtitle,
                         ctaLabel: l10n.quizletCreateDeckManual,
@@ -536,6 +560,56 @@ class _FoldersViewState extends State<_FoldersView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (showFolders) ...[
+                                LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final isTwoCol = constraints.maxWidth >= 680;
+                                    final cardWidth = isTwoCol
+                                        ? (constraints.maxWidth - 12) / 2
+                                        : constraints.maxWidth;
+                                    return Wrap(
+                                      spacing: 12,
+                                      runSpacing: 12,
+                                      children: state.folders.map((folder) {
+                                        final isOwner = currentUserId != null &&
+                                            folder.ownerId == currentUserId;
+                                        return SizedBox(
+                                          width: cardWidth,
+                                          child: _FolderCard(
+                                            folder: folder,
+                                            isOwner: isOwner,
+                                            isPublicTab: _activeTab == 'public',
+                                            onTap: () =>
+                                                _openFolderDetail(folder),
+                                            onEdit: isOwner
+                                                ? () => _showFolderDialog(
+                                                      existing: folder,
+                                                    )
+                                                : null,
+                                            onDelete: isOwner
+                                                ? () =>
+                                                    _confirmDeleteFolder(folder)
+                                                : null,
+                                            onToggleSave: !isOwner &&
+                                                    folder.isPublic
+                                                ? () => context
+                                                    .read<FoldersBloc>()
+                                                    .add(
+                                                      FolderSaveToggled(
+                                                        folderId: folder.id,
+                                                        save: !folder.isSaved,
+                                                      ),
+                                                    )
+                                                : null,
+                                          ),
+                                        );
+                                      }).toList(),
+                                    );
+                                  },
+                                ),
+                              ],
+                              if (showFolders && showDecks)
+                                const SizedBox(height: 22),
                               if (showDecks) ...[
                                 SectionHeaderRow(
                                   title:
@@ -577,61 +651,12 @@ class _FoldersViewState extends State<_FoldersView> {
                                   },
                                 ),
                               ],
-                              if (showDecks && showFolders)
-                                const SizedBox(height: 20),
-                              if (showFolders) ...[
-                                SectionHeaderRow(
-                                  title:
-                                      '${l10n.quizletFoldersSection} (${state.folders.length})',
-                                ),
-                                const SizedBox(height: 10),
-                                LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final isTwoCol = constraints.maxWidth >= 680;
-                                    final cardWidth = isTwoCol
-                                        ? (constraints.maxWidth - 12) / 2
-                                        : constraints.maxWidth;
-                                    return Wrap(
-                                      spacing: 12,
-                                      runSpacing: 10,
-                                      children: state.folders.map((folder) {
-                                        final isOwner = currentUserId != null &&
-                                            folder.ownerId == currentUserId;
-                                        return SizedBox(
-                                          width: cardWidth,
-                                          child: _FolderCard(
-                                            folder: folder,
-                                            isOwner: isOwner,
-                                            isPublicTab: _activeTab == 'public',
-                                            onTap: () =>
-                                                _openFolderDetail(folder),
-                                            onEdit: isOwner
-                                                ? () => _showFolderDialog(
-                                                      existing: folder,
-                                                    )
-                                                : null,
-                                            onDelete: isOwner
-                                                ? () =>
-                                                    _confirmDeleteFolder(folder)
-                                                : null,
-                                            onToggleSave: !isOwner &&
-                                                    folder.isPublic
-                                                ? () => context
-                                                    .read<FoldersBloc>()
-                                                    .add(
-                                                      FolderSaveToggled(
-                                                        folderId: folder.id,
-                                                        save: !folder.isSaved,
-                                                      ),
-                                                    )
-                                                : null,
-                                          ),
-                                        );
-                                      }).toList(),
-                                    );
-                                  },
-                                ),
-                              ],
+                              const SizedBox(height: 18),
+                              QuizletTintedActionButton(
+                                icon: Icons.add_rounded,
+                                label: l10n.quizletCreateDeckManual,
+                                onPressed: () => _openDeckBuilder(),
+                              ),
                             ],
                           ),
                         ),
@@ -648,53 +673,95 @@ class _FoldersViewState extends State<_FoldersView> {
   }
 }
 
-class _QuickHubActionButton extends StatelessWidget {
-  const _QuickHubActionButton({
+class _CreateSheetTile extends StatelessWidget {
+  const _CreateSheetTile({
     required this.icon,
-    required this.label,
-    required this.color,
+    required this.title,
     required this.onTap,
-    this.filled = false,
   });
 
   final IconData icon;
-  final String label;
-  final Color color;
+  final String title;
   final VoidCallback onTap;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: filled ? color : color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: filled ? color : color.withValues(alpha: 0.35),
-          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: colors.cardBorder),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: filled ? theme.colorScheme.onSecondary : color,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: filled ? theme.colorScheme.onSecondary : color,
+            TintedIconBadge(icon: icon, size: 42),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterPillChip extends StatelessWidget {
+  const _FilterPillChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? theme.colorScheme.primary : colors.cardBorder,
+          ),
+        ),
+        child: Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: selected
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSurface.withValues(alpha: 0.78),
+          ),
         ),
       ),
     );
@@ -753,7 +820,7 @@ class _DeckSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${l10n.commonTermsCount(module.termsCount)} · ${module.ownerName}',
+                          l10n.commonTermsCount(module.termsCount),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -796,7 +863,10 @@ class _DeckSummaryCard extends StatelessWidget {
                       ],
                     )
                   else
-                    const Icon(Icons.chevron_right_rounded),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
                 ],
               ),
               if (module.description.isNotEmpty) ...[
@@ -854,69 +924,92 @@ class _FolderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final folderColor = FolderAppearance.resolveColor(context, folder.colorHex);
     final folderIcon = FolderAppearance.resolveIcon(folder.iconName);
 
+    final subtitleText = isPublicTab
+        ? '${l10n.commonModulesCount(folder.modulesCount)} · ${l10n.commonTermsCount(folder.termsCount)} · ${folder.ownerName}'
+        : '${l10n.commonModulesCount(folder.modulesCount)} · ${l10n.commonTermsCount(folder.termsCount)}';
+
     return Card(
-      child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: TintedIconBadge(
-          icon: folderIcon,
-          color: folderColor,
-          size: 46,
-        ),
-        title: Text(
-          folder.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        subtitle: Text(
-          '${l10n.commonModulesCount(folder.modulesCount)} · ${l10n.commonTermsCount(folder.termsCount)} · ${folder.ownerName}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isPublicTab && onToggleSave != null)
-              IconButton(
-                tooltip: folder.isSaved
-                    ? l10n.foldersSavedLabel
-                    : l10n.foldersSaveAction,
-                icon: Icon(
-                  folder.isSaved
-                      ? Icons.bookmark_added_rounded
-                      : Icons.bookmark_add_outlined,
-                  color: folder.isSaved
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
-                onPressed: onToggleSave,
-              ),
-            if (isOwner)
-              PopupMenuButton<String>(
-                onSelected: (val) {
-                  if (val == 'edit') onEdit?.call();
-                  if (val == 'delete') onDelete?.call();
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Text(l10n.commonEdit),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(l10n.commonDelete),
-                  ),
-                ],
-              )
-            else
-              const Icon(Icons.chevron_right_rounded),
-          ],
-        ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          child: Row(
+            children: [
+              Icon(folderIcon, size: 32, color: folderColor),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      folder.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitleText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isPublicTab && onToggleSave != null)
+                IconButton(
+                  tooltip: folder.isSaved
+                      ? l10n.foldersSavedLabel
+                      : l10n.foldersSaveAction,
+                  icon: Icon(
+                    folder.isSaved
+                        ? Icons.bookmark_added_rounded
+                        : Icons.bookmark_add_outlined,
+                    color:
+                        folder.isSaved ? theme.colorScheme.primary : null,
+                  ),
+                  onPressed: onToggleSave,
+                ),
+              if (isOwner)
+                PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.chevron_right_rounded,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                  ),
+                  onSelected: (val) {
+                    if (val == 'edit') onEdit?.call();
+                    if (val == 'delete') onDelete?.call();
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text(l10n.commonEdit),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l10n.commonDelete),
+                    ),
+                  ],
+                )
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

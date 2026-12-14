@@ -533,10 +533,10 @@
   "moduleSearchTermsHint": "Search terms…",
   "moduleFilterAllMastery": "All statuses",
   "moduleTermImageLabel": "Card image (optional)",
-  "moduleModeFlashcardsSubtitle": "Flip & swipe",
-  "moduleModeLearnSubtitle": "Choices & typing",
-  "moduleModeMatchSubtitle": "Match pairs",
-  "moduleModeTestSubtitle": "Quiz, true/false, typed",
+  "moduleModeFlashcardsSubtitle": "Review terms",
+  "moduleModeLearnSubtitle": "Adaptive mode",
+  "moduleModeMatchSubtitle": "Match terms and meanings",
+  "moduleModeTestSubtitle": "Test your knowledge",
   "moduleOfflineCachedBadge": "Offline cache",
 
   "deckBuilderCreateTitle": "New deck",
@@ -632,5 +632,25 @@
       "count": { "type": "int" }
     }
   },
-  "studyOfflineQueuedNote": "Saved offline — will sync when online"
+  "studyOfflineQueuedNote": "Saved offline — will sync when online",
+
+  "folderTabModules": "Modules ({count})",
+  "@folderTabModules": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "folderTabTerms": "Terms ({count})",
+  "@folderTabTerms": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "folderCreateModuleButton": "Create module",
+  "quizletCreateSheetTitle": "Create",
+  "studyMatchMatchedFeedback": "Match found!",
+  "studyMatchMismatchFeedback": "Not a match — try again",
+  "studyStatLearnedLabel": "Learned",
+  "studyStatMistakesLabel": "Mistakes",
+  "deckBuilderVisibilityHint": "Deck will be visible to other learners"
 }

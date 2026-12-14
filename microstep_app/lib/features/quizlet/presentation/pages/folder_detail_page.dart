@@ -13,12 +13,13 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/quizlet_entities.dart';
 import '../../domain/repositories/quizlet_repository.dart';
 import '../widgets/folder_appearance.dart';
+import '../widgets/quizlet_v11_widgets.dart';
 import 'module_detail_page.dart';
 import 'module_editor_page.dart';
 import 'smart_import_page.dart';
 
-/// Folder detail view displaying custom folder appearance, mastery summary,
-/// decks inside the folder, and owner edit/delete/add actions.
+/// Folder Detail v11 («Модули (N) | Термины (M)», clean module cards,
+/// full-width tinted `+ Создать модуль` CTA).
 class FolderDetailPage extends StatefulWidget {
   const FolderDetailPage({
     super.key,
@@ -37,6 +38,10 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
   FolderDetailEntity? _detail;
   bool _loading = true;
   String? _error;
+  int _selectedTab = 0; // 0 = Modules, 1 = Terms
+  bool _loadingTerms = false;
+  List<({ModuleSummaryEntity module, FlashcardTermEntity term})>?
+      _aggregatedTerms;
 
   @override
   void initState() {
@@ -50,6 +55,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
     setState(() {
       _loading = _detail == null;
       _error = null;
+      _aggregatedTerms = null;
     });
     final res = await sl<QuizletRepository>().getFolderDetail(widget.folderId);
     if (!mounted) return;
@@ -58,11 +64,37 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
         _loading = false;
         _error = f.message;
       }),
-      onSuccess: (d) => setState(() {
-        _loading = false;
-        _detail = d;
-      }),
+      onSuccess: (d) {
+        setState(() {
+          _loading = false;
+          _detail = d;
+        });
+        if (_selectedTab == 1) {
+          _loadAggregatedTerms(d);
+        }
+      },
     );
+  }
+
+  Future<void> _loadAggregatedTerms(FolderDetailEntity detail) async {
+    if (_loadingTerms) return;
+    setState(() => _loadingTerms = true);
+    final repo = sl<QuizletRepository>();
+    final collected =
+        <({ModuleSummaryEntity module, FlashcardTermEntity term})>[];
+    for (final mod in detail.modules) {
+      final res = await repo.getModuleDetail(mod.id);
+      if (res.isSuccess) {
+        for (final t in res.dataOrNull!.terms) {
+          collected.add((module: mod, term: t));
+        }
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _loadingTerms = false;
+      _aggregatedTerms = collected;
+    });
   }
 
   Future<void> _editFolder(FolderDetailEntity detail) async {
@@ -290,6 +322,18 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
     }
   }
 
+  Color _masteryColor(BuildContext context, TermMasteryStatus status) {
+    final colors = context.microstepColors;
+    switch (status) {
+      case TermMasteryStatus.newTerm:
+        return colors.masteryNew;
+      case TermMasteryStatus.learning:
+        return colors.masteryLearning;
+      case TermMasteryStatus.mastered:
+        return colors.masteryMastered;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -321,18 +365,29 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                     : l10n.foldersSaveAction,
               ),
             ),
-          if (detail != null && isOwner) ...[
-            IconButton(
-              tooltip: l10n.commonEdit,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _editFolder(detail),
+          if (detail != null && isOwner)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (val) {
+                if (val == 'edit') _editFolder(detail);
+                if (val == 'delete') _deleteFolder(detail);
+                if (val == 'import') _openSmartImport(detail);
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Text(l10n.commonEdit),
+                ),
+                PopupMenuItem(
+                  value: 'import',
+                  child: Text(l10n.quizletCreateDeckImport),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l10n.commonDelete),
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: l10n.commonDelete,
-              icon: const Icon(Icons.delete_outline_rounded),
-              onPressed: () => _deleteFolder(detail),
-            ),
-          ],
         ],
       ),
       body: _buildBody(context, l10n, theme, colors, isOwner),
@@ -358,17 +413,10 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
     final detail = _detail;
     if (detail == null) return const SizedBox.shrink();
 
-    final folderColor = FolderAppearance.resolveColor(context, detail.colorHex);
-    final folderIcon = FolderAppearance.resolveIcon(detail.iconName);
-
-    final totalTerms =
-        detail.modules.fold<int>(0, (sum, m) => sum + m.termsCount);
-    final masteredTerms = detail.modules.fold<int>(
+    final totalTerms = detail.modules.fold<int>(
       0,
-      (sum, m) => sum + m.mastery.masteredCount,
+      (sum, m) => sum + m.termsCount,
     );
-    final folderProgress =
-        totalTerms == 0 ? 0.0 : (masteredTerms / totalTerms).clamp(0.0, 1.0);
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -379,194 +427,249 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      TintedIconBadge(
-                        icon: folderIcon,
-                        color: folderColor,
-                        size: 52,
-                        iconSize: 26,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              detail.title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (detail.description.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                detail.description,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.7),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
+              QuizletPillTabBar<int>(
+                selectedValue: _selectedTab,
+                options: [
+                  QuizletPillTabOption(
+                    value: 0,
+                    label: l10n.folderTabModules(detail.modules.length),
                   ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Text(
-                    l10n.foldersModulesSection,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${(folderProgress * 100).round()}%',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  QuizletPillTabOption(
+                    value: 1,
+                    label: l10n.folderTabTerms(totalTerms),
                   ),
                 ],
+                onChanged: (tab) {
+                  setState(() => _selectedTab = tab);
+                  if (tab == 1 && _aggregatedTerms == null) {
+                    _loadAggregatedTerms(detail);
+                  }
+                },
               ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: folderProgress,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '${l10n.commonModulesCount(detail.modules.length)} · ${l10n.commonTermsCount(totalTerms)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              const SizedBox(height: 18),
-              if (detail.modules.isEmpty)
-                EmptyStateView(
-                  icon: Icons.style_outlined,
-                  title: l10n.foldersNoModulesYet,
-                  ctaLabel: isOwner ? l10n.quizletCreateDeckManual : null,
-                  onCtaPressed: isOwner ? () => _openCreateDeck(detail) : null,
-                )
-              else
-                ...List.generate(detail.modules.length, (i) {
-                  final mod = detail.modules[i];
-                  final isMastered = mod.mastery.masteredPercent >= 99.9;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => ModuleDetailPage(moduleId: mod.id),
-                            ),
-                          );
-                          if (mounted) await _load();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Row(
-                            children: [
-                              const TintedIconBadge(
-                                icon: Icons.style_outlined,
-                                size: 46,
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${i + 1}. ${mod.title}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      l10n.commonTermsCount(mod.termsCount),
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.65),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    MasteryProgressBar(mastery: mod.mastery),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 40,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: isMastered
-                                      ? colors.success.withValues(alpha: 0.14)
-                                      : theme.colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  isMastered
-                                      ? Icons.check_rounded
-                                      : Icons.play_arrow_rounded,
-                                  color: isMastered
-                                      ? colors.success
-                                      : theme.colorScheme.onPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              if (isOwner) ...[
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _openSmartImport(detail),
-                        icon: const Icon(Icons.upload_file_outlined),
-                        label: Text(l10n.quizletCreateDeckImport),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: colors.warningAmber,
-                          foregroundColor: theme.colorScheme.onSecondary,
-                        ),
-                        onPressed: () => _openCreateDeck(detail),
-                        icon: const Icon(Icons.add),
-                        label: Text(l10n.quizletCreateDeckManual),
-                      ),
-                    ),
-                  ],
+              if (detail.description.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  detail.description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
                 ),
               ],
+              const SizedBox(height: 14),
+              if (_selectedTab == 0)
+                _buildModulesTab(context, l10n, theme, detail, isOwner)
+              else
+                _buildTermsTab(context, l10n, theme, colors, detail),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildModulesTab(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    FolderDetailEntity detail,
+    bool isOwner,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (detail.modules.isEmpty)
+          EmptyStateView(
+            icon: Icons.style_outlined,
+            title: l10n.foldersNoModulesYet,
+            ctaLabel: isOwner ? l10n.folderCreateModuleButton : null,
+            onCtaPressed: isOwner ? () => _openCreateDeck(detail) : null,
+          )
+        else ...[
+          ...detail.modules.map((mod) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Card(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ModuleDetailPage(moduleId: mod.id),
+                      ),
+                    );
+                    if (mounted) await _load();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const TintedIconBadge(
+                              icon: Icons.auto_awesome_motion_rounded,
+                              size: 40,
+                              iconSize: 20,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    mod.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.commonTermsCount(mod.termsCount),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.65),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.55),
+                            ),
+                          ],
+                        ),
+                        if (mod.mastery.masteredCount > 0 ||
+                            mod.mastery.learningCount > 0) ...[
+                          const SizedBox(height: 10),
+                          MasteryProgressBar(
+                            mastery: mod.mastery,
+                            height: 5,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+          if (isOwner) ...[
+            const SizedBox(height: 8),
+            QuizletTintedActionButton(
+              icon: Icons.add_rounded,
+              label: l10n.folderCreateModuleButton,
+              onPressed: () => _openCreateDeck(detail),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  Widget _buildTermsTab(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    MicrostepColorsExtension colors,
+    FolderDetailEntity detail,
+  ) {
+    if (_loadingTerms) {
+      return const SkeletonListView(itemCount: 5);
+    }
+    final items = _aggregatedTerms ?? const [];
+    if (items.isEmpty) {
+      return EmptyStateView(
+        icon: Icons.style_outlined,
+        title: l10n.moduleNoTermsYet,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: items.map((entry) {
+        final t = entry.term;
+        final mod = entry.module;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Card(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ModuleDetailPage(moduleId: mod.id),
+                  ),
+                );
+                if (mounted) await _load();
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 5,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: _masteryColor(context, t.masteryStatus),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t.term,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            t.definition,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.78),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            mod.title,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (t.isFavorite)
+                      Icon(
+                        Icons.star_rounded,
+                        size: 18,
+                        color: colors.warningAmber,
+                      ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

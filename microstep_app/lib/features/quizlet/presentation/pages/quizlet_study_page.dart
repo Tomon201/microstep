@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +8,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/confetti_celebration_widget.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/mastery_progress_bar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -18,12 +18,14 @@ import '../bloc/quizlet_study/quizlet_study_bloc.dart';
 import '../bloc/quizlet_study/quizlet_study_event.dart';
 import '../bloc/quizlet_study/quizlet_study_state.dart';
 import '../widgets/flashcard_flip_widget.dart';
+import '../widgets/quizlet_v11_widgets.dart';
 
-/// Quizlet Study Modes v11:
-/// - Flashcards (3D flip animation + horizontal swipe + Know/Repeat buttons)
-/// - Learn (Multiple choice or typed input + red/green option feedback)
-/// - Match (Pair matching grid with live timer & pair counter)
+/// Quizlet Study Modes v11 aligned with attached mockups:
+/// - Flashcards (3D flip + horizontal swipe + Know/Repeat buttons)
+/// - Learn (Choices or typed input + bottom feedback banner with `Далее ->`)
+/// - Match (2-column pair matching with glowing curved bezier lines & bottom feedback)
 /// - Test (Multiple choice, True/False, Written answers + mistake review)
+/// - Session Summary (v11 celebration badge, XP/streak pill, 2-column metrics, CTAs)
 class QuizletStudyPage extends StatelessWidget {
   const QuizletStudyPage({
     super.key,
@@ -212,7 +214,6 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
     );
   }
 
-  /// Flashcards mode: progress + counters, 3D flip + swipe card, Repeat / Know buttons.
   Widget _buildFlashcardsMode(BuildContext context, QuizletStudyActive state) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
@@ -225,23 +226,9 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: state.progressRatio,
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '${state.currentIndex + 1} / ${state.deck.length}',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+          QuizletSegmentedProgressBar(
+            current: state.currentIndex + 1,
+            total: state.deck.length,
           ),
           const SizedBox(height: 12),
           Row(
@@ -297,6 +284,9 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                     decoration: BoxDecoration(
                       color: theme.colorScheme.error.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: theme.colorScheme.error.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -333,6 +323,9 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                     decoration: BoxDecoration(
                       color: colors.success.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: colors.success.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -358,7 +351,6 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
     );
   }
 
-  /// Learn mode: choice cards or typed input + red/green option feedback.
   Widget _buildLearnMode(BuildContext context, QuizletStudyActive state) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
@@ -373,23 +365,9 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: state.progressRatio,
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '${state.currentIndex + 1} / ${state.deck.length}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+            QuizletSegmentedProgressBar(
+              current: state.currentIndex + 1,
+              total: state.deck.length,
             ),
             const SizedBox(height: 18),
             Card(
@@ -541,45 +519,13 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
             ],
             if (state.isLearnAnswerChecked) ...[
               const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: (state.isLastLearnCorrect == true
-                          ? colors.success
-                          : theme.colorScheme.error)
-                      .withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      state.isLastLearnCorrect == true
-                          ? Icons.check_circle_rounded
-                          : Icons.cancel_rounded,
-                      color: state.isLastLearnCorrect == true
-                          ? colors.success
-                          : theme.colorScheme.error,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        state.isLastLearnCorrect == true
-                            ? l10n.lessonCorrectFeedback
-                            : l10n.lessonWrongFeedback(state.answerText),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: state.isLastLearnCorrect == true
-                              ? colors.success
-                              : theme.colorScheme.error,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: state.isSubmittingSession
+              QuizletFeedbackBanner(
+                isSuccess: state.isLastLearnCorrect == true,
+                message: state.isLastLearnCorrect == true
+                    ? l10n.lessonCorrectFeedback
+                    : l10n.lessonWrongFeedback(state.answerText),
+                actionLabel: l10n.commonNext,
+                onActionPressed: state.isSubmittingSession
                     ? null
                     : () {
                         _typedAnswerCtrl.clear();
@@ -587,8 +533,6 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                             .read<QuizletStudyBloc>()
                             .add(const LearnNextCardPressed());
                       },
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: Text(l10n.commonNext),
               ),
             ],
           ],
@@ -597,27 +541,24 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
     );
   }
 
-  /// Match mode: pair progress bar + live timer + responsive grid.
   Widget _buildMatchMode(BuildContext context, QuizletStudyActive state) {
     final theme = Theme.of(context);
-    final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
 
     return AdaptiveContentContainer(
-      maxWidth: 800,
+      maxWidth: 820,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
-                child: LinearProgressIndicator(
-                  value: state.progressRatio,
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(4),
+                child: QuizletSegmentedProgressBar(
+                  current: state.matchedPairsCount,
+                  total: state.totalPairsCount,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Chip(
                 avatar: const Icon(Icons.timer_outlined, size: 16),
                 label: Text(l10n.studyMatchTimerLabel(_matchElapsedSeconds)),
@@ -626,92 +567,46 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.studyMatchPairsProgress(
-              state.matchedPairsCount,
-              state.totalPairsCount,
-            ),
+            l10n.moduleMatchInstruction,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleSmall?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 14),
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final cols = constraints.maxWidth >= 600 ? 4 : 2;
-                return GridView.builder(
-                  itemCount: state.matchTiles.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.5,
-                  ),
-                  itemBuilder: (context, index) {
-                    final tile = state.matchTiles[index];
-                    final isSelected = state.selectedMatchTileId == tile.tileId;
-                    final isMismatch =
-                        state.mismatchedTileIds.contains(tile.tileId);
-
-                    Color? bgColor;
-                    Color borderColor = colors.cardBorder;
-                    if (tile.isMatched) {
-                      bgColor = colors.success.withValues(alpha: 0.14);
-                      borderColor = colors.success;
-                    } else if (isMismatch) {
-                      bgColor = theme.colorScheme.error.withValues(alpha: 0.14);
-                      borderColor = theme.colorScheme.error;
-                    } else if (isSelected) {
-                      bgColor =
-                          theme.colorScheme.primary.withValues(alpha: 0.16);
-                      borderColor = theme.colorScheme.primary;
-                    }
-
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: tile.isMatched
-                          ? null
-                          : () => context
-                              .read<QuizletStudyBloc>()
-                              .add(MatchTileSelected(tile.tileId)),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: bgColor ?? theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: borderColor,
-                            width: isSelected || tile.isMatched ? 2 : 1,
-                          ),
-                        ),
-                        child: Text(
-                          tile.text,
-                          textAlign: TextAlign.center,
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+            child: SingleChildScrollView(
+              child: _QuizletMatchBoard(
+                tiles: state.matchTiles,
+                selectedTileId: state.selectedMatchTileId,
+                mismatchedTileIds: state.mismatchedTileIds,
+                onTileTap: (tileId) => context
+                    .read<QuizletStudyBloc>()
+                    .add(MatchTileSelected(tileId)),
+              ),
             ),
           ),
+          if (state.mismatchedTileIds.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            QuizletFeedbackBanner(
+              isSuccess: false,
+              message: l10n.studyMatchMismatchFeedback,
+            ),
+          ] else if (state.matchedPairsCount > 0) ...[
+            const SizedBox(height: 12),
+            QuizletFeedbackBanner(
+              isSuccess: true,
+              message: l10n.studyMatchMatchedFeedback,
+            ),
+          ],
         ],
       ),
     );
   }
 
-  /// Test mode: mixed Multiple Choice, True/False, and Written questions.
   Widget _buildTestMode(BuildContext context, QuizletStudyActive state) {
     final theme = Theme.of(context);
-    final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
 
     return Column(
@@ -719,31 +614,9 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
         AdaptiveContentContainer(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           maxWidth: 760,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: LinearProgressIndicator(
-                      value: state.progressRatio,
-                      minHeight: 8,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    l10n.studyTestAnsweredProgress(
-                      state.answeredTestCount,
-                      state.testQuestions.length,
-                    ),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          child: QuizletSegmentedProgressBar(
+            current: state.answeredTestCount,
+            total: state.testQuestions.length,
           ),
         ),
         Expanded(
@@ -885,10 +758,6 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                   }),
                   const SizedBox(height: 6),
                   FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.warningAmber,
-                      foregroundColor: theme.colorScheme.onSecondary,
-                    ),
                     onPressed: state.canSubmitTest
                         ? () => context
                             .read<QuizletStudyBloc>()
@@ -907,6 +776,7 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
     );
   }
 
+  /// Session Summary styled after the v11 «Курс пройден!» mockup.
   Widget _buildFinishedView(BuildContext context, QuizletStudyFinished state) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
@@ -919,195 +789,571 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
       children: [
         SingleChildScrollView(
           child: AdaptiveContentContainer(
-            maxWidth: 640,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: TintedIconBadge(
-                        icon: Icons.check_circle_rounded,
-                        color: colors.success,
-                        size: 72,
-                        iconSize: 40,
-                        borderRadius: 36,
-                      ),
+            maxWidth: 620,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
+                Center(
+                  child: Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(
+                      color: colors.warningAmber.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      l10n.moduleSessionFinished,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Icon(
+                      Icons.verified_rounded,
+                      size: 46,
+                      color: colors.warningAmber,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l10n.studyAccuracyLabel(state.accuracyPercent),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.moduleSessionFinished,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.studyAccuracyLabel(state.accuracyPercent),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                    const SizedBox(height: 16),
-                    Wrap(
+                    child: Wrap(
                       alignment: WrapAlignment.center,
-                      spacing: 10,
+                      spacing: 16,
                       runSpacing: 8,
                       children: [
-                        Chip(
-                          label: Text(l10n.moduleLearnedCount(res.learnedCount)),
-                        ),
-                        Chip(
-                          label: Text(
-                            l10n.moduleMistakesCount(res.mistakesCount),
-                          ),
-                        ),
-                        Chip(
-                          avatar: Icon(Icons.bolt, color: colors.warningAmber),
-                          label: Text(l10n.commonXpAwarded(res.xpAwarded)),
-                        ),
-                        if (res.currentStreak > 0)
-                          Chip(
-                            avatar: Icon(
-                              Icons.local_fire_department_rounded,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.bolt_rounded,
+                              size: 20,
                               color: colors.warningAmber,
                             ),
-                            label: Text(
-                              l10n.profileStreakDays(res.currentStreak),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.commonXpAwarded(res.xpAwarded),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
+                          ],
+                        ),
+                        if (res.currentStreak > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.local_fire_department_rounded,
+                                size: 20,
+                                color: colors.warningAmber,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                l10n.profileStreakDays(res.currentStreak),
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         if (res.leveledUp)
-                          Chip(
-                            avatar: Icon(
-                              Icons.arrow_upward_rounded,
-                              color: colors.success,
-                            ),
-                            label: Text(l10n.lessonLevelUpBadge),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.arrow_upward_rounded,
+                                size: 18,
+                                color: colors.success,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.lessonLevelUpBadge,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: colors.success,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),
-                    if (res.queuedOffline) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.studyOfflineQueuedNote,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.warningAmber,
-                          fontWeight: FontWeight.w700,
-                        ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SummaryStatCard(
+                        icon: Icons.check_circle_rounded,
+                        iconColor: colors.success,
+                        value: '${res.learnedCount}',
+                        label: l10n.studyStatLearnedLabel,
                       ),
-                    ],
-                    const SizedBox(height: 20),
-                    MasteryProgressBar(
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _SummaryStatCard(
+                        icon: Icons.error_outline_rounded,
+                        iconColor: res.mistakesCount > 0
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.primary,
+                        value: '${res.mistakesCount}',
+                        label: l10n.studyStatMistakesLabel,
+                      ),
+                    ),
+                  ],
+                ),
+                if (res.queuedOffline) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.studyOfflineQueuedNote,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.warningAmber,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: MasteryProgressBar(
                       mastery: res.mastery,
                       showLegend: true,
                       height: 10,
                     ),
-                    if (missedQuestions.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.studyTestReviewMistakes,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ...missedQuestions.map(
-                        (q) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.error
-                                  .withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: theme.colorScheme.error
-                                    .withValues(alpha: 0.35),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  q.term.term,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(q.term.definition),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ] else if (res.hardTerms.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.studyHardTermsTitle(res.hardTerms.length),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ...res.hardTerms.take(5).map(
-                            (t) => Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: ListTile(
-                                dense: true,
-                                tileColor: theme.colorScheme.error
-                                    .withValues(alpha: 0.07),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                title: Text(
-                                  t.term,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                subtitle: Text(t.definition),
-                              ),
-                            ),
-                          ),
-                    ],
-                    const SizedBox(height: 22),
-                    if (state.canRepeatHardTerms) ...[
-                      OutlinedButton.icon(
-                        onPressed: () => context
-                            .read<QuizletStudyBloc>()
-                            .add(const QuizletRepeatHardTermsRequested()),
-                        icon: const Icon(Icons.replay_rounded),
-                        label: Text(l10n.repeatHardTerms),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    OutlinedButton.icon(
-                      onPressed: () => context
-                          .read<QuizletStudyBloc>()
-                          .add(const QuizletRestartSessionRequested()),
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: Text(l10n.studyRestartSession),
-                    ),
-                    const SizedBox(height: 10),
-                    FilledButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      child: Text(l10n.moduleBackToModule),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                if (missedQuestions.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.studyTestReviewMistakes,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...missedQuestions.map(
+                    (q) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.error.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color:
+                                theme.colorScheme.error.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              q.term.term,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(q.term.definition),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ] else if (res.hardTerms.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.studyHardTermsTitle(res.hardTerms.length),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...res.hardTerms.take(5).map(
+                        (t) => Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Card(
+                            child: ListTile(
+                              dense: true,
+                              title: Text(
+                                t.term,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(t.definition),
+                            ),
+                          ),
+                        ),
+                      ),
+                ],
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(l10n.moduleBackToModule),
+                ),
+                if (state.canRepeatHardTerms) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => context
+                        .read<QuizletStudyBloc>()
+                        .add(const QuizletRepeatHardTermsRequested()),
+                    icon: const Icon(Icons.replay_rounded),
+                    label: Text(l10n.repeatHardTerms),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => context
+                      .read<QuizletStudyBloc>()
+                      .add(const QuizletRestartSessionRequested()),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(l10n.studyRestartSession),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
           ),
         ),
         if (res.learnedCount > 0)
           const Positioned.fill(child: ConfettiCelebrationWidget()),
       ],
+    );
+  }
+}
+
+/// 2-column Match board styled after the v11 «Сопоставление пар» mockup,
+/// drawing glowing curved bezier lines between matched terms and definitions.
+class _QuizletMatchBoard extends StatefulWidget {
+  const _QuizletMatchBoard({
+    required this.tiles,
+    required this.selectedTileId,
+    required this.mismatchedTileIds,
+    required this.onTileTap,
+  });
+
+  final List<MatchBoardTile> tiles;
+  final String? selectedTileId;
+  final List<String> mismatchedTileIds;
+  final ValueChanged<String> onTileTap;
+
+  @override
+  State<_QuizletMatchBoard> createState() => _QuizletMatchBoardState();
+}
+
+class _QuizletMatchBoardState extends State<_QuizletMatchBoard> {
+  final GlobalKey _stackKey = GlobalKey();
+  final Map<String, GlobalKey> _tileKeys = {};
+  Map<String, Offset> _anchors = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _syncKeys();
+    _scheduleMeasure();
+  }
+
+  @override
+  void didUpdateWidget(covariant _QuizletMatchBoard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncKeys();
+    _scheduleMeasure();
+  }
+
+  void _syncKeys() {
+    final ids = widget.tiles.map((t) => t.tileId).toSet();
+    _tileKeys.removeWhere((k, _) => !ids.contains(k));
+    for (final tile in widget.tiles) {
+      _tileKeys.putIfAbsent(tile.tileId, GlobalKey.new);
+    }
+  }
+
+  void _scheduleMeasure() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _measureAnchors();
+    });
+  }
+
+  void _measureAnchors() {
+    final stackBox =
+        _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (stackBox == null || !stackBox.hasSize) return;
+
+    final next = <String, Offset>{};
+    for (final tile in widget.tiles) {
+      final box =
+          _tileKeys[tile.tileId]?.currentContext?.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize) {
+        final topLeft = stackBox.globalToLocal(box.localToGlobal(Offset.zero));
+        final rect = topLeft & box.size;
+        next[tile.tileId] = tile.isTermSide
+            ? Offset(rect.right, rect.center.dy)
+            : Offset(rect.left, rect.center.dy);
+      }
+    }
+
+    if (!_anchorsEqual(_anchors, next)) {
+      setState(() => _anchors = next);
+    }
+  }
+
+  bool _anchorsEqual(Map<String, Offset> a, Map<String, Offset> b) {
+    if (a.length != b.length) return false;
+    for (final e in a.entries) {
+      final other = b[e.key];
+      if (other == null || (e.value - other).distance > 0.75) return false;
+    }
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final leftTiles = widget.tiles.where((t) => t.isTermSide).toList();
+    final rightTiles = widget.tiles.where((t) => !t.isTermSide).toList();
+
+    final matchedPairs = <(Offset, Offset)>[];
+    for (final left in leftTiles) {
+      if (!left.isMatched) continue;
+      final right = rightTiles
+          .where((r) => r.termId == left.termId && r.isMatched)
+          .firstOrNull;
+      if (right == null) continue;
+      final start = _anchors[left.tileId];
+      final end = _anchors[right.tileId];
+      if (start != null && end != null) {
+        matchedPairs.add((start, end));
+      }
+    }
+
+    return Stack(
+      key: _stackKey,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              flex: 10,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < leftTiles.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    _buildTileCard(context, leftTiles[i], isLeft: true),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 34),
+            Expanded(
+              flex: 13,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < rightTiles.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    _buildTileCard(context, rightTiles[i], isLeft: false),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _MatchedBezierPainter(
+                matchedPairs: matchedPairs,
+                lineColor: colors.success,
+                fallbackColor: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTileCard(
+    BuildContext context,
+    MatchBoardTile tile, {
+    required bool isLeft,
+  }) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final isSelected = widget.selectedTileId == tile.tileId;
+    final isMismatch = widget.mismatchedTileIds.contains(tile.tileId);
+
+    Color bg = theme.colorScheme.surface;
+    Color border = colors.cardBorder;
+    double borderWidth = 1.0;
+
+    if (tile.isMatched) {
+      bg = colors.success.withValues(alpha: 0.14);
+      border = colors.success;
+      borderWidth = 1.8;
+    } else if (isMismatch) {
+      bg = theme.colorScheme.error.withValues(alpha: 0.14);
+      border = theme.colorScheme.error;
+      borderWidth = 1.8;
+    } else if (isSelected) {
+      bg = theme.colorScheme.primary.withValues(alpha: 0.16);
+      border = theme.colorScheme.primary;
+      borderWidth = 2.0;
+    }
+
+    return Material(
+      key: _tileKeys[tile.tileId],
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: tile.isMatched ? null : () => widget.onTileTap(tile.tileId),
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 62),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: border, width: borderWidth),
+          ),
+          alignment: Alignment.centerLeft,
+          child: Text(
+            tile.text,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: isLeft ? FontWeight.w700 : FontWeight.w500,
+              height: 1.3,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MatchedBezierPainter extends CustomPainter {
+  const _MatchedBezierPainter({
+    required this.matchedPairs,
+    required this.lineColor,
+    required this.fallbackColor,
+  });
+
+  final List<(Offset, Offset)> matchedPairs;
+  final Color lineColor;
+  final Color fallbackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final color = matchedPairs.isEmpty ? fallbackColor : lineColor;
+    for (final (start, end) in matchedPairs) {
+      final dx = (end.dx - start.dx).abs() * 0.55;
+      final offset = math.max(18.0, dx);
+      final c1 = Offset(start.dx + offset, start.dy);
+      final c2 = Offset(end.dx - offset, end.dy);
+
+      final path = Path()
+        ..moveTo(start.dx, start.dy)
+        ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, end.dx, end.dy);
+
+      final glowPaint = Paint()
+        ..color = color.withValues(alpha: 0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6.5
+        ..strokeCap = StrokeCap.round;
+
+      final strokePaint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round;
+
+      final dotPaint = Paint()
+        ..color = color
+        ..style = PaintingStyle.fill;
+
+      canvas.drawPath(path, glowPaint);
+      canvas.drawPath(path, strokePaint);
+      canvas.drawCircle(start, 4.5, dotPaint);
+      canvas.drawCircle(end, 4.5, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MatchedBezierPainter oldDelegate) =>
+      oldDelegate.matchedPairs != matchedPairs ||
+      oldDelegate.lineColor != lineColor;
+}
+
+class _SummaryStatCard extends StatelessWidget {
+  const _SummaryStatCard({
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 20, color: iconColor),
+                const SizedBox(width: 6),
+                Text(
+                  value,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

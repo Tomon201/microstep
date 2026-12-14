@@ -1614,16 +1614,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moduleTermImageLabel => 'Изображение карточки (необязательно)';
 
   @override
-  String get moduleModeFlashcardsSubtitle => 'Переворот и свайп';
+  String get moduleModeFlashcardsSubtitle => 'Повторение терминов';
 
   @override
-  String get moduleModeLearnSubtitle => 'Выбор и ввод ответа';
+  String get moduleModeLearnSubtitle => 'Адаптивный режим';
 
   @override
-  String get moduleModeMatchSubtitle => 'Сопоставление пар';
+  String get moduleModeMatchSubtitle => 'Соотнеси термины и значения';
 
   @override
-  String get moduleModeTestSubtitle => 'Тест, правда/ложь, ввод';
+  String get moduleModeTestSubtitle => 'Проверь свои знания';
 
   @override
   String get moduleOfflineCachedBadge => 'Из кэша';
@@ -1767,4 +1767,36 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get studyOfflineQueuedNote =>
       'Сохранено офлайн — синхронизируется при подключении';
+
+  @override
+  String folderTabModules(int count) {
+    return 'Модули ($count)';
+  }
+
+  @override
+  String folderTabTerms(int count) {
+    return 'Термины ($count)';
+  }
+
+  @override
+  String get folderCreateModuleButton => 'Создать модуль';
+
+  @override
+  String get quizletCreateSheetTitle => 'Создать';
+
+  @override
+  String get studyMatchMatchedFeedback => 'Пара найдена!';
+
+  @override
+  String get studyMatchMismatchFeedback => 'Не совпадает — попробуйте ещё раз';
+
+  @override
+  String get studyStatLearnedLabel => 'Выучено';
+
+  @override
+  String get studyStatMistakesLabel => 'Ошибок';
+
+  @override
+  String get deckBuilderVisibilityHint =>
+      'Колода будет видна другим пользователям';
 }

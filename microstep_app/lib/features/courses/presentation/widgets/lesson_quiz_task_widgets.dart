@@ -15,6 +15,8 @@ class LessonFeedbackBanner extends StatelessWidget {
     required this.isLastQuestion,
     required this.isSubmitting,
     required this.onNextPressed,
+    this.overrideActionLabel,
+    this.onOverridePressed,
   });
 
   final bool isCorrect;
@@ -23,6 +25,8 @@ class LessonFeedbackBanner extends StatelessWidget {
   final bool isLastQuestion;
   final bool isSubmitting;
   final VoidCallback onNextPressed;
+  final String? overrideActionLabel;
+  final VoidCallback? onOverridePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +71,20 @@ class LessonFeedbackBanner extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
+          if (!isCorrect &&
+              overrideActionLabel != null &&
+              onOverridePressed != null) ...[
+            OutlinedButton.icon(
+              onPressed: isSubmitting ? null : onOverridePressed,
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: colors.success.withValues(alpha: 0.65)),
+                foregroundColor: colors.success,
+              ),
+              icon: const Icon(Icons.check_circle_outline_rounded),
+              label: Text(overrideActionLabel!),
+            ),
+            const SizedBox(height: 10),
+          ],
           FilledButton.icon(
             onPressed: isSubmitting ? null : onNextPressed,
             icon: const Icon(Icons.arrow_forward_rounded),
@@ -96,6 +114,7 @@ class LessonChoiceTaskView extends StatelessWidget {
     required this.onMultiToggled,
     required this.onCheckPressed,
     required this.onNextPressed,
+    this.onOverrideCorrectPressed,
   });
 
   final QuizQuestionEntity question;
@@ -110,6 +129,7 @@ class LessonChoiceTaskView extends StatelessWidget {
   final void Function(int index, bool selected) onMultiToggled;
   final VoidCallback onCheckPressed;
   final VoidCallback onNextPressed;
+  final VoidCallback? onOverrideCorrectPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -250,6 +270,16 @@ class LessonChoiceTaskView extends StatelessWidget {
             isLastQuestion: isLastQuestion,
             isSubmitting: isSubmitting,
             onNextPressed: onNextPressed,
+            overrideActionLabel:
+                question.questionType == QuizQuestionType.textInput &&
+                        isLastAnswerCorrect == false
+                    ? l10n.studyOverrideCorrectAction
+                    : null,
+            onOverridePressed:
+                question.questionType == QuizQuestionType.textInput &&
+                        isLastAnswerCorrect == false
+                    ? onOverrideCorrectPressed
+                    : null,
           ),
       ],
     );

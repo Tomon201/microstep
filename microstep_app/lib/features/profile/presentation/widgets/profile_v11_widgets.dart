@@ -118,13 +118,27 @@ class ActivityBarChartWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
-    final items = compact && bars.length > 7
-        ? bars.sublist(bars.length - 7)
-        : bars;
-
-    if (items.isEmpty) {
-      return SizedBox(height: compact ? 74 : 130);
-    }
+    final l10n = AppLocalizations.of(context);
+    final weekdayFallback = [
+      l10n.activityWeekdayMon,
+      l10n.activityWeekdayTue,
+      l10n.activityWeekdayWed,
+      l10n.activityWeekdayThu,
+      l10n.activityWeekdayFri,
+      l10n.activityWeekdaySat,
+      l10n.activityWeekdaySun,
+    ];
+    final items = bars.isEmpty
+        ? List<StatsBarEntity>.generate(
+            7,
+            (i) => StatsBarEntity(
+              dateKey: 'day_$i',
+              label: weekdayFallback[i],
+            ),
+          )
+        : (compact && bars.length > 7
+            ? bars.sublist(bars.length - 7)
+            : bars);
 
     final maxMetric = items.fold<int>(
       1,

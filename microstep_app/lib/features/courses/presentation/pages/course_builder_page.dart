@@ -5,7 +5,6 @@ import '../../../../core/constants/course_categories.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/controller_dialog.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/image_upload_field.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -28,13 +27,14 @@ class CourseBuilderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fallbackModuleTitle =
+        AppLocalizations.of(context).builderDefaultModuleTitle;
     return BlocProvider<CourseEditorBloc>(
-      create: (ctx) => sl<CourseEditorBloc>()
+      create: (_) => sl<CourseEditorBloc>()
         ..add(
           CourseEditorStarted(
             courseId: courseId,
-            fallbackModuleTitle:
-                AppLocalizations.of(ctx).builderDefaultModuleTitle,
+            fallbackModuleTitle: fallbackModuleTitle,
           ),
         ),
       child: const _CourseBuilderView(),
@@ -1099,11 +1099,10 @@ class _LessonRow extends StatelessWidget {
                   child: Icon(Icons.drag_indicator_rounded, size: 22),
                 ),
               ),
-              TintedIconBadge(
-                icon: _lessonTypeIcon(lesson.lessonType),
-                size: 38,
-                iconSize: 20,
-                borderRadius: 12,
+              Icon(
+                _lessonTypeIcon(lesson.lessonType),
+                size: 20,
+                color: theme.colorScheme.primary,
               ),
               const SizedBox(width: 10),
               Expanded(

@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:microstep_app/core/errors/failures.dart';
 import 'package:microstep_app/core/navigation/navigation_cubit.dart';
+import 'package:microstep_app/core/theme/app_theme.dart';
 import 'package:microstep_app/features/courses/data/models/course_models.dart';
 import 'package:microstep_app/features/courses/data/models/lesson_models.dart';
 import 'package:microstep_app/features/courses/domain/entities/course_entities.dart';
@@ -14,6 +16,7 @@ import 'package:microstep_app/features/courses/presentation/bloc/courses_feed/co
 import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_bloc.dart';
 import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_event.dart';
 import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_state.dart';
+import 'package:microstep_app/features/courses/presentation/widgets/courses_quick_actions.dart';
 import 'package:microstep_app/features/mistakes/domain/entities/mistake_entities.dart';
 import 'package:microstep_app/features/mistakes/domain/repositories/mistakes_repository.dart';
 import 'package:microstep_app/features/mistakes/domain/usecases/mistakes_usecases.dart';
@@ -28,6 +31,7 @@ import 'package:microstep_app/features/quizlet/presentation/bloc/quizlet_study/q
 import 'package:microstep_app/features/quizlet/presentation/bloc/quizlet_study/quizlet_study_state.dart';
 import 'package:microstep_app/features/quizlet/presentation/bloc/smart_import/smart_import_bloc.dart';
 import 'package:microstep_app/features/quizlet/presentation/bloc/smart_import/smart_import_event.dart';
+import 'package:microstep_app/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockCoursesRepository extends Mock implements CoursesRepository {}
@@ -431,6 +435,96 @@ void main() {
         const MistakesWorkoutLoading(),
         const MistakesWorkoutEmpty(),
       ],
+    );
+
+    blocTest<QuizletStudyBloc, QuizletStudyState>(
+      'LearnOverrideCorrectPressed converts wrong written answer to mastered without penalty',
+      build: () {
+        when(() => quizletRepo.submitStudySession(any())).thenAnswer(
+          (_) async => const Success(
+            QuizletSessionResultEntity(
+              sessionId: 's-override',
+              learnedCount: 1,
+              mistakesCount: 0,
+              hardTerms: [],
+              mastery: ModuleMasteryBreakdownEntity(masteredCount: 1),
+              xpAwarded: 15,
+              newXpTotal: 140,
+              level: 2,
+              leveledUp: false,
+              streakBonusAwarded: 0,
+              currentStreak: 3,
+              coinsBalance: 115,
+            ),
+          ),
+        );
+        return QuizletStudyBloc(repository: quizletRepo);
+      },
+      act: (bloc) async {
+        final now = DateTime.utc(2026, 12, 9);
+        bloc.add(
+          QuizletStudyStarted(
+            moduleId: 'm-1',
+            mode: QuizletStudyMode.learn,
+            preloadedTerms: [
+              FlashcardTermEntity(
+                id: 't-1',
+                moduleId: 'm-1',
+                term: 'Синергия',
+                definition: 'Взаимодействие между персонажами',
+                orderIndex: 1,
+                createdAt: now,
+              ),
+            ],
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LearnAnswerSubmitted('when they perfect works together'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LearnOverrideCorrectPressed());
+      },
+      verify: (bloc) {
+        verify(
+          () => quizletRepo.submitStudySession(
+            any(
+              that: isA<QuizletSessionSubmitParams>()
+                  .having((p) => p.learnedCount, 'learnedCount', 1)
+                  .having((p) => p.mistakesCount, 'mistakesCount', 0)
+                  .having((p) => p.hardTermIds, 'hardTermIds', isEmpty),
+            ),
+          ),
+        ).called(1);
+        expect(bloc.state, isA<QuizletStudyFinished>());
+      },
+    );
+  });
+
+  group('CoursesQuickActionsGrid Redesign', () {
+    testWidgets(
+      'shows 3 compact actions (Continue, Create AI, Create Course) and omits Import Words',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('ru'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: CoursesQuickActionsGrid(
+                onContinueTap: () {},
+                onCreateAiTap: () {},
+                onCreateCourseTap: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Продолжить'), findsOneWidget);
+        expect(find.text('Создать с ИИ'), findsOneWidget);
+        expect(find.text('Создать курс'), findsOneWidget);
+        expect(find.text('Импорт слов'), findsNothing);
+      },
     );
   });
 }

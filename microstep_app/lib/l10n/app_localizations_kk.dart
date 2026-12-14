@@ -2157,4 +2157,7 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get authTermsNotice =>
       'Аккаунт құру арқылы сіз MicroStep пайдалану шарттарын қабылдайсыз.';
+
+  @override
+  String get studyOverrideCorrectAction => 'Мен дұрыс жауап бердім';
 }

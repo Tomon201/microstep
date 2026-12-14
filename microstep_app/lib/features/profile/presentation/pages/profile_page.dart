@@ -189,50 +189,10 @@ class _ProfileViewState extends State<_ProfileView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.navProfile),
-          actions: [
-            BlocBuilder<SettingsBloc, SettingsState>(
-              buildWhen: (p, c) =>
-                  p.settings.reminderEnabled != c.settings.reminderEnabled,
-              builder: (context, settingsState) {
-                final enabled = settingsState.settings.reminderEnabled;
-                return IconButton(
-                  tooltip: l10n.homeNotificationsTooltip,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  ),
-                  icon: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Icon(
-                        enabled
-                            ? Icons.notifications_none_rounded
-                            : Icons.notifications_off_outlined,
-                      ),
-                      if (enabled)
-                        Positioned(
-                          top: 1,
-                          right: 1,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            IconButton(
-              tooltip: l10n.settingsTitle,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SettingsPage()),
-              ),
-            ),
+          actions: const [
+            NotificationsBellButton(),
+            SettingsHeaderButton(),
+            SizedBox(width: 8),
           ],
         ),
         body: BlocBuilder<ProfileBloc, ProfileState>(
@@ -301,15 +261,18 @@ class _ProfileViewState extends State<_ProfileView> {
                                 onTap: () =>
                                     _openActivity(context, initialTab: 0),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(14),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
                                   child: Row(
                                     children: [
-                                      TintedIconBadge(
-                                        icon: Icons.local_fire_department_rounded,
+                                      Icon(
+                                        Icons.local_fire_department_rounded,
                                         color: colors.warningAmber,
-                                        size: 42,
+                                        size: 24,
                                       ),
-                                      const SizedBox(width: 12),
+                                      const SizedBox(width: 10),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -322,6 +285,9 @@ class _ProfileViewState extends State<_ProfileView> {
                                               style: theme.textTheme.titleMedium
                                                   ?.copyWith(
                                                 fontWeight: FontWeight.w800,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
                                               ),
                                             ),
                                             Text(
@@ -338,26 +304,35 @@ class _ProfileViewState extends State<_ProfileView> {
                                           ],
                                         ),
                                       ),
+                                      Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 18,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.45),
+                                      ),
                                     ],
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Card(
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(18),
                                 onTap: () => _openWallet(context),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(14),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
                                   child: Row(
                                     children: [
-                                      TintedIconBadge(
-                                        icon: Icons.monetization_on_rounded,
+                                      Icon(
+                                        Icons.monetization_on_rounded,
                                         color: colors.warningAmber,
-                                        size: 42,
+                                        size: 24,
                                       ),
                                       const SizedBox(width: 10),
                                       Expanded(
@@ -370,6 +345,9 @@ class _ProfileViewState extends State<_ProfileView> {
                                               style: theme.textTheme.titleMedium
                                                   ?.copyWith(
                                                 fontWeight: FontWeight.w800,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
                                               ),
                                             ),
                                             Text(
@@ -386,11 +364,19 @@ class _ProfileViewState extends State<_ProfileView> {
                                           ],
                                         ),
                                       ),
-                                      TintedIconBadge(
-                                        icon: Icons.add,
-                                        size: 32,
-                                        iconSize: 18,
-                                        borderRadius: 10,
+                                      Container(
+                                        width: 24,
+                                        height: 24,
+                                        decoration: BoxDecoration(
+                                          color: theme.colorScheme.primary
+                                              .withValues(alpha: 0.14),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.add_rounded,
+                                          size: 16,
+                                          color: theme.colorScheme.primary,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -400,92 +386,13 @@ class _ProfileViewState extends State<_ProfileView> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      // Full-width Activity Calendar & Stats Shortcut
-                      Card(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: () => _openActivity(context, initialTab: 0),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            child: Row(
-                              children: [
-                                TintedIconBadge(
-                                  icon: Icons.calendar_month_rounded,
-                                  color: theme.colorScheme.primary,
-                                  size: 42,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.profileActivityCalendarTitle,
-                                        style: theme.textTheme.titleSmall
-                                            ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${l10n.profileActivityCalendarSubtitle} · ${l10n.profileLongestStreak(d.longestStreak)}',
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                          color: theme.colorScheme.onSurface
-                                              .withValues(alpha: 0.65),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(Icons.chevron_right_rounded),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
                       const SizedBox(height: 18),
-                      // Learning Statistics Section
+                      // Chart-First Learning Statistics Section (tap opens detailed view)
                       SectionHeaderRow(
                         title: l10n.profileLearningStatsTitle,
                         actionLabel: l10n.profileDetailedStatsAction,
                         onActionTap: () =>
                             _openActivity(context, initialTab: 1),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _StatKpiBox(
-                              icon: Icons.menu_book_outlined,
-                              value: '${d.stats.enrolledCoursesCount}',
-                              label: l10n.profileStatCourses,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _StatKpiBox(
-                              icon: Icons.schedule_outlined,
-                              value: formatStudyDuration(
-                                d.stats.totalMinutesSpent,
-                                l10n,
-                              ),
-                              label: l10n.profileStatStudyTime,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _StatKpiBox(
-                              icon: Icons.bar_chart_rounded,
-                              value: '${d.stats.averageScorePercent.round()}%',
-                              label: l10n.profileStatAvgScore,
-                            ),
-                          ),
-                        ],
                       ),
                       const SizedBox(height: 10),
                       _LearningOverviewCard(
@@ -646,19 +553,8 @@ class _ProfileHeroCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onEditTap,
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                theme.colorScheme.surface,
-                theme.colorScheme.primary.withValues(alpha: 0.06),
-              ],
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -821,53 +717,6 @@ class _ProfileHeroCard extends StatelessWidget {
   }
 }
 
-class _StatKpiBox extends StatelessWidget {
-  const _StatKpiBox({
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-        child: Column(
-          children: [
-            Icon(icon, color: theme.colorScheme.primary, size: 22),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _LearningOverviewCard extends StatelessWidget {
   const _LearningOverviewCard({
     required this.dashboard,
@@ -918,6 +767,12 @@ class _LearningOverviewCard extends StatelessWidget {
                     icon: Icons.check_circle_outline_rounded,
                     label: l10n.profileLessonsCompletedLabel,
                     value: '${stats.totalLessonsCompleted}',
+                  ),
+                  const SizedBox(height: 8),
+                  _CompactMetricRow(
+                    icon: Icons.bar_chart_rounded,
+                    label: l10n.profileStatAvgScore,
+                    value: '${stats.averageScorePercent.round()}%',
                   ),
                 ],
               );
@@ -1081,9 +936,10 @@ class _ProfileCoursesSection extends StatelessWidget {
                             ),
                           )
                         else
-                          const TintedIconBadge(
-                            icon: Icons.menu_book_rounded,
-                            size: 44,
+                          Icon(
+                            Icons.menu_book_rounded,
+                            size: 26,
+                            color: theme.colorScheme.primary,
                           ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -1179,22 +1035,9 @@ class _QuickSettingsCard extends StatelessWidget {
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.dark_mode_outlined,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            l10n.settingsAppearanceSection,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        SegmentedButton<ThemeMode>(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final selector = SegmentedButton<ThemeMode>(
                           showSelectedIcon: false,
                           style: SegmentedButton.styleFrom(
                             visualDensity: VisualDensity.compact,
@@ -1220,8 +1063,55 @@ class _QuickSettingsCard extends StatelessWidget {
                               context.read<SettingsBloc>().add(
                                     SettingsThemeChanged(sel.first),
                                   ),
-                        ),
-                      ],
+                        );
+
+                        if (constraints.maxWidth < 360) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.dark_mode_outlined,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.settingsAppearanceSection,
+                                      style: theme.textTheme.bodyLarge
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              selector,
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Icon(
+                              Icons.dark_mode_outlined,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.settingsAppearanceSection,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            selector,
+                          ],
+                        );
+                      },
                     ),
                   ),
                   const Divider(height: 1),

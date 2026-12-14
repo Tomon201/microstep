@@ -818,5 +818,6 @@
   "authRegisterSubtitle": "Бүгіннен бастап қосыл және оқуды баста",
   "authInvalidEmailFormat": "Дұрыс пошта мекенжайын енгізіңіз",
   "authPasswordResetHint": "Қалпына келтіру кодын алу үшін email енгізіңіз, содан кейін жаңа құпиясөз орнатыңыз.",
-  "authTermsNotice": "Аккаунт құру арқылы сіз MicroStep пайдалану шарттарын қабылдайсыз."
+  "authTermsNotice": "Аккаунт құру арқылы сіз MicroStep пайдалану шарттарын қабылдайсыз.",
+  "studyOverrideCorrectAction": "Мен дұрыс жауап бердім"
 }

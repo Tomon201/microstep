@@ -360,5 +360,108 @@ void main() {
         const CoursesFeedEmpty(pendingMistakesCount: 0),
       ],
     );
+
+    blocTest<LessonPlayerBloc, LessonPlayerState>(
+      'LessonOverrideAnswerCorrectPressed clears mistake and awards score for written answer',
+      build: () {
+        final lesson = LessonModel.fromJson({
+          'id': 'l-override',
+          'course_id': 'c-1',
+          'order_index': 1,
+          'title': 'Синергия',
+          'lesson_type': 'practice',
+          'estimated_minutes': 5,
+          'theory_markdown': '',
+          'quizzes': [
+            {
+              'question': 'Что такое синергия в контексте команды?',
+              'question_type': 'text_input',
+              'correct_answer': 'Взаимодействие между персонажами',
+              'explanation': 'Синергия - это взаимодействие для общей цели.',
+            },
+          ],
+          'key_terms': const [],
+          'reward_coins': 10,
+          'created_at': '2026-12-12T10:00:00Z',
+        });
+
+        when(
+          () => coursesRepo.getLesson(
+            courseId: 'c-1',
+            lessonId: 'l-override',
+          ),
+        ).thenAnswer((_) async => Success(lesson));
+
+        when(
+          () => coursesRepo.completeLesson(
+            courseId: 'c-1',
+            lessonId: 'l-override',
+            score: 1,
+            maxScore: 1,
+            timeSpentSeconds: any(named: 'timeSpentSeconds'),
+            mistakes: any(named: 'mistakes'),
+          ),
+        ).thenAnswer(
+          (_) async => const Success(
+            LessonCompletionResultEntity(
+              lessonId: 'l-override',
+              courseId: 'c-1',
+              firstTimeCompleted: true,
+              xpAwarded: 20,
+              newXpTotal: 145,
+              level: 2,
+              leveledUp: false,
+              rankCode: 'explorer',
+              rankTitle: 'Исследователь',
+              coinsAwarded: 10,
+              streakBonusAwarded: 0,
+              newCoinsBalance: 130,
+              currentStreak: 4,
+              courseProgressPercent: 100.0,
+              courseCompleted: true,
+              accuracyPercent: 100.0,
+              streakUpdatedToday: true,
+              unlockedAchievementTitles: [],
+              mistakesRecorded: 0,
+              availableKeyTermsCount: 0,
+            ),
+          ),
+        );
+
+        return LessonPlayerBloc(repository: coursesRepo);
+      },
+      act: (bloc) async {
+        bloc.add(
+          const LessonPlayerStarted(
+            courseId: 'c-1',
+            lessonId: 'l-override',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const LessonQuizAnswerSubmitted(
+            typedText: 'when they perfect works together',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const LessonOverrideAnswerCorrectPressed());
+      },
+      verify: (bloc) {
+        expect(bloc.state, isA<LessonPlayerCompleted>());
+        final completed = bloc.state as LessonPlayerCompleted;
+        expect(completed.score, 1);
+        expect(completed.mistakesCount, 0);
+        verify(
+          () => coursesRepo.completeLesson(
+            courseId: 'c-1',
+            lessonId: 'l-override',
+            score: 1,
+            maxScore: 1,
+            timeSpentSeconds: any(named: 'timeSpentSeconds'),
+            mistakes: const [],
+          ),
+        ).called(1);
+      },
+    );
   });
 }

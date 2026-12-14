@@ -373,28 +373,28 @@ class _FoldersViewState extends State<_FoldersView> {
       appBar: AppBar(
         title: Text(l10n.navFolders),
         actions: [
-          IconButton(
+          HeaderIconActionButton(
             tooltip: l10n.mistakesWorkoutTitle,
-            icon: const Icon(Icons.healing_outlined),
+            icon: Icons.healing_outlined,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const MistakesWorkoutPage()),
             ),
           ),
+          const NotificationsBellButton(),
+          const SizedBox(width: 4),
           BlocBuilder<AuthBloc, AuthState>(
             builder: (context, authState) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: CoinsBalancePill(
-                  balance: authState.user?.coinsBalance ?? 0,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const WalletPage()),
-                  ),
+              return CoinsBalancePill(
+                balance: authState.user?.coinsBalance ?? 0,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const WalletPage()),
                 ),
               );
             },
           ),
+          const SizedBox(width: 4),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 8),
             child: QuizletIconAddButton(
               tooltip: l10n.quizletCreateSheetTitle,
               onPressed: _showCreateSheet,
@@ -700,7 +700,7 @@ class _CreateSheetTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            TintedIconBadge(icon: icon, size: 42),
+            Icon(icon, size: 22, color: theme.colorScheme.primary),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
@@ -801,9 +801,10 @@ class _DeckSummaryCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const TintedIconBadge(
-                    icon: Icons.style_rounded,
-                    size: 42,
+                  Icon(
+                    Icons.style_rounded,
+                    size: 22,
+                    color: theme.colorScheme.primary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(

@@ -210,17 +210,26 @@ class QuizletIconAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final button = InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onPressed,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: primary.withValues(alpha: 0.18),
-          shape: BoxShape.circle,
+    final button = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onPressed,
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: primary.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.add_rounded, size: 22, color: primary),
+            ),
+          ),
         ),
-        child: Icon(Icons.add_rounded, size: 22, color: primary),
       ),
     );
     if (tooltip == null) return button;
@@ -236,18 +245,24 @@ class QuizletFeedbackBanner extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onActionPressed,
+    this.secondaryActionLabel,
+    this.onSecondaryActionPressed,
   });
 
   final bool isSuccess;
   final String message;
   final String? actionLabel;
   final VoidCallback? onActionPressed;
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryActionPressed;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final accent = isSuccess ? colors.success : theme.colorScheme.error;
+    final hasSecondary =
+        secondaryActionLabel != null && onSecondaryActionPressed != null;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -256,53 +271,90 @@ class QuizletFeedbackBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.20),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              isSuccess ? Icons.check_rounded : Icons.close_rounded,
-              size: 18,
-              color: accent,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: accent,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          if (actionLabel != null && onActionPressed != null) ...[
-            const SizedBox(width: 10),
-            FilledButton(
-              onPressed: onActionPressed,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 40),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.20),
+                  shape: BoxShape.circle,
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                child: Icon(
+                  isSuccess ? Icons.check_rounded : Icons.close_rounded,
+                  size: 18,
+                  color: accent,
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(actionLabel!),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.arrow_forward_rounded, size: 16),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  message,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
+              if (!hasSecondary &&
+                  actionLabel != null &&
+                  onActionPressed != null) ...[
+                const SizedBox(width: 10),
+                FilledButton(
+                  onPressed: onActionPressed,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(actionLabel!),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_rounded, size: 16),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (hasSecondary) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: onSecondaryActionPressed,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 42),
+                    side: BorderSide(color: colors.success.withValues(alpha: 0.6)),
+                    foregroundColor: colors.success,
+                  ),
+                  icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                  label: Text(secondaryActionLabel!),
+                ),
+                if (actionLabel != null && onActionPressed != null)
+                  FilledButton.icon(
+                    onPressed: onActionPressed,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                    ),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: Text(actionLabel!),
+                  ),
+              ],
             ),
           ],
         ],

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
 
@@ -141,6 +140,32 @@ class ContinueLearningCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CourseLeadingThumb extends StatelessWidget {
+  const _CourseLeadingThumb({required this.isAi});
+
+  final bool isAi;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final accent = isAi ? colors.warningAmber : theme.colorScheme.primary;
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        isAi ? Icons.auto_awesome_rounded : Icons.menu_book_rounded,
+        color: accent,
+        size: 22,
       ),
     );
   }
@@ -368,31 +393,13 @@ class CourseCardWidget extends StatelessWidget {
                     width: 52,
                     height: 52,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => TintedIconBadge(
-                      icon: course.isAiGenerated
-                          ? Icons.auto_awesome_rounded
-                          : Icons.menu_book_rounded,
-                      color: course.isAiGenerated
-                          ? colors.warningAmber
-                          : theme.colorScheme.primary,
-                      size: 52,
-                      iconSize: 24,
-                      borderRadius: 14,
+                    errorBuilder: (_, _, _) => _CourseLeadingThumb(
+                      isAi: course.isAiGenerated,
                     ),
                   ),
                 )
               else
-                TintedIconBadge(
-                  icon: course.isAiGenerated
-                      ? Icons.auto_awesome_rounded
-                      : Icons.menu_book_rounded,
-                  color: course.isAiGenerated
-                      ? colors.warningAmber
-                      : theme.colorScheme.primary,
-                  size: 52,
-                  iconSize: 24,
-                  borderRadius: 14,
-                ),
+                _CourseLeadingThumb(isAi: course.isAiGenerated),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

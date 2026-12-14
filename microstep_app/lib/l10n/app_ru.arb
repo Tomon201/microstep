@@ -1063,5 +1063,6 @@
   "authRegisterSubtitle": "Присоединяйся и начни учиться уже сегодня",
   "authInvalidEmailFormat": "Введите корректный адрес почты",
   "authPasswordResetHint": "Введите email для получения кода восстановления, затем задайте новый пароль.",
-  "authTermsNotice": "Создавая аккаунт, вы принимаете условия использования MicroStep."
+  "authTermsNotice": "Создавая аккаунт, вы принимаете условия использования MicroStep.",
+  "studyOverrideCorrectAction": "Я ответил правильно"
 }

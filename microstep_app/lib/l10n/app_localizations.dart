@@ -4023,6 +4023,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создавая аккаунт, вы принимаете условия использования MicroStep.'**
   String get authTermsNotice;
+
+  /// No description provided for @studyOverrideCorrectAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я ответил правильно'**
+  String get studyOverrideCorrectAction;
 }
 
 class _AppLocalizationsDelegate

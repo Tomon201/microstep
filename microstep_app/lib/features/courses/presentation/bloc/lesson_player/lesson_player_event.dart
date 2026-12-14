@@ -76,6 +76,10 @@ final class LessonNextQuestionPressed extends LessonPlayerEvent {
   const LessonNextQuestionPressed();
 }
 
+final class LessonOverrideAnswerCorrectPressed extends LessonPlayerEvent {
+  const LessonOverrideAnswerCorrectPressed();
+}
+
 final class LessonFinishRequested extends LessonPlayerEvent {
   const LessonFinishRequested();
 }

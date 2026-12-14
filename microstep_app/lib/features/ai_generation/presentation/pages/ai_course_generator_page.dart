@@ -6,7 +6,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/media/device_media_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
@@ -428,11 +427,10 @@ class _Hero extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        const TintedIconBadge(
-          icon: Icons.auto_awesome_rounded,
-          size: 64,
-          iconSize: 32,
-          borderRadius: 20,
+        Icon(
+          Icons.auto_awesome_rounded,
+          size: 32,
+          color: theme.colorScheme.primary,
         ),
       ],
     );
@@ -632,10 +630,10 @@ class _GeneratingCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const TintedIconBadge(
-                  icon: Icons.auto_awesome_rounded,
-                  size: 44,
-                  iconSize: 22,
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 26,
+                  color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

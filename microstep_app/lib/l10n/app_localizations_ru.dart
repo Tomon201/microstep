@@ -2157,4 +2157,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get authTermsNotice =>
       'Создавая аккаунт, вы принимаете условия использования MicroStep.';
+
+  @override
+  String get studyOverrideCorrectAction => 'Я ответил правильно';
 }

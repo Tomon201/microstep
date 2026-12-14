@@ -2151,4 +2151,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authTermsNotice =>
       'By creating an account, you agree to MicroStep\'s Terms of Use.';
+
+  @override
+  String get studyOverrideCorrectAction => 'Override: I was right';
 }

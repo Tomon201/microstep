@@ -818,5 +818,6 @@
   "authRegisterSubtitle": "Join and start learning today",
   "authInvalidEmailFormat": "Enter a valid email address",
   "authPasswordResetHint": "Enter your email to get a reset code, then set a new password.",
-  "authTermsNotice": "By creating an account, you agree to MicroStep's Terms of Use."
+  "authTermsNotice": "By creating an account, you agree to MicroStep's Terms of Use.",
+  "studyOverrideCorrectAction": "Override: I was right"
 }

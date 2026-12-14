@@ -14,6 +14,7 @@ class LessonPlayerBloc extends Bloc<LessonPlayerEvent, LessonPlayerState> {
     on<LessonSelfCheckAnswerRevealed>(_onSelfCheckAnswerRevealed);
     on<LessonQuizAnswerSubmitted>(_onQuizAnswerSubmitted);
     on<LessonNextQuestionPressed>(_onNextQuestionPressed);
+    on<LessonOverrideAnswerCorrectPressed>(_onOverrideAnswerCorrect);
     on<LessonFinishRequested>(_onFinishRequested);
     on<LessonSaveTermsToCardsRequested>(_onSaveTermsToCards);
   }
@@ -283,6 +284,48 @@ class LessonPlayerBloc extends Bloc<LessonPlayerEvent, LessonPlayerState> {
     emit(
       current.copyWith(
         currentQuizIndex: current.currentQuizIndex + 1,
+        isCurrentQuestionChecked: false,
+        clearAnswerFeedback: true,
+      ),
+    );
+  }
+
+  void _onOverrideAnswerCorrect(
+    LessonOverrideAnswerCorrectPressed event,
+    Emitter<LessonPlayerState> emit,
+  ) {
+    final current = state;
+    if (current is! LessonPlayerInProgress ||
+        !current.isCurrentQuestionChecked ||
+        current.isLastAnswerCorrect != false) {
+      return;
+    }
+    final question = current.currentQuestion;
+    if (question == null) return;
+
+    final updatedMistakes = [...current.mistakes];
+    final idx = updatedMistakes.lastIndexWhere(
+      (m) => m.prompt == question.question,
+    );
+    if (idx >= 0) {
+      updatedMistakes.removeAt(idx);
+    }
+
+    final corrected = current.copyWith(
+      isLastAnswerCorrect: true,
+      score: current.score + 1,
+      mistakes: updatedMistakes,
+    );
+
+    if (corrected.isLastQuestion) {
+      emit(corrected);
+      add(const LessonFinishRequested());
+      return;
+    }
+
+    emit(
+      corrected.copyWith(
+        currentQuizIndex: corrected.currentQuizIndex + 1,
         isCurrentQuestionChecked: false,
         clearAnswerFeedback: true,
       ),

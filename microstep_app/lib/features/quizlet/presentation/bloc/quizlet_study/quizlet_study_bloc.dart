@@ -18,6 +18,7 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
     on<FlashcardGraded>(_onFlashcardGraded);
     on<LearnAnswerSubmitted>(_onLearnAnswerSubmitted);
     on<LearnNextCardPressed>(_onLearnNextCardPressed);
+    on<LearnOverrideCorrectPressed>(_onLearnOverrideCorrectPressed);
     on<LearnInputModeToggled>(_onLearnInputModeToggled);
     on<MatchTileSelected>(_onMatchTileSelected);
     on<TestAnswerSelected>(_onTestAnswerSelected);
@@ -350,6 +351,53 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
         learnOptions: _buildLearnOptions(
           current.deck[nextIdx],
           current.showTermFirst,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onLearnOverrideCorrectPressed(
+    LearnOverrideCorrectPressed event,
+    Emitter<QuizletStudyState> emit,
+  ) async {
+    final current = state;
+    if (current is! QuizletStudyActive ||
+        !current.isLearnAnswerChecked ||
+        current.isLastLearnCorrect != false ||
+        current.isSubmittingSession) {
+      return;
+    }
+    final card = current.currentCard;
+    if (card == null) return;
+
+    final mastered = [...current.masteredIds];
+    if (!mastered.contains(card.id)) mastered.add(card.id);
+    final learning = current.learningIds.where((id) => id != card.id).toList();
+    final hard = current.hardIds.where((id) => id != card.id).toList();
+    final mistakes = (current.mistakesCount - 1).clamp(0, current.mistakesCount);
+
+    final corrected = current.copyWith(
+      masteredIds: mastered,
+      learningIds: learning,
+      hardIds: hard,
+      mistakesCount: mistakes,
+      isLastLearnCorrect: true,
+    );
+
+    if (corrected.currentIndex >= corrected.deck.length - 1) {
+      await _finishSession(emit, corrected);
+      return;
+    }
+
+    final nextIdx = corrected.currentIndex + 1;
+    emit(
+      corrected.copyWith(
+        currentIndex: nextIdx,
+        isLearnAnswerChecked: false,
+        clearLearnFeedback: true,
+        learnOptions: _buildLearnOptions(
+          corrected.deck[nextIdx],
+          corrected.showTermFirst,
         ),
       ),
     );

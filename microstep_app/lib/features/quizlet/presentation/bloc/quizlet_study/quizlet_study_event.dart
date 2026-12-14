@@ -72,6 +72,10 @@ final class LearnNextCardPressed extends QuizletStudyEvent {
   const LearnNextCardPressed();
 }
 
+final class LearnOverrideCorrectPressed extends QuizletStudyEvent {
+  const LearnOverrideCorrectPressed();
+}
+
 final class LearnInputModeToggled extends QuizletStudyEvent {
   const LearnInputModeToggled();
 }

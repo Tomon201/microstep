@@ -824,7 +824,7 @@ class _StudyModeCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            TintedIconBadge(icon: icon, size: 46, iconSize: 22),
+            Icon(icon, size: 22, color: theme.colorScheme.primary),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

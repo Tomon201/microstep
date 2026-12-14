@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
 
@@ -311,11 +310,10 @@ class CourseProgressCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 14),
-            TintedIconBadge(
-              icon: Icons.emoji_events_rounded,
+            Icon(
+              Icons.emoji_events_rounded,
               color: colors.warningAmber,
-              size: 48,
-              iconSize: 24,
+              size: 30,
             ),
           ],
         ),

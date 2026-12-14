@@ -5,7 +5,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/controller_dialog.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/mastery_progress_bar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -509,12 +508,12 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                       children: [
                         Row(
                           children: [
-                            const TintedIconBadge(
-                              icon: Icons.auto_awesome_motion_rounded,
-                              size: 40,
-                              iconSize: 20,
+                            Icon(
+                              Icons.auto_awesome_motion_rounded,
+                              size: 22,
+                              color: theme.colorScheme.primary,
                             ),
-                            const SizedBox(width: 14),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,

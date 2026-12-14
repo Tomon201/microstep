@@ -389,6 +389,12 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
         _resetQuestionInputs();
         context.read<LessonPlayerBloc>().add(const LessonNextQuestionPressed());
       },
+      onOverrideCorrectPressed: () {
+        _resetQuestionInputs();
+        context
+            .read<LessonPlayerBloc>()
+            .add(const LessonOverrideAnswerCorrectPressed());
+      },
     );
   }
 

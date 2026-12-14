@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
-import '../../../../core/navigation/navigation_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
-import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -13,9 +11,7 @@ import '../../../ai_generation/presentation/pages/ai_course_generator_page.dart'
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../mistakes/presentation/pages/mistakes_workout_page.dart';
 import '../../../profile/presentation/pages/wallet_page.dart';
-import '../../../quizlet/domain/repositories/quizlet_repository.dart';
 import '../../../quizlet/presentation/pages/module_detail_page.dart';
-import '../../../quizlet/presentation/pages/smart_import_page.dart';
 import '../../domain/entities/course_entities.dart';
 import '../bloc/courses_feed/courses_feed_bloc.dart';
 import '../bloc/courses_feed/courses_feed_event.dart';
@@ -153,99 +149,6 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
     _reload();
   }
 
-  Future<void> _openSmartImportFlow() async {
-    final l10n = AppLocalizations.of(context);
-    final titleCtrl = TextEditingController();
-    var isCreating = false;
-    String? inlineError;
-
-    await showDialogWithControllers<void>(
-      context: context,
-      controllers: [titleCtrl],
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(l10n.quickImportDialogTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: titleCtrl,
-                enabled: !isCreating,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: l10n.moduleTitleLabel,
-                ),
-              ),
-              if (inlineError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  inlineError!,
-                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(ctx).colorScheme.error,
-                      ),
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: isCreating
-                  ? null
-                  : () {
-                      Navigator.of(dialogCtx).pop();
-                      context
-                          .read<NavigationCubit>()
-                          .selectTab(MainNavTab.folders);
-                    },
-              child: Text(l10n.quickImportOpenFolders),
-            ),
-            FilledButton(
-              onPressed: isCreating
-                  ? null
-                  : () async {
-                      final title = titleCtrl.text.trim();
-                      if (title.isEmpty) {
-                        setDialogState(() => inlineError = l10n.authFieldRequired);
-                        return;
-                      }
-                      setDialogState(() {
-                        isCreating = true;
-                        inlineError = null;
-                      });
-                      final res = await sl<QuizletRepository>()
-                          .createModule(title: title);
-                      if (!dialogCtx.mounted) return;
-                      res.fold(
-                        onFailure: (f) => setDialogState(() {
-                          isCreating = false;
-                          inlineError = f.message;
-                        }),
-                        onSuccess: (module) {
-                          Navigator.of(dialogCtx).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  SmartImportPage(moduleId: module.id),
-                            ),
-                          );
-                        },
-                      );
-                    },
-              child: isCreating
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.quickImportStartAction),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _handleContinueQuickAction(
     ContinueLearningEntity? continueItem,
     CoursesFeedState state,
@@ -348,7 +251,6 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                             _handleContinueQuickAction(continueItem, state),
                         onCreateAiTap: _openCreateAi,
                         onCreateCourseTap: _openCreateManual,
-                        onImportWordsTap: _openSmartImportFlow,
                       ),
                       if (pendingMistakes > 0) ...[
                         const SizedBox(height: 14),

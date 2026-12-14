@@ -533,6 +533,20 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                             .read<QuizletStudyBloc>()
                             .add(const LearnNextCardPressed());
                       },
+                secondaryActionLabel: state.isLastLearnCorrect == false &&
+                        !hasOptions
+                    ? l10n.studyOverrideCorrectAction
+                    : null,
+                onSecondaryActionPressed: state.isLastLearnCorrect == false &&
+                        !hasOptions &&
+                        !state.isSubmittingSession
+                    ? () {
+                        _typedAnswerCtrl.clear();
+                        context
+                            .read<QuizletStudyBloc>()
+                            .add(const LearnOverrideCorrectPressed());
+                      }
+                    : null,
               ),
             ],
           ],

@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// 4 quick action buttons on [CoursesFeedPage]:
-/// «Продолжить», «Создать с ИИ», «Создать курс», «Импорт слов».
+/// Compact 3-action strip on [CoursesFeedPage]:
+/// «Продолжить», «Создать с ИИ», «Создать курс».
 class CoursesQuickActionsGrid extends StatelessWidget {
   const CoursesQuickActionsGrid({
     super.key,
     required this.onContinueTap,
     required this.onCreateAiTap,
     required this.onCreateCourseTap,
-    required this.onImportWordsTap,
   });
 
   final VoidCallback onContinueTap;
   final VoidCallback onCreateAiTap;
   final VoidCallback onCreateCourseTap;
-  final VoidCallback onImportWordsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +25,7 @@ class CoursesQuickActionsGrid extends StatelessWidget {
 
     final items = [
       _QuickActionData(
-        icon: Icons.play_circle_outline_rounded,
+        icon: Icons.play_arrow_rounded,
         color: theme.colorScheme.primary,
         label: l10n.quickActionContinue,
         onTap: onContinueTap,
@@ -40,50 +37,31 @@ class CoursesQuickActionsGrid extends StatelessWidget {
         onTap: onCreateAiTap,
       ),
       _QuickActionData(
-        icon: Icons.add_box_outlined,
+        icon: Icons.add_rounded,
         color: theme.colorScheme.primary,
         label: l10n.quickActionCreateCourse,
         onTap: onCreateCourseTap,
-      ),
-      _QuickActionData(
-        icon: Icons.upload_file_rounded,
-        color: colors.success,
-        label: l10n.quickActionImportWords,
-        onTap: onImportWordsTap,
       ),
     ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 520;
-        if (isWide) {
-          return Row(
+        final compactStack = constraints.maxWidth < 360;
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < items.length; i++) ...[
-                Expanded(child: _QuickActionCard(data: items[i])),
-                if (i < items.length - 1) const SizedBox(width: 10),
+                Expanded(
+                  child: _CompactQuickActionPill(
+                    data: items[i],
+                    stackVertically: compactStack,
+                  ),
+                ),
+                if (i < items.length - 1) const SizedBox(width: 8),
               ],
             ],
-          );
-        }
-        return Column(
-          children: [
-            Row(
-              children: [
-                Expanded(child: _QuickActionCard(data: items[0])),
-                const SizedBox(width: 10),
-                Expanded(child: _QuickActionCard(data: items[1])),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(child: _QuickActionCard(data: items[2])),
-                const SizedBox(width: 10),
-                Expanded(child: _QuickActionCard(data: items[3])),
-              ],
-            ),
-          ],
+          ),
         );
       },
     );
@@ -104,42 +82,68 @@ class _QuickActionData {
   final VoidCallback onTap;
 }
 
-class _QuickActionCard extends StatelessWidget {
-  const _QuickActionCard({required this.data});
+class _CompactQuickActionPill extends StatelessWidget {
+  const _CompactQuickActionPill({
+    required this.data,
+    required this.stackVertically,
+  });
 
   final _QuickActionData data;
+  final bool stackVertically;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    final colors = context.microstepColors;
+
+    return Material(
+      color: theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: colors.cardBorder.withValues(alpha: 0.78)),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         onTap: data.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Row(
-            children: [
-              TintedIconBadge(
-                icon: data.icon,
-                color: data.color,
-                size: 38,
-                iconSize: 20,
-                borderRadius: 12,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  data.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 46),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: stackVertically
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(data.icon, size: 18, color: data.color),
+                      const SizedBox(height: 4),
+                      Text(
+                        data.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(data.icon, size: 18, color: data.color),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          data.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -164,25 +168,23 @@ class MistakesWorkoutBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final errorColor = theme.colorScheme.error;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: errorColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: errorColor.withValues(alpha: 0.28)),
+    return Material(
+      color: errorColor.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: errorColor.withValues(alpha: 0.28)),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(
             children: [
-              TintedIconBadge(
-                icon: Icons.healing_rounded,
+              Icon(
+                Icons.healing_rounded,
                 color: errorColor,
-                size: 42,
-                iconSize: 22,
-                borderRadius: 12,
+                size: 22,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -195,12 +197,12 @@ class MistakesWorkoutBanner extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       l10n.coursesPendingMistakes(pendingMistakesCount),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.72),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.72),
                       ),
                     ),
                   ],
@@ -209,16 +211,17 @@ class MistakesWorkoutBanner extends StatelessWidget {
               const SizedBox(width: 8),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
                   color: errorColor,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '$pendingMistakesCount',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onError,
                     fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),

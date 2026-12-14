@@ -38,6 +38,22 @@ final class ModuleDisplayOrderChanged extends ModuleDetailEvent {
   List<Object?> get props => [showTermFirst, shuffleTerms];
 }
 
+final class ModuleTermsSearchChanged extends ModuleDetailEvent {
+  const ModuleTermsSearchChanged(this.query);
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
+final class ModuleMasteryFilterChanged extends ModuleDetailEvent {
+  const ModuleMasteryFilterChanged(this.status);
+  final TermMasteryStatus? status;
+
+  @override
+  List<Object?> get props => [status];
+}
+
 final class ModuleTermFavoriteToggled extends ModuleDetailEvent {
   const ModuleTermFavoriteToggled(this.termId);
   final String termId;
@@ -67,10 +83,49 @@ final class ModuleTermAdded extends ModuleDetailEvent {
   List<Object?> get props => [draft];
 }
 
+final class ModuleTermUpdated extends ModuleDetailEvent {
+  const ModuleTermUpdated({required this.termId, required this.draft});
+
+  final String termId;
+  final TermDraftInput draft;
+
+  @override
+  List<Object?> get props => [termId, draft];
+}
+
 final class ModuleTermDeleted extends ModuleDetailEvent {
   const ModuleTermDeleted(this.termId);
   final String termId;
 
   @override
   List<Object?> get props => [termId];
+}
+
+final class ModuleMetadataUpdated extends ModuleDetailEvent {
+  const ModuleMetadataUpdated({
+    this.title,
+    this.description,
+    this.folderId,
+    this.clearFolderId = false,
+    this.isPublic,
+  });
+
+  final String? title;
+  final String? description;
+  final String? folderId;
+  final bool clearFolderId;
+  final bool? isPublic;
+
+  @override
+  List<Object?> get props => [
+        title,
+        description,
+        folderId,
+        clearFolderId,
+        isPublic,
+      ];
+}
+
+final class ModuleDeleted extends ModuleDetailEvent {
+  const ModuleDeleted();
 }

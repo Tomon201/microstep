@@ -2907,6 +2907,414 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Введите эталонный ответ'**
   String get taskErrReference;
+
+  /// No description provided for @quizletHubTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки и папки'**
+  String get quizletHubTitle;
+
+  /// No description provided for @quizletFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get quizletFilterAll;
+
+  /// No description provided for @quizletFilterDecks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колоды'**
+  String get quizletFilterDecks;
+
+  /// No description provided for @quizletFilterFolders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папки'**
+  String get quizletFilterFolders;
+
+  /// No description provided for @quizletDecksSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колоды карточек'**
+  String get quizletDecksSection;
+
+  /// No description provided for @quizletFoldersSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папки'**
+  String get quizletFoldersSection;
+
+  /// No description provided for @quizletSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск колод и папок…'**
+  String get quizletSearchHint;
+
+  /// No description provided for @quizletCreateDeckManual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать колоду'**
+  String get quizletCreateDeckManual;
+
+  /// No description provided for @quizletCreateDeckImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умный импорт'**
+  String get quizletCreateDeckImport;
+
+  /// No description provided for @quizletCreateFolderAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая папка'**
+  String get quizletCreateFolderAction;
+
+  /// No description provided for @quizletEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колод и папок пока нет'**
+  String get quizletEmptyTitle;
+
+  /// No description provided for @quizletEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте колоду вручную, импортируйте список слов или соберите папку'**
+  String get quizletEmptySubtitle;
+
+  /// No description provided for @quizletDeleteDeckConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить колоду «{title}» со всеми карточками?'**
+  String quizletDeleteDeckConfirm(String title);
+
+  /// No description provided for @quizletDeleteFolderConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить папку «{title}»?'**
+  String quizletDeleteFolderConfirm(String title);
+
+  /// No description provided for @quizletFolderColorLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет папки'**
+  String get quizletFolderColorLabel;
+
+  /// No description provided for @quizletFolderIconLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иконка'**
+  String get quizletFolderIconLabel;
+
+  /// No description provided for @quizletEditFolderTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать папку'**
+  String get quizletEditFolderTitle;
+
+  /// No description provided for @moduleEditDeckAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать колоду'**
+  String get moduleEditDeckAction;
+
+  /// No description provided for @moduleDeleteDeckAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить колоду'**
+  String get moduleDeleteDeckAction;
+
+  /// No description provided for @moduleEditTermTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать карточку'**
+  String get moduleEditTermTitle;
+
+  /// No description provided for @moduleDeleteTermConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить карточку «{term}»?'**
+  String moduleDeleteTermConfirm(String term);
+
+  /// No description provided for @moduleSearchTermsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по терминам…'**
+  String get moduleSearchTermsHint;
+
+  /// No description provided for @moduleFilterAllMastery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все статусы'**
+  String get moduleFilterAllMastery;
+
+  /// No description provided for @moduleTermImageLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изображение карточки (необязательно)'**
+  String get moduleTermImageLabel;
+
+  /// No description provided for @moduleModeFlashcardsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переворот и свайп'**
+  String get moduleModeFlashcardsSubtitle;
+
+  /// No description provided for @moduleModeLearnSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбор и ввод ответа'**
+  String get moduleModeLearnSubtitle;
+
+  /// No description provided for @moduleModeMatchSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сопоставление пар'**
+  String get moduleModeMatchSubtitle;
+
+  /// No description provided for @moduleModeTestSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тест, правда/ложь, ввод'**
+  String get moduleModeTestSubtitle;
+
+  /// No description provided for @moduleOfflineCachedBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Из кэша'**
+  String get moduleOfflineCachedBadge;
+
+  /// No description provided for @deckBuilderCreateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая колода'**
+  String get deckBuilderCreateTitle;
+
+  /// No description provided for @deckBuilderEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конструктор колоды'**
+  String get deckBuilderEditTitle;
+
+  /// No description provided for @deckBuilderFolderLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папка (необязательно)'**
+  String get deckBuilderFolderLabel;
+
+  /// No description provided for @deckBuilderNoFolder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без папки'**
+  String get deckBuilderNoFolder;
+
+  /// No description provided for @deckBuilderCardsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки ({count})'**
+  String deckBuilderCardsSection(int count);
+
+  /// No description provided for @deckBuilderCardNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточка {number}'**
+  String deckBuilderCardNumber(int number);
+
+  /// No description provided for @deckBuilderAddCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить карточку'**
+  String get deckBuilderAddCard;
+
+  /// No description provided for @deckBuilderSwapSides.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поменять местами'**
+  String get deckBuilderSwapSides;
+
+  /// No description provided for @deckBuilderSaveCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать колоду'**
+  String get deckBuilderSaveCreate;
+
+  /// No description provided for @deckBuilderSaveUpdate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить изменения'**
+  String get deckBuilderSaveUpdate;
+
+  /// No description provided for @deckBuilderErrTitleRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название колоды'**
+  String get deckBuilderErrTitleRequired;
+
+  /// No description provided for @deckBuilderErrAtLeastOneCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните хотя бы одну карточку (термин и определение)'**
+  String get deckBuilderErrAtLeastOneCard;
+
+  /// No description provided for @deckBuilderSavedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колода сохранена'**
+  String get deckBuilderSavedSuccess;
+
+  /// No description provided for @smartImportPickFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать .txt / .csv'**
+  String get smartImportPickFile;
+
+  /// No description provided for @smartImportSelectedFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл: {name}'**
+  String smartImportSelectedFile(String name);
+
+  /// No description provided for @smartImportCleanupSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Умная очистка строк'**
+  String get smartImportCleanupSwitch;
+
+  /// No description provided for @smartImportCleanupHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убирает нумерацию, лишние пробелы и автоопределяет тире/табы'**
+  String get smartImportCleanupHint;
+
+  /// No description provided for @smartImportPresetsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрые разделители'**
+  String get smartImportPresetsLabel;
+
+  /// No description provided for @smartImportPresetTab.
+  ///
+  /// In ru, this message translates to:
+  /// **'Tab'**
+  String get smartImportPresetTab;
+
+  /// No description provided for @smartImportCreateModuleButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать колоду ({count})'**
+  String smartImportCreateModuleButton(int count);
+
+  /// No description provided for @smartImportDeckSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры новой колоды'**
+  String get smartImportDeckSettingsTitle;
+
+  /// No description provided for @studySwipeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свайп влево — повторить · вправо — знаю'**
+  String get studySwipeHint;
+
+  /// No description provided for @studyRepeatAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get studyRepeatAction;
+
+  /// No description provided for @studySwitchToTyping.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести ответ вручную'**
+  String get studySwitchToTyping;
+
+  /// No description provided for @studySwitchToOptions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать из вариантов'**
+  String get studySwitchToOptions;
+
+  /// No description provided for @studySwapFrontBack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поменять сторону карточек'**
+  String get studySwapFrontBack;
+
+  /// No description provided for @studyMatchPairsProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено пар: {matched} из {total}'**
+  String studyMatchPairsProgress(int matched, int total);
+
+  /// No description provided for @studyMatchTimerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{seconds} с'**
+  String studyMatchTimerLabel(int seconds);
+
+  /// No description provided for @studyTestQuestionOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {current} из {total}'**
+  String studyTestQuestionOf(int current, int total);
+
+  /// No description provided for @studyTestTrueFalsePrompt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Верно ли соответствие?'**
+  String get studyTestTrueFalsePrompt;
+
+  /// No description provided for @studyTestTrue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Верно'**
+  String get studyTestTrue;
+
+  /// No description provided for @studyTestFalse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверно'**
+  String get studyTestFalse;
+
+  /// No description provided for @studyTestSubmitButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить тест'**
+  String get studyTestSubmitButton;
+
+  /// No description provided for @studyTestAnsweredProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отвечено: {answered} из {total}'**
+  String studyTestAnsweredProgress(int answered, int total);
+
+  /// No description provided for @studyTestReviewMistakes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибки в тесте'**
+  String get studyTestReviewMistakes;
+
+  /// No description provided for @studyAccuracyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точность: {percent}%'**
+  String studyAccuracyLabel(int percent);
+
+  /// No description provided for @studyRestartSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройти ещё раз'**
+  String get studyRestartSession;
+
+  /// No description provided for @studyHardTermsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сложные термины ({count})'**
+  String studyHardTermsTitle(int count);
+
+  /// No description provided for @studyOfflineQueuedNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено офлайн — синхронизируется при подключении'**
+  String get studyOfflineQueuedNote;
 }
 
 class _AppLocalizationsDelegate

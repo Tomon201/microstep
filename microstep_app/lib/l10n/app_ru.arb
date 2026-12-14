@@ -736,5 +736,146 @@
   "taskErrOptions": "Заполните минимум 2 варианта ответа",
   "taskErrCorrect": "Отметьте хотя бы один правильный вариант",
   "taskErrPairs": "Заполните минимум 2 пары для сопоставления",
-  "taskErrReference": "Введите эталонный ответ"
+  "taskErrReference": "Введите эталонный ответ",
+
+  "quizletHubTitle": "Карточки и папки",
+  "quizletFilterAll": "Все",
+  "quizletFilterDecks": "Колоды",
+  "quizletFilterFolders": "Папки",
+  "quizletDecksSection": "Колоды карточек",
+  "quizletFoldersSection": "Папки",
+  "quizletSearchHint": "Поиск колод и папок…",
+  "quizletCreateDeckManual": "Создать колоду",
+  "quizletCreateDeckImport": "Умный импорт",
+  "quizletCreateFolderAction": "Новая папка",
+  "quizletEmptyTitle": "Колод и папок пока нет",
+  "quizletEmptySubtitle": "Создайте колоду вручную, импортируйте список слов или соберите папку",
+  "quizletDeleteDeckConfirm": "Удалить колоду «{title}» со всеми карточками?",
+  "@quizletDeleteDeckConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "quizletDeleteFolderConfirm": "Удалить папку «{title}»?",
+  "@quizletDeleteFolderConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "quizletFolderColorLabel": "Цвет папки",
+  "quizletFolderIconLabel": "Иконка",
+  "quizletEditFolderTitle": "Редактировать папку",
+
+  "moduleEditDeckAction": "Редактировать колоду",
+  "moduleDeleteDeckAction": "Удалить колоду",
+  "moduleEditTermTitle": "Редактировать карточку",
+  "moduleDeleteTermConfirm": "Удалить карточку «{term}»?",
+  "@moduleDeleteTermConfirm": {
+    "placeholders": {
+      "term": { "type": "String" }
+    }
+  },
+  "moduleSearchTermsHint": "Поиск по терминам…",
+  "moduleFilterAllMastery": "Все статусы",
+  "moduleTermImageLabel": "Изображение карточки (необязательно)",
+  "moduleModeFlashcardsSubtitle": "Переворот и свайп",
+  "moduleModeLearnSubtitle": "Выбор и ввод ответа",
+  "moduleModeMatchSubtitle": "Сопоставление пар",
+  "moduleModeTestSubtitle": "Тест, правда/ложь, ввод",
+  "moduleOfflineCachedBadge": "Из кэша",
+
+  "deckBuilderCreateTitle": "Новая колода",
+  "deckBuilderEditTitle": "Конструктор колоды",
+  "deckBuilderFolderLabel": "Папка (необязательно)",
+  "deckBuilderNoFolder": "Без папки",
+  "deckBuilderCardsSection": "Карточки ({count})",
+  "@deckBuilderCardsSection": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "deckBuilderCardNumber": "Карточка {number}",
+  "@deckBuilderCardNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "deckBuilderAddCard": "Добавить карточку",
+  "deckBuilderSwapSides": "Поменять местами",
+  "deckBuilderSaveCreate": "Создать колоду",
+  "deckBuilderSaveUpdate": "Сохранить изменения",
+  "deckBuilderErrTitleRequired": "Введите название колоды",
+  "deckBuilderErrAtLeastOneCard": "Заполните хотя бы одну карточку (термин и определение)",
+  "deckBuilderSavedSuccess": "Колода сохранена",
+
+  "smartImportPickFile": "Выбрать .txt / .csv",
+  "smartImportSelectedFile": "Файл: {name}",
+  "@smartImportSelectedFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "smartImportCleanupSwitch": "Умная очистка строк",
+  "smartImportCleanupHint": "Убирает нумерацию, лишние пробелы и автоопределяет тире/табы",
+  "smartImportPresetsLabel": "Быстрые разделители",
+  "smartImportPresetTab": "Tab",
+  "smartImportCreateModuleButton": "Создать колоду ({count})",
+  "@smartImportCreateModuleButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "smartImportDeckSettingsTitle": "Параметры новой колоды",
+
+  "studySwipeHint": "Свайп влево — повторить · вправо — знаю",
+  "studyRepeatAction": "Повторить",
+  "studySwitchToTyping": "Ввести ответ вручную",
+  "studySwitchToOptions": "Выбрать из вариантов",
+  "studySwapFrontBack": "Поменять сторону карточек",
+  "studyMatchPairsProgress": "Найдено пар: {matched} из {total}",
+  "@studyMatchPairsProgress": {
+    "placeholders": {
+      "matched": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyMatchTimerLabel": "{seconds} с",
+  "@studyMatchTimerLabel": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "studyTestQuestionOf": "Вопрос {current} из {total}",
+  "@studyTestQuestionOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyTestTrueFalsePrompt": "Верно ли соответствие?",
+  "studyTestTrue": "Верно",
+  "studyTestFalse": "Неверно",
+  "studyTestSubmitButton": "Проверить тест",
+  "studyTestAnsweredProgress": "Отвечено: {answered} из {total}",
+  "@studyTestAnsweredProgress": {
+    "placeholders": {
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyTestReviewMistakes": "Ошибки в тесте",
+  "studyAccuracyLabel": "Точность: {percent}%",
+  "@studyAccuracyLabel": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "studyRestartSession": "Пройти ещё раз",
+  "studyHardTermsTitle": "Сложные термины ({count})",
+  "@studyHardTermsTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "studyOfflineQueuedNote": "Сохранено офлайн — синхронизируется при подключении"
 }

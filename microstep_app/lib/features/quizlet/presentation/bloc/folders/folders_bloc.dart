@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../domain/entities/quizlet_entities.dart';
 import '../../../domain/repositories/quizlet_repository.dart';
 import 'folders_event.dart';
 import 'folders_state.dart';
@@ -9,16 +10,22 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
       : _repository = repository,
         super(const FoldersLoading()) {
     on<FoldersRequested>(_onRequested);
+    on<FoldersContentFilterChanged>(_onContentFilterChanged);
     on<FolderDetailRequested>(_onFolderDetailRequested);
+    on<FolderOpenedDetailCleared>(_onOpenedDetailCleared);
+    on<LastCreatedModuleCleared>(_onLastCreatedModuleCleared);
     on<FolderCreated>(_onFolderCreated);
+    on<FolderUpdated>(_onFolderUpdated);
     on<FolderDeleted>(_onFolderDeleted);
     on<FolderSaveToggled>(_onFolderSaveToggled);
     on<StandaloneModuleCreated>(_onModuleCreated);
+    on<HubModuleDeleted>(_onHubModuleDeleted);
   }
 
   final QuizletRepository _repository;
   String _activeTab = 'my';
   String? _activeQuery;
+  QuizletHubFilter _activeFilter = QuizletHubFilter.all;
 
   Future<void> _onRequested(
     FoldersRequested event,
@@ -28,26 +35,73 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
     _activeTab = event.tab;
     _activeQuery = event.query;
 
-    final res = await _repository.getFolders(
+    final foldersFuture = _repository.getFolders(
       tab: event.tab,
       query: event.query,
     );
-    res.fold(
-      onFailure: (failure) => emit(FoldersError(failure.message)),
-      onSuccess: (folders) {
-        if (folders.isEmpty) {
-          emit(FoldersEmpty(tab: event.tab, query: event.query));
-        } else {
-          emit(
-            FoldersLoaded(
-              folders: folders,
-              tab: event.tab,
-              query: event.query,
-            ),
-          );
-        }
-      },
+    final modulesFuture = _repository.getModules(
+      mineOnly: event.tab == 'my',
+      query: event.query,
     );
+
+    final foldersRes = await foldersFuture;
+    final modulesRes = await modulesFuture;
+
+    if (foldersRes.isFailure && modulesRes.isFailure) {
+      emit(FoldersError(foldersRes.failureOrNull!.message));
+      return;
+    }
+
+    final folders = foldersRes.dataOrNull ?? const <FolderEntity>[];
+    final modules = modulesRes.dataOrNull ?? const <ModuleSummaryEntity>[];
+
+    if (folders.isEmpty && modules.isEmpty) {
+      emit(FoldersEmpty(tab: event.tab, query: event.query));
+      return;
+    }
+
+    emit(
+      FoldersLoaded(
+        folders: folders,
+        modules: modules,
+        tab: event.tab,
+        query: event.query,
+        contentFilter: _activeFilter,
+        actionError: foldersRes.failureOrNull?.message ??
+            modulesRes.failureOrNull?.message,
+      ),
+    );
+  }
+
+  void _onContentFilterChanged(
+    FoldersContentFilterChanged event,
+    Emitter<FoldersState> emit,
+  ) {
+    _activeFilter = event.filter;
+    final current = state;
+    if (current is FoldersLoaded) {
+      emit(current.copyWith(contentFilter: event.filter));
+    }
+  }
+
+  void _onOpenedDetailCleared(
+    FolderOpenedDetailCleared event,
+    Emitter<FoldersState> emit,
+  ) {
+    final current = state;
+    if (current is FoldersLoaded && current.openedFolderDetail != null) {
+      emit(current.copyWith(clearOpenedFolderDetail: true));
+    }
+  }
+
+  void _onLastCreatedModuleCleared(
+    LastCreatedModuleCleared event,
+    Emitter<FoldersState> emit,
+  ) {
+    final current = state;
+    if (current is FoldersLoaded && current.lastCreatedModule != null) {
+      emit(current.copyWith(clearLastCreatedModule: true));
+    }
   }
 
   Future<void> _onFolderDetailRequested(
@@ -87,6 +141,7 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
             FoldersLoaded(
               folders: [detail],
               tab: _activeTab,
+              contentFilter: _activeFilter,
               openedFolderDetail: detail,
             ),
           );
@@ -106,6 +161,8 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
     final res = await _repository.createFolder(
       title: event.title,
       description: event.description,
+      colorHex: event.colorHex,
+      iconName: event.iconName,
       isPublic: event.isPublic,
     );
     res.fold(
@@ -131,7 +188,54 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
             ),
           );
         } else {
-          emit(FoldersLoaded(folders: [created], tab: _activeTab));
+          emit(
+            FoldersLoaded(
+              folders: [created],
+              tab: _activeTab,
+              contentFilter: _activeFilter,
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> _onFolderUpdated(
+    FolderUpdated event,
+    Emitter<FoldersState> emit,
+  ) async {
+    final current = state;
+    if (current is FoldersLoaded) {
+      emit(current.copyWith(isMutating: true, clearActionError: true));
+    }
+    final res = await _repository.updateFolder(
+      folderId: event.folderId,
+      title: event.title,
+      description: event.description,
+      colorHex: event.colorHex,
+      iconName: event.iconName,
+      isPublic: event.isPublic,
+    );
+    res.fold(
+      onFailure: (failure) {
+        if (current is FoldersLoaded) {
+          emit(
+            current.copyWith(isMutating: false, actionError: failure.message),
+          );
+        }
+      },
+      onSuccess: (updated) {
+        if (current is FoldersLoaded) {
+          final updatedFolders = current.folders
+              .map((f) => f.id == updated.id ? updated : f)
+              .toList();
+          emit(
+            current.copyWith(
+              folders: updatedFolders,
+              isMutating: false,
+              clearActionError: true,
+            ),
+          );
         }
       },
     );
@@ -151,13 +255,19 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
         current.copyWith(isMutating: false, actionError: failure.message),
       ),
       onSuccess: (_) {
-        final remaining = current.folders
-            .where((f) => f.id != event.folderId)
-            .toList();
-        if (remaining.isEmpty) {
+        final remainingFolders =
+            current.folders.where((f) => f.id != event.folderId).toList();
+        if (remainingFolders.isEmpty && current.modules.isEmpty) {
           emit(FoldersEmpty(tab: current.tab, query: current.query));
         } else {
-          emit(current.copyWith(folders: remaining, isMutating: false));
+          emit(
+            current.copyWith(
+              folders: remainingFolders,
+              isMutating: false,
+              clearOpenedFolderDetail:
+                  current.openedFolderDetail?.id == event.folderId,
+            ),
+          );
         }
       },
     );
@@ -216,6 +326,7 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
         if (current is FoldersLoaded) {
           emit(
             current.copyWith(
+              modules: [module, ...current.modules],
               isMutating: false,
               lastCreatedModule: module,
               clearActionError: true,
@@ -226,6 +337,37 @@ class FoldersBloc extends Bloc<FoldersEvent, FoldersState> {
           }
         } else {
           add(FoldersRequested(tab: _activeTab, query: _activeQuery));
+        }
+      },
+    );
+  }
+
+  Future<void> _onHubModuleDeleted(
+    HubModuleDeleted event,
+    Emitter<FoldersState> emit,
+  ) async {
+    final current = state;
+    if (current is! FoldersLoaded) return;
+
+    emit(current.copyWith(isMutating: true, clearActionError: true));
+    final res = await _repository.deleteModule(event.moduleId);
+    res.fold(
+      onFailure: (failure) => emit(
+        current.copyWith(isMutating: false, actionError: failure.message),
+      ),
+      onSuccess: (_) {
+        final remainingModules =
+            current.modules.where((m) => m.id != event.moduleId).toList();
+        if (remainingModules.isEmpty && current.folders.isEmpty) {
+          emit(FoldersEmpty(tab: current.tab, query: current.query));
+        } else {
+          emit(
+            current.copyWith(
+              modules: remainingModules,
+              isMutating: false,
+              clearActionError: true,
+            ),
+          );
         }
       },
     );

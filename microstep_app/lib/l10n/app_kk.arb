@@ -491,5 +491,146 @@
   "taskErrOptions": "Кемінде 2 жауап нұсқасын толтырыңыз",
   "taskErrCorrect": "Кемінде бір дұрыс нұсқаны белгілеңіз",
   "taskErrPairs": "Сәйкестендіру үшін кемінде 2 жұпты толтырыңыз",
-  "taskErrReference": "Үлгі жауапты енгізіңіз"
+  "taskErrReference": "Үлгі жауапты енгізіңіз",
+
+  "quizletHubTitle": "Карточкалар және қалталар",
+  "quizletFilterAll": "Барлығы",
+  "quizletFilterDecks": "Колодалар",
+  "quizletFilterFolders": "Қалталар",
+  "quizletDecksSection": "Карточка колодалары",
+  "quizletFoldersSection": "Қалталар",
+  "quizletSearchHint": "Колодалар мен қалталарды іздеу…",
+  "quizletCreateDeckManual": "Колода құру",
+  "quizletCreateDeckImport": "Ақылды импорт",
+  "quizletCreateFolderAction": "Жаңа қалта",
+  "quizletEmptyTitle": "Колодалар мен қалталар әзірге жоқ",
+  "quizletEmptySubtitle": "Колоданы қолмен жасаңыз, сөздер тізімін импорттаңыз немесе қалта құрыңыз",
+  "quizletDeleteDeckConfirm": "«{title}» колодасын барлық карточкаларымен бірге өшіру керек пе?",
+  "@quizletDeleteDeckConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "quizletDeleteFolderConfirm": "«{title}» қалтасын өшіру керек пе?",
+  "@quizletDeleteFolderConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "quizletFolderColorLabel": "Қалта түсі",
+  "quizletFolderIconLabel": "Белгіше",
+  "quizletEditFolderTitle": "Қалтаны өңдеу",
+
+  "moduleEditDeckAction": "Колоданы өңдеу",
+  "moduleDeleteDeckAction": "Колоданы өшіру",
+  "moduleEditTermTitle": "Карточканы өңдеу",
+  "moduleDeleteTermConfirm": "«{term}» карточкасын өшіру керек пе?",
+  "@moduleDeleteTermConfirm": {
+    "placeholders": {
+      "term": { "type": "String" }
+    }
+  },
+  "moduleSearchTermsHint": "Терминдер бойынша іздеу…",
+  "moduleFilterAllMastery": "Барлық күйлер",
+  "moduleTermImageLabel": "Карточка суреті (міндетті емес)",
+  "moduleModeFlashcardsSubtitle": "Аудару және свайп",
+  "moduleModeLearnSubtitle": "Таңдау және жазу",
+  "moduleModeMatchSubtitle": "Жұптарды сәйкестендіру",
+  "moduleModeTestSubtitle": "Тест, шын/жалған, жазу",
+  "moduleOfflineCachedBadge": "Кэштен",
+
+  "deckBuilderCreateTitle": "Жаңа колода",
+  "deckBuilderEditTitle": "Колода конструкторы",
+  "deckBuilderFolderLabel": "Қалта (міндетті емес)",
+  "deckBuilderNoFolder": "Қалтасыз",
+  "deckBuilderCardsSection": "Карточкалар ({count})",
+  "@deckBuilderCardsSection": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "deckBuilderCardNumber": "{number}-карточка",
+  "@deckBuilderCardNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "deckBuilderAddCard": "Карточка қосу",
+  "deckBuilderSwapSides": "Орындарын ауыстыру",
+  "deckBuilderSaveCreate": "Колода құру",
+  "deckBuilderSaveUpdate": "Өзгерістерді сақтау",
+  "deckBuilderErrTitleRequired": "Колода атауын енгізіңіз",
+  "deckBuilderErrAtLeastOneCard": "Кемінде бір карточканы толтырыңыз (термин мен анықтама)",
+  "deckBuilderSavedSuccess": "Колода сақталды",
+
+  "smartImportPickFile": ".txt / .csv таңдау",
+  "smartImportSelectedFile": "Файл: {name}",
+  "@smartImportSelectedFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "smartImportCleanupSwitch": "Жолдарды ақылды тазалау",
+  "smartImportCleanupHint": "Нөмірлеуді, артық бос орындарды өшіреді және сызықша/табты анықтайды",
+  "smartImportPresetsLabel": "Жылдам бөлгіштер",
+  "smartImportPresetTab": "Tab",
+  "smartImportCreateModuleButton": "Колода құру ({count})",
+  "@smartImportCreateModuleButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "smartImportDeckSettingsTitle": "Жаңа колода параметрлері",
+
+  "studySwipeHint": "Солға — қайталау · оңға — білемін",
+  "studyRepeatAction": "Қайталау",
+  "studySwitchToTyping": "Жауапты қолмен жазу",
+  "studySwitchToOptions": "Нұсқалардан таңдау",
+  "studySwapFrontBack": "Карточка жақтарын ауыстыру",
+  "studyMatchPairsProgress": "Табылған жұптар: {matched} / {total}",
+  "@studyMatchPairsProgress": {
+    "placeholders": {
+      "matched": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyMatchTimerLabel": "{seconds} с",
+  "@studyMatchTimerLabel": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "studyTestQuestionOf": "Сұрақ {current} / {total}",
+  "@studyTestQuestionOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyTestTrueFalsePrompt": "Сәйкестік дұрыс па?",
+  "studyTestTrue": "Дұрыс",
+  "studyTestFalse": "Бұрыс",
+  "studyTestSubmitButton": "Тестті тексеру",
+  "studyTestAnsweredProgress": "Жауап берілді: {answered} / {total}",
+  "@studyTestAnsweredProgress": {
+    "placeholders": {
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyTestReviewMistakes": "Тесттегі қателер",
+  "studyAccuracyLabel": "Дәлдік: {percent}%",
+  "@studyAccuracyLabel": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "studyRestartSession": "Қайта өту",
+  "studyHardTermsTitle": "Қиын терминдер ({count})",
+  "@studyHardTermsTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "studyOfflineQueuedNote": "Офлайн сақталды — желіге қосылғанда синхрондалады"
 }

@@ -27,7 +27,8 @@ enum TermMasteryStatus {
 enum QuizletStudyMode {
   flashcards('flashcards'),
   learn('learn'),
-  match('match');
+  match('match'),
+  test('test');
 
   const QuizletStudyMode(this.apiValue);
   final String apiValue;
@@ -150,14 +151,16 @@ class TermDraftInput extends Equatable {
     required this.term,
     required this.definition,
     this.imageUrl,
+    this.clearImage = false,
   });
 
   final String term;
   final String definition;
   final String? imageUrl;
+  final bool clearImage;
 
   @override
-  List<Object?> get props => [term, definition, imageUrl];
+  List<Object?> get props => [term, definition, imageUrl, clearImage];
 }
 
 class ModuleSummaryEntity extends Equatable {
@@ -242,6 +245,30 @@ class ModuleDetailEntity extends ModuleSummaryEntity {
     );
   }
 
+  ModuleDetailEntity copyWithMetadata({
+    String? title,
+    String? description,
+    String? folderId,
+    bool clearFolderId = false,
+    bool? isPublic,
+  }) {
+    return ModuleDetailEntity(
+      id: id,
+      ownerId: ownerId,
+      ownerName: ownerName,
+      folderId: clearFolderId ? null : (folderId ?? this.folderId),
+      title: title ?? this.title,
+      description: description ?? this.description,
+      isPublic: isPublic ?? this.isPublic,
+      termsCount: termsCount,
+      favoritesCount: favoritesCount,
+      mastery: mastery,
+      createdAt: createdAt,
+      terms: terms,
+      isFromOfflineCache: isFromOfflineCache,
+    );
+  }
+
   @override
   List<Object?> get props => [...super.props, terms, isFromOfflineCache];
 }
@@ -253,9 +280,12 @@ class FolderEntity extends Equatable {
     required this.ownerName,
     required this.title,
     required this.description,
+    this.colorHex = '#0D9488',
+    this.iconName = 'folder',
     required this.isPublic,
     this.isSaved = false,
     this.modulesCount = 0,
+    this.termsCount = 0,
     required this.createdAt,
   });
 
@@ -264,21 +294,36 @@ class FolderEntity extends Equatable {
   final String ownerName;
   final String title;
   final String description;
+  final String colorHex;
+  final String iconName;
   final bool isPublic;
   final bool isSaved;
   final int modulesCount;
+  final int termsCount;
   final DateTime createdAt;
 
-  FolderEntity copyWith({bool? isSaved, int? modulesCount}) {
+  FolderEntity copyWith({
+    String? title,
+    String? description,
+    String? colorHex,
+    String? iconName,
+    bool? isPublic,
+    bool? isSaved,
+    int? modulesCount,
+    int? termsCount,
+  }) {
     return FolderEntity(
       id: id,
       ownerId: ownerId,
       ownerName: ownerName,
-      title: title,
-      description: description,
-      isPublic: isPublic,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      colorHex: colorHex ?? this.colorHex,
+      iconName: iconName ?? this.iconName,
+      isPublic: isPublic ?? this.isPublic,
       isSaved: isSaved ?? this.isSaved,
       modulesCount: modulesCount ?? this.modulesCount,
+      termsCount: termsCount ?? this.termsCount,
       createdAt: createdAt,
     );
   }
@@ -290,9 +335,12 @@ class FolderEntity extends Equatable {
         ownerName,
         title,
         description,
+        colorHex,
+        iconName,
         isPublic,
         isSaved,
         modulesCount,
+        termsCount,
         createdAt,
       ];
 }
@@ -304,9 +352,12 @@ class FolderDetailEntity extends FolderEntity {
     required super.ownerName,
     required super.title,
     required super.description,
+    super.colorHex,
+    super.iconName,
     required super.isPublic,
     super.isSaved,
     super.modulesCount,
+    super.termsCount,
     required super.createdAt,
     this.modules = const [],
   });
@@ -431,6 +482,7 @@ final class SmartImportFileParams extends Equatable {
     this.termDelimiter = AppConfig.defaultTermDelimiter,
     this.cardDelimiter = AppConfig.defaultCardDelimiter,
     this.replaceExisting = false,
+    this.smartCleanup = true,
   });
 
   final Uint8List fileBytes;
@@ -438,6 +490,7 @@ final class SmartImportFileParams extends Equatable {
   final String termDelimiter;
   final String cardDelimiter;
   final bool replaceExisting;
+  final bool smartCleanup;
 
   @override
   List<Object?> get props => [
@@ -446,6 +499,7 @@ final class SmartImportFileParams extends Equatable {
         termDelimiter,
         cardDelimiter,
         replaceExisting,
+        smartCleanup,
       ];
 }
 

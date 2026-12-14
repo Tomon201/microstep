@@ -3,45 +3,65 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection_container.dart';
+import '../../../../core/media/device_media_picker.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../bloc/smart_import/smart_import_bloc.dart';
 import '../bloc/smart_import/smart_import_event.dart';
 import '../bloc/smart_import/smart_import_state.dart';
 
-/// Smart Import styled after Photo 6 (left): clean paste card, delimiter config
-/// row, replace toggle card, parsed count badge card, live preview, full-width CTA.
+/// Smart Import v11: supports importing cards into an existing [moduleId] OR
+/// creating a brand-new deck directly from pasted text or `.txt`/`.csv` file.
 class SmartImportPage extends StatelessWidget {
-  const SmartImportPage({super.key, required this.moduleId});
+  const SmartImportPage({
+    super.key,
+    this.moduleId,
+    this.initialFolderId,
+  });
 
-  final String moduleId;
+  final String? moduleId;
+  final String? initialFolderId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<SmartImportBloc>(
       create: (_) => sl<SmartImportBloc>(),
-      child: _SmartImportView(moduleId: moduleId),
+      child: _SmartImportView(
+        moduleId: moduleId,
+        initialFolderId: initialFolderId,
+      ),
     );
   }
 }
 
 class _SmartImportView extends StatefulWidget {
-  const _SmartImportView({required this.moduleId});
+  const _SmartImportView({
+    this.moduleId,
+    this.initialFolderId,
+  });
 
-  final String moduleId;
+  final String? moduleId;
+  final String? initialFolderId;
 
   @override
   State<_SmartImportView> createState() => _SmartImportViewState();
 }
 
 class _SmartImportViewState extends State<_SmartImportView> {
+  final _titleCtrl = TextEditingController();
+  final _descCtrl = TextEditingController();
   final _rawTextCtrl = TextEditingController();
   final _termDelimCtrl =
       TextEditingController(text: AppConfig.defaultTermDelimiter);
   final _cardDelimCtrl = TextEditingController(text: r'\n');
+  bool _isPublic = false;
+
+  bool get _isCreateDeckMode => widget.moduleId == null;
 
   @override
   void dispose() {
+    _titleCtrl.dispose();
+    _descCtrl.dispose();
     _rawTextCtrl.dispose();
     _termDelimCtrl.dispose();
     _cardDelimCtrl.dispose();
@@ -52,6 +72,26 @@ class _SmartImportViewState extends State<_SmartImportView> {
     final raw = _cardDelimCtrl.text;
     if (raw == r'\n' || raw.isEmpty) return '\n';
     return raw;
+  }
+
+  Future<void> _pickFile() async {
+    final picked = await sl<DeviceMediaPicker>().pickTextDocument(
+      allowedExtensions: const ['txt', 'csv'],
+    );
+    if (picked == null || !mounted) return;
+    context.read<SmartImportBloc>().add(
+          SmartImportFileSelected(
+            fileBytes: picked.bytes,
+            fileName: picked.fileName,
+          ),
+        );
+  }
+
+  void _applyDelimiterPreset(String delim, String displayValue) {
+    _termDelimCtrl.text = displayValue;
+    context
+        .read<SmartImportBloc>()
+        .add(SmartImportInputChanged(termDelimiter: delim));
   }
 
   @override
@@ -73,6 +113,9 @@ class _SmartImportViewState extends State<_SmartImportView> {
         },
         builder: (context, state) {
           final isCommitting = state.status == SmartImportStatus.committing;
+          final isPreviewingFile =
+              state.status == SmartImportStatus.previewingFile;
+          final busy = isCommitting || isPreviewingFile;
 
           return SingleChildScrollView(
             child: AdaptiveContentContainer(
@@ -80,9 +123,86 @@ class _SmartImportViewState extends State<_SmartImportView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (_isCreateDeckMode) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.smartImportDeckSettingsTitle,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: _titleCtrl,
+                              enabled: !busy,
+                              onChanged: (_) => setState(() {}),
+                              decoration: InputDecoration(
+                                labelText: l10n.moduleTitleLabel,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: _descCtrl,
+                              enabled: !busy,
+                              decoration: InputDecoration(
+                                labelText: l10n.moduleDescriptionLabel,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(l10n.commonPublic),
+                              value: _isPublic,
+                              onChanged: busy
+                                  ? null
+                                  : (v) => setState(() => _isPublic = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: busy ? null : _pickFile,
+                        icon: const Icon(Icons.attach_file_rounded, size: 18),
+                        label: Text(l10n.smartImportPickFile),
+                      ),
+                      if (state.hasSelectedFile) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: InputChip(
+                            label: Text(
+                              l10n.smartImportSelectedFile(
+                                state.selectedFileName!,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            onDeleted: busy
+                                ? null
+                                : () => context
+                                    .read<SmartImportBloc>()
+                                    .add(const SmartImportFileCleared()),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (isPreviewingFile) ...[
+                    const SizedBox(height: 8),
+                    const LinearProgressIndicator(),
+                  ],
+                  const SizedBox(height: 12),
                   TextField(
                     controller: _rawTextCtrl,
-                    enabled: !isCommitting,
+                    enabled: !busy,
                     maxLines: 8,
                     onChanged: (v) => context.read<SmartImportBloc>().add(
                           SmartImportInputChanged(rawText: v),
@@ -93,15 +213,60 @@ class _SmartImportViewState extends State<_SmartImportView> {
                       alignLabelWithHint: true,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.smartImportPresetsLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('[niko]'),
+                        selected: state.termDelimiter == '[niko]',
+                        onSelected: busy
+                            ? null
+                            : (_) => _applyDelimiterPreset('[niko]', '[niko]'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('—'),
+                        selected: state.termDelimiter == '—',
+                        onSelected: busy
+                            ? null
+                            : (_) => _applyDelimiterPreset('—', '—'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('|'),
+                        selected: state.termDelimiter == '|',
+                        onSelected: busy
+                            ? null
+                            : (_) => _applyDelimiterPreset('|', '|'),
+                      ),
+                      ChoiceChip(
+                        label: Text(l10n.smartImportPresetTab),
+                        selected: state.termDelimiter == '\t' ||
+                            state.termDelimiter == r'\t',
+                        onSelected: busy
+                            ? null
+                            : (_) => _applyDelimiterPreset('\t', r'\t'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: _termDelimCtrl,
-                          enabled: !isCommitting,
+                          enabled: !busy,
                           onChanged: (v) => context.read<SmartImportBloc>().add(
-                                SmartImportInputChanged(termDelimiter: v),
+                                SmartImportInputChanged(
+                                  termDelimiter: v == r'\t' ? '\t' : v,
+                                ),
                               ),
                           decoration: InputDecoration(
                             labelText: l10n.smartImportTermDelimiter,
@@ -112,7 +277,7 @@ class _SmartImportViewState extends State<_SmartImportView> {
                       Expanded(
                         child: TextField(
                           controller: _cardDelimCtrl,
-                          enabled: !isCommitting,
+                          enabled: !busy,
                           onChanged: (_) => context.read<SmartImportBloc>().add(
                                 SmartImportInputChanged(
                                   cardDelimiter: _resolvedCardDelimiter(),
@@ -127,18 +292,36 @@ class _SmartImportViewState extends State<_SmartImportView> {
                   ),
                   const SizedBox(height: 12),
                   Card(
-                    child: SwitchListTile(
-                      title: Text(l10n.smartImportReplaceSwitch),
-                      value: state.replaceExisting,
-                      onChanged: isCommitting
-                          ? null
-                          : (v) => context.read<SmartImportBloc>().add(
-                                SmartImportInputChanged(replaceExisting: v),
-                              ),
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          title: Text(l10n.smartImportCleanupSwitch),
+                          subtitle: Text(l10n.smartImportCleanupHint),
+                          value: state.smartCleanup,
+                          onChanged: busy
+                              ? null
+                              : (v) => context.read<SmartImportBloc>().add(
+                                    SmartImportInputChanged(smartCleanup: v),
+                                  ),
+                        ),
+                        if (!_isCreateDeckMode) ...[
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            title: Text(l10n.smartImportReplaceSwitch),
+                            value: state.replaceExisting,
+                            onChanged: busy
+                                ? null
+                                : (v) => context.read<SmartImportBloc>().add(
+                                      SmartImportInputChanged(
+                                        replaceExisting: v,
+                                      ),
+                                    ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Parsed summary card (Photo 6 bottom)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -203,14 +386,41 @@ class _SmartImportViewState extends State<_SmartImportView> {
                       ),
                   const SizedBox(height: 20),
                   FilledButton(
-                    onPressed: state.canCommit
-                        ? () => context
-                            .read<SmartImportBloc>()
-                            .add(SmartImportCommitted(widget.moduleId))
+                    onPressed: state.canCommit &&
+                            (!_isCreateDeckMode ||
+                                _titleCtrl.text.trim().isNotEmpty)
+                        ? () {
+                            if (_isCreateDeckMode) {
+                              context.read<SmartImportBloc>().add(
+                                    SmartImportCreateModuleSubmitted(
+                                      title: _titleCtrl.text.trim(),
+                                      description: _descCtrl.text.trim(),
+                                      folderId: widget.initialFolderId,
+                                      isPublic: _isPublic,
+                                    ),
+                                  );
+                            } else {
+                              context.read<SmartImportBloc>().add(
+                                    SmartImportCommitted(widget.moduleId!),
+                                  );
+                            }
+                          }
                         : null,
-                    child: Text(
-                      l10n.smartImportCommitButton(state.preview.parsedCount),
-                    ),
+                    child: isCommitting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            _isCreateDeckMode
+                                ? l10n.smartImportCreateModuleButton(
+                                    state.preview.parsedCount,
+                                  )
+                                : l10n.smartImportCommitButton(
+                                    state.preview.parsedCount,
+                                  ),
+                          ),
                   ),
                 ],
               ),

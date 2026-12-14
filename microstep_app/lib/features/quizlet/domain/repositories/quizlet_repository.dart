@@ -14,6 +14,8 @@ abstract interface class QuizletRepository {
   Future<Result<FolderEntity>> createFolder({
     required String title,
     String description = '',
+    String colorHex = '#0D9488',
+    String iconName = 'folder',
     bool isPublic = true,
   });
 
@@ -21,6 +23,8 @@ abstract interface class QuizletRepository {
     required String folderId,
     String? title,
     String? description,
+    String? colorHex,
+    String? iconName,
     bool? isPublic,
   });
 
@@ -57,6 +61,7 @@ abstract interface class QuizletRepository {
     String? title,
     String? description,
     String? folderId,
+    bool clearFolderId = false,
     bool? isPublic,
   });
 
@@ -95,11 +100,31 @@ abstract interface class QuizletRepository {
     required String rawText,
     String termDelimiter = AppConfig.defaultTermDelimiter,
     String cardDelimiter = AppConfig.defaultCardDelimiter,
+    bool smartCleanup = true,
   });
 
   Future<Result<SmartImportPreviewEntity>> previewSmartImportFile(
     SmartImportFileParams params,
   );
+
+  Future<Result<ModuleDetailEntity>> createModuleViaSmartImportText({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required String rawText,
+    String termDelimiter = AppConfig.defaultTermDelimiter,
+    String cardDelimiter = AppConfig.defaultCardDelimiter,
+    bool smartCleanup = true,
+  });
+
+  Future<Result<ModuleDetailEntity>> createModuleViaSmartImportFile({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required SmartImportFileParams params,
+  });
 
   Future<Result<ModuleDetailEntity>> commitSmartImportText({
     required String moduleId,
@@ -107,6 +132,7 @@ abstract interface class QuizletRepository {
     String termDelimiter = AppConfig.defaultTermDelimiter,
     String cardDelimiter = AppConfig.defaultCardDelimiter,
     bool replaceExisting = false,
+    bool smartCleanup = true,
   });
 
   Future<Result<ModuleDetailEntity>> commitSmartImportFile({

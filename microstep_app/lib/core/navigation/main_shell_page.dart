@@ -54,8 +54,8 @@ class MainShellPage extends StatelessWidget {
                         label: Text(l10n.navProfile),
                       ),
                       NavigationRailDestination(
-                        icon: const Icon(Icons.folder_outlined),
-                        selectedIcon: const Icon(Icons.folder_rounded),
+                        icon: const Icon(Icons.style_outlined),
+                        selectedIcon: const Icon(Icons.style_rounded),
                         label: Text(l10n.navFolders),
                       ),
                     ],
@@ -127,8 +127,8 @@ class MainShellPage extends StatelessWidget {
                         label: l10n.navProfile,
                       ),
                       BottomNavigationBarItem(
-                        icon: const Icon(Icons.folder_outlined),
-                        activeIcon: const Icon(Icons.folder_rounded),
+                        icon: const Icon(Icons.style_outlined),
+                        activeIcon: const Icon(Icons.style_rounded),
                         label: l10n.navFolders,
                       ),
                     ],

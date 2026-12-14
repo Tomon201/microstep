@@ -39,6 +39,7 @@ import '../../features/quizlet/domain/repositories/quizlet_repository.dart';
 import '../../features/quizlet/domain/usecases/quizlet_usecases.dart';
 import '../../features/quizlet/presentation/bloc/folders/folders_bloc.dart';
 import '../../features/quizlet/presentation/bloc/module_detail/module_detail_bloc.dart';
+import '../../features/quizlet/presentation/bloc/module_editor/module_editor_bloc.dart';
 import '../../features/quizlet/presentation/bloc/quizlet_study/quizlet_study_bloc.dart';
 import '../../features/quizlet/presentation/bloc/smart_import/smart_import_bloc.dart';
 import '../../features/settings/data/datasources/settings_remote_data_source.dart';
@@ -199,7 +200,27 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => GenerateAiCourseUseCase(sl()))
     // Quizlet
     ..registerLazySingleton(() => GetFoldersUseCase(sl()))
+    ..registerLazySingleton(() => GetFolderDetailUseCase(sl()))
+    ..registerLazySingleton(() => CreateFolderUseCase(sl()))
+    ..registerLazySingleton(() => UpdateFolderUseCase(sl()))
+    ..registerLazySingleton(() => DeleteFolderUseCase(sl()))
+    ..registerLazySingleton(() => ToggleSaveFolderUseCase(sl()))
+    ..registerLazySingleton(() => GetModulesUseCase(sl()))
     ..registerLazySingleton(() => GetModuleDetailUseCase(sl()))
+    ..registerLazySingleton(() => CreateModuleUseCase(sl()))
+    ..registerLazySingleton(() => UpdateModuleUseCase(sl()))
+    ..registerLazySingleton(() => DeleteModuleUseCase(sl()))
+    ..registerLazySingleton(() => AddTermUseCase(sl()))
+    ..registerLazySingleton(() => UpdateTermUseCase(sl()))
+    ..registerLazySingleton(() => DeleteTermUseCase(sl()))
+    ..registerLazySingleton(() => ToggleFavoriteTermUseCase(sl()))
+    ..registerLazySingleton(() => UpdateTermStatusUseCase(sl()))
+    ..registerLazySingleton(() => PreviewSmartImportTextUseCase(sl()))
+    ..registerLazySingleton(() => PreviewSmartImportFileUseCase(sl()))
+    ..registerLazySingleton(() => CreateModuleViaSmartImportTextUseCase(sl()))
+    ..registerLazySingleton(() => CreateModuleViaSmartImportFileUseCase(sl()))
+    ..registerLazySingleton(() => CommitSmartImportTextUseCase(sl()))
+    ..registerLazySingleton(() => CommitSmartImportFileUseCase(sl()))
     ..registerLazySingleton(() => SubmitQuizletSessionUseCase(sl()))
     // Mistakes Workout
     ..registerLazySingleton(() => GetMistakesQueueUseCase(sl()))
@@ -268,6 +289,9 @@ Future<void> initDependencies() async {
         repository: sl(),
         preferencesStorage: sl(),
       ),
+    )
+    ..registerFactory<ModuleEditorBloc>(
+      () => ModuleEditorBloc(repository: sl()),
     )
     ..registerFactory<SmartImportBloc>(() => SmartImportBloc(repository: sl()))
     ..registerFactory<QuizletStudyBloc>(

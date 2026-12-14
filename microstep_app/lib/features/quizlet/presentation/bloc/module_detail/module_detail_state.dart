@@ -34,6 +34,10 @@ final class ModuleDetailError extends ModuleDetailState {
   List<Object?> get props => [message];
 }
 
+final class ModuleDetailDeleted extends ModuleDetailState {
+  const ModuleDetailDeleted();
+}
+
 final class ModuleDetailLoaded extends ModuleDetailState {
   const ModuleDetailLoaded({
     required this.module,
@@ -41,6 +45,9 @@ final class ModuleDetailLoaded extends ModuleDetailState {
     this.onlyFavorites = false,
     this.showTermFirst = true,
     this.shuffleTerms = false,
+    this.searchQuery = '',
+    this.masteryFilter,
+    this.isMutating = false,
     this.actionError,
   });
 
@@ -49,6 +56,9 @@ final class ModuleDetailLoaded extends ModuleDetailState {
   final bool onlyFavorites;
   final bool showTermFirst;
   final bool shuffleTerms;
+  final String searchQuery;
+  final TermMasteryStatus? masteryFilter;
+  final bool isMutating;
   final String? actionError;
 
   ModuleDetailLoaded copyWith({
@@ -57,6 +67,10 @@ final class ModuleDetailLoaded extends ModuleDetailState {
     bool? onlyFavorites,
     bool? showTermFirst,
     bool? shuffleTerms,
+    String? searchQuery,
+    TermMasteryStatus? masteryFilter,
+    bool clearMasteryFilter = false,
+    bool? isMutating,
     String? actionError,
     bool clearActionError = false,
   }) {
@@ -66,6 +80,10 @@ final class ModuleDetailLoaded extends ModuleDetailState {
       onlyFavorites: onlyFavorites ?? this.onlyFavorites,
       showTermFirst: showTermFirst ?? this.showTermFirst,
       shuffleTerms: shuffleTerms ?? this.shuffleTerms,
+      searchQuery: searchQuery ?? this.searchQuery,
+      masteryFilter:
+          clearMasteryFilter ? null : (masteryFilter ?? this.masteryFilter),
+      isMutating: isMutating ?? this.isMutating,
       actionError:
           clearActionError ? null : (actionError ?? this.actionError),
     );
@@ -78,6 +96,9 @@ final class ModuleDetailLoaded extends ModuleDetailState {
         onlyFavorites,
         showTermFirst,
         shuffleTerms,
+        searchQuery,
+        masteryFilter,
+        isMutating,
         actionError,
       ];
 }

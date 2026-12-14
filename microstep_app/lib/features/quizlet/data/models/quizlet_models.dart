@@ -74,7 +74,10 @@ class FlashcardTermModel extends FlashcardTermEntity {
   static Map<String, dynamic> draftToJson(TermDraftInput draft) => {
         'term': draft.term.trim(),
         'definition': draft.definition.trim(),
-        if (draft.imageUrl != null) 'image_url': draft.imageUrl,
+        if (draft.clearImage)
+          'image_url': null
+        else if (draft.imageUrl != null)
+          'image_url': draft.imageUrl,
       };
 }
 
@@ -181,9 +184,12 @@ class FolderModel extends FolderEntity {
     required super.ownerName,
     required super.title,
     required super.description,
+    super.colorHex,
+    super.iconName,
     required super.isPublic,
     super.isSaved,
     super.modulesCount,
+    super.termsCount,
     required super.createdAt,
   });
 
@@ -194,9 +200,12 @@ class FolderModel extends FolderEntity {
       ownerName: (json['owner_name'] as String?) ?? 'Пользователь',
       title: (json['title'] as String?) ?? '',
       description: (json['description'] as String?) ?? '',
+      colorHex: (json['color_hex'] as String?) ?? '#0D9488',
+      iconName: (json['icon_name'] as String?) ?? 'folder',
       isPublic: (json['is_public'] as bool?) ?? true,
       isSaved: (json['is_saved'] as bool?) ?? false,
       modulesCount: (json['modules_count'] as num?)?.toInt() ?? 0,
+      termsCount: (json['terms_count'] as num?)?.toInt() ?? 0,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ??
           DateTime.now().toUtc(),
     );
@@ -208,9 +217,12 @@ class FolderModel extends FolderEntity {
         'owner_name': ownerName,
         'title': title,
         'description': description,
+        'color_hex': colorHex,
+        'icon_name': iconName,
         'is_public': isPublic,
         'is_saved': isSaved,
         'modules_count': modulesCount,
+        'terms_count': termsCount,
         'created_at': createdAt.toIso8601String(),
       };
 }
@@ -222,9 +234,12 @@ class FolderDetailModel extends FolderDetailEntity {
     required super.ownerName,
     required super.title,
     required super.description,
+    super.colorHex,
+    super.iconName,
     required super.isPublic,
     super.isSaved,
     super.modulesCount,
+    super.termsCount,
     required super.createdAt,
     super.modules,
   });
@@ -242,9 +257,12 @@ class FolderDetailModel extends FolderDetailEntity {
       ownerName: base.ownerName,
       title: base.title,
       description: base.description,
+      colorHex: base.colorHex,
+      iconName: base.iconName,
       isPublic: base.isPublic,
       isSaved: base.isSaved,
       modulesCount: base.modulesCount,
+      termsCount: base.termsCount,
       createdAt: base.createdAt,
       modules: modules,
     );

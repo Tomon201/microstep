@@ -39,6 +39,12 @@ class QuizletLocalDataSource {
     return raw != null ? FolderDetailModel.fromJson(raw) : null;
   }
 
+  Future<void> removeCachedFolderDetail(String folderId) =>
+      _hive.removeFolderDetail(folderId);
+
+  Future<void> removeCachedModuleDetail(String moduleId) =>
+      _hive.removeModuleDetail(moduleId);
+
   Future<ModuleDetailModel> cacheModuleDetailRaw(
     String moduleId,
     Map<String, dynamic> raw,

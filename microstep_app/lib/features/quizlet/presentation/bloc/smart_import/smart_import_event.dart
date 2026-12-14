@@ -16,12 +16,14 @@ final class SmartImportInputChanged extends SmartImportEvent {
     this.termDelimiter,
     this.cardDelimiter,
     this.replaceExisting,
+    this.smartCleanup,
   });
 
   final String? rawText;
   final String? termDelimiter;
   final String? cardDelimiter;
   final bool? replaceExisting;
+  final bool? smartCleanup;
 
   @override
   List<Object?> get props => [
@@ -29,6 +31,7 @@ final class SmartImportInputChanged extends SmartImportEvent {
         termDelimiter,
         cardDelimiter,
         replaceExisting,
+        smartCleanup,
       ];
 }
 
@@ -45,10 +48,31 @@ final class SmartImportFileSelected extends SmartImportEvent {
   List<Object?> get props => [fileBytes, fileName];
 }
 
+final class SmartImportFileCleared extends SmartImportEvent {
+  const SmartImportFileCleared();
+}
+
 final class SmartImportCommitted extends SmartImportEvent {
   const SmartImportCommitted(this.moduleId);
   final String moduleId;
 
   @override
   List<Object?> get props => [moduleId];
+}
+
+final class SmartImportCreateModuleSubmitted extends SmartImportEvent {
+  const SmartImportCreateModuleSubmitted({
+    required this.title,
+    this.description = '',
+    this.folderId,
+    this.isPublic = false,
+  });
+
+  final String title;
+  final String description;
+  final String? folderId;
+  final bool isPublic;
+
+  @override
+  List<Object?> get props => [title, description, folderId, isPublic];
 }

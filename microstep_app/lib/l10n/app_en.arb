@@ -491,5 +491,146 @@
   "taskErrOptions": "Fill in at least 2 answer options",
   "taskErrCorrect": "Mark at least one correct option",
   "taskErrPairs": "Fill in at least 2 matching pairs",
-  "taskErrReference": "Enter a reference answer"
+  "taskErrReference": "Enter a reference answer",
+
+  "quizletHubTitle": "Cards & Folders",
+  "quizletFilterAll": "All",
+  "quizletFilterDecks": "Decks",
+  "quizletFilterFolders": "Folders",
+  "quizletDecksSection": "Flashcard decks",
+  "quizletFoldersSection": "Folders",
+  "quizletSearchHint": "Search decks and folders…",
+  "quizletCreateDeckManual": "Create deck",
+  "quizletCreateDeckImport": "Smart import",
+  "quizletCreateFolderAction": "New folder",
+  "quizletEmptyTitle": "No decks or folders yet",
+  "quizletEmptySubtitle": "Create a deck manually, import a word list, or organize a folder",
+  "quizletDeleteDeckConfirm": "Delete deck “{title}” and all its cards?",
+  "@quizletDeleteDeckConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "quizletDeleteFolderConfirm": "Delete folder “{title}”?",
+  "@quizletDeleteFolderConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "quizletFolderColorLabel": "Folder color",
+  "quizletFolderIconLabel": "Icon",
+  "quizletEditFolderTitle": "Edit folder",
+
+  "moduleEditDeckAction": "Edit deck",
+  "moduleDeleteDeckAction": "Delete deck",
+  "moduleEditTermTitle": "Edit card",
+  "moduleDeleteTermConfirm": "Delete card “{term}”?",
+  "@moduleDeleteTermConfirm": {
+    "placeholders": {
+      "term": { "type": "String" }
+    }
+  },
+  "moduleSearchTermsHint": "Search terms…",
+  "moduleFilterAllMastery": "All statuses",
+  "moduleTermImageLabel": "Card image (optional)",
+  "moduleModeFlashcardsSubtitle": "Flip & swipe",
+  "moduleModeLearnSubtitle": "Choices & typing",
+  "moduleModeMatchSubtitle": "Match pairs",
+  "moduleModeTestSubtitle": "Quiz, true/false, typed",
+  "moduleOfflineCachedBadge": "Offline cache",
+
+  "deckBuilderCreateTitle": "New deck",
+  "deckBuilderEditTitle": "Deck builder",
+  "deckBuilderFolderLabel": "Folder (optional)",
+  "deckBuilderNoFolder": "No folder",
+  "deckBuilderCardsSection": "Cards ({count})",
+  "@deckBuilderCardsSection": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "deckBuilderCardNumber": "Card {number}",
+  "@deckBuilderCardNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "deckBuilderAddCard": "Add card",
+  "deckBuilderSwapSides": "Swap sides",
+  "deckBuilderSaveCreate": "Create deck",
+  "deckBuilderSaveUpdate": "Save changes",
+  "deckBuilderErrTitleRequired": "Enter a deck title",
+  "deckBuilderErrAtLeastOneCard": "Fill in at least one card (term and definition)",
+  "deckBuilderSavedSuccess": "Deck saved",
+
+  "smartImportPickFile": "Pick .txt / .csv",
+  "smartImportSelectedFile": "File: {name}",
+  "@smartImportSelectedFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "smartImportCleanupSwitch": "Smart line cleanup",
+  "smartImportCleanupHint": "Strips numbering, extra spaces, and auto-detects dashes/tabs",
+  "smartImportPresetsLabel": "Quick delimiters",
+  "smartImportPresetTab": "Tab",
+  "smartImportCreateModuleButton": "Create deck ({count})",
+  "@smartImportCreateModuleButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "smartImportDeckSettingsTitle": "New deck settings",
+
+  "studySwipeHint": "Swipe left to review · right if you know it",
+  "studyRepeatAction": "Review",
+  "studySwitchToTyping": "Type answer instead",
+  "studySwitchToOptions": "Pick from choices",
+  "studySwapFrontBack": "Swap card sides",
+  "studyMatchPairsProgress": "Matched: {matched} of {total}",
+  "@studyMatchPairsProgress": {
+    "placeholders": {
+      "matched": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyMatchTimerLabel": "{seconds} s",
+  "@studyMatchTimerLabel": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "studyTestQuestionOf": "Question {current} of {total}",
+  "@studyTestQuestionOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyTestTrueFalsePrompt": "Is this match correct?",
+  "studyTestTrue": "True",
+  "studyTestFalse": "False",
+  "studyTestSubmitButton": "Check test",
+  "studyTestAnsweredProgress": "Answered: {answered} of {total}",
+  "@studyTestAnsweredProgress": {
+    "placeholders": {
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "studyTestReviewMistakes": "Test mistakes",
+  "studyAccuracyLabel": "Accuracy: {percent}%",
+  "@studyAccuracyLabel": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "studyRestartSession": "Study again",
+  "studyHardTermsTitle": "Hard terms ({count})",
+  "@studyHardTermsTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "studyOfflineQueuedNote": "Saved offline — will sync when online"
 }

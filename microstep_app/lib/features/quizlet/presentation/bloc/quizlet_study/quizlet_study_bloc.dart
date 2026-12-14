@@ -12,23 +12,31 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
       : _repository = repository,
         super(const QuizletStudyLoading()) {
     on<QuizletStudyStarted>(_onStarted);
+    on<StudyCardFavoriteToggled>(_onFavoriteToggled);
+    on<StudyCardDirectionToggled>(_onDirectionToggled);
     on<FlashcardFlipped>(_onFlashcardFlipped);
     on<FlashcardGraded>(_onFlashcardGraded);
     on<LearnAnswerSubmitted>(_onLearnAnswerSubmitted);
     on<LearnNextCardPressed>(_onLearnNextCardPressed);
+    on<LearnInputModeToggled>(_onLearnInputModeToggled);
     on<MatchTileSelected>(_onMatchTileSelected);
+    on<TestAnswerSelected>(_onTestAnswerSelected);
+    on<TestSubmitted>(_onTestSubmitted);
     on<QuizletRepeatHardTermsRequested>(_onRepeatHardTerms);
+    on<QuizletRestartSessionRequested>(_onRestartSession);
   }
 
   final QuizletRepository _repository;
   final Random _random = Random();
   DateTime _sessionStartedAt = DateTime.now();
   List<FlashcardTermEntity> _fullPoolForDistractors = const [];
+  QuizletStudyStarted? _lastStartEvent;
 
   Future<void> _onStarted(
     QuizletStudyStarted event,
     Emitter<QuizletStudyState> emit,
   ) async {
+    _lastStartEvent = event;
     emit(const QuizletStudyLoading());
 
     List<FlashcardTermEntity> terms;
@@ -80,6 +88,9 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
         matchTiles: event.mode == QuizletStudyMode.match
             ? _buildMatchTiles(activeDeck)
             : const [],
+        testQuestions: event.mode == QuizletStudyMode.test
+            ? _buildTestQuestions(activeDeck, event.showTermFirst)
+            : const [],
       ),
     );
   }
@@ -92,12 +103,12 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
     final distractors = _fullPoolForDistractors
         .where((t) => t.id != target.id)
         .map((t) => showTermFirst ? t.definition : t.term)
+        .where((s) => s.trim().toLowerCase() != correct.trim().toLowerCase())
         .toSet()
         .toList()
       ..shuffle(_random);
 
-    final options = <String>[correct, ...distractors.take(3)]..shuffle(_random);
-    return options;
+    return <String>[correct, ...distractors.take(3)]..shuffle(_random);
   }
 
   List<MatchBoardTile> _buildMatchTiles(List<FlashcardTermEntity> deck) {
@@ -122,6 +133,106 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
     }
     tiles.shuffle(_random);
     return tiles;
+  }
+
+  List<QuizletTestQuestion> _buildTestQuestions(
+    List<FlashcardTermEntity> deck,
+    bool showTermFirst,
+  ) {
+    final questions = <QuizletTestQuestion>[];
+    final hasDistractors = _fullPoolForDistractors.length >= 2;
+
+    for (var i = 0; i < deck.length; i++) {
+      final card = deck[i];
+      final prompt = showTermFirst ? card.term : card.definition;
+      final answer = showTermFirst ? card.definition : card.term;
+
+      if (!hasDistractors || i % 3 == 2) {
+        questions.add(
+          QuizletTestQuestion(
+            term: card,
+            type: QuizletTestQuestionType.written,
+            prompt: prompt,
+            expectedAnswer: answer,
+          ),
+        );
+      } else if (i % 3 == 1) {
+        final otherChoices = _fullPoolForDistractors
+            .where((t) => t.id != card.id)
+            .map((t) => showTermFirst ? t.definition : t.term)
+            .where((s) => s.trim().toLowerCase() != answer.trim().toLowerCase())
+            .toList();
+        final makeTrue = otherChoices.isEmpty || _random.nextBool();
+        final candidate = makeTrue
+            ? answer
+            : otherChoices[_random.nextInt(otherChoices.length)];
+        questions.add(
+          QuizletTestQuestion(
+            term: card,
+            type: QuizletTestQuestionType.trueFalse,
+            prompt: prompt,
+            expectedAnswer: makeTrue ? 'true' : 'false',
+            candidatePairing: candidate,
+            isTruePairing: makeTrue,
+          ),
+        );
+      } else {
+        final options = _buildLearnOptions(card, showTermFirst);
+        questions.add(
+          QuizletTestQuestion(
+            term: card,
+            type: QuizletTestQuestionType.multipleChoice,
+            prompt: prompt,
+            expectedAnswer: answer,
+            options: options,
+          ),
+        );
+      }
+    }
+    return questions;
+  }
+
+  Future<void> _onFavoriteToggled(
+    StudyCardFavoriteToggled event,
+    Emitter<QuizletStudyState> emit,
+  ) async {
+    final current = state;
+    if (current is! QuizletStudyActive) return;
+    final card = current.currentCard;
+    if (card == null) return;
+
+    final res = await _repository.toggleFavoriteTerm(
+      moduleId: current.moduleId,
+      termId: card.id,
+    );
+    res.fold(
+      onFailure: (_) {},
+      onSuccess: (isFav) {
+        final updatedDeck = current.deck
+            .map((t) => t.id == card.id ? t.copyWith(isFavorite: isFav) : t)
+            .toList();
+        emit(current.copyWith(deck: updatedDeck));
+      },
+    );
+  }
+
+  void _onDirectionToggled(
+    StudyCardDirectionToggled event,
+    Emitter<QuizletStudyState> emit,
+  ) {
+    final current = state;
+    if (current is! QuizletStudyActive) return;
+    final nextShowTermFirst = !current.showTermFirst;
+    emit(
+      current.copyWith(
+        showTermFirst: nextShowTermFirst,
+        isCardFlipped: false,
+        learnOptions: current.mode == QuizletStudyMode.learn &&
+                current.currentCard != null
+            ? _buildLearnOptions(current.currentCard!, nextShowTermFirst)
+            : null,
+      ),
+    );
   }
 
   void _onFlashcardFlipped(
@@ -207,6 +318,7 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
 
     emit(
       current.copyWith(
+        selectedLearnOption: event.answer,
         isLearnAnswerChecked: true,
         isLastLearnCorrect: isCorrect,
         masteredIds: mastered,
@@ -241,6 +353,15 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
         ),
       ),
     );
+  }
+
+  void _onLearnInputModeToggled(
+    LearnInputModeToggled event,
+    Emitter<QuizletStudyState> emit,
+  ) {
+    final current = state;
+    if (current is! QuizletStudyActive || current.isLearnAnswerChecked) return;
+    emit(current.copyWith(useTypedLearnInput: !current.useTypedLearnInput));
   }
 
   Future<void> _onMatchTileSelected(
@@ -324,6 +445,56 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
     }
   }
 
+  void _onTestAnswerSelected(
+    TestAnswerSelected event,
+    Emitter<QuizletStudyState> emit,
+  ) {
+    final current = state;
+    if (current is! QuizletStudyActive || current.isSubmittingSession) return;
+    if (event.questionIndex < 0 ||
+        event.questionIndex >= current.testQuestions.length) {
+      return;
+    }
+    final updated = [...current.testQuestions];
+    updated[event.questionIndex] = updated[event.questionIndex].copyWith(
+      userAnswer: event.answer,
+    );
+    emit(current.copyWith(testQuestions: updated));
+  }
+
+  Future<void> _onTestSubmitted(
+    TestSubmitted event,
+    Emitter<QuizletStudyState> emit,
+  ) async {
+    final current = state;
+    if (current is! QuizletStudyActive || !current.canSubmitTest) return;
+
+    final mastered = <String>[];
+    final learning = <String>[];
+    final hard = <String>[];
+    var mistakes = 0;
+
+    for (final q in current.testQuestions) {
+      if (q.isCorrect) {
+        if (!mastered.contains(q.term.id)) mastered.add(q.term.id);
+      } else {
+        if (!learning.contains(q.term.id)) learning.add(q.term.id);
+        if (!hard.contains(q.term.id)) hard.add(q.term.id);
+        mistakes += 1;
+      }
+    }
+
+    await _finishSession(
+      emit,
+      current.copyWith(
+        masteredIds: mastered,
+        learningIds: learning,
+        hardIds: hard,
+        mistakesCount: mistakes,
+      ),
+    );
+  }
+
   Future<void> _finishSession(
     Emitter<QuizletStudyState> emit,
     QuizletStudyActive completedState,
@@ -365,6 +536,8 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
           onlyFavorites: completedState.onlyFavorites,
           showTermFirst: completedState.showTermFirst,
           result: sessionResult,
+          totalCards: completedState.deck.length,
+          testQuestions: completedState.testQuestions,
         ),
       ),
     );
@@ -387,5 +560,14 @@ class QuizletStudyBloc extends Bloc<QuizletStudyEvent, QuizletStudyState> {
         preloadedTerms: current.result.hardTerms,
       ),
     );
+  }
+
+  void _onRestartSession(
+    QuizletRestartSessionRequested event,
+    Emitter<QuizletStudyState> emit,
+  ) {
+    final last = _lastStartEvent;
+    if (last == null) return;
+    add(last);
   }
 }

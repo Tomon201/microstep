@@ -5,6 +5,7 @@ import '../../domain/entities/quizlet_entities.dart';
 import '../../domain/repositories/quizlet_repository.dart';
 import '../datasources/quizlet_local_data_source.dart';
 import '../datasources/quizlet_remote_data_source.dart';
+import '../models/quizlet_models.dart';
 
 final class QuizletRepositoryImpl implements QuizletRepository {
   const QuizletRepositoryImpl({
@@ -55,12 +56,16 @@ final class QuizletRepositoryImpl implements QuizletRepository {
   Future<Result<FolderEntity>> createFolder({
     required String title,
     String description = '',
+    String colorHex = '#0D9488',
+    String iconName = 'folder',
     bool isPublic = true,
   }) async {
     try {
       final created = await _remote.createFolder(
         title: title,
         description: description,
+        colorHex: colorHex,
+        iconName: iconName,
         isPublic: isPublic,
       );
       return Success(created);
@@ -74,12 +79,16 @@ final class QuizletRepositoryImpl implements QuizletRepository {
     required String folderId,
     String? title,
     String? description,
+    String? colorHex,
+    String? iconName,
     bool? isPublic,
   }) async {
     try {
       final updated = await _remote.updateFolder(folderId, {
         if (title != null) 'title': title.trim(),
         if (description != null) 'description': description.trim(),
+        if (colorHex != null) 'color_hex': colorHex.trim(),
+        if (iconName != null) 'icon_name': iconName.trim(),
         'is_public': ?isPublic,
       });
       return Success(updated);
@@ -92,6 +101,7 @@ final class QuizletRepositoryImpl implements QuizletRepository {
   Future<Result<void>> deleteFolder(String folderId) async {
     try {
       await _remote.deleteFolder(folderId);
+      await _local.removeCachedFolderDetail(folderId);
       return const Success(null);
     } catch (e) {
       return Err(Failure.fromException(e));
@@ -158,8 +168,7 @@ final class QuizletRepositoryImpl implements QuizletRepository {
         final cached = await _local.cacheModuleDetailRaw(moduleId, raw);
         return Success(cached);
       }
-      final detail = await _local.cacheModuleDetailRaw(moduleId, raw);
-      return Success(detail);
+      return Success(ModuleDetailModel.fromJson(raw));
     } on NetworkException catch (e) {
       final offline = _local.getCachedModuleDetail(
         moduleId,
@@ -205,13 +214,17 @@ final class QuizletRepositoryImpl implements QuizletRepository {
     String? title,
     String? description,
     String? folderId,
+    bool clearFolderId = false,
     bool? isPublic,
   }) async {
     try {
       final updated = await _remote.updateModule(moduleId, {
         if (title != null) 'title': title.trim(),
         if (description != null) 'description': description.trim(),
-        'folder_id': ?folderId,
+        if (clearFolderId)
+          'folder_id': null
+        else
+          'folder_id': ?folderId,
         'is_public': ?isPublic,
       });
       return Success(updated);
@@ -224,6 +237,7 @@ final class QuizletRepositoryImpl implements QuizletRepository {
   Future<Result<void>> deleteModule(String moduleId) async {
     try {
       await _remote.deleteModule(moduleId);
+      await _local.removeCachedModuleDetail(moduleId);
       return const Success(null);
     } catch (e) {
       return Err(Failure.fromException(e));
@@ -317,12 +331,14 @@ final class QuizletRepositoryImpl implements QuizletRepository {
     required String rawText,
     String termDelimiter = AppConfig.defaultTermDelimiter,
     String cardDelimiter = AppConfig.defaultCardDelimiter,
+    bool smartCleanup = true,
   }) async {
     try {
       final preview = await _remote.previewSmartImportText(
         rawText: rawText,
         termDelimiter: termDelimiter,
         cardDelimiter: cardDelimiter,
+        smartCleanup: smartCleanup,
       );
       return Success(preview);
     } on NetworkException {
@@ -331,6 +347,7 @@ final class QuizletRepositoryImpl implements QuizletRepository {
           rawText: rawText,
           termDelimiter: termDelimiter,
           cardDelimiter: cardDelimiter,
+          smartCleanup: smartCleanup,
         ),
       );
     } catch (e) {
@@ -351,12 +368,71 @@ final class QuizletRepositoryImpl implements QuizletRepository {
   }
 
   @override
+  Future<Result<ModuleDetailEntity>> createModuleViaSmartImportText({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required String rawText,
+    String termDelimiter = AppConfig.defaultTermDelimiter,
+    String cardDelimiter = AppConfig.defaultCardDelimiter,
+    bool smartCleanup = true,
+  }) async {
+    try {
+      final raw = await _remote.createModuleViaSmartImportTextRaw(
+        title: title,
+        description: description,
+        folderId: folderId,
+        isPublic: isPublic,
+        rawText: rawText,
+        termDelimiter: termDelimiter,
+        cardDelimiter: cardDelimiter,
+        smartCleanup: smartCleanup,
+      );
+      final cached = await _local.cacheModuleDetailRaw(
+        raw['id'] as String,
+        raw,
+      );
+      return Success(cached);
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
+  Future<Result<ModuleDetailEntity>> createModuleViaSmartImportFile({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required SmartImportFileParams params,
+  }) async {
+    try {
+      final raw = await _remote.createModuleViaSmartImportFileRaw(
+        title: title,
+        description: description,
+        folderId: folderId,
+        isPublic: isPublic,
+        params: params,
+      );
+      final cached = await _local.cacheModuleDetailRaw(
+        raw['id'] as String,
+        raw,
+      );
+      return Success(cached);
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
   Future<Result<ModuleDetailEntity>> commitSmartImportText({
     required String moduleId,
     required String rawText,
     String termDelimiter = AppConfig.defaultTermDelimiter,
     String cardDelimiter = AppConfig.defaultCardDelimiter,
     bool replaceExisting = false,
+    bool smartCleanup = true,
   }) async {
     try {
       final raw = await _remote.commitSmartImportTextRaw(
@@ -365,6 +441,7 @@ final class QuizletRepositoryImpl implements QuizletRepository {
         termDelimiter: termDelimiter,
         cardDelimiter: cardDelimiter,
         replaceExisting: replaceExisting,
+        smartCleanup: smartCleanup,
       );
       final cached = await _local.cacheModuleDetailRaw(moduleId, raw);
       return Success(cached);

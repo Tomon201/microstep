@@ -11,6 +11,8 @@ abstract interface class QuizletRemoteDataSource {
   Future<FolderModel> createFolder({
     required String title,
     String description = '',
+    String colorHex = '#0D9488',
+    String iconName = 'folder',
     bool isPublic = true,
   });
   Future<FolderModel> updateFolder(
@@ -62,16 +64,35 @@ abstract interface class QuizletRemoteDataSource {
     required String rawText,
     required String termDelimiter,
     required String cardDelimiter,
+    bool smartCleanup = true,
   });
   Future<SmartImportPreviewModel> previewSmartImportFile(
     SmartImportFileParams params,
   );
+  Future<Map<String, dynamic>> createModuleViaSmartImportTextRaw({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required String rawText,
+    required String termDelimiter,
+    required String cardDelimiter,
+    bool smartCleanup = true,
+  });
+  Future<Map<String, dynamic>> createModuleViaSmartImportFileRaw({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required SmartImportFileParams params,
+  });
   Future<Map<String, dynamic>> commitSmartImportTextRaw({
     required String moduleId,
     required String rawText,
     required String termDelimiter,
     required String cardDelimiter,
     required bool replaceExisting,
+    bool smartCleanup = true,
   });
   Future<Map<String, dynamic>> commitSmartImportFileRaw({
     required String moduleId,
@@ -114,6 +135,8 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
   Future<FolderModel> createFolder({
     required String title,
     String description = '',
+    String colorHex = '#0D9488',
+    String iconName = 'folder',
     bool isPublic = true,
   }) async {
     final json = await _dioClient.post<Map<String, dynamic>>(
@@ -121,6 +144,8 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
       data: {
         'title': title.trim(),
         'description': description.trim(),
+        'color_hex': colorHex,
+        'icon_name': iconName,
         'is_public': isPublic,
       },
     );
@@ -289,6 +314,7 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
     required String rawText,
     required String termDelimiter,
     required String cardDelimiter,
+    bool smartCleanup = true,
   }) async {
     final json = await _dioClient.post<Map<String, dynamic>>(
       ApiEndpoints.smartImportPreview,
@@ -296,6 +322,7 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
         'raw_text': rawText,
         'term_delimiter': termDelimiter,
         'card_delimiter': cardDelimiter,
+        'smart_cleanup': smartCleanup,
       },
     );
     return SmartImportPreviewModel.fromJson(json);
@@ -308,6 +335,7 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
     final formData = FormData.fromMap({
       'term_delimiter': params.termDelimiter,
       'card_delimiter': params.cardDelimiter,
+      'smart_cleanup': params.smartCleanup,
       'file': MultipartFile.fromBytes(
         params.fileBytes,
         filename: params.fileName,
@@ -321,12 +349,66 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
   }
 
   @override
+  Future<Map<String, dynamic>> createModuleViaSmartImportTextRaw({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required String rawText,
+    required String termDelimiter,
+    required String cardDelimiter,
+    bool smartCleanup = true,
+  }) {
+    return _dioClient.post<Map<String, dynamic>>(
+      ApiEndpoints.smartImportCreate,
+      data: {
+        'title': title.trim(),
+        'description': description.trim(),
+        'folder_id': folderId,
+        'is_public': isPublic,
+        'raw_text': rawText,
+        'term_delimiter': termDelimiter,
+        'card_delimiter': cardDelimiter,
+        'smart_cleanup': smartCleanup,
+      },
+    );
+  }
+
+  @override
+  Future<Map<String, dynamic>> createModuleViaSmartImportFileRaw({
+    required String title,
+    String description = '',
+    String? folderId,
+    bool isPublic = false,
+    required SmartImportFileParams params,
+  }) {
+    final formData = FormData.fromMap({
+      'title': title.trim(),
+      'description': description.trim(),
+      'folder_id': ?folderId,
+      'is_public': isPublic,
+      'term_delimiter': params.termDelimiter,
+      'card_delimiter': params.cardDelimiter,
+      'smart_cleanup': params.smartCleanup,
+      'file': MultipartFile.fromBytes(
+        params.fileBytes,
+        filename: params.fileName,
+      ),
+    });
+    return _dioClient.post<Map<String, dynamic>>(
+      ApiEndpoints.smartImportCreateFile,
+      data: formData,
+    );
+  }
+
+  @override
   Future<Map<String, dynamic>> commitSmartImportTextRaw({
     required String moduleId,
     required String rawText,
     required String termDelimiter,
     required String cardDelimiter,
     required bool replaceExisting,
+    bool smartCleanup = true,
   }) {
     return _dioClient.post<Map<String, dynamic>>(
       ApiEndpoints.moduleSmartImport(moduleId),
@@ -335,6 +417,7 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
         'term_delimiter': termDelimiter,
         'card_delimiter': cardDelimiter,
         'replace_existing': replaceExisting,
+        'smart_cleanup': smartCleanup,
       },
     );
   }
@@ -348,6 +431,7 @@ final class QuizletRemoteDataSourceImpl implements QuizletRemoteDataSource {
       'term_delimiter': params.termDelimiter,
       'card_delimiter': params.cardDelimiter,
       'replace_existing': params.replaceExisting,
+      'smart_cleanup': params.smartCleanup,
       'file': MultipartFile.fromBytes(
         params.fileBytes,
         filename: params.fileName,

@@ -1530,4 +1530,237 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskErrReference => 'Enter a reference answer';
+
+  @override
+  String get quizletHubTitle => 'Cards & Folders';
+
+  @override
+  String get quizletFilterAll => 'All';
+
+  @override
+  String get quizletFilterDecks => 'Decks';
+
+  @override
+  String get quizletFilterFolders => 'Folders';
+
+  @override
+  String get quizletDecksSection => 'Flashcard decks';
+
+  @override
+  String get quizletFoldersSection => 'Folders';
+
+  @override
+  String get quizletSearchHint => 'Search decks and folders…';
+
+  @override
+  String get quizletCreateDeckManual => 'Create deck';
+
+  @override
+  String get quizletCreateDeckImport => 'Smart import';
+
+  @override
+  String get quizletCreateFolderAction => 'New folder';
+
+  @override
+  String get quizletEmptyTitle => 'No decks or folders yet';
+
+  @override
+  String get quizletEmptySubtitle =>
+      'Create a deck manually, import a word list, or organize a folder';
+
+  @override
+  String quizletDeleteDeckConfirm(String title) {
+    return 'Delete deck “$title” and all its cards?';
+  }
+
+  @override
+  String quizletDeleteFolderConfirm(String title) {
+    return 'Delete folder “$title”?';
+  }
+
+  @override
+  String get quizletFolderColorLabel => 'Folder color';
+
+  @override
+  String get quizletFolderIconLabel => 'Icon';
+
+  @override
+  String get quizletEditFolderTitle => 'Edit folder';
+
+  @override
+  String get moduleEditDeckAction => 'Edit deck';
+
+  @override
+  String get moduleDeleteDeckAction => 'Delete deck';
+
+  @override
+  String get moduleEditTermTitle => 'Edit card';
+
+  @override
+  String moduleDeleteTermConfirm(String term) {
+    return 'Delete card “$term”?';
+  }
+
+  @override
+  String get moduleSearchTermsHint => 'Search terms…';
+
+  @override
+  String get moduleFilterAllMastery => 'All statuses';
+
+  @override
+  String get moduleTermImageLabel => 'Card image (optional)';
+
+  @override
+  String get moduleModeFlashcardsSubtitle => 'Flip & swipe';
+
+  @override
+  String get moduleModeLearnSubtitle => 'Choices & typing';
+
+  @override
+  String get moduleModeMatchSubtitle => 'Match pairs';
+
+  @override
+  String get moduleModeTestSubtitle => 'Quiz, true/false, typed';
+
+  @override
+  String get moduleOfflineCachedBadge => 'Offline cache';
+
+  @override
+  String get deckBuilderCreateTitle => 'New deck';
+
+  @override
+  String get deckBuilderEditTitle => 'Deck builder';
+
+  @override
+  String get deckBuilderFolderLabel => 'Folder (optional)';
+
+  @override
+  String get deckBuilderNoFolder => 'No folder';
+
+  @override
+  String deckBuilderCardsSection(int count) {
+    return 'Cards ($count)';
+  }
+
+  @override
+  String deckBuilderCardNumber(int number) {
+    return 'Card $number';
+  }
+
+  @override
+  String get deckBuilderAddCard => 'Add card';
+
+  @override
+  String get deckBuilderSwapSides => 'Swap sides';
+
+  @override
+  String get deckBuilderSaveCreate => 'Create deck';
+
+  @override
+  String get deckBuilderSaveUpdate => 'Save changes';
+
+  @override
+  String get deckBuilderErrTitleRequired => 'Enter a deck title';
+
+  @override
+  String get deckBuilderErrAtLeastOneCard =>
+      'Fill in at least one card (term and definition)';
+
+  @override
+  String get deckBuilderSavedSuccess => 'Deck saved';
+
+  @override
+  String get smartImportPickFile => 'Pick .txt / .csv';
+
+  @override
+  String smartImportSelectedFile(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String get smartImportCleanupSwitch => 'Smart line cleanup';
+
+  @override
+  String get smartImportCleanupHint =>
+      'Strips numbering, extra spaces, and auto-detects dashes/tabs';
+
+  @override
+  String get smartImportPresetsLabel => 'Quick delimiters';
+
+  @override
+  String get smartImportPresetTab => 'Tab';
+
+  @override
+  String smartImportCreateModuleButton(int count) {
+    return 'Create deck ($count)';
+  }
+
+  @override
+  String get smartImportDeckSettingsTitle => 'New deck settings';
+
+  @override
+  String get studySwipeHint => 'Swipe left to review · right if you know it';
+
+  @override
+  String get studyRepeatAction => 'Review';
+
+  @override
+  String get studySwitchToTyping => 'Type answer instead';
+
+  @override
+  String get studySwitchToOptions => 'Pick from choices';
+
+  @override
+  String get studySwapFrontBack => 'Swap card sides';
+
+  @override
+  String studyMatchPairsProgress(int matched, int total) {
+    return 'Matched: $matched of $total';
+  }
+
+  @override
+  String studyMatchTimerLabel(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String studyTestQuestionOf(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get studyTestTrueFalsePrompt => 'Is this match correct?';
+
+  @override
+  String get studyTestTrue => 'True';
+
+  @override
+  String get studyTestFalse => 'False';
+
+  @override
+  String get studyTestSubmitButton => 'Check test';
+
+  @override
+  String studyTestAnsweredProgress(int answered, int total) {
+    return 'Answered: $answered of $total';
+  }
+
+  @override
+  String get studyTestReviewMistakes => 'Test mistakes';
+
+  @override
+  String studyAccuracyLabel(int percent) {
+    return 'Accuracy: $percent%';
+  }
+
+  @override
+  String get studyRestartSession => 'Study again';
+
+  @override
+  String studyHardTermsTitle(int count) {
+    return 'Hard terms ($count)';
+  }
+
+  @override
+  String get studyOfflineQueuedNote => 'Saved offline — will sync when online';
 }

@@ -1533,4 +1533,238 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get taskErrReference => 'Введите эталонный ответ';
+
+  @override
+  String get quizletHubTitle => 'Карточки и папки';
+
+  @override
+  String get quizletFilterAll => 'Все';
+
+  @override
+  String get quizletFilterDecks => 'Колоды';
+
+  @override
+  String get quizletFilterFolders => 'Папки';
+
+  @override
+  String get quizletDecksSection => 'Колоды карточек';
+
+  @override
+  String get quizletFoldersSection => 'Папки';
+
+  @override
+  String get quizletSearchHint => 'Поиск колод и папок…';
+
+  @override
+  String get quizletCreateDeckManual => 'Создать колоду';
+
+  @override
+  String get quizletCreateDeckImport => 'Умный импорт';
+
+  @override
+  String get quizletCreateFolderAction => 'Новая папка';
+
+  @override
+  String get quizletEmptyTitle => 'Колод и папок пока нет';
+
+  @override
+  String get quizletEmptySubtitle =>
+      'Создайте колоду вручную, импортируйте список слов или соберите папку';
+
+  @override
+  String quizletDeleteDeckConfirm(String title) {
+    return 'Удалить колоду «$title» со всеми карточками?';
+  }
+
+  @override
+  String quizletDeleteFolderConfirm(String title) {
+    return 'Удалить папку «$title»?';
+  }
+
+  @override
+  String get quizletFolderColorLabel => 'Цвет папки';
+
+  @override
+  String get quizletFolderIconLabel => 'Иконка';
+
+  @override
+  String get quizletEditFolderTitle => 'Редактировать папку';
+
+  @override
+  String get moduleEditDeckAction => 'Редактировать колоду';
+
+  @override
+  String get moduleDeleteDeckAction => 'Удалить колоду';
+
+  @override
+  String get moduleEditTermTitle => 'Редактировать карточку';
+
+  @override
+  String moduleDeleteTermConfirm(String term) {
+    return 'Удалить карточку «$term»?';
+  }
+
+  @override
+  String get moduleSearchTermsHint => 'Поиск по терминам…';
+
+  @override
+  String get moduleFilterAllMastery => 'Все статусы';
+
+  @override
+  String get moduleTermImageLabel => 'Изображение карточки (необязательно)';
+
+  @override
+  String get moduleModeFlashcardsSubtitle => 'Переворот и свайп';
+
+  @override
+  String get moduleModeLearnSubtitle => 'Выбор и ввод ответа';
+
+  @override
+  String get moduleModeMatchSubtitle => 'Сопоставление пар';
+
+  @override
+  String get moduleModeTestSubtitle => 'Тест, правда/ложь, ввод';
+
+  @override
+  String get moduleOfflineCachedBadge => 'Из кэша';
+
+  @override
+  String get deckBuilderCreateTitle => 'Новая колода';
+
+  @override
+  String get deckBuilderEditTitle => 'Конструктор колоды';
+
+  @override
+  String get deckBuilderFolderLabel => 'Папка (необязательно)';
+
+  @override
+  String get deckBuilderNoFolder => 'Без папки';
+
+  @override
+  String deckBuilderCardsSection(int count) {
+    return 'Карточки ($count)';
+  }
+
+  @override
+  String deckBuilderCardNumber(int number) {
+    return 'Карточка $number';
+  }
+
+  @override
+  String get deckBuilderAddCard => 'Добавить карточку';
+
+  @override
+  String get deckBuilderSwapSides => 'Поменять местами';
+
+  @override
+  String get deckBuilderSaveCreate => 'Создать колоду';
+
+  @override
+  String get deckBuilderSaveUpdate => 'Сохранить изменения';
+
+  @override
+  String get deckBuilderErrTitleRequired => 'Введите название колоды';
+
+  @override
+  String get deckBuilderErrAtLeastOneCard =>
+      'Заполните хотя бы одну карточку (термин и определение)';
+
+  @override
+  String get deckBuilderSavedSuccess => 'Колода сохранена';
+
+  @override
+  String get smartImportPickFile => 'Выбрать .txt / .csv';
+
+  @override
+  String smartImportSelectedFile(String name) {
+    return 'Файл: $name';
+  }
+
+  @override
+  String get smartImportCleanupSwitch => 'Умная очистка строк';
+
+  @override
+  String get smartImportCleanupHint =>
+      'Убирает нумерацию, лишние пробелы и автоопределяет тире/табы';
+
+  @override
+  String get smartImportPresetsLabel => 'Быстрые разделители';
+
+  @override
+  String get smartImportPresetTab => 'Tab';
+
+  @override
+  String smartImportCreateModuleButton(int count) {
+    return 'Создать колоду ($count)';
+  }
+
+  @override
+  String get smartImportDeckSettingsTitle => 'Параметры новой колоды';
+
+  @override
+  String get studySwipeHint => 'Свайп влево — повторить · вправо — знаю';
+
+  @override
+  String get studyRepeatAction => 'Повторить';
+
+  @override
+  String get studySwitchToTyping => 'Ввести ответ вручную';
+
+  @override
+  String get studySwitchToOptions => 'Выбрать из вариантов';
+
+  @override
+  String get studySwapFrontBack => 'Поменять сторону карточек';
+
+  @override
+  String studyMatchPairsProgress(int matched, int total) {
+    return 'Найдено пар: $matched из $total';
+  }
+
+  @override
+  String studyMatchTimerLabel(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String studyTestQuestionOf(int current, int total) {
+    return 'Вопрос $current из $total';
+  }
+
+  @override
+  String get studyTestTrueFalsePrompt => 'Верно ли соответствие?';
+
+  @override
+  String get studyTestTrue => 'Верно';
+
+  @override
+  String get studyTestFalse => 'Неверно';
+
+  @override
+  String get studyTestSubmitButton => 'Проверить тест';
+
+  @override
+  String studyTestAnsweredProgress(int answered, int total) {
+    return 'Отвечено: $answered из $total';
+  }
+
+  @override
+  String get studyTestReviewMistakes => 'Ошибки в тесте';
+
+  @override
+  String studyAccuracyLabel(int percent) {
+    return 'Точность: $percent%';
+  }
+
+  @override
+  String get studyRestartSession => 'Пройти ещё раз';
+
+  @override
+  String studyHardTermsTitle(int count) {
+    return 'Сложные термины ($count)';
+  }
+
+  @override
+  String get studyOfflineQueuedNote =>
+      'Сохранено офлайн — синхронизируется при подключении';
 }

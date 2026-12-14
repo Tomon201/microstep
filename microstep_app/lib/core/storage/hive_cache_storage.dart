@@ -123,6 +123,9 @@ class HiveCacheStorage {
   Map<String, dynamic>? getFolderDetail(String folderId) =>
       _readMap(_quizletBox, 'folder_detail_$folderId');
 
+  Future<void> removeFolderDetail(String folderId) =>
+      _quizletBox.delete('folder_detail_$folderId');
+
   Future<void> saveModuleDetail(
     String moduleId,
     Map<String, dynamic> moduleJson,
@@ -131,6 +134,9 @@ class HiveCacheStorage {
 
   Map<String, dynamic>? getModuleDetail(String moduleId) =>
       _readMap(_quizletBox, 'module_$moduleId');
+
+  Future<void> removeModuleDetail(String moduleId) =>
+      _quizletBox.delete('module_$moduleId');
 
   List<Map<String, dynamic>> getAllCachedModules() {
     final modules = <Map<String, dynamic>>[];

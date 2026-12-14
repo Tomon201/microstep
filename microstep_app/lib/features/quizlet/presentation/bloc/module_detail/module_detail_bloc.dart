@@ -18,10 +18,15 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     on<ModuleDetailRequested>(_onRequested);
     on<ModuleOnlyFavoritesToggled>(_onOnlyFavoritesToggled);
     on<ModuleDisplayOrderChanged>(_onDisplayOrderChanged);
+    on<ModuleTermsSearchChanged>(_onSearchChanged);
+    on<ModuleMasteryFilterChanged>(_onMasteryFilterChanged);
     on<ModuleTermFavoriteToggled>(_onTermFavoriteToggled);
     on<ModuleTermMasteryChanged>(_onTermMasteryChanged);
     on<ModuleTermAdded>(_onTermAdded);
+    on<ModuleTermUpdated>(_onTermUpdated);
     on<ModuleTermDeleted>(_onTermDeleted);
+    on<ModuleMetadataUpdated>(_onMetadataUpdated);
+    on<ModuleDeleted>(_onModuleDeleted);
   }
 
   final QuizletRepository _repository;
@@ -31,10 +36,29 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     List<FlashcardTermEntity> allTerms, {
     required bool onlyFavorites,
     required bool shuffle,
+    String searchQuery = '',
+    TermMasteryStatus? masteryFilter,
   }) {
-    final filtered = onlyFavorites
+    var filtered = onlyFavorites
         ? allTerms.where((t) => t.isFavorite).toList()
         : [...allTerms];
+
+    if (masteryFilter != null) {
+      filtered =
+          filtered.where((t) => t.masteryStatus == masteryFilter).toList();
+    }
+
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      filtered = filtered
+          .where(
+            (t) =>
+                t.term.toLowerCase().contains(q) ||
+                t.definition.toLowerCase().contains(q),
+          )
+          .toList();
+    }
+
     if (shuffle) {
       filtered.shuffle(Random());
     }
@@ -47,6 +71,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     required bool onlyFavorites,
     required bool showTermFirst,
     required bool shuffleTerms,
+    String searchQuery = '',
+    TermMasteryStatus? masteryFilter,
     String? actionError,
   }) {
     if (module.terms.isEmpty) {
@@ -57,8 +83,13 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
       module.terms,
       onlyFavorites: onlyFavorites,
       shuffle: shuffleTerms,
+      searchQuery: searchQuery,
+      masteryFilter: masteryFilter,
     );
-    if (displayed.isEmpty && onlyFavorites) {
+    if (displayed.isEmpty &&
+        onlyFavorites &&
+        searchQuery.trim().isEmpty &&
+        masteryFilter == null) {
       emit(
         ModuleDetailEmpty(
           module: module,
@@ -74,6 +105,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
         onlyFavorites: onlyFavorites,
         showTermFirst: showTermFirst,
         shuffleTerms: shuffleTerms,
+        searchQuery: searchQuery,
+        masteryFilter: masteryFilter,
         actionError: actionError,
       ),
     );
@@ -83,6 +116,12 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     ModuleDetailRequested event,
     Emitter<ModuleDetailState> emit,
   ) async {
+    final prevQuery =
+        state is ModuleDetailLoaded ? (state as ModuleDetailLoaded).searchQuery : '';
+    final prevMastery = state is ModuleDetailLoaded
+        ? (state as ModuleDetailLoaded).masteryFilter
+        : null;
+
     emit(const ModuleDetailLoading());
     final onlyFavs = _preferences.getStudyOnlyFavorites();
     final termFirst = _preferences.getShowTermFirst();
@@ -97,6 +136,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
         onlyFavorites: onlyFavs,
         showTermFirst: termFirst,
         shuffleTerms: shuffle,
+        searchQuery: prevQuery,
+        masteryFilter: prevMastery,
       ),
     );
   }
@@ -106,7 +147,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     Emitter<ModuleDetailState> emit,
   ) async {
     await _preferences.setStudyOnlyFavorites(event.onlyFavorites);
-    final module = switch (state) {
+    final current = state;
+    final module = switch (current) {
       ModuleDetailLoaded(:final module) => module,
       ModuleDetailEmpty(:final module) => module,
       _ => null,
@@ -118,6 +160,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
       onlyFavorites: event.onlyFavorites,
       showTermFirst: _preferences.getShowTermFirst(),
       shuffleTerms: _preferences.getShuffleTerms(),
+      searchQuery: current is ModuleDetailLoaded ? current.searchQuery : '',
+      masteryFilter: current is ModuleDetailLoaded ? current.masteryFilter : null,
     );
   }
 
@@ -143,6 +187,44 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
       onlyFavorites: current.onlyFavorites,
       showTermFirst: showTermFirst,
       shuffleTerms: shuffleTerms,
+      searchQuery: current.searchQuery,
+      masteryFilter: current.masteryFilter,
+    );
+  }
+
+  void _onSearchChanged(
+    ModuleTermsSearchChanged event,
+    Emitter<ModuleDetailState> emit,
+  ) {
+    final current = state;
+    if (current is! ModuleDetailLoaded) return;
+
+    _emitForModule(
+      emit,
+      current.module,
+      onlyFavorites: current.onlyFavorites,
+      showTermFirst: current.showTermFirst,
+      shuffleTerms: current.shuffleTerms,
+      searchQuery: event.query,
+      masteryFilter: current.masteryFilter,
+    );
+  }
+
+  void _onMasteryFilterChanged(
+    ModuleMasteryFilterChanged event,
+    Emitter<ModuleDetailState> emit,
+  ) {
+    final current = state;
+    if (current is! ModuleDetailLoaded) return;
+
+    _emitForModule(
+      emit,
+      current.module,
+      onlyFavorites: current.onlyFavorites,
+      showTermFirst: current.showTermFirst,
+      shuffleTerms: current.shuffleTerms,
+      searchQuery: current.searchQuery,
+      masteryFilter: event.status,
     );
   }
 
@@ -171,6 +253,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
           onlyFavorites: current.onlyFavorites,
           showTermFirst: current.showTermFirst,
           shuffleTerms: current.shuffleTerms,
+          searchQuery: current.searchQuery,
+          masteryFilter: current.masteryFilter,
         );
       },
     );
@@ -202,6 +286,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
           onlyFavorites: current.onlyFavorites,
           showTermFirst: current.showTermFirst,
           shuffleTerms: current.shuffleTerms,
+          searchQuery: current.searchQuery,
+          masteryFilter: current.masteryFilter,
         );
       },
     );
@@ -211,7 +297,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     ModuleTermAdded event,
     Emitter<ModuleDetailState> emit,
   ) async {
-    final module = switch (state) {
+    final current = state;
+    final module = switch (current) {
       ModuleDetailLoaded(:final module) => module,
       ModuleDetailEmpty(:final module) => module,
       _ => null,
@@ -224,8 +311,8 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
     );
     res.fold(
       onFailure: (failure) {
-        if (state is ModuleDetailLoaded) {
-          emit((state as ModuleDetailLoaded).copyWith(actionError: failure.message));
+        if (current is ModuleDetailLoaded) {
+          emit(current.copyWith(actionError: failure.message));
         } else {
           emit(ModuleDetailError(failure.message));
         }
@@ -238,6 +325,44 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
           onlyFavorites: _preferences.getStudyOnlyFavorites(),
           showTermFirst: _preferences.getShowTermFirst(),
           shuffleTerms: _preferences.getShuffleTerms(),
+          searchQuery: current is ModuleDetailLoaded ? current.searchQuery : '',
+          masteryFilter:
+              current is ModuleDetailLoaded ? current.masteryFilter : null,
+        );
+      },
+    );
+  }
+
+  Future<void> _onTermUpdated(
+    ModuleTermUpdated event,
+    Emitter<ModuleDetailState> emit,
+  ) async {
+    final current = state;
+    if (current is! ModuleDetailLoaded) return;
+
+    emit(current.copyWith(isMutating: true, clearActionError: true));
+    final res = await _repository.updateTerm(
+      moduleId: current.module.id,
+      termId: event.termId,
+      draft: event.draft,
+    );
+    res.fold(
+      onFailure: (failure) => emit(
+        current.copyWith(isMutating: false, actionError: failure.message),
+      ),
+      onSuccess: (updatedTerm) {
+        final updatedAll = current.module.terms
+            .map((t) => t.id == event.termId ? updatedTerm : t)
+            .toList();
+        final updatedModule = current.module.copyWithTerms(updatedAll);
+        _emitForModule(
+          emit,
+          updatedModule,
+          onlyFavorites: current.onlyFavorites,
+          showTermFirst: current.showTermFirst,
+          shuffleTerms: current.shuffleTerms,
+          searchQuery: current.searchQuery,
+          masteryFilter: current.masteryFilter,
         );
       },
     );
@@ -268,8 +393,95 @@ class ModuleDetailBloc extends Bloc<ModuleDetailEvent, ModuleDetailState> {
           onlyFavorites: current.onlyFavorites,
           showTermFirst: current.showTermFirst,
           shuffleTerms: current.shuffleTerms,
+          searchQuery: current.searchQuery,
+          masteryFilter: current.masteryFilter,
         );
       },
+    );
+  }
+
+  Future<void> _onMetadataUpdated(
+    ModuleMetadataUpdated event,
+    Emitter<ModuleDetailState> emit,
+  ) async {
+    final current = state;
+    final module = switch (current) {
+      ModuleDetailLoaded(:final module) => module,
+      ModuleDetailEmpty(:final module) => module,
+      _ => null,
+    };
+    if (module == null) return;
+
+    if (current is ModuleDetailLoaded) {
+      emit(current.copyWith(isMutating: true, clearActionError: true));
+    }
+
+    final res = await _repository.updateModule(
+      moduleId: module.id,
+      title: event.title,
+      description: event.description,
+      folderId: event.folderId,
+      clearFolderId: event.clearFolderId,
+      isPublic: event.isPublic,
+    );
+    res.fold(
+      onFailure: (failure) {
+        if (current is ModuleDetailLoaded) {
+          emit(
+            current.copyWith(isMutating: false, actionError: failure.message),
+          );
+        }
+      },
+      onSuccess: (summary) {
+        final updated = module.copyWithMetadata(
+          title: summary.title,
+          description: summary.description,
+          folderId: summary.folderId,
+          clearFolderId: summary.folderId == null,
+          isPublic: summary.isPublic,
+        );
+        _emitForModule(
+          emit,
+          updated,
+          onlyFavorites:
+              current is ModuleDetailLoaded ? current.onlyFavorites : false,
+          showTermFirst: _preferences.getShowTermFirst(),
+          shuffleTerms: _preferences.getShuffleTerms(),
+          searchQuery: current is ModuleDetailLoaded ? current.searchQuery : '',
+          masteryFilter:
+              current is ModuleDetailLoaded ? current.masteryFilter : null,
+        );
+      },
+    );
+  }
+
+  Future<void> _onModuleDeleted(
+    ModuleDeleted event,
+    Emitter<ModuleDetailState> emit,
+  ) async {
+    final current = state;
+    final module = switch (current) {
+      ModuleDetailLoaded(:final module) => module,
+      ModuleDetailEmpty(:final module) => module,
+      _ => null,
+    };
+    if (module == null) return;
+
+    if (current is ModuleDetailLoaded) {
+      emit(current.copyWith(isMutating: true, clearActionError: true));
+    }
+    final res = await _repository.deleteModule(module.id);
+    res.fold(
+      onFailure: (failure) {
+        if (current is ModuleDetailLoaded) {
+          emit(
+            current.copyWith(isMutating: false, actionError: failure.message),
+          );
+        } else {
+          emit(ModuleDetailError(failure.message));
+        }
+      },
+      onSuccess: (_) => emit(const ModuleDetailDeleted()),
     );
   }
 }

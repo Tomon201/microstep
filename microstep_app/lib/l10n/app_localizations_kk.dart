@@ -1534,4 +1534,238 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get taskErrReference => 'Үлгі жауапты енгізіңіз';
+
+  @override
+  String get quizletHubTitle => 'Карточкалар және қалталар';
+
+  @override
+  String get quizletFilterAll => 'Барлығы';
+
+  @override
+  String get quizletFilterDecks => 'Колодалар';
+
+  @override
+  String get quizletFilterFolders => 'Қалталар';
+
+  @override
+  String get quizletDecksSection => 'Карточка колодалары';
+
+  @override
+  String get quizletFoldersSection => 'Қалталар';
+
+  @override
+  String get quizletSearchHint => 'Колодалар мен қалталарды іздеу…';
+
+  @override
+  String get quizletCreateDeckManual => 'Колода құру';
+
+  @override
+  String get quizletCreateDeckImport => 'Ақылды импорт';
+
+  @override
+  String get quizletCreateFolderAction => 'Жаңа қалта';
+
+  @override
+  String get quizletEmptyTitle => 'Колодалар мен қалталар әзірге жоқ';
+
+  @override
+  String get quizletEmptySubtitle =>
+      'Колоданы қолмен жасаңыз, сөздер тізімін импорттаңыз немесе қалта құрыңыз';
+
+  @override
+  String quizletDeleteDeckConfirm(String title) {
+    return '«$title» колодасын барлық карточкаларымен бірге өшіру керек пе?';
+  }
+
+  @override
+  String quizletDeleteFolderConfirm(String title) {
+    return '«$title» қалтасын өшіру керек пе?';
+  }
+
+  @override
+  String get quizletFolderColorLabel => 'Қалта түсі';
+
+  @override
+  String get quizletFolderIconLabel => 'Белгіше';
+
+  @override
+  String get quizletEditFolderTitle => 'Қалтаны өңдеу';
+
+  @override
+  String get moduleEditDeckAction => 'Колоданы өңдеу';
+
+  @override
+  String get moduleDeleteDeckAction => 'Колоданы өшіру';
+
+  @override
+  String get moduleEditTermTitle => 'Карточканы өңдеу';
+
+  @override
+  String moduleDeleteTermConfirm(String term) {
+    return '«$term» карточкасын өшіру керек пе?';
+  }
+
+  @override
+  String get moduleSearchTermsHint => 'Терминдер бойынша іздеу…';
+
+  @override
+  String get moduleFilterAllMastery => 'Барлық күйлер';
+
+  @override
+  String get moduleTermImageLabel => 'Карточка суреті (міндетті емес)';
+
+  @override
+  String get moduleModeFlashcardsSubtitle => 'Аудару және свайп';
+
+  @override
+  String get moduleModeLearnSubtitle => 'Таңдау және жазу';
+
+  @override
+  String get moduleModeMatchSubtitle => 'Жұптарды сәйкестендіру';
+
+  @override
+  String get moduleModeTestSubtitle => 'Тест, шын/жалған, жазу';
+
+  @override
+  String get moduleOfflineCachedBadge => 'Кэштен';
+
+  @override
+  String get deckBuilderCreateTitle => 'Жаңа колода';
+
+  @override
+  String get deckBuilderEditTitle => 'Колода конструкторы';
+
+  @override
+  String get deckBuilderFolderLabel => 'Қалта (міндетті емес)';
+
+  @override
+  String get deckBuilderNoFolder => 'Қалтасыз';
+
+  @override
+  String deckBuilderCardsSection(int count) {
+    return 'Карточкалар ($count)';
+  }
+
+  @override
+  String deckBuilderCardNumber(int number) {
+    return '$number-карточка';
+  }
+
+  @override
+  String get deckBuilderAddCard => 'Карточка қосу';
+
+  @override
+  String get deckBuilderSwapSides => 'Орындарын ауыстыру';
+
+  @override
+  String get deckBuilderSaveCreate => 'Колода құру';
+
+  @override
+  String get deckBuilderSaveUpdate => 'Өзгерістерді сақтау';
+
+  @override
+  String get deckBuilderErrTitleRequired => 'Колода атауын енгізіңіз';
+
+  @override
+  String get deckBuilderErrAtLeastOneCard =>
+      'Кемінде бір карточканы толтырыңыз (термин мен анықтама)';
+
+  @override
+  String get deckBuilderSavedSuccess => 'Колода сақталды';
+
+  @override
+  String get smartImportPickFile => '.txt / .csv таңдау';
+
+  @override
+  String smartImportSelectedFile(String name) {
+    return 'Файл: $name';
+  }
+
+  @override
+  String get smartImportCleanupSwitch => 'Жолдарды ақылды тазалау';
+
+  @override
+  String get smartImportCleanupHint =>
+      'Нөмірлеуді, артық бос орындарды өшіреді және сызықша/табты анықтайды';
+
+  @override
+  String get smartImportPresetsLabel => 'Жылдам бөлгіштер';
+
+  @override
+  String get smartImportPresetTab => 'Tab';
+
+  @override
+  String smartImportCreateModuleButton(int count) {
+    return 'Колода құру ($count)';
+  }
+
+  @override
+  String get smartImportDeckSettingsTitle => 'Жаңа колода параметрлері';
+
+  @override
+  String get studySwipeHint => 'Солға — қайталау · оңға — білемін';
+
+  @override
+  String get studyRepeatAction => 'Қайталау';
+
+  @override
+  String get studySwitchToTyping => 'Жауапты қолмен жазу';
+
+  @override
+  String get studySwitchToOptions => 'Нұсқалардан таңдау';
+
+  @override
+  String get studySwapFrontBack => 'Карточка жақтарын ауыстыру';
+
+  @override
+  String studyMatchPairsProgress(int matched, int total) {
+    return 'Табылған жұптар: $matched / $total';
+  }
+
+  @override
+  String studyMatchTimerLabel(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String studyTestQuestionOf(int current, int total) {
+    return 'Сұрақ $current / $total';
+  }
+
+  @override
+  String get studyTestTrueFalsePrompt => 'Сәйкестік дұрыс па?';
+
+  @override
+  String get studyTestTrue => 'Дұрыс';
+
+  @override
+  String get studyTestFalse => 'Бұрыс';
+
+  @override
+  String get studyTestSubmitButton => 'Тестті тексеру';
+
+  @override
+  String studyTestAnsweredProgress(int answered, int total) {
+    return 'Жауап берілді: $answered / $total';
+  }
+
+  @override
+  String get studyTestReviewMistakes => 'Тесттегі қателер';
+
+  @override
+  String studyAccuracyLabel(int percent) {
+    return 'Дәлдік: $percent%';
+  }
+
+  @override
+  String get studyRestartSession => 'Қайта өту';
+
+  @override
+  String studyHardTermsTitle(int count) {
+    return 'Қиын терминдер ($count)';
+  }
+
+  @override
+  String get studyOfflineQueuedNote =>
+      'Офлайн сақталды — желіге қосылғанда синхрондалады';
 }

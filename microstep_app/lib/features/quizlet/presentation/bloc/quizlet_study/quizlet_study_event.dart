@@ -20,7 +20,7 @@ final class QuizletStudyStarted extends QuizletStudyEvent {
   });
 
   final String moduleId;
-  final QuizletStudyMode mode; // flashcards | learn | match
+  final QuizletStudyMode mode; // flashcards | learn | match | test
   final bool onlyFavorites;
   final bool showTermFirst;
   final bool shuffle;
@@ -35,6 +35,15 @@ final class QuizletStudyStarted extends QuizletStudyEvent {
         shuffle,
         preloadedTerms,
       ];
+}
+
+// --- Shared study controls ---
+final class StudyCardFavoriteToggled extends QuizletStudyEvent {
+  const StudyCardFavoriteToggled();
+}
+
+final class StudyCardDirectionToggled extends QuizletStudyEvent {
+  const StudyCardDirectionToggled();
 }
 
 // --- Mode 1: Flashcards (3D flip + Know / Still Learning) ---
@@ -63,6 +72,10 @@ final class LearnNextCardPressed extends QuizletStudyEvent {
   const LearnNextCardPressed();
 }
 
+final class LearnInputModeToggled extends QuizletStudyEvent {
+  const LearnInputModeToggled();
+}
+
 // --- Mode 3: Match (Pair matching board) ---
 final class MatchTileSelected extends QuizletStudyEvent {
   const MatchTileSelected(this.tileId);
@@ -72,7 +85,29 @@ final class MatchTileSelected extends QuizletStudyEvent {
   List<Object?> get props => [tileId];
 }
 
-// --- Results CTA: «Повторить сложные» ---
+// --- Mode 4: Test (Multiple choice / True-False / Written) ---
+final class TestAnswerSelected extends QuizletStudyEvent {
+  const TestAnswerSelected({
+    required this.questionIndex,
+    required this.answer,
+  });
+
+  final int questionIndex;
+  final String answer;
+
+  @override
+  List<Object?> get props => [questionIndex, answer];
+}
+
+final class TestSubmitted extends QuizletStudyEvent {
+  const TestSubmitted();
+}
+
+// --- Results CTAs ---
 final class QuizletRepeatHardTermsRequested extends QuizletStudyEvent {
   const QuizletRepeatHardTermsRequested();
+}
+
+final class QuizletRestartSessionRequested extends QuizletStudyEvent {
+  const QuizletRestartSessionRequested();
 }

@@ -154,8 +154,8 @@ class LessonChoiceTaskView extends StatelessWidget {
           ...List.generate(question.options.length, (i) {
             final checked = selectedMultiIndices.contains(i);
             final isCorrectOpt = question.correctOptionIndices.contains(i);
-            Color? bg;
-            Color border = colors.cardBorder;
+            Color bg = colors.surfaceMuted;
+            Color? border;
             if (isChecked && isCorrectOpt) {
               bg = colors.success.withValues(alpha: 0.12);
               border = colors.success;
@@ -170,9 +170,11 @@ class LessonChoiceTaskView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: Container(
                 decoration: BoxDecoration(
-                  color: bg ?? theme.colorScheme.surface,
+                  color: bg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: border, width: checked ? 1.6 : 1),
+                  border: border != null
+                      ? Border.all(color: border, width: 1.6)
+                      : null,
                 ),
                 child: CheckboxListTile(
                   value: checked,
@@ -192,8 +194,8 @@ class LessonChoiceTaskView extends StatelessWidget {
             final selected = selectedSingleIndex == i;
             final isCorrectOption = question.correctOptionIndex == i;
 
-            Color? bg;
-            Color border = colors.cardBorder;
+            Color bg = colors.surfaceMuted;
+            Color? border;
             Widget? trailing;
             if (isChecked && isCorrectOption) {
               bg = colors.success.withValues(alpha: 0.12);
@@ -219,13 +221,11 @@ class LessonChoiceTaskView extends StatelessWidget {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: bg ?? theme.colorScheme.surface,
+                    color: bg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: border,
-                      width:
-                          selected || (isChecked && isCorrectOption) ? 1.6 : 1,
-                    ),
+                    border: border != null
+                        ? Border.all(color: border, width: 1.6)
+                        : null,
                   ),
                   child: Row(
                     children: [

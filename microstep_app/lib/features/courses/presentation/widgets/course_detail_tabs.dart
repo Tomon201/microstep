@@ -265,9 +265,8 @@ class _DetailPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.cardBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -309,20 +308,22 @@ class CourseLessonsTab extends StatelessWidget {
     }
 
     if (course.modules.isEmpty) {
-      return Column(
-        children: [
-          for (var i = 0; i < course.lessons.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _LessonCardRow(
+      return Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (var i = 0; i < course.lessons.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              _LessonCardRow(
                 lesson: course.lessons[i],
                 displayNumber: course.lessons[i].orderIndex > 0
                     ? course.lessons[i].orderIndex
                     : i + 1,
                 onTap: () => onLessonTap(course.lessons[i]),
               ),
-            ),
-        ],
+            ],
+          ],
+        ),
       );
     }
 
@@ -406,28 +407,27 @@ class _ModuleGroupCard extends StatelessWidget {
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
               ),
             ),
-            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            childrenPadding: EdgeInsets.zero,
             children: [
               if (lessons.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                   child: Text(
                     l10n.coursesNoLessonsYet,
                     style: theme.textTheme.bodySmall,
                   ),
                 )
               else
-                for (var i = 0; i < lessons.length; i++)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-                    child: _LessonCardRow(
-                      lesson: lessons[i],
-                      displayNumber: lessons[i].orderIndex > 0
-                          ? lessons[i].orderIndex
-                          : i + 1,
-                      onTap: () => onLessonTap(lessons[i]),
-                    ),
+                for (var i = 0; i < lessons.length; i++) ...[
+                  const Divider(height: 1),
+                  _LessonCardRow(
+                    lesson: lessons[i],
+                    displayNumber: lessons[i].orderIndex > 0
+                        ? lessons[i].orderIndex
+                        : i + 1,
+                    onTap: () => onLessonTap(lessons[i]),
                   ),
+                ],
             ],
           ),
         ),
@@ -477,31 +477,24 @@ class _LessonCardRow extends StatelessWidget {
     final accent =
         lesson.isCompleted ? colors.success : theme.colorScheme.primary;
 
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        leading: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(_lessonTypeIcon(lesson.lessonType), color: accent, size: 20),
-        ),
-        title: Text(
-          '$displayNumber. ${lesson.title}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(
-          '${_lessonTypeLabel(l10n, lesson.lessonType)} · ${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · +${lesson.rewardCoins} ${l10n.commonCoinsShort}',
-        ),
-        trailing: lesson.isCompleted
-            ? Icon(Icons.check_circle_rounded, color: colors.success)
-            : const Icon(Icons.chevron_right_rounded),
-        onTap: onTap,
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Icon(
+        _lessonTypeIcon(lesson.lessonType),
+        color: accent,
+        size: 22,
       ),
+      title: Text(
+        '$displayNumber. ${lesson.title}',
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(
+        '${_lessonTypeLabel(l10n, lesson.lessonType)} · ${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · +${lesson.rewardCoins} ${l10n.commonCoinsShort}',
+      ),
+      trailing: lesson.isCompleted
+          ? Icon(Icons.check_circle_rounded, color: colors.success)
+          : const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
     );
   }
 }

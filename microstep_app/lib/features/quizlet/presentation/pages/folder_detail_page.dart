@@ -589,86 +589,92 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
         title: l10n.moduleNoTermsYet,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: items.map((entry) {
-        final t = entry.term;
-        final mod = entry.module;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Card(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ModuleDetailPage(moduleId: mod.id),
-                  ),
-                );
-                if (mounted) await _load();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 5,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: _masteryColor(context, t.masteryStatus),
-                        borderRadius: BorderRadius.circular(4),
+      return Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              Builder(
+                builder: (context) {
+                  final entry = items[i];
+                  final t = entry.term;
+                  final mod = entry.module;
+                  return InkWell(
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ModuleDetailPage(moduleId: mod.id),
+                        ),
+                      );
+                      if (mounted) await _load();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          Text(
-                            t.term,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            t.definition,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.78),
+                          Container(
+                            width: 5,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: _masteryColor(context, t.masteryStatus),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Text(
-                            mod.title,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w600,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t.term,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  t.definition,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.78),
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  mod.title,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          if (t.isFavorite)
+                            Icon(
+                              Icons.star_rounded,
+                              size: 18,
+                              color: colors.warningAmber,
+                            ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.45),
                           ),
                         ],
                       ),
                     ),
-                    if (t.isFavorite)
-                      Icon(
-                        Icons.star_rounded,
-                        size: 18,
-                        color: colors.warningAmber,
-                      ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color:
-                          theme.colorScheme.onSurface.withValues(alpha: 0.45),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
+            ],
+          ],
+        ),
+      );
   }
 }

@@ -55,7 +55,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get favoritesEmptyTitle => 'В избранном пока нет слов';
 
   @override
-  String get reviewsEmptyTitle => 'Пока нет отзывов — станьте первым!';
+  String get reviewsEmptyTitle => 'Пока нет отзывов. Станьте первым!';
 
   @override
   String get saveLessonTermsToCards => 'Сохранить термины из урока в карточки';
@@ -274,7 +274,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String coursesPendingMistakes(int count) {
-    return 'Есть ошибки ($count) — быстрая тренировка 2 мин';
+    return 'Есть ошибки ($count): быстрая тренировка 2 мин';
   }
 
   @override
@@ -406,7 +406,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get courseDifficultyLabel => 'Сложность';
 
   @override
-  String get coursePriceCoinsLabel => 'Стоимость (монеты, 0 — бесплатно)';
+  String get coursePriceCoinsLabel => 'Стоимость (монеты, 0 = бесплатно)';
 
   @override
   String get coursePublicSwitch => 'Опубликовать для всех';
@@ -904,7 +904,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get homeGreetingSubtitle => '5 минут в день — и тема освоена';
+  String get homeGreetingSubtitle => '5 минут в день, и тема освоена';
 
   @override
   String get homeNotificationsTooltip => 'Напоминания об учёбе';
@@ -1209,7 +1209,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiGenHeroSubtitle =>
-      'Опишите тему — ИИ соберёт микро-курс с теорией, примерами и заданиями';
+      'Опишите тему: ИИ соберёт микро-курс с теорией, примерами и заданиями';
 
   @override
   String get aiGenGoalsLabel => 'Цели обучения';
@@ -1262,7 +1262,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiGenPrivateNote =>
-      'Курс сохранится как личный — опубликовать его можно позже';
+      'Курс сохранится как личный, опубликовать его можно позже';
 
   @override
   String get aiGenStepAnalyze => 'Анализируем тему';
@@ -1702,7 +1702,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get smartImportDeckSettingsTitle => 'Параметры новой колоды';
 
   @override
-  String get studySwipeHint => 'Свайп влево — повторить · вправо — знаю';
+  String get studySwipeHint => 'Свайп влево: повторить · вправо: знаю';
 
   @override
   String get studyRepeatAction => 'Повторить';
@@ -1766,7 +1766,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studyOfflineQueuedNote =>
-      'Сохранено офлайн — синхронизируется при подключении';
+      'Сохранено офлайн, синхронизируется при подключении';
 
   @override
   String folderTabModules(int count) {
@@ -1788,7 +1788,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studyMatchMatchedFeedback => 'Пара найдена!';
 
   @override
-  String get studyMatchMismatchFeedback => 'Не совпадает — попробуйте ещё раз';
+  String get studyMatchMismatchFeedback => 'Не совпадает, попробуйте ещё раз';
 
   @override
   String get studyStatLearnedLabel => 'Выучено';
@@ -2106,7 +2106,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'MicroStep — приложение для микрообучения: 5-минутные уроки, ИИ-курсы и карточки терминов.';
+      'MicroStep: приложение для микрообучения с 5-минутными уроками, ИИ-курсами и карточками терминов.';
 
   @override
   String settingsVersionLabel(String version) {
@@ -2160,4 +2160,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get studyOverrideCorrectAction => 'Я ответил правильно';
+
+  @override
+  String get navHome => 'Главная';
+
+  @override
+  String get navCards => 'Карточки';
+
+  @override
+  String get homeDailySummaryTitle => 'Сводка дня';
+
+  @override
+  String get homeActivityChartHint => 'Нажмите для подробной статистики';
+
+  @override
+  String get homeRecommendedCoursesTitle => 'Курсы для вас';
+
+  @override
+  String get homeAllCoursesAction => 'Все курсы';
+
+  @override
+  String get homeContinueEmptyTitle => 'Начните 5-минутный урок';
+
+  @override
+  String get homeContinueEmptySubtitle =>
+      'Выберите курс из каталога или создайте свой с ИИ';
+
+  @override
+  String homeXpTotalLabel(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get coursesSegmentAll => 'Все';
+
+  @override
+  String get coursesSegmentMine => 'Мои';
+
+  @override
+  String get coursesSegmentBookmarked => 'Закладки';
+
+  @override
+  String get coursesCreateSheetTitle => 'Создать курс';
+
+  @override
+  String get onboardingModesBadge => '4 режима';
 }

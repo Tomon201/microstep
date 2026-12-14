@@ -211,39 +211,41 @@ class CourseMetaBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.microstepColors;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: _MiniMetric(
-                icon: Icons.layers_outlined,
-                label: l10n.commonLessonsCount(course.lessonsCount),
-              ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _MiniMetric(
+              icon: Icons.layers_outlined,
+              label: l10n.commonLessonsCount(course.lessonsCount),
             ),
-            Expanded(
-              child: _MiniMetric(
-                icon: Icons.schedule_outlined,
-                label: '~${course.totalMinutes} ${l10n.commonMinutesShort}',
-              ),
+          ),
+          Expanded(
+            child: _MiniMetric(
+              icon: Icons.schedule_outlined,
+              label: '~${course.totalMinutes} ${l10n.commonMinutesShort}',
             ),
-            Expanded(
-              child: _MiniMetric(
-                icon: Icons.bar_chart_rounded,
-                label: _localizedDifficulty(l10n, course.difficulty),
-              ),
+          ),
+          Expanded(
+            child: _MiniMetric(
+              icon: Icons.bar_chart_rounded,
+              label: _localizedDifficulty(l10n, course.difficulty),
             ),
-            Expanded(
-              child: _MiniMetric(
-                icon: Icons.star_rounded,
-                iconColor: colors.warningAmber,
-                label:
-                    '${course.averageRating.toStringAsFixed(1)} (${course.reviewsCount})',
-              ),
+          ),
+          Expanded(
+            child: _MiniMetric(
+              icon: Icons.star_rounded,
+              iconColor: colors.warningAmber,
+              label:
+                  '${course.averageRating.toStringAsFixed(1)} (${course.reviewsCount})',
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -286,6 +288,7 @@ class CourseProgressCard extends StatelessWidget {
                             : '${course.priceCoins} ${l10n.commonCoinsShort}',
                         style: theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                           color: course.priceCoins == 0
                               ? colors.success
                               : colors.warningAmber,
@@ -298,6 +301,7 @@ class CourseProgressCard extends StatelessWidget {
                     '${l10n.courseProgressLessonsRatio(course.completedLessonsCount, course.lessonsCount)} · ${course.progressPercent.round()}%',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -354,6 +358,7 @@ class _MiniMetric extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),

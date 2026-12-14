@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/controller_dialog.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../settings/presentation/bloc/settings_event.dart';
@@ -262,15 +261,12 @@ class _AuthPageState extends State<AuthPage> {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 12,
-                                          vertical: 6,
+                                          vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: theme.colorScheme.surface,
+                                          color: colors.surfaceMuted,
                                           borderRadius:
                                               BorderRadius.circular(18),
-                                          border: Border.all(
-                                            color: colors.cardBorder,
-                                          ),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -299,11 +295,19 @@ class _AuthPageState extends State<AuthPage> {
                             const SizedBox(height: 10),
                             if (!_isRegisterMode) ...[
                               Center(
-                                child: TintedIconBadge(
-                                  icon: Icons.menu_book_rounded,
-                                  size: 62,
-                                  iconSize: 32,
-                                  borderRadius: 20,
+                                child: Container(
+                                  width: 64,
+                                  height: 64,
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.primary
+                                        .withValues(alpha: 0.14),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 32,
+                                    color: theme.colorScheme.primary,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -343,11 +347,8 @@ class _AuthPageState extends State<AuthPage> {
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
                                   color: theme.colorScheme.error
-                                      .withValues(alpha: 0.1),
+                                      .withValues(alpha: 0.10),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: theme.colorScheme.error,
-                                  ),
                                 ),
                                 child: Text(
                                   state.errorMessage!,
@@ -362,9 +363,8 @@ class _AuthPageState extends State<AuthPage> {
                               Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: colors.success.withValues(alpha: 0.1),
+                                  color: colors.success.withValues(alpha: 0.10),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: colors.success),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,

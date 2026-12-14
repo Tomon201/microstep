@@ -106,8 +106,6 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
 
     return Scaffold(
       appBar: AppBar(
@@ -143,41 +141,30 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Top pill switcher: Calendar | Statistics
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: colors.cardBorder),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _SegmentPillButton(
-                            label: l10n.activityTabCalendar,
-                            selected: _selectedTab == 0,
-                            onTap: () => setState(() => _selectedTab = 0),
-                          ),
-                        ),
-                        Expanded(
-                          child: _SegmentPillButton(
-                            label: l10n.activityTabStats,
-                            selected: _selectedTab == 1,
-                            onTap: () {
-                              setState(() => _selectedTab = 1);
-                              if (state.detailedStats == null &&
-                                  !state.isLoadingStats) {
-                                context.read<ProfileBloc>().add(
-                                      ProfileDetailedStatsRequested(
-                                        state.selectedPeriod,
-                                      ),
-                                    );
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                  MicrostepSegmentedBar<int>(
+                    selectedValue: _selectedTab,
+                    options: [
+                      MicrostepSegmentOption(
+                        value: 0,
+                        label: l10n.activityTabCalendar,
+                      ),
+                      MicrostepSegmentOption(
+                        value: 1,
+                        label: l10n.activityTabStats,
+                      ),
+                    ],
+                    onChanged: (tab) {
+                      setState(() => _selectedTab = tab);
+                      if (tab == 1 &&
+                          state.detailedStats == null &&
+                          !state.isLoadingStats) {
+                        context.read<ProfileBloc>().add(
+                              ProfileDetailedStatsRequested(
+                                state.selectedPeriod,
+                              ),
+                            );
+                      }
+                    },
                   ),
                   const SizedBox(height: 16),
                   if (_selectedTab == 0)
@@ -407,10 +394,10 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                TintedIconBadge(
-                  icon: Icons.local_fire_department_rounded,
+                Icon(
+                  Icons.local_fire_department_rounded,
                   color: colors.warningAmber,
-                  size: 44,
+                  size: 28,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -716,33 +703,31 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
           child: Column(
             children: [
               ListTile(
-                leading: TintedIconBadge(
-                  icon: Icons.menu_book_rounded,
+                leading: Icon(
+                  Icons.menu_book_rounded,
                   color: theme.colorScheme.primary,
-                  size: 38,
-                  iconSize: 20,
                 ),
                 title: Text(l10n.profileCompletedCoursesLabel),
                 trailing: Text(
                   '$completedCourses',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
               const Divider(height: 1),
               ListTile(
-                leading: TintedIconBadge(
-                  icon: Icons.verified_outlined,
+                leading: Icon(
+                  Icons.verified_outlined,
                   color: colors.success,
-                  size: 38,
-                  iconSize: 20,
                 ),
                 title: Text(l10n.profileStatMistakesFixed),
                 trailing: Text(
                   '${d.stats.totalMistakesFixed}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -750,45 +735,6 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SegmentPillButton extends StatelessWidget {
-  const _SegmentPillButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? theme.colorScheme.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: selected
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -814,12 +760,7 @@ class _StatDetailTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            TintedIconBadge(
-              icon: icon,
-              color: accentColor,
-              size: 40,
-              iconSize: 20,
-            ),
+            Icon(icon, color: accentColor, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -831,6 +772,7 @@ class _StatDetailTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   Text(

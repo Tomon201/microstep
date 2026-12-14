@@ -285,12 +285,19 @@ class AchievementsStripWidget extends StatelessWidget {
                             children: [
                               Opacity(
                                 opacity: item.isUnlocked ? 1.0 : 0.65,
-                                child: TintedIconBadge(
-                                  icon: meta.icon,
-                                  color: meta.accentColor,
-                                  size: 46,
-                                  iconSize: 24,
-                                  borderRadius: 23,
+                                child: Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    color: meta.accentColor
+                                        .withValues(alpha: 0.14),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    meta.icon,
+                                    size: 24,
+                                    color: meta.accentColor,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -317,6 +324,9 @@ class AchievementsStripWidget extends StatelessWidget {
                                     color: colors.success,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 10,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
                             ],
@@ -417,14 +427,12 @@ Future<void> showAllAchievementsSheet(
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      TintedIconBadge(
-                        icon: meta.icon,
+                      Icon(
+                        meta.icon,
                         color: meta.accentColor,
-                        size: 46,
-                        iconSize: 24,
-                        borderRadius: 14,
+                        size: 26,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,7 +526,7 @@ Future<void> showLogoutConfirmationDialog(BuildContext context) async {
   );
 
   if (confirmed == true && context.mounted) {
-    context.read<NavigationCubit>().selectTab(MainNavTab.courses);
+    context.read<NavigationCubit>().selectTab(MainNavTab.home);
     context.read<AuthBloc>().add(const AuthLogoutRequested());
     Navigator.of(context).popUntil((r) => r.isFirst);
   }

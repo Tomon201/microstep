@@ -10,9 +10,6 @@ import '../../../../core/widgets/mastery_progress_bar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_state.dart';
-import '../../../mistakes/presentation/pages/mistakes_workout_page.dart';
-import '../../../profile/presentation/pages/wallet_page.dart';
 import '../../domain/entities/quizlet_entities.dart';
 import '../bloc/folders/folders_bloc.dart';
 import '../bloc/folders/folders_event.dart';
@@ -82,35 +79,62 @@ class _FoldersViewState extends State<_FoldersView> {
               Text(
                 l10n.quizletCreateSheetTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 12),
-              _CreateSheetTile(
-                icon: Icons.create_new_folder_rounded,
-                title: l10n.foldersCreateFolder,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  _showFolderDialog();
-                },
-              ),
-              const SizedBox(height: 8),
-              _CreateSheetTile(
-                icon: Icons.style_rounded,
-                title: l10n.quizletCreateDeckManual,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  _openDeckBuilder();
-                },
-              ),
-              const SizedBox(height: 8),
-              _CreateSheetTile(
-                icon: Icons.upload_file_rounded,
-                title: l10n.quizletCreateDeckImport,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  _openSmartImportCreate();
-                },
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(
+                        Icons.create_new_folder_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: Text(
+                        l10n.foldersCreateFolder,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(sheetCtx).pop();
+                        _showFolderDialog();
+                      },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(
+                        Icons.style_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: Text(
+                        l10n.quizletCreateDeckManual,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(sheetCtx).pop();
+                        _openDeckBuilder();
+                      },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(
+                        Icons.upload_file_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: Text(
+                        l10n.quizletCreateDeckImport,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.of(sheetCtx).pop();
+                        _openSmartImportCreate();
+                      },
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -371,28 +395,10 @@ class _FoldersViewState extends State<_FoldersView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.navFolders),
+        title: Text(l10n.navCards),
         actions: [
-          HeaderIconActionButton(
-            tooltip: l10n.mistakesWorkoutTitle,
-            icon: Icons.healing_outlined,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MistakesWorkoutPage()),
-            ),
-          ),
           const NotificationsBellButton(),
-          const SizedBox(width: 4),
-          BlocBuilder<AuthBloc, AuthState>(
-            builder: (context, authState) {
-              return CoinsBalancePill(
-                balance: authState.user?.coinsBalance ?? 0,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const WalletPage()),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 4),
+          const SettingsHeaderButton(),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: QuizletIconAddButton(
@@ -673,54 +679,6 @@ class _FoldersViewState extends State<_FoldersView> {
   }
 }
 
-class _CreateSheetTile extends StatelessWidget {
-  const _CreateSheetTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.cardBorder),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: theme.colorScheme.primary),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _FilterPillChip extends StatelessWidget {
   const _FilterPillChip({
     required this.label,
@@ -746,13 +704,8 @@ class _FilterPillChip extends StatelessWidget {
             : const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.surface,
+          color: selected ? theme.colorScheme.primary : colors.surfaceMuted,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? theme.colorScheme.primary : colors.cardBorder,
-          ),
         ),
         child: Text(
           label,
@@ -843,6 +796,7 @@ class _DeckSummaryCard extends StatelessWidget {
                       '${module.favoritesCount}',
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -891,6 +845,7 @@ class _DeckSummaryCard extends StatelessWidget {
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
@@ -941,8 +896,17 @@ class _FolderCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           child: Row(
             children: [
-              Icon(folderIcon, size: 32, color: folderColor),
-              const SizedBox(width: 16),
+              Container(
+                width: 4,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: folderColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(folderIcon, size: 28, color: folderColor),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

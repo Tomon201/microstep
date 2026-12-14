@@ -193,7 +193,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewsEmptyTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Пока нет отзывов — станьте первым!'**
+  /// **'Пока нет отзывов. Станьте первым!'**
   String get reviewsEmptyTitle;
 
   /// No description provided for @saveLessonTermsToCards.
@@ -601,7 +601,7 @@ abstract class AppLocalizations {
   /// No description provided for @coursesPendingMistakes.
   ///
   /// In ru, this message translates to:
-  /// **'Есть ошибки ({count}) — быстрая тренировка 2 мин'**
+  /// **'Есть ошибки ({count}): быстрая тренировка 2 мин'**
   String coursesPendingMistakes(int count);
 
   /// No description provided for @coursesOpenButton.
@@ -835,7 +835,7 @@ abstract class AppLocalizations {
   /// No description provided for @coursePriceCoinsLabel.
   ///
   /// In ru, this message translates to:
-  /// **'Стоимость (монеты, 0 — бесплатно)'**
+  /// **'Стоимость (монеты, 0 = бесплатно)'**
   String get coursePriceCoinsLabel;
 
   /// No description provided for @coursePublicSwitch.
@@ -1753,7 +1753,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeGreetingSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'5 минут в день — и тема освоена'**
+  /// **'5 минут в день, и тема освоена'**
   String get homeGreetingSubtitle;
 
   /// No description provided for @homeNotificationsTooltip.
@@ -2311,7 +2311,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiGenHeroSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Опишите тему — ИИ соберёт микро-курс с теорией, примерами и заданиями'**
+  /// **'Опишите тему: ИИ соберёт микро-курс с теорией, примерами и заданиями'**
   String get aiGenHeroSubtitle;
 
   /// No description provided for @aiGenGoalsLabel.
@@ -2407,7 +2407,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiGenPrivateNote.
   ///
   /// In ru, this message translates to:
-  /// **'Курс сохранится как личный — опубликовать его можно позже'**
+  /// **'Курс сохранится как личный, опубликовать его можно позже'**
   String get aiGenPrivateNote;
 
   /// No description provided for @aiGenStepAnalyze.
@@ -3211,7 +3211,7 @@ abstract class AppLocalizations {
   /// No description provided for @studySwipeHint.
   ///
   /// In ru, this message translates to:
-  /// **'Свайп влево — повторить · вправо — знаю'**
+  /// **'Свайп влево: повторить · вправо: знаю'**
   String get studySwipeHint;
 
   /// No description provided for @studyRepeatAction.
@@ -3313,7 +3313,7 @@ abstract class AppLocalizations {
   /// No description provided for @studyOfflineQueuedNote.
   ///
   /// In ru, this message translates to:
-  /// **'Сохранено офлайн — синхронизируется при подключении'**
+  /// **'Сохранено офлайн, синхронизируется при подключении'**
   String get studyOfflineQueuedNote;
 
   /// No description provided for @folderTabModules.
@@ -3349,7 +3349,7 @@ abstract class AppLocalizations {
   /// No description provided for @studyMatchMismatchFeedback.
   ///
   /// In ru, this message translates to:
-  /// **'Не совпадает — попробуйте ещё раз'**
+  /// **'Не совпадает, попробуйте ещё раз'**
   String get studyMatchMismatchFeedback;
 
   /// No description provided for @studyStatLearnedLabel.
@@ -3937,7 +3937,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutDescription.
   ///
   /// In ru, this message translates to:
-  /// **'MicroStep — приложение для микрообучения: 5-минутные уроки, ИИ-курсы и карточки терминов.'**
+  /// **'MicroStep: приложение для микрообучения с 5-минутными уроками, ИИ-курсами и карточками терминов.'**
   String get settingsAboutDescription;
 
   /// No description provided for @settingsVersionLabel.
@@ -4029,6 +4029,90 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Я ответил правильно'**
   String get studyOverrideCorrectAction;
+
+  /// No description provided for @navHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get navHome;
+
+  /// No description provided for @navCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карточки'**
+  String get navCards;
+
+  /// No description provided for @homeDailySummaryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сводка дня'**
+  String get homeDailySummaryTitle;
+
+  /// No description provided for @homeActivityChartHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите для подробной статистики'**
+  String get homeActivityChartHint;
+
+  /// No description provided for @homeRecommendedCoursesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсы для вас'**
+  String get homeRecommendedCoursesTitle;
+
+  /// No description provided for @homeAllCoursesAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все курсы'**
+  String get homeAllCoursesAction;
+
+  /// No description provided for @homeContinueEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начните 5-минутный урок'**
+  String get homeContinueEmptyTitle;
+
+  /// No description provided for @homeContinueEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите курс из каталога или создайте свой с ИИ'**
+  String get homeContinueEmptySubtitle;
+
+  /// No description provided for @homeXpTotalLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{xp} XP'**
+  String homeXpTotalLabel(int xp);
+
+  /// No description provided for @coursesSegmentAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get coursesSegmentAll;
+
+  /// No description provided for @coursesSegmentMine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои'**
+  String get coursesSegmentMine;
+
+  /// No description provided for @coursesSegmentBookmarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закладки'**
+  String get coursesSegmentBookmarked;
+
+  /// No description provided for @coursesCreateSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать курс'**
+  String get coursesCreateSheetTitle;
+
+  /// No description provided for @onboardingModesBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'4 режима'**
+  String get onboardingModesBadge;
 }
 
 class _AppLocalizationsDelegate

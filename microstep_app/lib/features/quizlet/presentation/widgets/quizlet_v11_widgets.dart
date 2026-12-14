@@ -34,9 +34,8 @@ class QuizletPillTabBar<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.cardBorder),
       ),
       child: Row(
         children: options.map((opt) {
@@ -65,10 +64,10 @@ class QuizletPillTabBar<T> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected
                         ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                        : theme.colorScheme.onSurface.withValues(alpha: 0.72),
                   ),
                 ),
               ),
@@ -131,6 +130,7 @@ class QuizletSegmentedProgressBar extends StatelessWidget {
           style: theme.textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

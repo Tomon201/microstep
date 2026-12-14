@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Light and Dark `ThemeData` definitions refined to match the uploaded
-/// Microstep UI mockups (soft rounded cards, pill CTAs, crisp borders).
+/// Light and Dark `ThemeData` definitions for Microstep v11:
+/// tonal surfaces, soft rounded cards, crisp Deep/Bright Teal accents,
+/// and native Material 3 `NavigationBar` / `NavigationRail` styling.
 abstract final class AppTheme {
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme.light(
@@ -32,8 +33,8 @@ abstract final class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: AppColors.textPrimaryLight,
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
       ),
@@ -43,7 +44,9 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: AppColors.borderLight.withValues(alpha: 0.72)),
+          side: BorderSide(
+            color: AppColors.borderLight.withValues(alpha: 0.42),
+          ),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -65,7 +68,9 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          side: const BorderSide(color: AppColors.borderLight),
+          side: BorderSide(
+            color: AppColors.borderLight.withValues(alpha: 0.85),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -75,11 +80,24 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: AppColors.borderLight.withValues(alpha: 0.7)),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        side: const BorderSide(color: AppColors.borderLight),
+        side: BorderSide(color: AppColors.borderLight.withValues(alpha: 0.55)),
         backgroundColor: AppColors.surfaceLight,
         selectedColor: AppColors.primaryLight,
         labelStyle: const TextStyle(
@@ -93,6 +111,33 @@ abstract final class AppTheme {
           fontSize: 13,
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        elevation: 0,
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.primaryLight.withValues(alpha: 0.14),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected
+                ? AppColors.primaryLight
+                : AppColors.textSecondaryLight,
+            size: 24,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected
+                ? AppColors.primaryLight
+                : AppColors.textSecondaryLight,
+          );
+        }),
+      ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surfaceLight,
         selectedItemColor: AppColors.primaryLight,
@@ -100,10 +145,23 @@ abstract final class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-      navigationRailTheme: const NavigationRailThemeData(
+      navigationRailTheme: NavigationRailThemeData(
         backgroundColor: AppColors.surfaceLight,
-        selectedIconTheme: IconThemeData(color: AppColors.primaryLight),
-        unselectedIconTheme: IconThemeData(color: AppColors.textSecondaryLight),
+        useIndicator: true,
+        indicatorColor: AppColors.primaryLight.withValues(alpha: 0.14),
+        selectedIconTheme: const IconThemeData(color: AppColors.primaryLight),
+        unselectedIconTheme:
+            const IconThemeData(color: AppColors.textSecondaryLight),
+        selectedLabelTextStyle: const TextStyle(
+          color: AppColors.primaryLight,
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+        unselectedLabelTextStyle: const TextStyle(
+          color: AppColors.textSecondaryLight,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -114,19 +172,23 @@ abstract final class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderLight),
+          borderSide: BorderSide(
+            color: AppColors.borderLight.withValues(alpha: 0.65),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderLight),
+          borderSide: BorderSide(
+            color: AppColors.borderLight.withValues(alpha: 0.65),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.primaryLight, width: 2),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.borderLight,
+      dividerTheme: DividerThemeData(
+        color: AppColors.borderLight.withValues(alpha: 0.7),
         thickness: 1,
       ),
     );
@@ -159,8 +221,8 @@ abstract final class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: AppColors.textPrimaryDark,
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
       ),
@@ -170,7 +232,9 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: AppColors.borderDark.withValues(alpha: 0.72)),
+          side: BorderSide(
+            color: AppColors.borderDark.withValues(alpha: 0.55),
+          ),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -192,7 +256,9 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          side: const BorderSide(color: AppColors.borderDark),
+          side: BorderSide(
+            color: AppColors.borderDark.withValues(alpha: 0.9),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -202,11 +268,24 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: AppColors.borderDark.withValues(alpha: 0.8)),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        side: const BorderSide(color: AppColors.borderDark),
+        side: BorderSide(color: AppColors.borderDark.withValues(alpha: 0.7)),
         backgroundColor: AppColors.surfaceDark,
         selectedColor: AppColors.primaryDark,
         labelStyle: const TextStyle(
@@ -220,6 +299,33 @@ abstract final class AppTheme {
           fontSize: 13,
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        elevation: 0,
+        backgroundColor: AppColors.surfaceDark,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.primaryDark.withValues(alpha: 0.16),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected
+                ? AppColors.primaryDark
+                : AppColors.textSecondaryDark,
+            size: 24,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected
+                ? AppColors.primaryDark
+                : AppColors.textSecondaryDark,
+          );
+        }),
+      ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surfaceDark,
         selectedItemColor: AppColors.primaryDark,
@@ -227,10 +333,23 @@ abstract final class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-      navigationRailTheme: const NavigationRailThemeData(
+      navigationRailTheme: NavigationRailThemeData(
         backgroundColor: AppColors.surfaceDark,
-        selectedIconTheme: IconThemeData(color: AppColors.primaryDark),
-        unselectedIconTheme: IconThemeData(color: AppColors.textSecondaryDark),
+        useIndicator: true,
+        indicatorColor: AppColors.primaryDark.withValues(alpha: 0.16),
+        selectedIconTheme: const IconThemeData(color: AppColors.primaryDark),
+        unselectedIconTheme:
+            const IconThemeData(color: AppColors.textSecondaryDark),
+        selectedLabelTextStyle: const TextStyle(
+          color: AppColors.primaryDark,
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+        unselectedLabelTextStyle: const TextStyle(
+          color: AppColors.textSecondaryDark,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -241,19 +360,23 @@ abstract final class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderDark),
+          borderSide: BorderSide(
+            color: AppColors.borderDark.withValues(alpha: 0.75),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.borderDark),
+          borderSide: BorderSide(
+            color: AppColors.borderDark.withValues(alpha: 0.75),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.primaryDark, width: 2),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.borderDark,
+      dividerTheme: DividerThemeData(
+        color: AppColors.borderDark.withValues(alpha: 0.8),
         thickness: 1,
       ),
     );

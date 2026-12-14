@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -94,11 +93,10 @@ class _SettingsPageState extends State<SettingsPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const TintedIconBadge(
-              icon: Icons.menu_book_rounded,
-              size: 58,
-              iconSize: 30,
-              borderRadius: 18,
+            Icon(
+              Icons.menu_book_rounded,
+              size: 40,
+              color: theme.colorScheme.primary,
             ),
             const SizedBox(height: 14),
             Text(
@@ -206,37 +204,31 @@ class _SettingsPageState extends State<SettingsPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: SegmentedButton<ThemeMode>(
-                              segments: [
-                                ButtonSegment(
-                                  value: ThemeMode.system,
-                                  label: Text(l10n.settingsThemeSystem),
-                                  icon:
-                                      const Icon(Icons.brightness_auto_outlined),
-                                ),
-                                ButtonSegment(
-                                  value: ThemeMode.light,
-                                  label: Text(l10n.settingsThemeLight),
-                                  icon: const Icon(Icons.light_mode_outlined),
-                                ),
-                                ButtonSegment(
-                                  value: ThemeMode.dark,
-                                  label: Text(l10n.settingsThemeDark),
-                                  icon: const Icon(Icons.dark_mode_outlined),
-                                ),
-                              ],
-                              selected: {settings.themeMode},
-                              onSelectionChanged: (sel) {
-                                context.read<SettingsBloc>().add(
-                                      SettingsThemeChanged(sel.first),
-                                    );
-                              },
+                        const SizedBox(height: 10),
+                        SegmentedButton<ThemeMode>(
+                          segments: [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: Text(l10n.settingsThemeSystem),
+                              icon: const Icon(Icons.brightness_auto_outlined),
                             ),
-                          ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: Text(l10n.settingsThemeLight),
+                              icon: const Icon(Icons.light_mode_outlined),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: Text(l10n.settingsThemeDark),
+                              icon: const Icon(Icons.dark_mode_outlined),
+                            ),
+                          ],
+                          selected: {settings.themeMode},
+                          onSelectionChanged: (sel) {
+                            context.read<SettingsBloc>().add(
+                                  SettingsThemeChanged(sel.first),
+                                );
+                          },
                         ),
                         const SizedBox(height: 20),
                         Text(
@@ -245,37 +237,32 @@ class _SettingsPageState extends State<SettingsPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: SegmentedButton<String>(
-                              segments: const [
-                                ButtonSegment(
-                                  value: 'ru',
-                                  label: Text('Русский'),
-                                ),
-                                ButtonSegment(
-                                  value: 'kk',
-                                  label: Text('Қазақша'),
-                                ),
-                                ButtonSegment(
-                                  value: 'en',
-                                  label: Text('English'),
-                                ),
-                              ],
-                              selected: {
-                                {'ru', 'kk', 'en'}.contains(settings.localeCode)
-                                    ? settings.localeCode
-                                    : 'ru',
-                              },
-                              onSelectionChanged: (sel) {
-                                context.read<SettingsBloc>().add(
-                                      SettingsLocaleChanged(sel.first),
-                                    );
-                              },
+                        const SizedBox(height: 10),
+                        SegmentedButton<String>(
+                          segments: const [
+                            ButtonSegment(
+                              value: 'ru',
+                              label: Text('Русский'),
                             ),
-                          ),
+                            ButtonSegment(
+                              value: 'kk',
+                              label: Text('Қазақша'),
+                            ),
+                            ButtonSegment(
+                              value: 'en',
+                              label: Text('English'),
+                            ),
+                          ],
+                          selected: {
+                            {'ru', 'kk', 'en'}.contains(settings.localeCode)
+                                ? settings.localeCode
+                                : 'ru',
+                          },
+                          onSelectionChanged: (sel) {
+                            context.read<SettingsBloc>().add(
+                                  SettingsLocaleChanged(sel.first),
+                                );
+                          },
                         ),
                         const SizedBox(height: 20),
                         Text(

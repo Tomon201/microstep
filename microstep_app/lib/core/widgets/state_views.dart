@@ -18,36 +18,35 @@ class SkeletonListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
-    final placeholderColor = theme.colorScheme.onSurface.withValues(alpha: 0.08);
+    final placeholderColor = colors.surfaceMuted;
 
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: itemCount,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, _) {
+      itemBuilder: (context, index) {
         return Container(
           height: itemHeight,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colors.cardBorder),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                height: 16,
-                width: 180,
+                height: 15,
+                width: index.isEven ? 180 : 148,
                 decoration: BoxDecoration(
                   color: placeholderColor,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(7),
                 ),
               ),
               Container(
-                height: 12,
+                height: 11,
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: placeholderColor,
@@ -55,8 +54,8 @@ class SkeletonListView extends StatelessWidget {
                 ),
               ),
               Container(
-                height: 12,
-                width: 120,
+                height: 11,
+                width: index.isEven ? 116 : 140,
                 decoration: BoxDecoration(
                   color: placeholderColor,
                   borderRadius: BorderRadius.circular(6),
@@ -70,7 +69,7 @@ class SkeletonListView extends StatelessWidget {
   }
 }
 
-/// Reusable Empty state with friendly message and optional CTA button.
+/// Reusable Empty state with tonal circular emblem, friendly copy, and optional CTA.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -90,26 +89,35 @@ class EmptyStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.microstepColors;
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 56,
-                color: theme.colorScheme.primary.withValues(alpha: 0.7),
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 34,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -137,7 +145,7 @@ class EmptyStateView extends StatelessWidget {
   }
 }
 
-/// Reusable Error state with friendly text and Retry button.
+/// Reusable Error state with tonal error emblem, friendly text, and Retry button.
 class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
     super.key,
@@ -155,16 +163,24 @@ class ErrorStateView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.error_outline_rounded,
-                size: 56,
-                color: theme.colorScheme.error,
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.error.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.error_outline_rounded,
+                  size: 34,
+                  color: theme.colorScheme.error,
+                ),
               ),
               const SizedBox(height: 16),
               Text(

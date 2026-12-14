@@ -5,7 +5,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/confetti_celebration_widget.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -224,8 +223,8 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
             final isSelected = _selectedOption == opt;
             final isCorrectOption = item.checkAnswer(opt);
 
-            Color? bg;
-            Color border = colors.cardBorder;
+            Color bg = colors.surfaceMuted;
+            Color? border;
             Widget? trailing;
             if (isChecked && isCorrectOption) {
               bg = colors.success.withValues(alpha: 0.12);
@@ -258,14 +257,11 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: bg ?? theme.colorScheme.surface,
+                    color: bg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: border,
-                      width: (isSelected || (isChecked && isCorrectOption))
-                          ? 1.6
-                          : 1.0,
-                    ),
+                    border: border != null
+                        ? Border.all(color: border, width: 1.6)
+                        : null,
                   ),
                   child: Row(
                     children: [
@@ -431,12 +427,18 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(
-                      child: TintedIconBadge(
-                        icon: Icons.task_alt_rounded,
-                        color: colors.success,
-                        size: 76,
-                        iconSize: 42,
-                        borderRadius: 38,
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: colors.success.withValues(alpha: 0.14),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.task_alt_rounded,
+                          color: colors.success,
+                          size: 40,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),

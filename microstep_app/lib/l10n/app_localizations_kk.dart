@@ -55,7 +55,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get favoritesEmptyTitle => 'Таңдаулыда әзірге сөздер жоқ';
 
   @override
-  String get reviewsEmptyTitle => 'Әзірге пікірлер жоқ — алғашқы болыңыз!';
+  String get reviewsEmptyTitle => 'Әзірге пікірлер жоқ. Алғашқы болыңыз!';
 
   @override
   String get saveLessonTermsToCards => 'Сабақ терминдерін карточкаларға сақтау';
@@ -275,7 +275,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String coursesPendingMistakes(int count) {
-    return 'Қателер бар ($count) — 2 минуттық жаттығу';
+    return 'Қателер бар ($count): 2 минуттық жаттығу';
   }
 
   @override
@@ -407,7 +407,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get courseDifficultyLabel => 'Күрделілік';
 
   @override
-  String get coursePriceCoinsLabel => 'Бағасы (тиын, 0 — тегін)';
+  String get coursePriceCoinsLabel => 'Бағасы (тиын, 0 = тегін)';
 
   @override
   String get coursePublicSwitch => 'Барлығына жариялау';
@@ -905,7 +905,7 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get homeGreetingSubtitle => 'Күніне 5 минут — тақырып меңгеріледі';
+  String get homeGreetingSubtitle => 'Күніне 5 минут, тақырып меңгеріледі';
 
   @override
   String get homeNotificationsTooltip => 'Оқу еске салғыштары';
@@ -1210,7 +1210,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get aiGenHeroSubtitle =>
-      'Тақырыпты сипаттаңыз — ЖИ теория, мысалдар және тапсырмалары бар микро-курс құрастырады';
+      'Тақырыпты сипаттаңыз: ЖИ теория, мысалдар және тапсырмалары бар микро-курс құрастырады';
 
   @override
   String get aiGenGoalsLabel => 'Оқу мақсаттары';
@@ -1263,7 +1263,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get aiGenPrivateNote =>
-      'Курс жеке ретінде сақталады — кейінірек жариялай аласыз';
+      'Курс жеке ретінде сақталады, кейінірек жариялай аласыз';
 
   @override
   String get aiGenStepAnalyze => 'Тақырыпты талдау';
@@ -1704,7 +1704,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get smartImportDeckSettingsTitle => 'Жаңа колода параметрлері';
 
   @override
-  String get studySwipeHint => 'Солға — қайталау · оңға — білемін';
+  String get studySwipeHint => 'Солға: қайталау · оңға: білемін';
 
   @override
   String get studyRepeatAction => 'Қайталау';
@@ -1768,7 +1768,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studyOfflineQueuedNote =>
-      'Офлайн сақталды — желіге қосылғанда синхрондалады';
+      'Офлайн сақталды, желіге қосылғанда синхрондалады';
 
   @override
   String folderTabModules(int count) {
@@ -1790,7 +1790,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get studyMatchMatchedFeedback => 'Жұп табылды!';
 
   @override
-  String get studyMatchMismatchFeedback => 'Сәйкес келмейді — қайта көріңіз';
+  String get studyMatchMismatchFeedback => 'Сәйкес келмейді, қайта көріңіз';
 
   @override
   String get studyStatLearnedLabel => 'Үйренілді';
@@ -2108,7 +2108,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get settingsAboutDescription =>
-      'MicroStep — микрооқыту қосымшасы: 5 минуттық сабақтар, ЖИ-курстар және терминдер карточкалары.';
+      'MicroStep: микрооқыту қосымшасы, 5 минуттық сабақтар, ЖИ-курстар және терминдер карточкалары.';
 
   @override
   String settingsVersionLabel(String version) {
@@ -2160,4 +2160,49 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get studyOverrideCorrectAction => 'Мен дұрыс жауап бердім';
+
+  @override
+  String get navHome => 'Басты';
+
+  @override
+  String get navCards => 'Карточкалар';
+
+  @override
+  String get homeDailySummaryTitle => 'Күн қорытындысы';
+
+  @override
+  String get homeActivityChartHint => 'Толық статистика үшін басыңыз';
+
+  @override
+  String get homeRecommendedCoursesTitle => 'Сізге арналған курстар';
+
+  @override
+  String get homeAllCoursesAction => 'Барлық курстар';
+
+  @override
+  String get homeContinueEmptyTitle => '5 минуттық сабақтан бастаңыз';
+
+  @override
+  String get homeContinueEmptySubtitle =>
+      'Каталогтан курс таңдаңыз немесе ЖИ арқылы жасаңыз';
+
+  @override
+  String homeXpTotalLabel(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get coursesSegmentAll => 'Барлығы';
+
+  @override
+  String get coursesSegmentMine => 'Менікі';
+
+  @override
+  String get coursesSegmentBookmarked => 'Бетбелгілер';
+
+  @override
+  String get coursesCreateSheetTitle => 'Курс құру';
+
+  @override
+  String get onboardingModesBadge => '4 режим';
 }

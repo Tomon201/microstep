@@ -15,7 +15,7 @@
   "foldersEmptyTitle": "Әзірге қалталар жоқ",
   "foldersEmptyCta": "Қалта жасау",
   "favoritesEmptyTitle": "Таңдаулыда әзірге сөздер жоқ",
-  "reviewsEmptyTitle": "Әзірге пікірлер жоқ — алғашқы болыңыз!",
+  "reviewsEmptyTitle": "Әзірге пікірлер жоқ. Алғашқы болыңыз!",
   "saveLessonTermsToCards": "Сабақ терминдерін карточкаларға сақтау",
   "repeatHardTerms": "Қиын сөздерді қайталау",
   "studyAllTerms": "Барлық сөздерді оқу",
@@ -86,7 +86,7 @@
   "coursesCreateWithAi": "ЖИ көмегімен курс жасау",
   "coursesAiBadge": "ЖИ",
   "coursesOfflineBadge": "Офлайн",
-  "coursesPendingMistakes": "Қателер бар ({count}) — 2 минуттық жаттығу",
+  "coursesPendingMistakes": "Қателер бар ({count}): 2 минуттық жаттығу",
   "coursesOpenButton": "Ашу",
   "coursesEnrollButton": "Курсқа жазылу",
   "coursesEnrolledLabel": "Сіз жазылдыңыз",
@@ -128,7 +128,7 @@
   "courseCategoryLabel": "Санат",
   "courseTagsLabel": "Тегтер (үтір арқылы)",
   "courseDifficultyLabel": "Күрделілік",
-  "coursePriceCoinsLabel": "Бағасы (тиын, 0 — тегін)",
+  "coursePriceCoinsLabel": "Бағасы (тиын, 0 = тегін)",
   "coursePublicSwitch": "Барлығына жариялау",
   "courseAddLessonButton": "Сабақ қосу",
   "coursePublishButton": "Курсты сақтау",
@@ -295,7 +295,7 @@
   "walletConditionalDisclaimer": "Бағалар шартты. Бұл ішкі валюта, нақты ақша шешілмейді.",
 
   "homeGreeting": "Сәлем, {name}!",
-  "homeGreetingSubtitle": "Күніне 5 минут — тақырып меңгеріледі",
+  "homeGreetingSubtitle": "Күніне 5 минут, тақырып меңгеріледі",
   "homeNotificationsTooltip": "Оқу еске салғыштары",
   "homeRemindersDisabledNote": "Күнделікті еске салғыштар өшірулі",
   "homeOpenSettingsAction": "Баптауларды ашу",
@@ -392,7 +392,7 @@
   "mistakesPreviousAnswerLabel": "Алдыңғы жауабыңыз: {answer}",
   "mistakesRepeatCountBadge": "×{count}",
   "categoryGeneral": "Жалпы",
-  "aiGenHeroSubtitle": "Тақырыпты сипаттаңыз — ЖИ теория, мысалдар және тапсырмалары бар микро-курс құрастырады",
+  "aiGenHeroSubtitle": "Тақырыпты сипаттаңыз: ЖИ теория, мысалдар және тапсырмалары бар микро-курс құрастырады",
   "aiGenGoalsLabel": "Оқу мақсаттары",
   "aiGenGoalsMultiHint": "Бірнешеуін таңдауға болады",
   "aiGoalUnderstandTopic": "Тақырыпты түсіну",
@@ -408,7 +408,7 @@
   "aiGenBalanceLabel": "Сіздің балансыңыз",
   "aiGenInsufficientCoins": "Монета жеткіліксіз: ₸{cost} қажет, баланста ₸{balance}",
   "aiGenTopUpAction": "Толықтыру",
-  "aiGenPrivateNote": "Курс жеке ретінде сақталады — кейінірек жариялай аласыз",
+  "aiGenPrivateNote": "Курс жеке ретінде сақталады, кейінірек жариялай аласыз",
   "aiGenStepAnalyze": "Тақырыпты талдау",
   "aiGenStepStructure": "Курс құрылымын таңдау",
   "aiGenStepMaterials": "Материалдар мен мысалдар жасау",
@@ -582,7 +582,7 @@
   },
   "smartImportDeckSettingsTitle": "Жаңа колода параметрлері",
 
-  "studySwipeHint": "Солға — қайталау · оңға — білемін",
+  "studySwipeHint": "Солға: қайталау · оңға: білемін",
   "studyRepeatAction": "Қайталау",
   "studySwitchToTyping": "Жауапты қолмен жазу",
   "studySwitchToOptions": "Нұсқалардан таңдау",
@@ -632,7 +632,7 @@
       "count": { "type": "int" }
     }
   },
-  "studyOfflineQueuedNote": "Офлайн сақталды — желіге қосылғанда синхрондалады",
+  "studyOfflineQueuedNote": "Офлайн сақталды, желіге қосылғанда синхрондалады",
 
   "folderTabModules": "Модульдер ({count})",
   "@folderTabModules": {
@@ -649,7 +649,7 @@
   "folderCreateModuleButton": "Модуль құру",
   "quizletCreateSheetTitle": "Құру",
   "studyMatchMatchedFeedback": "Жұп табылды!",
-  "studyMatchMismatchFeedback": "Сәйкес келмейді — қайта көріңіз",
+  "studyMatchMismatchFeedback": "Сәйкес келмейді, қайта көріңіз",
   "studyStatLearnedLabel": "Үйренілді",
   "studyStatMistakesLabel": "Қателер",
   "deckBuilderVisibilityHint": "Колода басқа қолданушыларға көрінеді",
@@ -798,7 +798,7 @@
   "settingsCacheClearedSuccess": "Офлайн-кэш тазаланды",
   "settingsSyncCompletedSuccess": "Синхрондау аяқталды",
   "settingsAboutTitle": "Қосымша туралы",
-  "settingsAboutDescription": "MicroStep — микрооқыту қосымшасы: 5 минуттық сабақтар, ЖИ-курстар және терминдер карточкалары.",
+  "settingsAboutDescription": "MicroStep: микрооқыту қосымшасы, 5 минуттық сабақтар, ЖИ-курстар және терминдер карточкалары.",
   "settingsVersionLabel": "Нұсқа {version}",
   "@settingsVersionLabel": {
     "placeholders": {
@@ -819,5 +819,25 @@
   "authInvalidEmailFormat": "Дұрыс пошта мекенжайын енгізіңіз",
   "authPasswordResetHint": "Қалпына келтіру кодын алу үшін email енгізіңіз, содан кейін жаңа құпиясөз орнатыңыз.",
   "authTermsNotice": "Аккаунт құру арқылы сіз MicroStep пайдалану шарттарын қабылдайсыз.",
-  "studyOverrideCorrectAction": "Мен дұрыс жауап бердім"
+  "studyOverrideCorrectAction": "Мен дұрыс жауап бердім",
+
+  "navHome": "Басты",
+  "navCards": "Карточкалар",
+  "homeDailySummaryTitle": "Күн қорытындысы",
+  "homeActivityChartHint": "Толық статистика үшін басыңыз",
+  "homeRecommendedCoursesTitle": "Сізге арналған курстар",
+  "homeAllCoursesAction": "Барлық курстар",
+  "homeContinueEmptyTitle": "5 минуттық сабақтан бастаңыз",
+  "homeContinueEmptySubtitle": "Каталогтан курс таңдаңыз немесе ЖИ арқылы жасаңыз",
+  "homeXpTotalLabel": "{xp} XP",
+  "@homeXpTotalLabel": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "coursesSegmentAll": "Барлығы",
+  "coursesSegmentMine": "Менікі",
+  "coursesSegmentBookmarked": "Бетбелгілер",
+  "coursesCreateSheetTitle": "Курс құру",
+  "onboardingModesBadge": "4 режим"
 }

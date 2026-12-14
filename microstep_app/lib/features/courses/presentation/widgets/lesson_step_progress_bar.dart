@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/markdown_lite_text.dart';
 import '../../../../core/widgets/design_components.dart';
+import '../../../../core/widgets/markdown_lite_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
 
@@ -63,6 +63,7 @@ class LessonStepProgressBar extends StatelessWidget {
           style: theme.textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w800,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -89,9 +90,8 @@ class LessonCodeBlockCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.cardBorder),
       ),
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 14),
       child: Column(
@@ -213,10 +213,10 @@ class LessonTheoryStepView extends StatelessWidget {
       children: [
         Row(
           children: [
-            const TintedIconBadge(
-              icon: Icons.menu_book_rounded,
-              size: 42,
-              iconSize: 20,
+            Icon(
+              Icons.menu_book_rounded,
+              size: 24,
+              color: theme.colorScheme.primary,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -363,18 +363,20 @@ class LessonTheoryStepView extends StatelessWidget {
           const SizedBox(height: 18),
           SectionHeaderRow(title: l10n.lessonKeyTermsTitle),
           const SizedBox(height: 10),
-          ...lesson.keyTerms.map(
-            (kt) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  title: Text(
-                    kt.term,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+          Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < lesson.keyTerms.length; i++) ...[
+                  if (i > 0) const Divider(height: 1),
+                  ListTile(
+                    title: Text(
+                      lesson.keyTerms[i].term,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(lesson.keyTerms[i].definition),
                   ),
-                  subtitle: Text(kt.definition),
-                ),
-              ),
+                ],
+              ],
             ),
           ),
         ],

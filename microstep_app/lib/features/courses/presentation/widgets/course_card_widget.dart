@@ -26,11 +26,8 @@ class ContinueLearningCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.10),
+        color: theme.colorScheme.primary.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.24),
-        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -116,6 +113,7 @@ class ContinueLearningCard extends StatelessWidget {
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             color: theme.colorScheme.primary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -155,17 +153,19 @@ class _CourseLeadingThumb extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final accent = isAi ? colors.warningAmber : theme.colorScheme.primary;
-    return Container(
+    return SizedBox(
       width: 48,
       height: 48,
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(
-        isAi ? Icons.auto_awesome_rounded : Icons.menu_book_rounded,
-        color: accent,
-        size: 22,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          isAi ? Icons.auto_awesome_rounded : Icons.menu_book_rounded,
+          color: accent,
+          size: 22,
+        ),
       ),
     );
   }
@@ -333,6 +333,7 @@ class FeaturedCourseCard extends StatelessWidget {
                         course.averageRating.toStringAsFixed(1),
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       const Spacer(),
@@ -341,6 +342,7 @@ class FeaturedCourseCard extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.65),
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -450,6 +452,9 @@ class CourseCardWidget extends StatelessWidget {
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSurface
                                     .withValues(alpha: 0.72),
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
@@ -459,6 +464,7 @@ class CourseCardWidget extends StatelessWidget {
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurface
                                 .withValues(alpha: 0.72),
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                         Row(
@@ -474,6 +480,9 @@ class CourseCardWidget extends StatelessWidget {
                               course.averageRating.toStringAsFixed(1),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
@@ -484,6 +493,7 @@ class CourseCardWidget extends StatelessWidget {
                               : '${course.priceCoins} ${l10n.commonCoinsShort}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                             color: course.priceCoins == 0
                                 ? colors.success
                                 : colors.warningAmber,
@@ -508,6 +518,9 @@ class CourseCardWidget extends StatelessWidget {
                             '${course.progressPercent.round()}%',
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],

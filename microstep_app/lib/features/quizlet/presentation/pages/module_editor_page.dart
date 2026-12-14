@@ -213,87 +213,90 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
                         ),
                       ),
                     ),
-                    if (state.availableFolders.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.folder_outlined,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.72),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: DropdownButtonFormField<String?>(
-                                  initialValue: state.availableFolders
-                                          .any((f) => f.id == state.folderId)
-                                      ? state.folderId
-                                      : null,
-                                  decoration: InputDecoration(
-                                    labelText: l10n.deckBuilderFolderLabel,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    filled: false,
-                                    contentPadding: EdgeInsets.zero,
-                                  ),
-                                  items: [
-                                    DropdownMenuItem<String?>(
-                                      value: null,
-                                      child: Text(l10n.deckBuilderNoFolder),
-                                    ),
-                                    ...state.availableFolders.map(
-                                      (f) => DropdownMenuItem<String?>(
-                                        value: f.id,
-                                        child: Text(f.title),
-                                      ),
-                                    ),
-                                  ],
-                                  onChanged: isSaving
-                                      ? null
-                                      : (val) => bloc.add(
-                                            ModuleEditorMetadataChanged(
-                                              folderId: val,
-                                              clearFolderId: val == null,
-                                            ),
-                                          ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Card(
-                      child: SwitchListTile(
-                        secondary: Icon(
-                          Icons.public_rounded,
-                          color: theme.colorScheme.primary,
-                        ),
-                        title: Text(
-                          l10n.commonPublic,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: Text(
-                          l10n.deckBuilderVisibilityHint,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.65),
+                      child: Column(
+                        children: [
+                          if (state.availableFolders.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 6,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.folder_outlined,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.72),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: DropdownButtonFormField<String?>(
+                                      initialValue: state.availableFolders.any(
+                                              (f) => f.id == state.folderId)
+                                          ? state.folderId
+                                          : null,
+                                      decoration: InputDecoration(
+                                        labelText: l10n.deckBuilderFolderLabel,
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        filled: false,
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                      items: [
+                                        DropdownMenuItem<String?>(
+                                          value: null,
+                                          child: Text(l10n.deckBuilderNoFolder),
+                                        ),
+                                        ...state.availableFolders.map(
+                                          (f) => DropdownMenuItem<String?>(
+                                            value: f.id,
+                                            child: Text(f.title),
+                                          ),
+                                        ),
+                                      ],
+                                      onChanged: isSaving
+                                          ? null
+                                          : (val) => bloc.add(
+                                                ModuleEditorMetadataChanged(
+                                                  folderId: val,
+                                                  clearFolderId: val == null,
+                                                ),
+                                              ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Divider(height: 1),
+                          ],
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.public_rounded,
+                              color: theme.colorScheme.primary,
+                            ),
+                            title: Text(
+                              l10n.commonPublic,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            subtitle: Text(
+                              l10n.deckBuilderVisibilityHint,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.65),
+                              ),
+                            ),
+                            value: state.isPublic,
+                            onChanged: isSaving
+                                ? null
+                                : (v) => bloc.add(
+                                      ModuleEditorMetadataChanged(isPublic: v),
+                                    ),
                           ),
-                        ),
-                        value: state.isPublic,
-                        onChanged: isSaving
-                            ? null
-                            : (v) => bloc.add(
-                                  ModuleEditorMetadataChanged(isPublic: v),
-                                ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -315,37 +318,35 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
                       return Padding(
                         key: ValueKey(card.localKey),
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: colors.cardBorder),
-                          ),
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.primary
-                                          .withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      l10n.deckBuilderCardNumber(idx + 1),
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                        color: theme.colorScheme.primary,
-                                        fontWeight: FontWeight.w800,
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colors.surfaceMuted,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        l10n.deckBuilderCardNumber(idx + 1),
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w800,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
                                   const Spacer(),
                                   IconButton(
                                     tooltip: l10n.moduleTermImageLabel,
@@ -435,7 +436,8 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
                             ],
                           ),
                         ),
-                      );
+                      ),
+                    );
                     }),
                     QuizletTintedActionButton(
                       icon: Icons.add_rounded,

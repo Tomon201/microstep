@@ -53,15 +53,23 @@ void main() {
     );
   });
 
-  group('Core NavigationCubit (3 tabs with Profile in center)', () {
-    test('Profile tab is index 1 (center) per Plan v9', () {
-      expect(MainNavTab.courses.index, 0);
-      expect(MainNavTab.profile.index, 1);
-      expect(MainNavTab.folders.index, 2);
+  group('Core NavigationCubit (4 tabs: Home, Courses, Cards, Profile)', () {
+    test('4-tab order is Home(0), Courses(1), Cards(2), Profile(3)', () {
+      expect(MainNavTab.home.index, 0);
+      expect(MainNavTab.courses.index, 1);
+      expect(MainNavTab.cards.index, 2);
+      expect(MainNavTab.profile.index, 3);
 
       final cubit = NavigationCubit();
+      expect(cubit.state.selectedTab, MainNavTab.home);
+      expect(cubit.state.selectedIndex, 0);
+
       cubit.selectTab(MainNavTab.profile);
-      expect(cubit.state.selectedIndex, 1);
+      expect(cubit.state.selectedIndex, 3);
+
+      cubit.selectIndex(1);
+      expect(cubit.state.selectedTab, MainNavTab.courses);
+
       cubit.setShellNavigationVisible(false);
       expect(cubit.state.isShellNavigationVisible, isFalse);
       cubit.close();
@@ -501,7 +509,7 @@ void main() {
 
   group('CoursesQuickActionsGrid Redesign', () {
     testWidgets(
-      'shows 3 compact actions (Continue, Create AI, Create Course) and omits Import Words',
+      'shows 3 compact actions (Create AI, Create Course, Mistakes) and omits Import Words',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -511,18 +519,20 @@ void main() {
             theme: AppTheme.lightTheme,
             home: Scaffold(
               body: CoursesQuickActionsGrid(
-                onContinueTap: () {},
                 onCreateAiTap: () {},
                 onCreateCourseTap: () {},
+                onMistakesTap: () {},
+                pendingMistakesCount: 2,
               ),
             ),
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Продолжить'), findsOneWidget);
         expect(find.text('Создать с ИИ'), findsOneWidget);
         expect(find.text('Создать курс'), findsOneWidget);
+        expect(find.text('Работа над ошибками'), findsOneWidget);
+        expect(find.text('2'), findsOneWidget);
         expect(find.text('Импорт слов'), findsNothing);
       },
     );

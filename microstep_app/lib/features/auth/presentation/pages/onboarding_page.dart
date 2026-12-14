@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../settings/presentation/bloc/settings_event.dart';
@@ -63,7 +62,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         icon: Icons.style_rounded,
         accentColor: colors.warningAmber,
         secondaryIcon: Icons.translate_rounded,
-        badges: const ['Quizlet', '4 режима'],
+        badges: ['Quizlet', l10n.onboardingModesBadge],
         title: l10n.onboardingSlide2Title,
         subtitle: l10n.onboardingSlide2Subtitle,
       ),
@@ -118,11 +117,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     children: [
                       Row(
                         children: [
-                          const TintedIconBadge(
-                            icon: Icons.menu_book_rounded,
-                            size: 38,
-                            iconSize: 20,
-                            borderRadius: 12,
+                          Icon(
+                            Icons.menu_book_rounded,
+                            size: 24,
+                            color: theme.colorScheme.primary,
                           ),
                           const SizedBox(width: 10),
                           Text(
@@ -245,93 +243,93 @@ class _OnboardingSlideCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Card(
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 26,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          data.accentColor.withValues(alpha: 0.14),
-                          theme.colorScheme.surface,
-                        ],
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.center,
-                          children: List.generate(data.badges.length, (idx) {
-                            final b = data.badges[idx];
-                            final chipColor = idx == 0
-                                ? theme.colorScheme.primary
-                                : idx == 1
-                                    ? theme.colorScheme.surface
-                                    : colors.warningAmber;
-                            final chipTextColor = idx == 0
-                                ? theme.colorScheme.onPrimary
-                                : idx == 1
-                                    ? theme.colorScheme.onSurface
-                                    : theme.colorScheme.onSecondary;
-
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: chipColor,
-                                borderRadius: BorderRadius.circular(16),
-                                border: idx == 1
-                                    ? Border.all(color: colors.cardBorder)
-                                    : null,
-                              ),
-                              child: Text(
-                                b,
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: chipTextColor,
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                        const SizedBox(height: 22),
-                        Stack(
-                          alignment: Alignment.bottomRight,
-                          children: [
-                            TintedIconBadge(
-                              icon: data.icon,
-                              color: data.accentColor,
-                              size: 96,
-                              iconSize: 46,
-                              borderRadius: 28,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.all(7),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.surface,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: colors.cardBorder),
-                              ),
-                              child: Icon(
-                                data.secondaryIcon,
-                                size: 20,
-                                color: colors.warningAmber,
-                              ),
-                            ),
-                          ],
-                        ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 28,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        data.accentColor.withValues(alpha: 0.14),
+                        colors.surfaceMuted,
                       ],
                     ),
+                  ),
+                  child: Column(
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: List.generate(data.badges.length, (idx) {
+                          final b = data.badges[idx];
+                          final chipColor = idx == 0
+                              ? theme.colorScheme.primary
+                              : idx == 1
+                                  ? theme.colorScheme.surface
+                                  : colors.warningAmber;
+                          final chipTextColor = idx == 0
+                              ? theme.colorScheme.onPrimary
+                              : idx == 1
+                                  ? theme.colorScheme.onSurface
+                                  : theme.colorScheme.onSecondary;
+
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: chipColor,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              b,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: chipTextColor,
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 22),
+                      Stack(
+                        alignment: Alignment.bottomRight,
+                        children: [
+                          Container(
+                            width: 92,
+                            height: 92,
+                            decoration: BoxDecoration(
+                              color: data.accentColor.withValues(alpha: 0.14),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              data.icon,
+                              color: data.accentColor,
+                              size: 44,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              data.secondaryIcon,
+                              size: 20,
+                              color: colors.warningAmber,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 28),

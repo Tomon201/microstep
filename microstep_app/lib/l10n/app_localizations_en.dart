@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mistakesWorkoutTitle => 'Mistakes Workout';
 
   @override
-  String get mistakesEmptyTitle => 'No mistakes — great job!';
+  String get mistakesEmptyTitle => 'No mistakes, great job!';
 
   @override
   String get mistakesEmptySubtitle =>
@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesEmptyTitle => 'No favorite terms yet';
 
   @override
-  String get reviewsEmptyTitle => 'No reviews yet — be the first!';
+  String get reviewsEmptyTitle => 'No reviews yet. Be the first!';
 
   @override
   String get saveLessonTermsToCards => 'Save lesson terms to flashcards';
@@ -273,7 +273,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String coursesPendingMistakes(int count) {
-    return '$count mistakes ready — 2-min quick workout';
+    return '$count mistakes ready: 2-min quick workout';
   }
 
   @override
@@ -747,7 +747,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletSimulatedNote =>
-      'Simulated purchase — no real payment is charged (MVP).';
+      'Simulated purchase: no real payment is charged (MVP).';
 
   @override
   String get walletPackSmall => 'Starter Pack (+100)';
@@ -1208,7 +1208,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiGenHeroSubtitle =>
-      'Describe a topic — AI will build a micro-course with theory, examples, and tasks';
+      'Describe a topic: AI will build a micro-course with theory, examples, and tasks';
 
   @override
   String get aiGenGoalsLabel => 'Learning goals';
@@ -1261,7 +1261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiGenPrivateNote =>
-      'The course will be saved as private — you can publish it later';
+      'The course will be saved as private. You can publish it later';
 
   @override
   String get aiGenStepAnalyze => 'Analyzing the topic';
@@ -1762,7 +1762,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studyOfflineQueuedNote => 'Saved offline — will sync when online';
+  String get studyOfflineQueuedNote => 'Saved offline, will sync when online';
 
   @override
   String folderTabModules(int count) {
@@ -1784,7 +1784,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyMatchMatchedFeedback => 'Match found!';
 
   @override
-  String get studyMatchMismatchFeedback => 'Not a match — try again';
+  String get studyMatchMismatchFeedback => 'Not a match, try again';
 
   @override
   String get studyStatLearnedLabel => 'Learned';
@@ -2154,4 +2154,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studyOverrideCorrectAction => 'Override: I was right';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navCards => 'Cards';
+
+  @override
+  String get homeDailySummaryTitle => 'Daily summary';
+
+  @override
+  String get homeActivityChartHint => 'Tap for detailed stats';
+
+  @override
+  String get homeRecommendedCoursesTitle => 'Courses for you';
+
+  @override
+  String get homeAllCoursesAction => 'All courses';
+
+  @override
+  String get homeContinueEmptyTitle => 'Start a 5-minute lesson';
+
+  @override
+  String get homeContinueEmptySubtitle =>
+      'Pick a course from the catalog or generate one with AI';
+
+  @override
+  String homeXpTotalLabel(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get coursesSegmentAll => 'All';
+
+  @override
+  String get coursesSegmentMine => 'Mine';
+
+  @override
+  String get coursesSegmentBookmarked => 'Saved';
+
+  @override
+  String get coursesCreateSheetTitle => 'Create course';
+
+  @override
+  String get onboardingModesBadge => '4 modes';
 }

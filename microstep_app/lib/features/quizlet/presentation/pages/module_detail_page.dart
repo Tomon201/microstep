@@ -418,33 +418,49 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Section: 4 Vertical Full-Width Study Mode Cards (v11 mockup)
-              _StudyModeCard(
-                icon: Icons.style_rounded,
-                title: l10n.modeFlashcards,
-                subtitle: l10n.moduleModeFlashcardsSubtitle,
-                onTap: () => launchStudy(QuizletStudyMode.flashcards),
+              // Top Section: 2x2 Thumb-friendly Study Mode Grid
+              Row(
+                children: [
+                  Expanded(
+                    child: _StudyModeCard(
+                      icon: Icons.style_rounded,
+                      title: l10n.modeFlashcards,
+                      subtitle: l10n.moduleModeFlashcardsSubtitle,
+                      onTap: () => launchStudy(QuizletStudyMode.flashcards),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _StudyModeCard(
+                      icon: Icons.school_rounded,
+                      title: l10n.modeLearn,
+                      subtitle: l10n.moduleModeLearnSubtitle,
+                      onTap: () => launchStudy(QuizletStudyMode.learn),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
-              _StudyModeCard(
-                icon: Icons.school_rounded,
-                title: l10n.modeLearn,
-                subtitle: l10n.moduleModeLearnSubtitle,
-                onTap: () => launchStudy(QuizletStudyMode.learn),
-              ),
-              const SizedBox(height: 10),
-              _StudyModeCard(
-                icon: Icons.link_rounded,
-                title: l10n.modeMatch,
-                subtitle: l10n.moduleModeMatchSubtitle,
-                onTap: () => launchStudy(QuizletStudyMode.match),
-              ),
-              const SizedBox(height: 10),
-              _StudyModeCard(
-                icon: Icons.fact_check_rounded,
-                title: l10n.modeTest,
-                subtitle: l10n.moduleModeTestSubtitle,
-                onTap: () => launchStudy(QuizletStudyMode.test),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StudyModeCard(
+                      icon: Icons.link_rounded,
+                      title: l10n.modeMatch,
+                      subtitle: l10n.moduleModeMatchSubtitle,
+                      onTap: () => launchStudy(QuizletStudyMode.match),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _StudyModeCard(
+                      icon: Icons.fact_check_rounded,
+                      title: l10n.modeTest,
+                      subtitle: l10n.moduleModeTestSubtitle,
+                      onTap: () => launchStudy(QuizletStudyMode.test),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 18),
 
@@ -810,52 +826,47 @@ class _StudyModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.microstepColors;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colors.cardBorder),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: theme.colorScheme.primary),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color:
-                          theme.colorScheme.onSurface.withValues(alpha: 0.68),
-                    ),
+                  Icon(icon, size: 22, color: theme.colorScheme.primary),
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
                   ),
                 ],
               ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-            ),
-          ],
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

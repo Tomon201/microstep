@@ -20,6 +20,7 @@ import '../../domain/entities/profile_entities.dart';
 import '../bloc/profile/profile_bloc.dart';
 import '../bloc/profile/profile_event.dart';
 import '../bloc/profile/profile_state.dart';
+import '../widgets/activity_heatmap_widget.dart';
 import '../widgets/edit_profile_sheet.dart';
 import '../widgets/profile_v11_widgets.dart';
 import 'activity_calendar_page.dart';
@@ -27,15 +28,27 @@ import 'wallet_page.dart';
 
 /// Profile screen styled after the v11 Light & Dark mockups:
 /// - Avatar (with edit sheet), Rank/Level, XP bar.
-/// - Streak & Balance / Activity Calendar quick cards.
-/// - Learning Statistics (courses count, study time, avg score) + 7-day bar chart.
-/// - Achievements strip & Course Progress cards.
+/// - Streak & Balance quick cards.
+/// - Chart-first Learning Statistics + 7-day bar chart (tap opens details).
+/// - Interactive GitHub-style Activity Heatmap.
+/// - Achievements strip & grouped Course Progress.
 /// - Quick Settings (Theme, Language, Reminders) & Logout with confirmation.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
+  ProfileBloc? _maybeReadProfileBloc(BuildContext context) {
+    try {
+      return BlocProvider.of<ProfileBloc>(context);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_maybeReadProfileBloc(context) != null) {
+      return const _ProfileView();
+    }
     return BlocProvider<ProfileBloc>(
       create: (_) => sl<ProfileBloc>()..add(const ProfileDashboardRequested()),
       child: const _ProfileView(),
@@ -401,6 +414,8 @@ class _ProfileViewState extends State<_ProfileView> {
                         onOpenStats: () =>
                             _openActivity(context, initialTab: 1),
                       ),
+                      const SizedBox(height: 14),
+                      ActivityHeatmapWidget(days: d.heatmap),
                       if (d.achievements.isNotEmpty) ...[
                         const SizedBox(height: 18),
                         AchievementsStripWidget(
@@ -483,11 +498,10 @@ class _GuestUpgradeBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          TintedIconBadge(
-            icon: Icons.person_pin_outlined,
+          Icon(
+            Icons.person_pin_outlined,
             color: colors.warningAmber,
-            size: 40,
-            iconSize: 22,
+            size: 24,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -855,6 +869,7 @@ class _CompactMetricRow extends StatelessWidget {
           value,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -906,84 +921,101 @@ class _ProfileCoursesSection extends StatelessWidget {
             ),
           )
         else
-          ...visibleCourses.map(
-            (c) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => CourseDetailPage(courseId: c.id),
+          Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < visibleCourses.length; i++) ...[
+                  if (i > 0) const Divider(height: 1),
+                  InkWell(
+                    borderRadius: BorderRadius.vertical(
+                      top: i == 0 ? const Radius.circular(18) : Radius.zero,
+                      bottom: i == visibleCourses.length - 1
+                          ? const Radius.circular(18)
+                          : Radius.zero,
                     ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        if (c.coverUrl != null && c.coverUrl!.isNotEmpty)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              c.coverUrl!,
-                              width: 44,
-                              height: 44,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const TintedIconBadge(
-                                icon: Icons.menu_book_rounded,
-                                size: 44,
-                              ),
-                            ),
-                          )
-                        else
-                          Icon(
-                            Icons.menu_book_rounded,
-                            size: 26,
-                            color: theme.colorScheme.primary,
-                          ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                c.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => CourseDetailPage(
+                          courseId: visibleCourses[i].id,
+                        ),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          if (visibleCourses[i].coverUrl != null &&
+                              visibleCourses[i].coverUrl!.isNotEmpty)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.network(
+                                visibleCourses[i].coverUrl!,
+                                width: 44,
+                                height: 44,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  Icons.menu_book_rounded,
+                                  size: 26,
+                                  color: theme.colorScheme.primary,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: LinearProgressIndicator(
-                                      value: (c.progressPercent / 100.0)
-                                          .clamp(0.0, 1.0),
-                                      minHeight: 6,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
+                            )
+                          else
+                            Icon(
+                              Icons.menu_book_rounded,
+                              size: 26,
+                              color: theme.colorScheme.primary,
+                            ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  visibleCourses[i].title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    '${c.progressPercent.round()}%',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: LinearProgressIndicator(
+                                        value: (visibleCourses[i]
+                                                    .progressPercent /
+                                                100.0)
+                                            .clamp(0.0, 1.0),
+                                        minHeight: 6,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '${visibleCourses[i].progressPercent.round()}%',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.chevron_right_rounded),
-                      ],
+                          const SizedBox(width: 8),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ),
+                ],
+              ],
             ),
           ),
       ],

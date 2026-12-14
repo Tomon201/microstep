@@ -436,8 +436,8 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                     state.selectedLearnOption?.trim().toLowerCase() ==
                     opt.trim().toLowerCase();
                 final checked = state.isLearnAnswerChecked;
-                Color border = colors.cardBorder;
-                Color? bg;
+                Color? border;
+                Color bg = colors.surfaceMuted;
                 IconData icon = Icons.radio_button_unchecked;
                 Color iconColor =
                     theme.colorScheme.onSurface.withValues(alpha: 0.45);
@@ -469,14 +469,11 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
-                        color: bg ?? theme.colorScheme.surface,
+                        color: bg,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: border,
-                          width: (checked && (isCorrectOpt || isSelectedOpt))
-                              ? 1.6
-                              : 1,
-                        ),
+                        border: border != null
+                            ? Border.all(color: border, width: 1.6)
+                            : null,
                       ),
                       child: Row(
                         children: [
@@ -1003,23 +1000,32 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...res.hardTerms.take(5).map(
-                        (t) => Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Card(
-                            child: ListTile(
-                              dense: true,
-                              title: Text(
-                                t.term,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
+                  Card(
+                    child: Column(
+                      children: [
+                        for (var i = 0;
+                            i < res.hardTerms.take(5).length;
+                            i++) ...[
+                          if (i > 0) const Divider(height: 1),
+                          Builder(
+                            builder: (_) {
+                              final t = res.hardTerms[i];
+                              return ListTile(
+                                dense: true,
+                                title: Text(
+                                  t.term,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              subtitle: Text(t.definition),
-                            ),
+                                subtitle: Text(t.definition),
+                              );
+                            },
                           ),
-                        ),
-                      ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 20),
                 FilledButton(
@@ -1354,6 +1360,7 @@ class _SummaryStatCard extends StatelessWidget {
                   value,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -1396,6 +1403,7 @@ class _CounterChip extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: color,
               fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
       ),
     );
@@ -1426,12 +1434,11 @@ class _TestOptionButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? theme.colorScheme.primary.withValues(alpha: 0.14)
-              : theme.colorScheme.surface,
+              : colors.surfaceMuted,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? theme.colorScheme.primary : colors.cardBorder,
-            width: selected ? 1.6 : 1,
-          ),
+          border: selected
+              ? Border.all(color: theme.colorScheme.primary, width: 1.6)
+              : null,
         ),
         child: Row(
           children: [

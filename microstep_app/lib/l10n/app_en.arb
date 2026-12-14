@@ -7,7 +7,7 @@
   "settingsTitle": "Settings",
   "continueLearning": "Continue",
   "mistakesWorkoutTitle": "Mistakes Workout",
-  "mistakesEmptyTitle": "No mistakes — great job!",
+  "mistakesEmptyTitle": "No mistakes, great job!",
   "mistakesEmptySubtitle": "Keep completing 5-minute lessons and flashcard decks.",
   "topCoursesTitle": "Top Courses",
   "coursesEmptyTitle": "No courses found yet",
@@ -15,7 +15,7 @@
   "foldersEmptyTitle": "No folders yet",
   "foldersEmptyCta": "Create Folder",
   "favoritesEmptyTitle": "No favorite terms yet",
-  "reviewsEmptyTitle": "No reviews yet — be the first!",
+  "reviewsEmptyTitle": "No reviews yet. Be the first!",
   "saveLessonTermsToCards": "Save lesson terms to flashcards",
   "repeatHardTerms": "Repeat hard terms",
   "studyAllTerms": "Study all terms",
@@ -86,7 +86,7 @@
   "coursesCreateWithAi": "Generate Course with AI",
   "coursesAiBadge": "AI",
   "coursesOfflineBadge": "Offline",
-  "coursesPendingMistakes": "{count} mistakes ready — 2-min quick workout",
+  "coursesPendingMistakes": "{count} mistakes ready: 2-min quick workout",
   "coursesOpenButton": "Open",
   "coursesEnrollButton": "Enroll in Course",
   "coursesEnrolledLabel": "Enrolled",
@@ -241,7 +241,7 @@
 
   "walletTitle": "In-App Currency",
   "walletCurrentBalance": "Current Balance",
-  "walletSimulatedNote": "Simulated purchase — no real payment is charged (MVP).",
+  "walletSimulatedNote": "Simulated purchase: no real payment is charged (MVP).",
   "walletPackSmall": "Starter Pack (+100)",
   "walletPackMedium": "Standard Pack (+300)",
   "walletPackLarge": "Max Pack (+1000)",
@@ -392,7 +392,7 @@
   "mistakesPreviousAnswerLabel": "Your previous answer: {answer}",
   "mistakesRepeatCountBadge": "×{count}",
   "categoryGeneral": "General",
-  "aiGenHeroSubtitle": "Describe a topic — AI will build a micro-course with theory, examples, and tasks",
+  "aiGenHeroSubtitle": "Describe a topic: AI will build a micro-course with theory, examples, and tasks",
   "aiGenGoalsLabel": "Learning goals",
   "aiGenGoalsMultiHint": "Select multiple",
   "aiGoalUnderstandTopic": "Understand the topic",
@@ -408,7 +408,7 @@
   "aiGenBalanceLabel": "Your balance",
   "aiGenInsufficientCoins": "Not enough coins: ₸{cost} required, balance is ₸{balance}",
   "aiGenTopUpAction": "Top up",
-  "aiGenPrivateNote": "The course will be saved as private — you can publish it later",
+  "aiGenPrivateNote": "The course will be saved as private. You can publish it later",
   "aiGenStepAnalyze": "Analyzing the topic",
   "aiGenStepStructure": "Building course structure",
   "aiGenStepMaterials": "Creating lessons and examples",
@@ -632,7 +632,7 @@
       "count": { "type": "int" }
     }
   },
-  "studyOfflineQueuedNote": "Saved offline — will sync when online",
+  "studyOfflineQueuedNote": "Saved offline, will sync when online",
 
   "folderTabModules": "Modules ({count})",
   "@folderTabModules": {
@@ -649,7 +649,7 @@
   "folderCreateModuleButton": "Create module",
   "quizletCreateSheetTitle": "Create",
   "studyMatchMatchedFeedback": "Match found!",
-  "studyMatchMismatchFeedback": "Not a match — try again",
+  "studyMatchMismatchFeedback": "Not a match, try again",
   "studyStatLearnedLabel": "Learned",
   "studyStatMistakesLabel": "Mistakes",
   "deckBuilderVisibilityHint": "Deck will be visible to other learners",
@@ -819,5 +819,25 @@
   "authInvalidEmailFormat": "Enter a valid email address",
   "authPasswordResetHint": "Enter your email to get a reset code, then set a new password.",
   "authTermsNotice": "By creating an account, you agree to MicroStep's Terms of Use.",
-  "studyOverrideCorrectAction": "Override: I was right"
+  "studyOverrideCorrectAction": "Override: I was right",
+
+  "navHome": "Home",
+  "navCards": "Cards",
+  "homeDailySummaryTitle": "Daily summary",
+  "homeActivityChartHint": "Tap for detailed stats",
+  "homeRecommendedCoursesTitle": "Courses for you",
+  "homeAllCoursesAction": "All courses",
+  "homeContinueEmptyTitle": "Start a 5-minute lesson",
+  "homeContinueEmptySubtitle": "Pick a course from the catalog or generate one with AI",
+  "homeXpTotalLabel": "{xp} XP",
+  "@homeXpTotalLabel": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "coursesSegmentAll": "All",
+  "coursesSegmentMine": "Mine",
+  "coursesSegmentBookmarked": "Saved",
+  "coursesCreateSheetTitle": "Create course",
+  "onboardingModesBadge": "4 modes"
 }

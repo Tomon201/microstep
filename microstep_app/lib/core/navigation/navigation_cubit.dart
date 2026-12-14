@@ -1,18 +1,19 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Main shell tabs per Plan v9 section 2:
-/// - Mobile: `BottomNavigationBar` with 3 tabs and `profile` visually highlighted in the CENTER.
-/// - Web/Desktop: `NavigationRail` with the same 3 destinations.
+/// Main shell tabs (4-tab navigation):
+/// - Mobile: `NavigationBar` with 4 destinations (`home`, `courses`, `cards`, `profile`).
+/// - Web/Desktop: `NavigationRail` with the same 4 destinations.
 enum MainNavTab {
-  courses, // index 0 (Left): «Главная (Курсы)»
-  profile, // index 1 (Center): «Профиль»
-  folders, // index 2 (Right): «Папки (Слова)»
+  home, // index 0: «Главная»
+  courses, // index 1: «Курсы»
+  cards, // index 2: «Карточки»
+  profile, // index 3: «Профиль»
 }
 
 final class NavigationState extends Equatable {
   const NavigationState({
-    this.selectedTab = MainNavTab.courses,
+    this.selectedTab = MainNavTab.home,
     this.isShellNavigationVisible = true,
   });
 

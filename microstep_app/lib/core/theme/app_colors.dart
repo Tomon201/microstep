@@ -9,6 +9,7 @@ abstract final class AppColors {
   static const Color secondaryAmber = Color(0xFFF59E0B); // Amber
   static const Color backgroundLight = Color(0xFFFAF9F6); // Warm Cream White
   static const Color surfaceLight = Color(0xFFFFFFFF); // Pure White cards
+  static const Color surfaceMutedLight = Color(0xFFF2F0EB); // Subtle warm tonal well
   static const Color borderLight = Color(0xFFE7E5E4); // Subtle warm border
   static const Color textPrimaryLight = Color(0xFF1C1917); // Soft dark graphite
   static const Color textSecondaryLight = Color(0xFF57534E);
@@ -18,6 +19,7 @@ abstract final class AppColors {
   static const Color backgroundDark = Color(0xFF0E1314); // Deep graphite-teal canvas
   static const Color backgroundElevatedDark = Color(0xFF131A1C);
   static const Color surfaceDark = Color(0xFF171E20); // Dark card surface
+  static const Color surfaceMutedDark = Color(0xFF1D2629); // Elevated subtle tonal well
   static const Color borderDark = Color(0xFF243033);
   static const Color textPrimaryDark = Color(0xFFFAF9F6);
   static const Color textSecondaryDark = Color(0xFF9CA8AA);
@@ -58,6 +60,7 @@ class MicrostepColorsExtension
     required this.masteryLearning,
     required this.masteryMastered,
     required this.cardBorder,
+    required this.surfaceMuted,
     required this.heatmapLevels,
   });
 
@@ -67,6 +70,7 @@ class MicrostepColorsExtension
   final Color masteryLearning;
   final Color masteryMastered;
   final Color cardBorder;
+  final Color surfaceMuted;
   final List<Color> heatmapLevels;
 
   Color heatmapColorForIntensity(int level) {
@@ -81,6 +85,7 @@ class MicrostepColorsExtension
     masteryLearning: AppColors.secondaryAmber,
     masteryMastered: AppColors.successGreen,
     cardBorder: AppColors.borderLight,
+    surfaceMuted: AppColors.surfaceMutedLight,
     heatmapLevels: AppColors.heatmapLevelsLight,
   );
 
@@ -91,6 +96,7 @@ class MicrostepColorsExtension
     masteryLearning: AppColors.secondaryAmber,
     masteryMastered: AppColors.successGreen,
     cardBorder: AppColors.borderDark,
+    surfaceMuted: AppColors.surfaceMutedDark,
     heatmapLevels: AppColors.heatmapLevelsDark,
   );
 
@@ -102,6 +108,7 @@ class MicrostepColorsExtension
     Color? masteryLearning,
     Color? masteryMastered,
     Color? cardBorder,
+    Color? surfaceMuted,
     List<Color>? heatmapLevels,
   }) {
     return MicrostepColorsExtension(
@@ -111,6 +118,7 @@ class MicrostepColorsExtension
       masteryLearning: masteryLearning ?? this.masteryLearning,
       masteryMastered: masteryMastered ?? this.masteryMastered,
       cardBorder: cardBorder ?? this.cardBorder,
+      surfaceMuted: surfaceMuted ?? this.surfaceMuted,
       heatmapLevels: heatmapLevels ?? this.heatmapLevels,
     );
   }
@@ -128,6 +136,7 @@ class MicrostepColorsExtension
       masteryLearning: Color.lerp(masteryLearning, other.masteryLearning, t)!,
       masteryMastered: Color.lerp(masteryMastered, other.masteryMastered, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
+      surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,
       heatmapLevels: List<Color>.generate(
         heatmapLevels.length,
         (i) => Color.lerp(heatmapLevels[i], other.heatmapLevels[i], t)!,

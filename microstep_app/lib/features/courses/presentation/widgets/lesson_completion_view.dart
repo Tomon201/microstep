@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/confetti_celebration_widget.dart';
-import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
 import '../bloc/lesson_player/lesson_player_state.dart';
@@ -63,14 +62,20 @@ class LessonCompletionView extends StatelessWidget {
               children: [
                 const SizedBox(height: 8),
                 Center(
-                  child: TintedIconBadge(
-                    icon: courseCompleted
-                        ? Icons.emoji_events_rounded
-                        : Icons.workspace_premium_rounded,
-                    color: colors.warningAmber,
-                    size: 88,
-                    iconSize: 48,
-                    borderRadius: 44,
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: colors.warningAmber.withValues(alpha: 0.14),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      courseCompleted
+                          ? Icons.emoji_events_rounded
+                          : Icons.workspace_premium_rounded,
+                      color: colors.warningAmber,
+                      size: 42,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -130,6 +135,9 @@ class LessonCompletionView extends StatelessWidget {
                                   '$percent%',
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                                 ),
                                 Text(
@@ -429,9 +437,8 @@ class _RewardPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.cardBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -442,6 +449,7 @@ class _RewardPill extends StatelessWidget {
             label,
             style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -479,6 +487,7 @@ class _MiniStatCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(height: 2),

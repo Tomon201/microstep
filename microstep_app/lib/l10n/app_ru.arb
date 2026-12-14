@@ -15,7 +15,7 @@
   "foldersEmptyTitle": "Папок пока нет",
   "foldersEmptyCta": "Создать папку",
   "favoritesEmptyTitle": "В избранном пока нет слов",
-  "reviewsEmptyTitle": "Пока нет отзывов — станьте первым!",
+  "reviewsEmptyTitle": "Пока нет отзывов. Станьте первым!",
   "saveLessonTermsToCards": "Сохранить термины из урока в карточки",
   "repeatHardTerms": "Повторить сложные",
   "studyAllTerms": "Учить все слова",
@@ -111,7 +111,7 @@
   "coursesCreateWithAi": "Создать курс с ИИ",
   "coursesAiBadge": "ИИ",
   "coursesOfflineBadge": "Оффлайн",
-  "coursesPendingMistakes": "Есть ошибки ({count}) — быстрая тренировка 2 мин",
+  "coursesPendingMistakes": "Есть ошибки ({count}): быстрая тренировка 2 мин",
   "@coursesPendingMistakes": {
     "placeholders": {
       "count": { "type": "int" }
@@ -195,7 +195,7 @@
   "courseCategoryLabel": "Категория",
   "courseTagsLabel": "Теги (через запятую)",
   "courseDifficultyLabel": "Сложность",
-  "coursePriceCoinsLabel": "Стоимость (монеты, 0 — бесплатно)",
+  "coursePriceCoinsLabel": "Стоимость (монеты, 0 = бесплатно)",
   "coursePublicSwitch": "Опубликовать для всех",
   "courseAddLessonButton": "Добавить занятие",
   "coursePublishButton": "Сохранить курс",
@@ -441,7 +441,7 @@
       "name": { "type": "String" }
     }
   },
-  "homeGreetingSubtitle": "5 минут в день — и тема освоена",
+  "homeGreetingSubtitle": "5 минут в день, и тема освоена",
   "homeNotificationsTooltip": "Напоминания об учёбе",
   "homeRemindersDisabledNote": "Ежедневные напоминания выключены",
   "homeOpenSettingsAction": "Открыть настройки",
@@ -596,7 +596,7 @@
     }
   },
   "categoryGeneral": "Общее",
-  "aiGenHeroSubtitle": "Опишите тему — ИИ соберёт микро-курс с теорией, примерами и заданиями",
+  "aiGenHeroSubtitle": "Опишите тему: ИИ соберёт микро-курс с теорией, примерами и заданиями",
   "aiGenGoalsLabel": "Цели обучения",
   "aiGenGoalsMultiHint": "Можно несколько",
   "aiGoalUnderstandTopic": "Разобраться в теме",
@@ -623,7 +623,7 @@
     }
   },
   "aiGenTopUpAction": "Пополнить",
-  "aiGenPrivateNote": "Курс сохранится как личный — опубликовать его можно позже",
+  "aiGenPrivateNote": "Курс сохранится как личный, опубликовать его можно позже",
   "aiGenStepAnalyze": "Анализируем тему",
   "aiGenStepStructure": "Подбираем структуру курса",
   "aiGenStepMaterials": "Создаём материалы и примеры",
@@ -827,7 +827,7 @@
   },
   "smartImportDeckSettingsTitle": "Параметры новой колоды",
 
-  "studySwipeHint": "Свайп влево — повторить · вправо — знаю",
+  "studySwipeHint": "Свайп влево: повторить · вправо: знаю",
   "studyRepeatAction": "Повторить",
   "studySwitchToTyping": "Ввести ответ вручную",
   "studySwitchToOptions": "Выбрать из вариантов",
@@ -877,7 +877,7 @@
       "count": { "type": "int" }
     }
   },
-  "studyOfflineQueuedNote": "Сохранено офлайн — синхронизируется при подключении",
+  "studyOfflineQueuedNote": "Сохранено офлайн, синхронизируется при подключении",
 
   "folderTabModules": "Модули ({count})",
   "@folderTabModules": {
@@ -894,7 +894,7 @@
   "folderCreateModuleButton": "Создать модуль",
   "quizletCreateSheetTitle": "Создать",
   "studyMatchMatchedFeedback": "Пара найдена!",
-  "studyMatchMismatchFeedback": "Не совпадает — попробуйте ещё раз",
+  "studyMatchMismatchFeedback": "Не совпадает, попробуйте ещё раз",
   "studyStatLearnedLabel": "Выучено",
   "studyStatMistakesLabel": "Ошибок",
   "deckBuilderVisibilityHint": "Колода будет видна другим пользователям",
@@ -1043,7 +1043,7 @@
   "settingsCacheClearedSuccess": "Офлайн-кэш очищен",
   "settingsSyncCompletedSuccess": "Синхронизация завершена",
   "settingsAboutTitle": "О приложении",
-  "settingsAboutDescription": "MicroStep — приложение для микрообучения: 5-минутные уроки, ИИ-курсы и карточки терминов.",
+  "settingsAboutDescription": "MicroStep: приложение для микрообучения с 5-минутными уроками, ИИ-курсами и карточками терминов.",
   "settingsVersionLabel": "Версия {version}",
   "@settingsVersionLabel": {
     "placeholders": {
@@ -1064,5 +1064,25 @@
   "authInvalidEmailFormat": "Введите корректный адрес почты",
   "authPasswordResetHint": "Введите email для получения кода восстановления, затем задайте новый пароль.",
   "authTermsNotice": "Создавая аккаунт, вы принимаете условия использования MicroStep.",
-  "studyOverrideCorrectAction": "Я ответил правильно"
+  "studyOverrideCorrectAction": "Я ответил правильно",
+
+  "navHome": "Главная",
+  "navCards": "Карточки",
+  "homeDailySummaryTitle": "Сводка дня",
+  "homeActivityChartHint": "Нажмите для подробной статистики",
+  "homeRecommendedCoursesTitle": "Курсы для вас",
+  "homeAllCoursesAction": "Все курсы",
+  "homeContinueEmptyTitle": "Начните 5-минутный урок",
+  "homeContinueEmptySubtitle": "Выберите курс из каталога или создайте свой с ИИ",
+  "homeXpTotalLabel": "{xp} XP",
+  "@homeXpTotalLabel": {
+    "placeholders": {
+      "xp": { "type": "int" }
+    }
+  },
+  "coursesSegmentAll": "Все",
+  "coursesSegmentMine": "Мои",
+  "coursesSegmentBookmarked": "Закладки",
+  "coursesCreateSheetTitle": "Создать курс",
+  "onboardingModesBadge": "4 режима"
 }

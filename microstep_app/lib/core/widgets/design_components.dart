@@ -9,8 +9,8 @@ import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// Unified header icon action button used across all AppBars & top bars
-/// (Notifications bell, Settings gear, Mistakes workout, etc.) so sizing,
-/// touch target (>=44x44), shape, and contrast match everywhere.
+/// (Notifications bell, Settings gear, Create, etc.) so sizing,
+/// touch target (>=44x44), tonal surface, and contrast match everywhere.
 class HeaderIconActionButton extends StatelessWidget {
   const HeaderIconActionButton({
     super.key,
@@ -38,45 +38,46 @@ class HeaderIconActionButton extends StatelessWidget {
     final resolvedIconColor = iconColor ?? theme.colorScheme.onSurface;
     final resolvedBadge = badgeColor ?? theme.colorScheme.primary;
 
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onPressed,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Center(
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: backgroundColor ?? theme.colorScheme.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: colors.cardBorder.withValues(alpha: 0.8),
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onPressed,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: backgroundColor ?? colors.surfaceMuted,
+                    shape: BoxShape.circle,
                   ),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(icon, size: 20, color: resolvedIconColor),
-                    if (showBadgeDot)
-                      Positioned(
-                        top: 8,
-                        right: 9,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: resolvedBadge,
-                            shape: BoxShape.circle,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(icon, size: 20, color: resolvedIconColor),
+                      if (showBadgeDot)
+                        Positioned(
+                          top: 8,
+                          right: 9,
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: resolvedBadge,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -118,7 +119,7 @@ Future<void> showRemindersBottomSheet(BuildContext context) {
                         child: Text(
                           l10n.homeNotificationsTooltip,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -205,8 +206,7 @@ class SettingsHeaderButton extends StatelessWidget {
   }
 }
 
-/// Top-right coin balance pill shown across Home, Courses, Folders, and Profile
-/// (`[coin] 320 [+]`).
+/// Top-right coin balance pill shown on Home & Profile (`[coin] 320 [+]`).
 class CoinsBalancePill extends StatelessWidget {
   const CoinsBalancePill({
     super.key,
@@ -221,56 +221,68 @@ class CoinsBalancePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
+    final l10n = AppLocalizations.of(context);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: onTap,
-      child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
+    return Tooltip(
+      message: l10n.walletTopUpBannerTitle,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: colors.cardBorder.withValues(alpha: 0.8)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.monetization_on_rounded,
-              size: 18,
-              color: colors.warningAmber,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              '$balance',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Center(
+              child: Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.monetization_on_rounded,
+                      size: 18,
+                      color: colors.warningAmber,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$balance',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.add,
+                        size: 14,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 6),
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.add,
-                size: 14,
-                color: theme.colorScheme.onPrimary,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Soft-tinted icon badge container used where explicit visual emphasis is needed.
+/// Soft-tinted icon badge container kept for legacy callers where circular
+/// emphasis is needed.
 class TintedIconBadge extends StatelessWidget {
   const TintedIconBadge({
     super.key,
@@ -278,7 +290,7 @@ class TintedIconBadge extends StatelessWidget {
     this.color,
     this.size = 40,
     this.iconSize = 20,
-    this.borderRadius = 12,
+    this.borderRadius = 20,
   });
 
   final IconData icon;
@@ -324,8 +336,9 @@ class SectionHeaderRow extends StatelessWidget {
           child: Text(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -347,6 +360,82 @@ class SectionHeaderRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class MicrostepSegmentOption<T> {
+  const MicrostepSegmentOption({
+    required this.value,
+    required this.label,
+  });
+
+  final T value;
+  final String label;
+}
+
+/// Borderless tonal pill segmented control for Light & Dark themes.
+class MicrostepSegmentedBar<T> extends StatelessWidget {
+  const MicrostepSegmentedBar({
+    super.key,
+    required this.options,
+    required this.selectedValue,
+    required this.onChanged,
+  });
+
+  final List<MicrostepSegmentOption<T>> options;
+  final T selectedValue;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: options.map((opt) {
+          final isSelected = opt.value == selectedValue;
+          return Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => onChanged(opt.value),
+              child: AnimatedContainer(
+                duration:
+                    disableAnim ? Duration.zero : const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? theme.colorScheme.primary
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  opt.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    color: isSelected
+                        ? theme.colorScheme.onPrimary
+                        : theme.colorScheme.onSurface.withValues(alpha: 0.72),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

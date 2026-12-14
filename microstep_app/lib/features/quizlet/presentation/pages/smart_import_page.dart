@@ -350,6 +350,9 @@ class _SmartImportViewState extends State<_SmartImportView> {
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
@@ -367,23 +370,29 @@ class _SmartImportViewState extends State<_SmartImportView> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  ...state.preview.cards.take(20).map(
-                        (c) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Card(
-                            child: ListTile(
+                  if (state.preview.cards.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Column(
+                        children: [
+                          for (var i = 0;
+                              i < state.preview.cards.take(20).length;
+                              i++) ...[
+                            if (i > 0) const Divider(height: 1),
+                            ListTile(
                               title: Text(
-                                c.term,
+                                state.preview.cards[i].term,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              subtitle: Text(c.definition),
+                              subtitle: Text(state.preview.cards[i].definition),
                             ),
-                          ),
-                        ),
+                          ],
+                        ],
                       ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   FilledButton(
                     onPressed: state.canCommit &&

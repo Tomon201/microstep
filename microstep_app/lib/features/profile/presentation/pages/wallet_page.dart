@@ -216,12 +216,18 @@ class _WalletView extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TintedIconBadge(
-              icon: Icons.check_rounded,
-              color: colors.success,
-              size: 68,
-              iconSize: 38,
-              borderRadius: 34,
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: colors.success.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.check_rounded,
+                color: colors.success,
+                size: 34,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -370,7 +376,10 @@ class _WalletView extends StatelessWidget {
                                     '${wallet.coinsBalance}',
                                     style: theme.textTheme.headlineMedium
                                         ?.copyWith(
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w800,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -378,12 +387,10 @@ class _WalletView extends StatelessWidget {
                             ],
                           ),
                         ),
-                        TintedIconBadge(
-                          icon: Icons.savings_rounded,
+                        Icon(
+                          Icons.savings_rounded,
                           color: colors.warningAmber,
-                          size: 62,
-                          iconSize: 34,
-                          borderRadius: 20,
+                          size: 38,
                         ),
                       ],
                     ),
@@ -459,31 +466,44 @@ class _WalletView extends StatelessWidget {
                       title: l10n.walletNoTransactions,
                     )
                   else
-                    ...wallet.recentTransactions.map((tx) {
-                      final isPositive = tx.amount >= 0;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          child: ListTile(
-                            title: Text(
-                              tx.description,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600),
+                    Card(
+                      child: Column(
+                        children: [
+                          for (var i = 0;
+                              i < wallet.recentTransactions.length;
+                              i++) ...[
+                            if (i > 0) const Divider(height: 1),
+                            Builder(
+                              builder: (context) {
+                                final tx = wallet.recentTransactions[i];
+                                final isPositive = tx.amount >= 0;
+                                return ListTile(
+                                  title: Text(
+                                    tx.description,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: Text(tx.txType),
+                                  trailing: Text(
+                                    '${isPositive ? '+' : ''}${tx.amount}',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      color: isPositive
+                                          ? colors.success
+                                          : theme.colorScheme.error,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                            subtitle: Text(tx.txType),
-                            trailing: Text(
-                              '${isPositive ? '+' : ''}${tx.amount}',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: isPositive
-                                    ? colors.success
-                                    : theme.colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
+                          ],
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -544,12 +564,12 @@ class _CoinPackCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                TintedIconBadge(
-                  icon: icon,
+                Icon(
+                  icon,
                   color: colors.warningAmber,
-                  size: 46,
+                  size: 26,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,6 +606,7 @@ class _CoinPackCard extends StatelessWidget {
                     priceLabel,
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),

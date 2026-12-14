@@ -497,9 +497,8 @@ class _InfoBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.cardBorder),
       ),
       child: Row(
         children: [
@@ -562,6 +561,7 @@ class _CostCard extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: accent,
                   fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -674,6 +674,7 @@ class _GeneratingCard extends StatelessWidget {
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -858,12 +859,11 @@ class _DifficultyCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? theme.colorScheme.primary.withValues(alpha: 0.12)
-              : theme.colorScheme.surface,
+              : colors.surfaceMuted,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? theme.colorScheme.primary : colors.cardBorder,
-            width: selected ? 1.8 : 1,
-          ),
+          border: selected
+              ? Border.all(color: theme.colorScheme.primary, width: 1.8)
+              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

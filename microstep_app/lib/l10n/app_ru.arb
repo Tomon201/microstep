@@ -897,5 +897,171 @@
   "studyMatchMismatchFeedback": "Не совпадает — попробуйте ещё раз",
   "studyStatLearnedLabel": "Выучено",
   "studyStatMistakesLabel": "Ошибок",
-  "deckBuilderVisibilityHint": "Колода будет видна другим пользователям"
+  "deckBuilderVisibilityHint": "Колода будет видна другим пользователям",
+
+  "profileLevelFull": "Уровень {level}",
+  "@profileLevelFull": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "profileStreakSubtitle": "Серия",
+  "profileActivityCalendarTitle": "Календарь",
+  "profileActivityCalendarSubtitle": "Активность",
+  "profileDetailedStatsAction": "Подробнее",
+  "profileStatCourses": "Курсов",
+  "profileStatStudyTime": "В обучении",
+  "profileStatAvgScore": "Средний балл",
+  "profileLearningStatsTitle": "Статистика обучения",
+  "profileCompletedCoursesLabel": "Пройдено курсов",
+  "profileMasteredWordsLabel": "Изучено слов",
+  "profileLessonsCompletedLabel": "Уроков завершено",
+  "profileStudyTimeLabel": "Время обучения",
+  "profileDurationHoursMinutes": "{hours} ч {minutes} мин",
+  "@profileDurationHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileDurationMinutesOnly": "{minutes} мин",
+  "@profileDurationMinutesOnly": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileCourseProgressTitle": "Прогресс по курсам",
+  "profileSeeAllAction": "Смотреть все",
+  "profileShowLessAction": "Свернуть",
+  "profileAchievementsTitle": "Достижения",
+  "profileAllAchievementsAction": "Все достижения",
+  "profileAchievementsProgress": "{unlocked} из {total}",
+  "@profileAchievementsProgress": {
+    "placeholders": {
+      "unlocked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "profileUpdatedSuccess": "Профиль обновлён",
+  "profileAvatarSectionLabel": "Фото профиля",
+  "profileGuestBannerTitle": "Гостевой аккаунт",
+  "profileGuestBannerSubtitle": "Привяжите почту, чтобы сохранить прогресс и достижения",
+  "profileGuestUpgradeAction": "Привязать",
+  "profileQuickSettingsTitle": "Быстрые настройки",
+  "profileAllSettingsAction": "Все настройки",
+
+  "achFirstCourseTitle": "Первый курс",
+  "achFirstCourseDesc": "Завершите свой первый курс",
+  "achStreak7Title": "Серия 7 дней",
+  "achStreak7Desc": "Учитесь 7 дней подряд",
+  "achCourses5Title": "5 курсов",
+  "achCourses5Desc": "Пройдите 5 курсов",
+  "achLessons50Title": "50 уроков",
+  "achLessons50Desc": "Завершите 50 пятиминутных уроков",
+  "achWords1000Title": "1000 слов",
+  "achWords1000Desc": "Выучите 1000 терминов в карточках",
+  "achMistakesFixerTitle": "Мастер работы над ошибками",
+  "achMistakesFixerDesc": "Исправьте 10 ошибок",
+
+  "activityTitle": "Активность",
+  "activityTabCalendar": "Календарь",
+  "activityTabStats": "Статистика",
+  "activityCurrentStreakLabel": "Текущая серия",
+  "activityPeriodWeek": "За 7 дней",
+  "activityPeriodMonth": "За 30 дней",
+  "activityPeriodYear": "За год",
+  "activityNoActivityOnDay": "В этот день занятий не было",
+  "activityDaySummary": "{date} · {lessons} ур. · {cards} карт. · {minutes} мин · +{xp} XP",
+  "@activityDaySummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "lessons": { "type": "int" },
+      "cards": { "type": "int" },
+      "minutes": { "type": "int" },
+      "xp": { "type": "int" }
+    }
+  },
+  "activityChartTitle": "График активности",
+  "activityMinutesUnit": "мин",
+  "activityWeekdayMon": "Пн",
+  "activityWeekdayTue": "Вт",
+  "activityWeekdayWed": "Ср",
+  "activityWeekdayThu": "Чт",
+  "activityWeekdayFri": "Пт",
+  "activityWeekdaySat": "Сб",
+  "activityWeekdaySun": "Вс",
+  "activityMonthJan": "Январь",
+  "activityMonthFeb": "Февраль",
+  "activityMonthMar": "Март",
+  "activityMonthApr": "Апрель",
+  "activityMonthMay": "Май",
+  "activityMonthJun": "Июнь",
+  "activityMonthJul": "Июль",
+  "activityMonthAug": "Август",
+  "activityMonthSep": "Сентябрь",
+  "activityMonthOct": "Октябрь",
+  "activityMonthNov": "Ноябрь",
+  "activityMonthDec": "Декабрь",
+
+  "walletBuyCoinsTitle": "Купить монеты",
+  "walletBuyCoinsSubtitle": "Внутренняя валюта для генерации курсов, разблокировки модулей и других возможностей.",
+  "walletBuyAction": "Купить",
+  "walletPopularBadge": "Популярно",
+  "walletCoinsAmount": "{coins} монет",
+  "@walletCoinsAmount": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "walletPackSubtitle100": "Для старта",
+  "walletPackSubtitle300": "Выгодный набор",
+  "walletPackSubtitle600": "Больше возможностей",
+  "walletPackSubtitle1200": "Для активного обучения",
+  "walletPackSubtitle2500": "Максимальная выгода",
+
+  "settingsSyncSection": "Синхронизация и кэш",
+  "settingsConnectionOnline": "В сети",
+  "settingsConnectionOffline": "Нет сети",
+  "settingsCachedSummary": "Курсов в кэше: {courses} · Модулей: {modules}",
+  "@settingsCachedSummary": {
+    "placeholders": {
+      "courses": { "type": "int" },
+      "modules": { "type": "int" }
+    }
+  },
+  "settingsPendingSyncCount": "Ожидают синхронизации: {count}",
+  "@settingsPendingSyncCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsAllSyncedLabel": "Все данные синхронизированы",
+  "settingsSyncNowButton": "Синхронизировать",
+  "settingsClearCacheButton": "Очистить кэш",
+  "settingsClearCacheTitle": "Очистить офлайн-кэш?",
+  "settingsClearCacheMessage": "Скачанные курсы и кэш карточек будут удалены с устройства. Неотправленные результаты сохранятся.",
+  "settingsCacheClearedSuccess": "Офлайн-кэш очищен",
+  "settingsSyncCompletedSuccess": "Синхронизация завершена",
+  "settingsAboutTitle": "О приложении",
+  "settingsAboutDescription": "MicroStep — приложение для микрообучения: 5-минутные уроки, ИИ-курсы и карточки терминов.",
+  "settingsVersionLabel": "Версия {version}",
+  "@settingsVersionLabel": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "logoutConfirmTitle": "Выйти из аккаунта?",
+  "logoutConfirmMessage": "Локальная сессия и офлайн-кэш на этом устройстве будут очищены.",
+  "logoutConfirmButton": "Выйти",
+  "settingsGuestUpgradeTitle": "Сохранить гостевой аккаунт",
+  "settingsGuestUpgradeSubtitle": "Укажите почту и данные для входа, чтобы перенести прогресс в постоянный аккаунт.",
+  "settingsEmailBoundSuccess": "Почта успешно привязана",
+
+  "authLoginHeading": "Войти в аккаунт",
+  "authLoginSubtitle": "Продолжай обучение и отслеживай свой прогресс",
+  "authRegisterHeading": "Создать аккаунт",
+  "authRegisterSubtitle": "Присоединяйся и начни учиться уже сегодня",
+  "authInvalidEmailFormat": "Введите корректный адрес почты",
+  "authPasswordResetHint": "Введите email для получения кода восстановления, затем задайте новый пароль.",
+  "authTermsNotice": "Создавая аккаунт, вы принимаете условия использования MicroStep."
 }

@@ -5,10 +5,15 @@ import '../entities/profile_entities.dart';
 abstract interface class ProfileRepository {
   Future<Result<ProfileDashboardEntity>> getProfileDashboard();
 
+  Future<Result<ProfileDetailedStatsEntity>> getDetailedStats({
+    StatsPeriod period = StatsPeriod.week,
+  });
+
   Future<Result<UserEntity>> updateProfile({
     String? displayName,
     String? bio,
     String? avatarUrl,
+    bool clearAvatar = false,
   });
 
   Future<Result<WalletEntity>> getWallet();

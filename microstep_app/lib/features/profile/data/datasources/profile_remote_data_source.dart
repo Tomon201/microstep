@@ -7,10 +7,15 @@ import '../models/profile_models.dart';
 abstract interface class ProfileRemoteDataSource {
   Future<ProfileDashboardModel> getProfileDashboard();
 
+  Future<ProfileDetailedStatsModel> getDetailedStats({
+    StatsPeriod period = StatsPeriod.week,
+  });
+
   Future<UserModel> updateProfile({
     String? displayName,
     String? bio,
     String? avatarUrl,
+    bool clearAvatar = false,
   });
 
   Future<WalletModel> getWallet();
@@ -34,17 +39,29 @@ final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   }
 
   @override
+  Future<ProfileDetailedStatsModel> getDetailedStats({
+    StatsPeriod period = StatsPeriod.week,
+  }) async {
+    final json = await _dioClient.get<Map<String, dynamic>>(
+      ApiEndpoints.profileStats,
+      queryParameters: {'period': period.apiValue},
+    );
+    return ProfileDetailedStatsModel.fromJson(json);
+  }
+
+  @override
   Future<UserModel> updateProfile({
     String? displayName,
     String? bio,
     String? avatarUrl,
+    bool clearAvatar = false,
   }) async {
     final json = await _dioClient.patch<Map<String, dynamic>>(
       ApiEndpoints.profileMe,
       data: {
         if (displayName != null) 'display_name': displayName.trim(),
         if (bio != null) 'bio': bio.trim(),
-        'avatar_url': ?avatarUrl,
+        if (clearAvatar) 'avatar_url': '' else 'avatar_url': ?avatarUrl,
       },
     );
     return UserModel.fromJson(json);

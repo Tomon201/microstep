@@ -7,10 +7,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../settings/presentation/bloc/settings_event.dart';
 
-/// 3-slide Onboarding screen styled after MicroStep mockups:
-/// - Top bar with MicroStep badge and Skip button.
-/// - Swipeable PageView with themed illustration cards.
-/// - Pill page indicators + full-width Next / Get Started CTA.
+/// 3-slide Onboarding screen styled after the v11 `photo_9` left mockup:
+/// - Soft organic corner accents in both Light & Dark themes.
+/// - Top bar with MicroStep badge and pill-styled Skip button.
+/// - Swipeable PageView with language/microlearning badges & illustration card.
+/// - Pill page indicators + full-width rounded Start / Next CTA.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
@@ -51,10 +52,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
     final slides = [
       _OnboardingSlideData(
-        icon: Icons.bolt_rounded,
+        icon: Icons.menu_book_rounded,
         accentColor: theme.colorScheme.primary,
         secondaryIcon: Icons.timer_outlined,
-        badges: const ['5 min', 'Stepik'],
+        badges: const ['EN', 'KZ', 'RU'],
         title: l10n.onboardingSlide1Title,
         subtitle: l10n.onboardingSlide1Subtitle,
       ),
@@ -62,7 +63,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         icon: Icons.style_rounded,
         accentColor: colors.warningAmber,
         secondaryIcon: Icons.translate_rounded,
-        badges: const ['RU', 'KZ', 'EN'],
+        badges: const ['Quizlet', '4 режима'],
         title: l10n.onboardingSlide2Title,
         subtitle: l10n.onboardingSlide2Subtitle,
       ),
@@ -77,91 +78,132 @@ class _OnboardingPageState extends State<OnboardingPage> {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      TintedIconBadge(
-                        icon: Icons.menu_book_rounded,
-                        size: 38,
-                        iconSize: 20,
-                        borderRadius: 12,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        l10n.appTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: _completeOnboarding,
-                        child: Text(l10n.onboardingSkip),
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: slides.length,
-                      onPageChanged: (idx) => setState(() => _currentPage = idx),
-                      itemBuilder: (context, index) =>
-                          _OnboardingSlideCard(data: slides[index]),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      slides.length,
-                      (index) {
-                        final isActive = index == _currentPage;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: isActive ? 26 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: isActive
-                                ? theme.colorScheme.primary
-                                : colors.cardBorder,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _nextSlide,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _currentPage == slides.length - 1
-                              ? l10n.onboardingStartButton
-                              : l10n.commonNext,
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded, size: 18),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
+      body: Stack(
+        children: [
+          Positioned(
+            top: -50,
+            right: -40,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
               ),
             ),
           ),
-        ),
+          Positioned(
+            bottom: -60,
+            left: -50,
+            child: Container(
+              width: 210,
+              height: 210,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const TintedIconBadge(
+                            icon: Icons.menu_book_rounded,
+                            size: 38,
+                            iconSize: 20,
+                            borderRadius: 12,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            l10n.appTitle,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                          const Spacer(),
+                          FilledButton.tonal(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                            ),
+                            onPressed: _completeOnboarding,
+                            child: Text(l10n.onboardingSkip),
+                          ),
+                        ],
+                      ),
+                      Expanded(
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: slides.length,
+                          onPageChanged: (idx) =>
+                              setState(() => _currentPage = idx),
+                          itemBuilder: (context, index) =>
+                              _OnboardingSlideCard(data: slides[index]),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          slides.length,
+                          (index) {
+                            final isActive = index == _currentPage;
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              width: isActive ? 24 : 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: isActive
+                                    ? theme.colorScheme.primary
+                                    : colors.cardBorder,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      FilledButton(
+                        onPressed: _nextSlide,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _currentPage == slides.length - 1
+                                  ? l10n.onboardingStartButton
+                                  : l10n.commonNext,
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward_rounded, size: 18),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -208,7 +250,7 @@ class _OnboardingSlideCard extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
-                      vertical: 22,
+                      vertical: 26,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
@@ -224,47 +266,57 @@ class _OnboardingSlideCard extends StatelessWidget {
                     child: Column(
                       children: [
                         Wrap(
-                          spacing: 8,
+                          spacing: 10,
                           runSpacing: 8,
                           alignment: WrapAlignment.center,
-                          children: data.badges
-                              .map(
-                                (b) => Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border:
-                                        Border.all(color: colors.cardBorder),
-                                  ),
-                                  child: Text(
-                                    b,
-                                    style:
-                                        theme.textTheme.labelMedium?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: data.accentColor,
-                                    ),
-                                  ),
+                          children: List.generate(data.badges.length, (idx) {
+                            final b = data.badges[idx];
+                            final chipColor = idx == 0
+                                ? theme.colorScheme.primary
+                                : idx == 1
+                                    ? theme.colorScheme.surface
+                                    : colors.warningAmber;
+                            final chipTextColor = idx == 0
+                                ? theme.colorScheme.onPrimary
+                                : idx == 1
+                                    ? theme.colorScheme.onSurface
+                                    : theme.colorScheme.onSecondary;
+
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: chipColor,
+                                borderRadius: BorderRadius.circular(16),
+                                border: idx == 1
+                                    ? Border.all(color: colors.cardBorder)
+                                    : null,
+                              ),
+                              child: Text(
+                                b,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: chipTextColor,
                                 ),
-                              )
-                              .toList(),
+                              ),
+                            );
+                          }),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 22),
                         Stack(
                           alignment: Alignment.bottomRight,
                           children: [
                             TintedIconBadge(
                               icon: data.icon,
                               color: data.accentColor,
-                              size: 88,
-                              iconSize: 44,
-                              borderRadius: 24,
+                              size: 96,
+                              iconSize: 46,
+                              borderRadius: 28,
                             ),
                             Container(
-                              padding: const EdgeInsets.all(6),
+                              padding: const EdgeInsets.all(7),
                               decoration: BoxDecoration(
                                 color: theme.colorScheme.surface,
                                 shape: BoxShape.circle,
@@ -272,7 +324,7 @@ class _OnboardingSlideCard extends StatelessWidget {
                               ),
                               child: Icon(
                                 data.secondaryIcon,
-                                size: 18,
+                                size: 20,
                                 color: colors.warningAmber,
                               ),
                             ),
@@ -282,7 +334,7 @@ class _OnboardingSlideCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 28),
                 Text(
                   data.title,
                   textAlign: TextAlign.center,

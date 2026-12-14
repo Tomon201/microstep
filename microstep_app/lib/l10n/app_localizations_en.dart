@@ -1795,4 +1795,360 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deckBuilderVisibilityHint =>
       'Deck will be visible to other learners';
+
+  @override
+  String profileLevelFull(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String get profileStreakSubtitle => 'Streak';
+
+  @override
+  String get profileActivityCalendarTitle => 'Calendar';
+
+  @override
+  String get profileActivityCalendarSubtitle => 'Activity';
+
+  @override
+  String get profileDetailedStatsAction => 'Details';
+
+  @override
+  String get profileStatCourses => 'Courses';
+
+  @override
+  String get profileStatStudyTime => 'Study time';
+
+  @override
+  String get profileStatAvgScore => 'Avg score';
+
+  @override
+  String get profileLearningStatsTitle => 'Learning statistics';
+
+  @override
+  String get profileCompletedCoursesLabel => 'Completed courses';
+
+  @override
+  String get profileMasteredWordsLabel => 'Mastered words';
+
+  @override
+  String get profileLessonsCompletedLabel => 'Lessons completed';
+
+  @override
+  String get profileStudyTimeLabel => 'Study time';
+
+  @override
+  String profileDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String profileDurationMinutesOnly(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get profileCourseProgressTitle => 'Course progress';
+
+  @override
+  String get profileSeeAllAction => 'See all';
+
+  @override
+  String get profileShowLessAction => 'Show less';
+
+  @override
+  String get profileAchievementsTitle => 'Achievements';
+
+  @override
+  String get profileAllAchievementsAction => 'All achievements';
+
+  @override
+  String profileAchievementsProgress(int unlocked, int total) {
+    return '$unlocked of $total';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'Profile updated';
+
+  @override
+  String get profileAvatarSectionLabel => 'Profile photo';
+
+  @override
+  String get profileGuestBannerTitle => 'Guest account';
+
+  @override
+  String get profileGuestBannerSubtitle =>
+      'Bind an email to keep your progress and achievements';
+
+  @override
+  String get profileGuestUpgradeAction => 'Bind email';
+
+  @override
+  String get profileQuickSettingsTitle => 'Quick settings';
+
+  @override
+  String get profileAllSettingsAction => 'All settings';
+
+  @override
+  String get achFirstCourseTitle => 'First course';
+
+  @override
+  String get achFirstCourseDesc => 'Complete your first course';
+
+  @override
+  String get achStreak7Title => '7-day streak';
+
+  @override
+  String get achStreak7Desc => 'Study 7 days in a row';
+
+  @override
+  String get achCourses5Title => '5 courses';
+
+  @override
+  String get achCourses5Desc => 'Finish 5 courses';
+
+  @override
+  String get achLessons50Title => '50 lessons';
+
+  @override
+  String get achLessons50Desc => 'Complete 50 micro-lessons';
+
+  @override
+  String get achWords1000Title => '1000 words';
+
+  @override
+  String get achWords1000Desc => 'Master 1000 flashcard terms';
+
+  @override
+  String get achMistakesFixerTitle => 'Mistakes fixer';
+
+  @override
+  String get achMistakesFixerDesc => 'Resolve 10 mistakes';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String get activityTabCalendar => 'Calendar';
+
+  @override
+  String get activityTabStats => 'Statistics';
+
+  @override
+  String get activityCurrentStreakLabel => 'Current streak';
+
+  @override
+  String get activityPeriodWeek => 'Last 7 days';
+
+  @override
+  String get activityPeriodMonth => 'Last 30 days';
+
+  @override
+  String get activityPeriodYear => 'Last year';
+
+  @override
+  String get activityNoActivityOnDay => 'No study activity on this day';
+
+  @override
+  String activityDaySummary(
+    String date,
+    int lessons,
+    int cards,
+    int minutes,
+    int xp,
+  ) {
+    return '$date · $lessons les. · $cards cards · ${minutes}m · +$xp XP';
+  }
+
+  @override
+  String get activityChartTitle => 'Activity chart';
+
+  @override
+  String get activityMinutesUnit => 'm';
+
+  @override
+  String get activityWeekdayMon => 'Mo';
+
+  @override
+  String get activityWeekdayTue => 'Tu';
+
+  @override
+  String get activityWeekdayWed => 'We';
+
+  @override
+  String get activityWeekdayThu => 'Th';
+
+  @override
+  String get activityWeekdayFri => 'Fr';
+
+  @override
+  String get activityWeekdaySat => 'Sa';
+
+  @override
+  String get activityWeekdaySun => 'Su';
+
+  @override
+  String get activityMonthJan => 'January';
+
+  @override
+  String get activityMonthFeb => 'February';
+
+  @override
+  String get activityMonthMar => 'March';
+
+  @override
+  String get activityMonthApr => 'April';
+
+  @override
+  String get activityMonthMay => 'May';
+
+  @override
+  String get activityMonthJun => 'June';
+
+  @override
+  String get activityMonthJul => 'July';
+
+  @override
+  String get activityMonthAug => 'August';
+
+  @override
+  String get activityMonthSep => 'September';
+
+  @override
+  String get activityMonthOct => 'October';
+
+  @override
+  String get activityMonthNov => 'November';
+
+  @override
+  String get activityMonthDec => 'December';
+
+  @override
+  String get walletBuyCoinsTitle => 'Buy coins';
+
+  @override
+  String get walletBuyCoinsSubtitle =>
+      'In-app currency for AI course generation, module unlocks, and more.';
+
+  @override
+  String get walletBuyAction => 'Buy';
+
+  @override
+  String get walletPopularBadge => 'Popular';
+
+  @override
+  String walletCoinsAmount(int coins) {
+    return '$coins coins';
+  }
+
+  @override
+  String get walletPackSubtitle100 => 'Starter pack';
+
+  @override
+  String get walletPackSubtitle300 => 'Great value';
+
+  @override
+  String get walletPackSubtitle600 => 'More possibilities';
+
+  @override
+  String get walletPackSubtitle1200 => 'For active learning';
+
+  @override
+  String get walletPackSubtitle2500 => 'Maximum value';
+
+  @override
+  String get settingsSyncSection => 'Sync & cache';
+
+  @override
+  String get settingsConnectionOnline => 'Online';
+
+  @override
+  String get settingsConnectionOffline => 'Offline';
+
+  @override
+  String settingsCachedSummary(int courses, int modules) {
+    return 'Cached courses: $courses · Modules: $modules';
+  }
+
+  @override
+  String settingsPendingSyncCount(int count) {
+    return 'Pending sync: $count';
+  }
+
+  @override
+  String get settingsAllSyncedLabel => 'All data synced';
+
+  @override
+  String get settingsSyncNowButton => 'Sync now';
+
+  @override
+  String get settingsClearCacheButton => 'Clear cache';
+
+  @override
+  String get settingsClearCacheTitle => 'Clear offline cache?';
+
+  @override
+  String get settingsClearCacheMessage =>
+      'Downloaded courses and cached flashcard decks will be removed from this device. Pending progress will be kept.';
+
+  @override
+  String get settingsCacheClearedSuccess => 'Offline cache cleared';
+
+  @override
+  String get settingsSyncCompletedSuccess => 'Sync completed';
+
+  @override
+  String get settingsAboutTitle => 'About app';
+
+  @override
+  String get settingsAboutDescription =>
+      'MicroStep is a microlearning app with 5-minute lessons, AI courses, and flashcard decks.';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get logoutConfirmTitle => 'Log out?';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Your local session and offline cache on this device will be cleared.';
+
+  @override
+  String get logoutConfirmButton => 'Log out';
+
+  @override
+  String get settingsGuestUpgradeTitle => 'Save guest account';
+
+  @override
+  String get settingsGuestUpgradeSubtitle =>
+      'Enter your email and credentials to upgrade into a permanent account.';
+
+  @override
+  String get settingsEmailBoundSuccess => 'Email bound successfully';
+
+  @override
+  String get authLoginHeading => 'Sign in';
+
+  @override
+  String get authLoginSubtitle => 'Continue learning and track your progress';
+
+  @override
+  String get authRegisterHeading => 'Create account';
+
+  @override
+  String get authRegisterSubtitle => 'Join and start learning today';
+
+  @override
+  String get authInvalidEmailFormat => 'Enter a valid email address';
+
+  @override
+  String get authPasswordResetHint =>
+      'Enter your email to get a reset code, then set a new password.';
+
+  @override
+  String get authTermsNotice =>
+      'By creating an account, you agree to MicroStep\'s Terms of Use.';
 }

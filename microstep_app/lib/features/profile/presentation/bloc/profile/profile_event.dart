@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../domain/entities/profile_entities.dart';
+
 sealed class ProfileEvent extends Equatable {
   const ProfileEvent();
 
@@ -8,7 +10,21 @@ sealed class ProfileEvent extends Equatable {
 }
 
 final class ProfileDashboardRequested extends ProfileEvent {
-  const ProfileDashboardRequested();
+  const ProfileDashboardRequested({this.silent = false});
+
+  final bool silent;
+
+  @override
+  List<Object?> get props => [silent];
+}
+
+final class ProfileDetailedStatsRequested extends ProfileEvent {
+  const ProfileDetailedStatsRequested(this.period);
+
+  final StatsPeriod period;
+
+  @override
+  List<Object?> get props => [period];
 }
 
 final class ProfileInfoUpdated extends ProfileEvent {
@@ -16,12 +32,14 @@ final class ProfileInfoUpdated extends ProfileEvent {
     this.displayName,
     this.bio,
     this.avatarUrl,
+    this.clearAvatar = false,
   });
 
   final String? displayName;
   final String? bio;
   final String? avatarUrl;
+  final bool clearAvatar;
 
   @override
-  List<Object?> get props => [displayName, bio, avatarUrl];
+  List<Object?> get props => [displayName, bio, avatarUrl, clearAvatar];
 }

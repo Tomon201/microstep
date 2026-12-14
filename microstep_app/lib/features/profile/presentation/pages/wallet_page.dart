@@ -14,10 +14,10 @@ import '../bloc/wallet/wallet_bloc.dart';
 import '../bloc/wallet/wallet_event.dart';
 import '../bloc/wallet/wallet_state.dart';
 
-/// Wallet / Top-up screen styled after Photos 2 & 10:
+/// Wallet / Top-up screen styled after the v11 Top-Up mockup:
 /// - Soft-teal balance hero card with gold coin emblem.
-/// - Coin pack cards with highlighted «Popular» pack & confirmation sheet.
-/// - Success dialog matching Photo 2 (right).
+/// - 5 Tenge coin packs with highlighted Popular pack & confirmation sheet.
+/// - Conditional currency disclaimer & transaction history.
 class WalletPage extends StatelessWidget {
   const WalletPage({super.key});
 
@@ -33,11 +33,82 @@ class WalletPage extends StatelessWidget {
 class _WalletView extends StatelessWidget {
   const _WalletView();
 
+  List<CoinPackEntity> _resolvePacks(
+    WalletEntity wallet,
+    AppLocalizations l10n,
+  ) {
+    if (wallet.packs.isNotEmpty) return wallet.packs;
+    return [
+      CoinPackEntity(
+        packId: 'pack_100',
+        coins: 100,
+        priceKzt: 500,
+        subtitle: l10n.walletPackSubtitle100,
+      ),
+      CoinPackEntity(
+        packId: 'pack_300',
+        coins: 300,
+        priceKzt: 1250,
+        subtitle: l10n.walletPackSubtitle300,
+      ),
+      CoinPackEntity(
+        packId: 'pack_600',
+        coins: 600,
+        priceKzt: 2000,
+        subtitle: l10n.walletPackSubtitle600,
+        bonusBadge: l10n.walletPopularBadge,
+        isPopular: true,
+      ),
+      CoinPackEntity(
+        packId: 'pack_1200',
+        coins: 1200,
+        priceKzt: 3500,
+        subtitle: l10n.walletPackSubtitle1200,
+      ),
+      CoinPackEntity(
+        packId: 'pack_2500',
+        coins: 2500,
+        priceKzt: 6000,
+        subtitle: l10n.walletPackSubtitle2500,
+      ),
+    ];
+  }
+
+  String _localizedPackSubtitle(CoinPackEntity pack, AppLocalizations l10n) {
+    return switch (pack.packId) {
+      'pack_100' => l10n.walletPackSubtitle100,
+      'pack_300' => l10n.walletPackSubtitle300,
+      'pack_600' => l10n.walletPackSubtitle600,
+      'pack_1200' => l10n.walletPackSubtitle1200,
+      'pack_2500' => l10n.walletPackSubtitle2500,
+      _ => pack.subtitle,
+    };
+  }
+
+  String _formatKztPrice(int amount) {
+    final s = amount.toString();
+    if (s.length <= 3) return '₸ $s';
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      final revIdx = s.length - i;
+      buf.write(s[i]);
+      if (revIdx > 1 && revIdx % 3 == 1) {
+        buf.write(' ');
+      }
+    }
+    return '₸ $buf';
+  }
+
+  IconData _packIcon(int coins) {
+    if (coins >= 2500) return Icons.inventory_2_rounded;
+    if (coins >= 1200) return Icons.savings_rounded;
+    if (coins >= 600) return Icons.toll_rounded;
+    return Icons.monetization_on_rounded;
+  }
+
   Future<void> _confirmAndBuy(
     BuildContext context, {
-    required CoinPackId packId,
-    required String title,
-    required int coins,
+    required CoinPackEntity pack,
   }) async {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -46,15 +117,16 @@ class _WalletView extends StatelessWidget {
 
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
+      showDragHandle: true,
       builder: (sheetCtx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.walletTitle,
+                l10n.walletTopUpBannerTitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
@@ -67,27 +139,42 @@ class _WalletView extends StatelessWidget {
                   color: colors.warningAmber.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
                   children: [
-                    Icon(
-                      Icons.monetization_on_rounded,
-                      color: colors.warningAmber,
-                      size: 32,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _packIcon(pack.coins),
+                          color: colors.warningAmber,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '+${l10n.walletCoinsAmount(pack.coins)}',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Text(
-                      '+$coins ${l10n.commonCoinsShort}',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    if (pack.priceKzt > 0) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        _formatKztPrice(pack.priceKzt),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.7),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(height: 10),
               Text(
-                l10n.walletSimulatedNote,
+                l10n.walletConditionalDisclaimer,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
@@ -96,7 +183,7 @@ class _WalletView extends StatelessWidget {
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => Navigator.of(sheetCtx).pop(true),
-                child: Text(title),
+                child: Text(l10n.walletBuyAction),
               ),
               const SizedBox(height: 8),
               TextButton(
@@ -110,7 +197,11 @@ class _WalletView extends StatelessWidget {
     );
 
     if (confirmed == true) {
-      bloc.add(WalletSimulatedPurchaseRequested(packId: packId));
+      bloc.add(
+        WalletSimulatedPurchaseRequested(
+          packId: CoinPackId.fromApiValue(pack.packId),
+        ),
+      );
     }
   }
 
@@ -185,7 +276,7 @@ class _WalletView extends StatelessWidget {
     final colors = context.microstepColors;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.walletTitle)),
+      appBar: AppBar(title: Text(l10n.walletTopUpBannerTitle)),
       body: BlocConsumer<WalletBloc, WalletState>(
         listenWhen: (prev, curr) {
           if (curr is WalletLoaded && prev is WalletLoaded) {
@@ -228,6 +319,7 @@ class _WalletView extends StatelessWidget {
           if (state is! WalletLoaded) return const SizedBox.shrink();
 
           final wallet = state.wallet;
+          final packs = _resolvePacks(wallet, l10n);
 
           return SingleChildScrollView(
             child: AdaptiveContentContainer(
@@ -235,14 +327,21 @@ class _WalletView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Soft-teal Balance Hero Card (Photos 2 & 10)
+                  // Soft-teal Balance Hero Card
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          theme.colorScheme.primary.withValues(alpha: 0.16),
+                          theme.colorScheme.primary.withValues(alpha: 0.06),
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.28),
                       ),
                     ),
                     child: Row(
@@ -290,43 +389,42 @@ class _WalletView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  _CoinPackCard(
-                    title: l10n.walletPackSmall,
-                    coins: 100,
-                    enabled: !state.isPurchasing,
-                    onTap: () => _confirmAndBuy(
-                      context,
-                      packId: CoinPackId.small100,
-                      title: l10n.walletPackSmall,
-                      coins: 100,
+                  Text(
+                    l10n.walletBuyCoinsTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  _CoinPackCard(
-                    title: l10n.walletPackMedium,
-                    coins: 300,
-                    highlighted: true,
-                    enabled: !state.isPurchasing,
-                    onTap: () => _confirmAndBuy(
-                      context,
-                      packId: CoinPackId.medium300,
-                      title: l10n.walletPackMedium,
-                      coins: 300,
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.walletBuyCoinsSubtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  _CoinPackCard(
-                    title: l10n.walletPackLarge,
-                    coins: 1000,
-                    enabled: !state.isPurchasing,
-                    onTap: () => _confirmAndBuy(
-                      context,
-                      packId: CoinPackId.large1000,
-                      title: l10n.walletPackLarge,
-                      coins: 1000,
+                  const SizedBox(height: 16),
+                  ...packs.map(
+                    (pack) => Padding(
+                      padding: EdgeInsets.only(
+                        bottom: 12,
+                        top: pack.isPopular ? 6 : 0,
+                      ),
+                      child: _CoinPackCard(
+                        icon: _packIcon(pack.coins),
+                        title: l10n.walletCoinsAmount(pack.coins),
+                        subtitle: _localizedPackSubtitle(pack, l10n),
+                        priceLabel: _formatKztPrice(pack.priceKzt),
+                        buyLabel: l10n.walletBuyAction,
+                        popularLabel: pack.isPopular
+                            ? l10n.walletPopularBadge
+                            : pack.bonusBadge,
+                        highlighted: pack.isPopular,
+                        enabled: !state.isPurchasing,
+                        onTap: () => _confirmAndBuy(context, pack: pack),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -345,7 +443,7 @@ class _WalletView extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            l10n.walletSimulatedNote,
+                            l10n.walletConditionalDisclaimer,
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
@@ -398,15 +496,23 @@ class _WalletView extends StatelessWidget {
 
 class _CoinPackCard extends StatelessWidget {
   const _CoinPackCard({
+    required this.icon,
     required this.title,
-    required this.coins,
+    required this.subtitle,
+    required this.priceLabel,
+    required this.buyLabel,
     required this.enabled,
     required this.onTap,
+    this.popularLabel,
     this.highlighted = false,
   });
 
+  final IconData icon;
   final String title;
-  final int coins;
+  final String subtitle;
+  final String priceLabel;
+  final String buyLabel;
+  final String? popularLabel;
   final bool enabled;
   final VoidCallback onTap;
   final bool highlighted;
@@ -416,48 +522,117 @@ class _CoinPackCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: enabled ? onTap : null,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: highlighted
-              ? colors.warningAmber.withValues(alpha: 0.10)
-              : theme.colorScheme.surface,
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        InkWell(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: highlighted ? colors.warningAmber : colors.cardBorder,
-            width: highlighted ? 1.6 : 1,
+          onTap: enabled ? onTap : null,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: highlighted
+                  ? theme.colorScheme.primary.withValues(alpha: 0.08)
+                  : theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: highlighted
+                    ? theme.colorScheme.primary
+                    : colors.cardBorder,
+                width: highlighted ? 1.8 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                TintedIconBadge(
+                  icon: icon,
+                  color: colors.warningAmber,
+                  size: 46,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    priceLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  onPressed: enabled ? onTap : null,
+                  child: Text(buyLabel),
+                ),
+              ],
+            ),
           ),
         ),
-        child: Row(
-          children: [
-            TintedIconBadge(
-              icon: Icons.monetization_on_rounded,
-              color: colors.warningAmber,
-              size: 46,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+        if (highlighted && popularLabel != null)
+          Positioned(
+            top: -11,
+            left: 16,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: colors.warningAmber,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 13,
+                    color: theme.colorScheme.onSecondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    popularLabel!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              onPressed: enabled ? onTap : null,
-              child: Text('+$coins'),
-            ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }

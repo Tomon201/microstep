@@ -227,6 +227,7 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => CompleteMistakesSessionUseCase(sl()))
     // Profile & Wallet
     ..registerLazySingleton(() => GetProfileDashboardUseCase(sl()))
+    ..registerLazySingleton(() => GetProfileDetailedStatsUseCase(sl()))
     ..registerLazySingleton(() => UpdateProfileUseCase(sl()))
     ..registerLazySingleton(() => GetWalletUseCase(sl()))
     ..registerLazySingleton(() => PurchaseSimulatedCoinsUseCase(sl()))
@@ -307,6 +308,7 @@ Future<void> initDependencies() async {
       () => ProfileBloc(
         getDashboard: sl(),
         updateProfile: sl(),
+        getDetailedStats: sl(),
       ),
     )
     ..registerFactory<WalletBloc>(

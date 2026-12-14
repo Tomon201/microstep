@@ -62,7 +62,7 @@ class _ActivityHeatmapWidgetState extends State<ActivityHeatmapWidget> {
             const SizedBox(height: 14),
             if (cells.isEmpty)
               Text(
-                l10n.profileNoCoursesYet,
+                l10n.activityNoActivityOnDay,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
@@ -95,7 +95,7 @@ class _ActivityHeatmapWidgetState extends State<ActivityHeatmapWidget> {
                                   color: colors.heatmapColorForIntensity(
                                     day.intensityLevel,
                                   ),
-                                  borderRadius: BorderRadius.circular(3),
+                                  borderRadius: BorderRadius.circular(4),
                                   border: isSelected
                                       ? Border.all(
                                           color: theme.colorScheme.onSurface,
@@ -114,15 +114,28 @@ class _ActivityHeatmapWidgetState extends State<ActivityHeatmapWidget> {
               ),
             if (_selectedDay != null) ...[
               const SizedBox(height: 10),
-              Text(
-                l10n.profileHeatmapDayDetails(
-                  _selectedDay!.studyDate,
-                  _selectedDay!.lessonsCompleted,
-                  _selectedDay!.cardsReviewed,
-                  _selectedDay!.xpEarned,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
                 ),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Text(
+                  l10n.profileHeatmapDayDetails(
+                    _selectedDay!.studyDate,
+                    _selectedDay!.lessonsCompleted,
+                    _selectedDay!.cardsReviewed,
+                    _selectedDay!.xpEarned,
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

@@ -69,6 +69,44 @@ class HeatmapDayEntity extends Equatable {
       ];
 }
 
+class AchievementEntity extends Equatable {
+  const AchievementEntity({
+    required this.code,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.progress,
+    required this.target,
+    required this.isUnlocked,
+    this.unlockedAt,
+  });
+
+  final String code;
+  final String title;
+  final String description;
+  final String icon;
+  final int progress;
+  final int target;
+  final bool isUnlocked;
+  final DateTime? unlockedAt;
+
+  double get progressRatio => target <= 0
+      ? (isUnlocked ? 1.0 : 0.0)
+      : (progress / target).clamp(0.0, 1.0);
+
+  @override
+  List<Object?> get props => [
+        code,
+        title,
+        description,
+        icon,
+        progress,
+        target,
+        isUnlocked,
+        unlockedAt,
+      ];
+}
+
 class ProfileStatsEntity extends Equatable {
   const ProfileStatsEntity({
     this.totalStudyDays = 0,
@@ -78,6 +116,10 @@ class ProfileStatsEntity extends Equatable {
     this.totalMinutesSpent = 0,
     this.createdCoursesCount = 0,
     this.enrolledCoursesCount = 0,
+    this.completedCoursesCount = 0,
+    this.averageScorePercent = 0.0,
+    this.bookmarkedCoursesCount = 0,
+    this.masteredWordsCount = 0,
     this.createdFoldersCount = 0,
     this.createdModulesCount = 0,
   });
@@ -89,6 +131,10 @@ class ProfileStatsEntity extends Equatable {
   final int totalMinutesSpent;
   final int createdCoursesCount;
   final int enrolledCoursesCount;
+  final int completedCoursesCount;
+  final double averageScorePercent;
+  final int bookmarkedCoursesCount;
+  final int masteredWordsCount;
   final int createdFoldersCount;
   final int createdModulesCount;
 
@@ -101,8 +147,97 @@ class ProfileStatsEntity extends Equatable {
         totalMinutesSpent,
         createdCoursesCount,
         enrolledCoursesCount,
+        completedCoursesCount,
+        averageScorePercent,
+        bookmarkedCoursesCount,
+        masteredWordsCount,
         createdFoldersCount,
         createdModulesCount,
+      ];
+}
+
+enum StatsPeriod {
+  week('week'),
+  month('month'),
+  year('year');
+
+  const StatsPeriod(this.apiValue);
+  final String apiValue;
+
+  static StatsPeriod fromApiValue(String value) {
+    return switch (value) {
+      'month' => StatsPeriod.month,
+      'year' => StatsPeriod.year,
+      _ => StatsPeriod.week,
+    };
+  }
+}
+
+class StatsBarEntity extends Equatable {
+  const StatsBarEntity({
+    required this.label,
+    required this.dateKey,
+    this.minutesSpent = 0,
+    this.lessonsCompleted = 0,
+    this.cardsReviewed = 0,
+    this.xpEarned = 0,
+  });
+
+  final String label;
+  final String dateKey;
+  final int minutesSpent;
+  final int lessonsCompleted;
+  final int cardsReviewed;
+  final int xpEarned;
+
+  @override
+  List<Object?> get props => [
+        label,
+        dateKey,
+        minutesSpent,
+        lessonsCompleted,
+        cardsReviewed,
+        xpEarned,
+      ];
+}
+
+class ProfileDetailedStatsEntity extends Equatable {
+  const ProfileDetailedStatsEntity({
+    required this.period,
+    this.totalMinutes = 0,
+    this.totalLessons = 0,
+    this.completedCoursesCount = 0,
+    this.masteredWordsCount = 0,
+    this.averageScorePercent = 0.0,
+    this.currentStreak = 0,
+    this.longestStreak = 0,
+    this.bars = const [],
+    this.heatmap = const [],
+  });
+
+  final StatsPeriod period;
+  final int totalMinutes;
+  final int totalLessons;
+  final int completedCoursesCount;
+  final int masteredWordsCount;
+  final double averageScorePercent;
+  final int currentStreak;
+  final int longestStreak;
+  final List<StatsBarEntity> bars;
+  final List<HeatmapDayEntity> heatmap;
+
+  @override
+  List<Object?> get props => [
+        period,
+        totalMinutes,
+        totalLessons,
+        completedCoursesCount,
+        masteredWordsCount,
+        averageScorePercent,
+        currentStreak,
+        longestStreak,
+        bars,
+        heatmap,
       ];
 }
 
@@ -154,6 +289,7 @@ class ProfileDashboardEntity extends Equatable {
     this.email,
     required this.bio,
     this.avatarUrl,
+    this.isGuest = false,
     required this.coinsBalance,
     required this.levelInfo,
     required this.currentStreak,
@@ -164,6 +300,7 @@ class ProfileDashboardEntity extends Equatable {
     required this.reminderEnabled,
     required this.reminderTime,
     required this.stats,
+    this.achievements = const [],
     this.heatmap = const [],
     this.createdCourses = const [],
     this.enrolledCourses = const [],
@@ -175,6 +312,7 @@ class ProfileDashboardEntity extends Equatable {
   final String? email;
   final String bio;
   final String? avatarUrl;
+  final bool isGuest;
   final int coinsBalance;
   final LevelProgressEntity levelInfo;
   final int currentStreak;
@@ -185,6 +323,7 @@ class ProfileDashboardEntity extends Equatable {
   final bool reminderEnabled;
   final String reminderTime;
   final ProfileStatsEntity stats;
+  final List<AchievementEntity> achievements;
   final List<HeatmapDayEntity> heatmap;
   final List<ProfileCourseItemEntity> createdCourses;
   final List<ProfileCourseItemEntity> enrolledCourses;
@@ -193,15 +332,19 @@ class ProfileDashboardEntity extends Equatable {
     String? displayName,
     String? bio,
     String? avatarUrl,
+    bool clearAvatarUrl = false,
     int? coinsBalance,
+    String? email,
+    bool? isGuest,
   }) {
     return ProfileDashboardEntity(
       id: id,
       username: username,
       displayName: displayName ?? this.displayName,
-      email: email,
+      email: email ?? this.email,
       bio: bio ?? this.bio,
-      avatarUrl: avatarUrl ?? this.avatarUrl,
+      avatarUrl: clearAvatarUrl ? null : (avatarUrl ?? this.avatarUrl),
+      isGuest: isGuest ?? this.isGuest,
       coinsBalance: coinsBalance ?? this.coinsBalance,
       levelInfo: levelInfo,
       currentStreak: currentStreak,
@@ -212,6 +355,7 @@ class ProfileDashboardEntity extends Equatable {
       reminderEnabled: reminderEnabled,
       reminderTime: reminderTime,
       stats: stats,
+      achievements: achievements,
       heatmap: heatmap,
       createdCourses: createdCourses,
       enrolledCourses: enrolledCourses,
@@ -226,6 +370,7 @@ class ProfileDashboardEntity extends Equatable {
         email,
         bio,
         avatarUrl,
+        isGuest,
         coinsBalance,
         levelInfo,
         currentStreak,
@@ -236,6 +381,7 @@ class ProfileDashboardEntity extends Equatable {
         reminderEnabled,
         reminderTime,
         stats,
+        achievements,
         heatmap,
         createdCourses,
         enrolledCourses,
@@ -243,6 +389,11 @@ class ProfileDashboardEntity extends Equatable {
 }
 
 enum CoinPackId {
+  pack100('pack_100'),
+  pack300('pack_300'),
+  pack600('pack_600'),
+  pack1200('pack_1200'),
+  pack2500('pack_2500'),
   small100('small_100'),
   medium300('medium_300'),
   large1000('large_1000'),
@@ -250,6 +401,41 @@ enum CoinPackId {
 
   const CoinPackId(this.apiValue);
   final String apiValue;
+
+  static CoinPackId fromApiValue(String value) {
+    for (final pack in CoinPackId.values) {
+      if (pack.apiValue == value) return pack;
+    }
+    return CoinPackId.pack100;
+  }
+}
+
+class CoinPackEntity extends Equatable {
+  const CoinPackEntity({
+    required this.packId,
+    required this.coins,
+    required this.priceKzt,
+    required this.subtitle,
+    this.bonusBadge,
+    this.isPopular = false,
+  });
+
+  final String packId;
+  final int coins;
+  final int priceKzt;
+  final String subtitle;
+  final String? bonusBadge;
+  final bool isPopular;
+
+  @override
+  List<Object?> get props => [
+        packId,
+        coins,
+        priceKzt,
+        subtitle,
+        bonusBadge,
+        isPopular,
+      ];
 }
 
 class CoinTransactionEntity extends Equatable {
@@ -276,12 +462,16 @@ class WalletEntity extends Equatable {
     required this.coinsBalance,
     this.addedCoins = 0,
     required this.aiCourseCostCoins,
+    this.disclaimer = '',
+    this.packs = const [],
     this.recentTransactions = const [],
   });
 
   final int coinsBalance;
   final int addedCoins;
   final int aiCourseCostCoins;
+  final String disclaimer;
+  final List<CoinPackEntity> packs;
   final List<CoinTransactionEntity> recentTransactions;
 
   @override
@@ -289,6 +479,8 @@ class WalletEntity extends Equatable {
         coinsBalance,
         addedCoins,
         aiCourseCostCoins,
+        disclaimer,
+        packs,
         recentTransactions,
       ];
 }

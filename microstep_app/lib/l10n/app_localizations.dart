@@ -3369,6 +3369,660 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Колода будет видна другим пользователям'**
   String get deckBuilderVisibilityHint;
+
+  /// No description provided for @profileLevelFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уровень {level}'**
+  String profileLevelFull(int level);
+
+  /// No description provided for @profileStreakSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия'**
+  String get profileStreakSubtitle;
+
+  /// No description provided for @profileActivityCalendarTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get profileActivityCalendarTitle;
+
+  /// No description provided for @profileActivityCalendarSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность'**
+  String get profileActivityCalendarSubtitle;
+
+  /// No description provided for @profileDetailedStatsAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее'**
+  String get profileDetailedStatsAction;
+
+  /// No description provided for @profileStatCourses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсов'**
+  String get profileStatCourses;
+
+  /// No description provided for @profileStatStudyTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'В обучении'**
+  String get profileStatStudyTime;
+
+  /// No description provided for @profileStatAvgScore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний балл'**
+  String get profileStatAvgScore;
+
+  /// No description provided for @profileLearningStatsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика обучения'**
+  String get profileLearningStatsTitle;
+
+  /// No description provided for @profileCompletedCoursesLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройдено курсов'**
+  String get profileCompletedCoursesLabel;
+
+  /// No description provided for @profileMasteredWordsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изучено слов'**
+  String get profileMasteredWordsLabel;
+
+  /// No description provided for @profileLessonsCompletedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уроков завершено'**
+  String get profileLessonsCompletedLabel;
+
+  /// No description provided for @profileStudyTimeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время обучения'**
+  String get profileStudyTimeLabel;
+
+  /// No description provided for @profileDurationHoursMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{hours} ч {minutes} мин'**
+  String profileDurationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @profileDurationMinutesOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин'**
+  String profileDurationMinutesOnly(int minutes);
+
+  /// No description provided for @profileCourseProgressTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс по курсам'**
+  String get profileCourseProgressTitle;
+
+  /// No description provided for @profileSeeAllAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть все'**
+  String get profileSeeAllAction;
+
+  /// No description provided for @profileShowLessAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть'**
+  String get profileShowLessAction;
+
+  /// No description provided for @profileAchievementsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Достижения'**
+  String get profileAchievementsTitle;
+
+  /// No description provided for @profileAllAchievementsAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все достижения'**
+  String get profileAllAchievementsAction;
+
+  /// No description provided for @profileAchievementsProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unlocked} из {total}'**
+  String profileAchievementsProgress(int unlocked, int total);
+
+  /// No description provided for @profileUpdatedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль обновлён'**
+  String get profileUpdatedSuccess;
+
+  /// No description provided for @profileAvatarSectionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото профиля'**
+  String get profileAvatarSectionLabel;
+
+  /// No description provided for @profileGuestBannerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гостевой аккаунт'**
+  String get profileGuestBannerTitle;
+
+  /// No description provided for @profileGuestBannerSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привяжите почту, чтобы сохранить прогресс и достижения'**
+  String get profileGuestBannerSubtitle;
+
+  /// No description provided for @profileGuestUpgradeAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязать'**
+  String get profileGuestUpgradeAction;
+
+  /// No description provided for @profileQuickSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрые настройки'**
+  String get profileQuickSettingsTitle;
+
+  /// No description provided for @profileAllSettingsAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все настройки'**
+  String get profileAllSettingsAction;
+
+  /// No description provided for @achFirstCourseTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Первый курс'**
+  String get achFirstCourseTitle;
+
+  /// No description provided for @achFirstCourseDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершите свой первый курс'**
+  String get achFirstCourseDesc;
+
+  /// No description provided for @achStreak7Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия 7 дней'**
+  String get achStreak7Title;
+
+  /// No description provided for @achStreak7Desc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учитесь 7 дней подряд'**
+  String get achStreak7Desc;
+
+  /// No description provided for @achCourses5Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'5 курсов'**
+  String get achCourses5Title;
+
+  /// No description provided for @achCourses5Desc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройдите 5 курсов'**
+  String get achCourses5Desc;
+
+  /// No description provided for @achLessons50Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'50 уроков'**
+  String get achLessons50Title;
+
+  /// No description provided for @achLessons50Desc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершите 50 пятиминутных уроков'**
+  String get achLessons50Desc;
+
+  /// No description provided for @achWords1000Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'1000 слов'**
+  String get achWords1000Title;
+
+  /// No description provided for @achWords1000Desc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выучите 1000 терминов в карточках'**
+  String get achWords1000Desc;
+
+  /// No description provided for @achMistakesFixerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мастер работы над ошибками'**
+  String get achMistakesFixerTitle;
+
+  /// No description provided for @achMistakesFixerDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исправьте 10 ошибок'**
+  String get achMistakesFixerDesc;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активность'**
+  String get activityTitle;
+
+  /// No description provided for @activityTabCalendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get activityTabCalendar;
+
+  /// No description provided for @activityTabStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get activityTabStats;
+
+  /// No description provided for @activityCurrentStreakLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая серия'**
+  String get activityCurrentStreakLabel;
+
+  /// No description provided for @activityPeriodWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 7 дней'**
+  String get activityPeriodWeek;
+
+  /// No description provided for @activityPeriodMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 30 дней'**
+  String get activityPeriodMonth;
+
+  /// No description provided for @activityPeriodYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'За год'**
+  String get activityPeriodYear;
+
+  /// No description provided for @activityNoActivityOnDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этот день занятий не было'**
+  String get activityNoActivityOnDay;
+
+  /// No description provided for @activityDaySummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date} · {lessons} ур. · {cards} карт. · {minutes} мин · +{xp} XP'**
+  String activityDaySummary(
+    String date,
+    int lessons,
+    int cards,
+    int minutes,
+    int xp,
+  );
+
+  /// No description provided for @activityChartTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'График активности'**
+  String get activityChartTitle;
+
+  /// No description provided for @activityMinutesUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'мин'**
+  String get activityMinutesUnit;
+
+  /// No description provided for @activityWeekdayMon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пн'**
+  String get activityWeekdayMon;
+
+  /// No description provided for @activityWeekdayTue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вт'**
+  String get activityWeekdayTue;
+
+  /// No description provided for @activityWeekdayWed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср'**
+  String get activityWeekdayWed;
+
+  /// No description provided for @activityWeekdayThu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чт'**
+  String get activityWeekdayThu;
+
+  /// No description provided for @activityWeekdayFri.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пт'**
+  String get activityWeekdayFri;
+
+  /// No description provided for @activityWeekdaySat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сб'**
+  String get activityWeekdaySat;
+
+  /// No description provided for @activityWeekdaySun.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вс'**
+  String get activityWeekdaySun;
+
+  /// No description provided for @activityMonthJan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Январь'**
+  String get activityMonthJan;
+
+  /// No description provided for @activityMonthFeb.
+  ///
+  /// In ru, this message translates to:
+  /// **'Февраль'**
+  String get activityMonthFeb;
+
+  /// No description provided for @activityMonthMar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Март'**
+  String get activityMonthMar;
+
+  /// No description provided for @activityMonthApr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Апрель'**
+  String get activityMonthApr;
+
+  /// No description provided for @activityMonthMay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Май'**
+  String get activityMonthMay;
+
+  /// No description provided for @activityMonthJun.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июнь'**
+  String get activityMonthJun;
+
+  /// No description provided for @activityMonthJul.
+  ///
+  /// In ru, this message translates to:
+  /// **'Июль'**
+  String get activityMonthJul;
+
+  /// No description provided for @activityMonthAug.
+  ///
+  /// In ru, this message translates to:
+  /// **'Август'**
+  String get activityMonthAug;
+
+  /// No description provided for @activityMonthSep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сентябрь'**
+  String get activityMonthSep;
+
+  /// No description provided for @activityMonthOct.
+  ///
+  /// In ru, this message translates to:
+  /// **'Октябрь'**
+  String get activityMonthOct;
+
+  /// No description provided for @activityMonthNov.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноябрь'**
+  String get activityMonthNov;
+
+  /// No description provided for @activityMonthDec.
+  ///
+  /// In ru, this message translates to:
+  /// **'Декабрь'**
+  String get activityMonthDec;
+
+  /// No description provided for @walletBuyCoinsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить монеты'**
+  String get walletBuyCoinsTitle;
+
+  /// No description provided for @walletBuyCoinsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внутренняя валюта для генерации курсов, разблокировки модулей и других возможностей.'**
+  String get walletBuyCoinsSubtitle;
+
+  /// No description provided for @walletBuyAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить'**
+  String get walletBuyAction;
+
+  /// No description provided for @walletPopularBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Популярно'**
+  String get walletPopularBadge;
+
+  /// No description provided for @walletCoinsAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{coins} монет'**
+  String walletCoinsAmount(int coins);
+
+  /// No description provided for @walletPackSubtitle100.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для старта'**
+  String get walletPackSubtitle100;
+
+  /// No description provided for @walletPackSubtitle300.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выгодный набор'**
+  String get walletPackSubtitle300;
+
+  /// No description provided for @walletPackSubtitle600.
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше возможностей'**
+  String get walletPackSubtitle600;
+
+  /// No description provided for @walletPackSubtitle1200.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для активного обучения'**
+  String get walletPackSubtitle1200;
+
+  /// No description provided for @walletPackSubtitle2500.
+  ///
+  /// In ru, this message translates to:
+  /// **'Максимальная выгода'**
+  String get walletPackSubtitle2500;
+
+  /// No description provided for @settingsSyncSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация и кэш'**
+  String get settingsSyncSection;
+
+  /// No description provided for @settingsConnectionOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'В сети'**
+  String get settingsConnectionOnline;
+
+  /// No description provided for @settingsConnectionOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет сети'**
+  String get settingsConnectionOffline;
+
+  /// No description provided for @settingsCachedSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсов в кэше: {courses} · Модулей: {modules}'**
+  String settingsCachedSummary(int courses, int modules);
+
+  /// No description provided for @settingsPendingSyncCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидают синхронизации: {count}'**
+  String settingsPendingSyncCount(int count);
+
+  /// No description provided for @settingsAllSyncedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все данные синхронизированы'**
+  String get settingsAllSyncedLabel;
+
+  /// No description provided for @settingsSyncNowButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизировать'**
+  String get settingsSyncNowButton;
+
+  /// No description provided for @settingsClearCacheButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить кэш'**
+  String get settingsClearCacheButton;
+
+  /// No description provided for @settingsClearCacheTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить офлайн-кэш?'**
+  String get settingsClearCacheTitle;
+
+  /// No description provided for @settingsClearCacheMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачанные курсы и кэш карточек будут удалены с устройства. Неотправленные результаты сохранятся.'**
+  String get settingsClearCacheMessage;
+
+  /// No description provided for @settingsCacheClearedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Офлайн-кэш очищен'**
+  String get settingsCacheClearedSuccess;
+
+  /// No description provided for @settingsSyncCompletedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация завершена'**
+  String get settingsSyncCompletedSuccess;
+
+  /// No description provided for @settingsAboutTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'О приложении'**
+  String get settingsAboutTitle;
+
+  /// No description provided for @settingsAboutDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'MicroStep — приложение для микрообучения: 5-минутные уроки, ИИ-курсы и карточки терминов.'**
+  String get settingsAboutDescription;
+
+  /// No description provided for @settingsVersionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {version}'**
+  String settingsVersionLabel(String version);
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальная сессия и офлайн-кэш на этом устройстве будут очищены.'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @logoutConfirmButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get logoutConfirmButton;
+
+  /// No description provided for @settingsGuestUpgradeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить гостевой аккаунт'**
+  String get settingsGuestUpgradeTitle;
+
+  /// No description provided for @settingsGuestUpgradeSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите почту и данные для входа, чтобы перенести прогресс в постоянный аккаунт.'**
+  String get settingsGuestUpgradeSubtitle;
+
+  /// No description provided for @settingsEmailBoundSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почта успешно привязана'**
+  String get settingsEmailBoundSuccess;
+
+  /// No description provided for @authLoginHeading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти в аккаунт'**
+  String get authLoginHeading;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжай обучение и отслеживай свой прогресс'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authRegisterHeading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get authRegisterHeading;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Присоединяйся и начни учиться уже сегодня'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authInvalidEmailFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите корректный адрес почты'**
+  String get authInvalidEmailFormat;
+
+  /// No description provided for @authPasswordResetHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите email для получения кода восстановления, затем задайте новый пароль.'**
+  String get authPasswordResetHint;
+
+  /// No description provided for @authTermsNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создавая аккаунт, вы принимаете условия использования MicroStep.'**
+  String get authTermsNotice;
 }
 
 class _AppLocalizationsDelegate

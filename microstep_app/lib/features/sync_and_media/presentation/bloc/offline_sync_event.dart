@@ -25,6 +25,14 @@ final class OfflineSyncFlushRequested extends OfflineSyncEvent {
   const OfflineSyncFlushRequested();
 }
 
+final class OfflineSyncStatsRefreshed extends OfflineSyncEvent {
+  const OfflineSyncStatsRefreshed();
+}
+
+final class OfflineSyncCacheClearRequested extends OfflineSyncEvent {
+  const OfflineSyncCacheClearRequested();
+}
+
 final class MediaImageUploadRequested extends OfflineSyncEvent {
   const MediaImageUploadRequested(this.params);
   final UploadMediaParams params;

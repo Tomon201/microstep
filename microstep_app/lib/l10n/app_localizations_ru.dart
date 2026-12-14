@@ -1799,4 +1799,362 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get deckBuilderVisibilityHint =>
       'Колода будет видна другим пользователям';
+
+  @override
+  String profileLevelFull(int level) {
+    return 'Уровень $level';
+  }
+
+  @override
+  String get profileStreakSubtitle => 'Серия';
+
+  @override
+  String get profileActivityCalendarTitle => 'Календарь';
+
+  @override
+  String get profileActivityCalendarSubtitle => 'Активность';
+
+  @override
+  String get profileDetailedStatsAction => 'Подробнее';
+
+  @override
+  String get profileStatCourses => 'Курсов';
+
+  @override
+  String get profileStatStudyTime => 'В обучении';
+
+  @override
+  String get profileStatAvgScore => 'Средний балл';
+
+  @override
+  String get profileLearningStatsTitle => 'Статистика обучения';
+
+  @override
+  String get profileCompletedCoursesLabel => 'Пройдено курсов';
+
+  @override
+  String get profileMasteredWordsLabel => 'Изучено слов';
+
+  @override
+  String get profileLessonsCompletedLabel => 'Уроков завершено';
+
+  @override
+  String get profileStudyTimeLabel => 'Время обучения';
+
+  @override
+  String profileDurationHoursMinutes(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String profileDurationMinutesOnly(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String get profileCourseProgressTitle => 'Прогресс по курсам';
+
+  @override
+  String get profileSeeAllAction => 'Смотреть все';
+
+  @override
+  String get profileShowLessAction => 'Свернуть';
+
+  @override
+  String get profileAchievementsTitle => 'Достижения';
+
+  @override
+  String get profileAllAchievementsAction => 'Все достижения';
+
+  @override
+  String profileAchievementsProgress(int unlocked, int total) {
+    return '$unlocked из $total';
+  }
+
+  @override
+  String get profileUpdatedSuccess => 'Профиль обновлён';
+
+  @override
+  String get profileAvatarSectionLabel => 'Фото профиля';
+
+  @override
+  String get profileGuestBannerTitle => 'Гостевой аккаунт';
+
+  @override
+  String get profileGuestBannerSubtitle =>
+      'Привяжите почту, чтобы сохранить прогресс и достижения';
+
+  @override
+  String get profileGuestUpgradeAction => 'Привязать';
+
+  @override
+  String get profileQuickSettingsTitle => 'Быстрые настройки';
+
+  @override
+  String get profileAllSettingsAction => 'Все настройки';
+
+  @override
+  String get achFirstCourseTitle => 'Первый курс';
+
+  @override
+  String get achFirstCourseDesc => 'Завершите свой первый курс';
+
+  @override
+  String get achStreak7Title => 'Серия 7 дней';
+
+  @override
+  String get achStreak7Desc => 'Учитесь 7 дней подряд';
+
+  @override
+  String get achCourses5Title => '5 курсов';
+
+  @override
+  String get achCourses5Desc => 'Пройдите 5 курсов';
+
+  @override
+  String get achLessons50Title => '50 уроков';
+
+  @override
+  String get achLessons50Desc => 'Завершите 50 пятиминутных уроков';
+
+  @override
+  String get achWords1000Title => '1000 слов';
+
+  @override
+  String get achWords1000Desc => 'Выучите 1000 терминов в карточках';
+
+  @override
+  String get achMistakesFixerTitle => 'Мастер работы над ошибками';
+
+  @override
+  String get achMistakesFixerDesc => 'Исправьте 10 ошибок';
+
+  @override
+  String get activityTitle => 'Активность';
+
+  @override
+  String get activityTabCalendar => 'Календарь';
+
+  @override
+  String get activityTabStats => 'Статистика';
+
+  @override
+  String get activityCurrentStreakLabel => 'Текущая серия';
+
+  @override
+  String get activityPeriodWeek => 'За 7 дней';
+
+  @override
+  String get activityPeriodMonth => 'За 30 дней';
+
+  @override
+  String get activityPeriodYear => 'За год';
+
+  @override
+  String get activityNoActivityOnDay => 'В этот день занятий не было';
+
+  @override
+  String activityDaySummary(
+    String date,
+    int lessons,
+    int cards,
+    int minutes,
+    int xp,
+  ) {
+    return '$date · $lessons ур. · $cards карт. · $minutes мин · +$xp XP';
+  }
+
+  @override
+  String get activityChartTitle => 'График активности';
+
+  @override
+  String get activityMinutesUnit => 'мин';
+
+  @override
+  String get activityWeekdayMon => 'Пн';
+
+  @override
+  String get activityWeekdayTue => 'Вт';
+
+  @override
+  String get activityWeekdayWed => 'Ср';
+
+  @override
+  String get activityWeekdayThu => 'Чт';
+
+  @override
+  String get activityWeekdayFri => 'Пт';
+
+  @override
+  String get activityWeekdaySat => 'Сб';
+
+  @override
+  String get activityWeekdaySun => 'Вс';
+
+  @override
+  String get activityMonthJan => 'Январь';
+
+  @override
+  String get activityMonthFeb => 'Февраль';
+
+  @override
+  String get activityMonthMar => 'Март';
+
+  @override
+  String get activityMonthApr => 'Апрель';
+
+  @override
+  String get activityMonthMay => 'Май';
+
+  @override
+  String get activityMonthJun => 'Июнь';
+
+  @override
+  String get activityMonthJul => 'Июль';
+
+  @override
+  String get activityMonthAug => 'Август';
+
+  @override
+  String get activityMonthSep => 'Сентябрь';
+
+  @override
+  String get activityMonthOct => 'Октябрь';
+
+  @override
+  String get activityMonthNov => 'Ноябрь';
+
+  @override
+  String get activityMonthDec => 'Декабрь';
+
+  @override
+  String get walletBuyCoinsTitle => 'Купить монеты';
+
+  @override
+  String get walletBuyCoinsSubtitle =>
+      'Внутренняя валюта для генерации курсов, разблокировки модулей и других возможностей.';
+
+  @override
+  String get walletBuyAction => 'Купить';
+
+  @override
+  String get walletPopularBadge => 'Популярно';
+
+  @override
+  String walletCoinsAmount(int coins) {
+    return '$coins монет';
+  }
+
+  @override
+  String get walletPackSubtitle100 => 'Для старта';
+
+  @override
+  String get walletPackSubtitle300 => 'Выгодный набор';
+
+  @override
+  String get walletPackSubtitle600 => 'Больше возможностей';
+
+  @override
+  String get walletPackSubtitle1200 => 'Для активного обучения';
+
+  @override
+  String get walletPackSubtitle2500 => 'Максимальная выгода';
+
+  @override
+  String get settingsSyncSection => 'Синхронизация и кэш';
+
+  @override
+  String get settingsConnectionOnline => 'В сети';
+
+  @override
+  String get settingsConnectionOffline => 'Нет сети';
+
+  @override
+  String settingsCachedSummary(int courses, int modules) {
+    return 'Курсов в кэше: $courses · Модулей: $modules';
+  }
+
+  @override
+  String settingsPendingSyncCount(int count) {
+    return 'Ожидают синхронизации: $count';
+  }
+
+  @override
+  String get settingsAllSyncedLabel => 'Все данные синхронизированы';
+
+  @override
+  String get settingsSyncNowButton => 'Синхронизировать';
+
+  @override
+  String get settingsClearCacheButton => 'Очистить кэш';
+
+  @override
+  String get settingsClearCacheTitle => 'Очистить офлайн-кэш?';
+
+  @override
+  String get settingsClearCacheMessage =>
+      'Скачанные курсы и кэш карточек будут удалены с устройства. Неотправленные результаты сохранятся.';
+
+  @override
+  String get settingsCacheClearedSuccess => 'Офлайн-кэш очищен';
+
+  @override
+  String get settingsSyncCompletedSuccess => 'Синхронизация завершена';
+
+  @override
+  String get settingsAboutTitle => 'О приложении';
+
+  @override
+  String get settingsAboutDescription =>
+      'MicroStep — приложение для микрообучения: 5-минутные уроки, ИИ-курсы и карточки терминов.';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get logoutConfirmTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Локальная сессия и офлайн-кэш на этом устройстве будут очищены.';
+
+  @override
+  String get logoutConfirmButton => 'Выйти';
+
+  @override
+  String get settingsGuestUpgradeTitle => 'Сохранить гостевой аккаунт';
+
+  @override
+  String get settingsGuestUpgradeSubtitle =>
+      'Укажите почту и данные для входа, чтобы перенести прогресс в постоянный аккаунт.';
+
+  @override
+  String get settingsEmailBoundSuccess => 'Почта успешно привязана';
+
+  @override
+  String get authLoginHeading => 'Войти в аккаунт';
+
+  @override
+  String get authLoginSubtitle =>
+      'Продолжай обучение и отслеживай свой прогресс';
+
+  @override
+  String get authRegisterHeading => 'Создать аккаунт';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Присоединяйся и начни учиться уже сегодня';
+
+  @override
+  String get authInvalidEmailFormat => 'Введите корректный адрес почты';
+
+  @override
+  String get authPasswordResetHint =>
+      'Введите email для получения кода восстановления, затем задайте новый пароль.';
+
+  @override
+  String get authTermsNotice =>
+      'Создавая аккаунт, вы принимаете условия использования MicroStep.';
 }

@@ -652,5 +652,171 @@
   "studyMatchMismatchFeedback": "Not a match — try again",
   "studyStatLearnedLabel": "Learned",
   "studyStatMistakesLabel": "Mistakes",
-  "deckBuilderVisibilityHint": "Deck will be visible to other learners"
+  "deckBuilderVisibilityHint": "Deck will be visible to other learners",
+
+  "profileLevelFull": "Level {level}",
+  "@profileLevelFull": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "profileStreakSubtitle": "Streak",
+  "profileActivityCalendarTitle": "Calendar",
+  "profileActivityCalendarSubtitle": "Activity",
+  "profileDetailedStatsAction": "Details",
+  "profileStatCourses": "Courses",
+  "profileStatStudyTime": "Study time",
+  "profileStatAvgScore": "Avg score",
+  "profileLearningStatsTitle": "Learning statistics",
+  "profileCompletedCoursesLabel": "Completed courses",
+  "profileMasteredWordsLabel": "Mastered words",
+  "profileLessonsCompletedLabel": "Lessons completed",
+  "profileStudyTimeLabel": "Study time",
+  "profileDurationHoursMinutes": "{hours}h {minutes}m",
+  "@profileDurationHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileDurationMinutesOnly": "{minutes}m",
+  "@profileDurationMinutesOnly": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileCourseProgressTitle": "Course progress",
+  "profileSeeAllAction": "See all",
+  "profileShowLessAction": "Show less",
+  "profileAchievementsTitle": "Achievements",
+  "profileAllAchievementsAction": "All achievements",
+  "profileAchievementsProgress": "{unlocked} of {total}",
+  "@profileAchievementsProgress": {
+    "placeholders": {
+      "unlocked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "profileUpdatedSuccess": "Profile updated",
+  "profileAvatarSectionLabel": "Profile photo",
+  "profileGuestBannerTitle": "Guest account",
+  "profileGuestBannerSubtitle": "Bind an email to keep your progress and achievements",
+  "profileGuestUpgradeAction": "Bind email",
+  "profileQuickSettingsTitle": "Quick settings",
+  "profileAllSettingsAction": "All settings",
+
+  "achFirstCourseTitle": "First course",
+  "achFirstCourseDesc": "Complete your first course",
+  "achStreak7Title": "7-day streak",
+  "achStreak7Desc": "Study 7 days in a row",
+  "achCourses5Title": "5 courses",
+  "achCourses5Desc": "Finish 5 courses",
+  "achLessons50Title": "50 lessons",
+  "achLessons50Desc": "Complete 50 micro-lessons",
+  "achWords1000Title": "1000 words",
+  "achWords1000Desc": "Master 1000 flashcard terms",
+  "achMistakesFixerTitle": "Mistakes fixer",
+  "achMistakesFixerDesc": "Resolve 10 mistakes",
+
+  "activityTitle": "Activity",
+  "activityTabCalendar": "Calendar",
+  "activityTabStats": "Statistics",
+  "activityCurrentStreakLabel": "Current streak",
+  "activityPeriodWeek": "Last 7 days",
+  "activityPeriodMonth": "Last 30 days",
+  "activityPeriodYear": "Last year",
+  "activityNoActivityOnDay": "No study activity on this day",
+  "activityDaySummary": "{date} · {lessons} les. · {cards} cards · {minutes}m · +{xp} XP",
+  "@activityDaySummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "lessons": { "type": "int" },
+      "cards": { "type": "int" },
+      "minutes": { "type": "int" },
+      "xp": { "type": "int" }
+    }
+  },
+  "activityChartTitle": "Activity chart",
+  "activityMinutesUnit": "m",
+  "activityWeekdayMon": "Mo",
+  "activityWeekdayTue": "Tu",
+  "activityWeekdayWed": "We",
+  "activityWeekdayThu": "Th",
+  "activityWeekdayFri": "Fr",
+  "activityWeekdaySat": "Sa",
+  "activityWeekdaySun": "Su",
+  "activityMonthJan": "January",
+  "activityMonthFeb": "February",
+  "activityMonthMar": "March",
+  "activityMonthApr": "April",
+  "activityMonthMay": "May",
+  "activityMonthJun": "June",
+  "activityMonthJul": "July",
+  "activityMonthAug": "August",
+  "activityMonthSep": "September",
+  "activityMonthOct": "October",
+  "activityMonthNov": "November",
+  "activityMonthDec": "December",
+
+  "walletBuyCoinsTitle": "Buy coins",
+  "walletBuyCoinsSubtitle": "In-app currency for AI course generation, module unlocks, and more.",
+  "walletBuyAction": "Buy",
+  "walletPopularBadge": "Popular",
+  "walletCoinsAmount": "{coins} coins",
+  "@walletCoinsAmount": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "walletPackSubtitle100": "Starter pack",
+  "walletPackSubtitle300": "Great value",
+  "walletPackSubtitle600": "More possibilities",
+  "walletPackSubtitle1200": "For active learning",
+  "walletPackSubtitle2500": "Maximum value",
+
+  "settingsSyncSection": "Sync & cache",
+  "settingsConnectionOnline": "Online",
+  "settingsConnectionOffline": "Offline",
+  "settingsCachedSummary": "Cached courses: {courses} · Modules: {modules}",
+  "@settingsCachedSummary": {
+    "placeholders": {
+      "courses": { "type": "int" },
+      "modules": { "type": "int" }
+    }
+  },
+  "settingsPendingSyncCount": "Pending sync: {count}",
+  "@settingsPendingSyncCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsAllSyncedLabel": "All data synced",
+  "settingsSyncNowButton": "Sync now",
+  "settingsClearCacheButton": "Clear cache",
+  "settingsClearCacheTitle": "Clear offline cache?",
+  "settingsClearCacheMessage": "Downloaded courses and cached flashcard decks will be removed from this device. Pending progress will be kept.",
+  "settingsCacheClearedSuccess": "Offline cache cleared",
+  "settingsSyncCompletedSuccess": "Sync completed",
+  "settingsAboutTitle": "About app",
+  "settingsAboutDescription": "MicroStep is a microlearning app with 5-minute lessons, AI courses, and flashcard decks.",
+  "settingsVersionLabel": "Version {version}",
+  "@settingsVersionLabel": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmMessage": "Your local session and offline cache on this device will be cleared.",
+  "logoutConfirmButton": "Log out",
+  "settingsGuestUpgradeTitle": "Save guest account",
+  "settingsGuestUpgradeSubtitle": "Enter your email and credentials to upgrade into a permanent account.",
+  "settingsEmailBoundSuccess": "Email bound successfully",
+
+  "authLoginHeading": "Sign in",
+  "authLoginSubtitle": "Continue learning and track your progress",
+  "authRegisterHeading": "Create account",
+  "authRegisterSubtitle": "Join and start learning today",
+  "authInvalidEmailFormat": "Enter a valid email address",
+  "authPasswordResetHint": "Enter your email to get a reset code, then set a new password.",
+  "authTermsNotice": "By creating an account, you agree to MicroStep's Terms of Use."
 }

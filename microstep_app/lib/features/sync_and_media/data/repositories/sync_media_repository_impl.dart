@@ -25,6 +25,12 @@ final class SyncMediaRepositoryImpl implements SyncMediaRepository {
   bool get hasPendingSyncItems => _hive.hasPendingSyncItems;
 
   @override
+  int get cachedCoursesCount => _hive.cachedCoursesCount;
+
+  @override
+  int get cachedModulesCount => _hive.cachedModulesCount;
+
+  @override
   Future<Result<MediaUploadResultEntity>> uploadImage(
     UploadMediaParams params,
   ) async {
@@ -56,6 +62,16 @@ final class SyncMediaRepositoryImpl implements SyncMediaRepository {
       final result = await _remote.syncOfflinePayload(payload);
       await _hive.clearPendingSyncQueue();
       return Success(result);
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
+  Future<Result<void>> clearOfflineCache() async {
+    try {
+      await _hive.clearCachedContentOnly();
+      return const Success(null);
     } catch (e) {
       return Err(Failure.fromException(e));
     }

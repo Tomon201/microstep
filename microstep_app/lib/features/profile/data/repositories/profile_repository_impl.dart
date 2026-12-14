@@ -19,16 +19,30 @@ final class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<Result<ProfileDetailedStatsEntity>> getDetailedStats({
+    StatsPeriod period = StatsPeriod.week,
+  }) async {
+    try {
+      final stats = await _remote.getDetailedStats(period: period);
+      return Success(stats);
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
   Future<Result<UserEntity>> updateProfile({
     String? displayName,
     String? bio,
     String? avatarUrl,
+    bool clearAvatar = false,
   }) async {
     try {
       final updated = await _remote.updateProfile(
         displayName: displayName,
         bio: bio,
         avatarUrl: avatarUrl,
+        clearAvatar: clearAvatar,
       );
       return Success(updated);
     } catch (e) {

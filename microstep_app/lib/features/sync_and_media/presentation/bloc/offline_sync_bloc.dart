@@ -19,10 +19,18 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
         _syncOffline = syncOfflineProgress,
         _uploadImage = uploadImageMedia,
         _connectivity = connectivity ?? Connectivity(),
-        super(OfflineSyncState(pendingCount: repository.pendingSyncCount)) {
+        super(
+          OfflineSyncState(
+            pendingCount: repository.pendingSyncCount,
+            cachedCoursesCount: repository.cachedCoursesCount,
+            cachedModulesCount: repository.cachedModulesCount,
+          ),
+        ) {
     on<OfflineSyncMonitoringStarted>(_onMonitoringStarted);
     on<OfflineSyncConnectivityChanged>(_onConnectivityChanged);
     on<OfflineSyncFlushRequested>(_onFlushRequested);
+    on<OfflineSyncStatsRefreshed>(_onStatsRefreshed);
+    on<OfflineSyncCacheClearRequested>(_onCacheClearRequested);
     on<MediaImageUploadRequested>(_onMediaUploadRequested);
   }
 
@@ -48,6 +56,8 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
         state.copyWith(
           isOnline: online,
           pendingCount: _repository.pendingSyncCount,
+          cachedCoursesCount: _repository.cachedCoursesCount,
+          cachedModulesCount: _repository.cachedModulesCount,
         ),
       );
       if (online && _repository.hasPendingSyncItems) {
@@ -72,6 +82,8 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
       state.copyWith(
         isOnline: event.isOnline,
         pendingCount: _repository.pendingSyncCount,
+        cachedCoursesCount: _repository.cachedCoursesCount,
+        cachedModulesCount: _repository.cachedModulesCount,
       ),
     );
     if (event.isOnline && _repository.hasPendingSyncItems) {
@@ -83,8 +95,18 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
     OfflineSyncFlushRequested event,
     Emitter<OfflineSyncState> emit,
   ) async {
-    if (state.isSyncing || !_repository.hasPendingSyncItems) {
-      emit(state.copyWith(pendingCount: _repository.pendingSyncCount));
+    if (state.isSyncing) return;
+    if (!_repository.hasPendingSyncItems) {
+      emit(
+        state.copyWith(
+          pendingCount: _repository.pendingSyncCount,
+          cachedCoursesCount: _repository.cachedCoursesCount,
+          cachedModulesCount: _repository.cachedModulesCount,
+          statusNoticeCode: 'nothing_to_sync',
+          syncActionCounter: state.syncActionCounter + 1,
+          clearError: true,
+        ),
+      );
       return;
     }
 
@@ -92,6 +114,9 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
       state.copyWith(
         isSyncing: true,
         pendingCount: _repository.pendingSyncCount,
+        cachedCoursesCount: _repository.cachedCoursesCount,
+        cachedModulesCount: _repository.cachedModulesCount,
+        clearStatusNotice: true,
         clearError: true,
       ),
     );
@@ -101,6 +126,8 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
         state.copyWith(
           isSyncing: false,
           pendingCount: _repository.pendingSyncCount,
+          cachedCoursesCount: _repository.cachedCoursesCount,
+          cachedModulesCount: _repository.cachedModulesCount,
           errorMessage: failure.message,
         ),
       ),
@@ -108,7 +135,47 @@ class OfflineSyncBloc extends Bloc<OfflineSyncEvent, OfflineSyncState> {
         state.copyWith(
           isSyncing: false,
           pendingCount: _repository.pendingSyncCount,
+          cachedCoursesCount: _repository.cachedCoursesCount,
+          cachedModulesCount: _repository.cachedModulesCount,
           lastSyncResult: synced,
+          statusNoticeCode: 'synced',
+          syncActionCounter: state.syncActionCounter + 1,
+          clearError: true,
+        ),
+      ),
+    );
+  }
+
+  void _onStatsRefreshed(
+    OfflineSyncStatsRefreshed event,
+    Emitter<OfflineSyncState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        pendingCount: _repository.pendingSyncCount,
+        cachedCoursesCount: _repository.cachedCoursesCount,
+        cachedModulesCount: _repository.cachedModulesCount,
+        clearStatusNotice: true,
+      ),
+    );
+  }
+
+  Future<void> _onCacheClearRequested(
+    OfflineSyncCacheClearRequested event,
+    Emitter<OfflineSyncState> emit,
+  ) async {
+    final res = await _repository.clearOfflineCache();
+    res.fold(
+      onFailure: (failure) => emit(
+        state.copyWith(errorMessage: failure.message),
+      ),
+      onSuccess: (_) => emit(
+        state.copyWith(
+          pendingCount: _repository.pendingSyncCount,
+          cachedCoursesCount: _repository.cachedCoursesCount,
+          cachedModulesCount: _repository.cachedModulesCount,
+          statusNoticeCode: 'cache_cleared',
+          syncActionCounter: state.syncActionCounter + 1,
           clearError: true,
         ),
       ),

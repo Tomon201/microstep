@@ -13,6 +13,7 @@ import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
 import 'features/auth/presentation/pages/onboarding_page.dart';
 import 'features/settings/presentation/bloc/settings_bloc.dart';
+import 'features/settings/presentation/bloc/settings_event.dart';
 import 'features/settings/presentation/bloc/settings_state.dart';
 import 'features/sync_and_media/presentation/bloc/offline_sync_bloc.dart';
 import 'features/sync_and_media/presentation/bloc/offline_sync_event.dart';
@@ -47,45 +48,53 @@ class MicrostepApp extends StatelessWidget {
               sl<OfflineSyncBloc>()..add(const OfflineSyncMonitoringStarted()),
         ),
       ],
-      child: BlocBuilder<SettingsBloc, SettingsState>(
-        buildWhen: (prev, curr) =>
-            prev.settings.themeMode != curr.settings.themeMode ||
-            prev.settings.localeCode != curr.settings.localeCode ||
-            prev.settings.onboardingCompleted !=
-                curr.settings.onboardingCompleted,
-        builder: (context, settingsState) {
-          return MaterialApp(
-            debugShowCheckedModeBanner: false,
-            onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: settingsState.settings.themeMode,
-            locale: settingsState.settings.locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, authState) {
-                if (authState.status == AuthStatus.initial) {
-                  return const Scaffold(
-                    body: SafeArea(
-                      child: AdaptiveContentContainer(
-                        maxWidth: 480,
-                        child: SkeletonListView(itemCount: 3),
-                      ),
-                    ),
-                  );
-                }
-                if (authState.isAuthenticated) {
-                  return const MainShellPage();
-                }
-                if (!settingsState.settings.onboardingCompleted) {
-                  return const OnboardingPage();
-                }
-                return const AuthPage();
-              },
-            ),
-          );
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (prev, curr) =>
+            curr.isAuthenticated &&
+            (!prev.isAuthenticated || prev.user?.id != curr.user?.id),
+        listener: (context, _) {
+          context.read<SettingsBloc>().add(const SettingsStarted());
         },
+        child: BlocBuilder<SettingsBloc, SettingsState>(
+          buildWhen: (prev, curr) =>
+              prev.settings.themeMode != curr.settings.themeMode ||
+              prev.settings.localeCode != curr.settings.localeCode ||
+              prev.settings.onboardingCompleted !=
+                  curr.settings.onboardingCompleted,
+          builder: (context, settingsState) {
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: settingsState.settings.themeMode,
+              locale: settingsState.settings.locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: BlocBuilder<AuthBloc, AuthState>(
+                builder: (context, authState) {
+                  if (authState.status == AuthStatus.initial) {
+                    return const Scaffold(
+                      body: SafeArea(
+                        child: AdaptiveContentContainer(
+                          maxWidth: 480,
+                          child: SkeletonListView(itemCount: 3),
+                        ),
+                      ),
+                    );
+                  }
+                  if (authState.isAuthenticated) {
+                    return MainShellPage(key: ValueKey(authState.user!.id));
+                  }
+                  if (!settingsState.settings.onboardingCompleted) {
+                    return const OnboardingPage();
+                  }
+                  return const AuthPage();
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

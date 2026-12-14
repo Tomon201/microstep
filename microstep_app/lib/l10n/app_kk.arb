@@ -652,5 +652,171 @@
   "studyMatchMismatchFeedback": "Сәйкес келмейді — қайта көріңіз",
   "studyStatLearnedLabel": "Үйренілді",
   "studyStatMistakesLabel": "Қателер",
-  "deckBuilderVisibilityHint": "Колода басқа қолданушыларға көрінеді"
+  "deckBuilderVisibilityHint": "Колода басқа қолданушыларға көрінеді",
+
+  "profileLevelFull": "{level}-деңгей",
+  "@profileLevelFull": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "profileStreakSubtitle": "Серия",
+  "profileActivityCalendarTitle": "Күнтізбе",
+  "profileActivityCalendarSubtitle": "Белсенділік",
+  "profileDetailedStatsAction": "Толығырақ",
+  "profileStatCourses": "Курс",
+  "profileStatStudyTime": "Оқуда",
+  "profileStatAvgScore": "Орташа балл",
+  "profileLearningStatsTitle": "Оқу статистикасы",
+  "profileCompletedCoursesLabel": "Өтілген курстар",
+  "profileMasteredWordsLabel": "Үйренілген сөздер",
+  "profileLessonsCompletedLabel": "Аяқталған сабақтар",
+  "profileStudyTimeLabel": "Оқу уақыты",
+  "profileDurationHoursMinutes": "{hours} сағ {minutes} мин",
+  "@profileDurationHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileDurationMinutesOnly": "{minutes} мин",
+  "@profileDurationMinutesOnly": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "profileCourseProgressTitle": "Курстар бойынша ілгерілеу",
+  "profileSeeAllAction": "Барлығын көру",
+  "profileShowLessAction": "Жиыру",
+  "profileAchievementsTitle": "Жетістіктер",
+  "profileAllAchievementsAction": "Барлық жетістіктер",
+  "profileAchievementsProgress": "{unlocked} / {total}",
+  "@profileAchievementsProgress": {
+    "placeholders": {
+      "unlocked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "profileUpdatedSuccess": "Профиль жаңартылды",
+  "profileAvatarSectionLabel": "Профиль фотосы",
+  "profileGuestBannerTitle": "Қонақ аккаунты",
+  "profileGuestBannerSubtitle": "Прогресс пен жетістіктерді сақтау үшін поштаны байланыстырыңыз",
+  "profileGuestUpgradeAction": "Байланыстыру",
+  "profileQuickSettingsTitle": "Жылдам баптаулар",
+  "profileAllSettingsAction": "Барлық баптаулар",
+
+  "achFirstCourseTitle": "Алғашқы курс",
+  "achFirstCourseDesc": "Алғашқы курсыңызды аяқтаңыз",
+  "achStreak7Title": "7 күндік серия",
+  "achStreak7Desc": "7 күн қатарынан оқыңыз",
+  "achCourses5Title": "5 курс",
+  "achCourses5Desc": "5 курсты толық өтіңіз",
+  "achLessons50Title": "50 сабақ",
+  "achLessons50Desc": "50 бес минуттық сабақты аяқтаңыз",
+  "achWords1000Title": "1000 сөз",
+  "achWords1000Desc": "Карточкаларда 1000 терминді меңгеріңіз",
+  "achMistakesFixerTitle": "Қатемен жұмыс шебері",
+  "achMistakesFixerDesc": "10 қатені түзетіңіз",
+
+  "activityTitle": "Белсенділік",
+  "activityTabCalendar": "Күнтізбе",
+  "activityTabStats": "Статистика",
+  "activityCurrentStreakLabel": "Ағымдағы серия",
+  "activityPeriodWeek": "7 күн ішінде",
+  "activityPeriodMonth": "30 күн ішінде",
+  "activityPeriodYear": "1 жыл ішінде",
+  "activityNoActivityOnDay": "Бұл күні сабақ болған жоқ",
+  "activityDaySummary": "{date} · {lessons} саб. · {cards} карт. · {minutes} мин · +{xp} XP",
+  "@activityDaySummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "lessons": { "type": "int" },
+      "cards": { "type": "int" },
+      "minutes": { "type": "int" },
+      "xp": { "type": "int" }
+    }
+  },
+  "activityChartTitle": "Белсенділік графигі",
+  "activityMinutesUnit": "мин",
+  "activityWeekdayMon": "Дс",
+  "activityWeekdayTue": "Сс",
+  "activityWeekdayWed": "Ср",
+  "activityWeekdayThu": "Бс",
+  "activityWeekdayFri": "Жм",
+  "activityWeekdaySat": "Сб",
+  "activityWeekdaySun": "Жс",
+  "activityMonthJan": "Қаңтар",
+  "activityMonthFeb": "Ақпан",
+  "activityMonthMar": "Наурыз",
+  "activityMonthApr": "Сәуір",
+  "activityMonthMay": "Мамыр",
+  "activityMonthJun": "Маусым",
+  "activityMonthJul": "Шілде",
+  "activityMonthAug": "Тамыз",
+  "activityMonthSep": "Қыркүйек",
+  "activityMonthOct": "Қазан",
+  "activityMonthNov": "Қараша",
+  "activityMonthDec": "Желтоқсан",
+
+  "walletBuyCoinsTitle": "Тиын сатып алу",
+  "walletBuyCoinsSubtitle": "Курстар генерациялау, модульдерді ашу және басқа мүмкіндіктерге арналған ішкі валюта.",
+  "walletBuyAction": "Сатып алу",
+  "walletPopularBadge": "Танымал",
+  "walletCoinsAmount": "{coins} тиын",
+  "@walletCoinsAmount": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  },
+  "walletPackSubtitle100": "Бастау үшін",
+  "walletPackSubtitle300": "Тиімді жинақ",
+  "walletPackSubtitle600": "Көбірек мүмкіндік",
+  "walletPackSubtitle1200": "Белсенді оқу үшін",
+  "walletPackSubtitle2500": "Максималды пайда",
+
+  "settingsSyncSection": "Синхрондау және кэш",
+  "settingsConnectionOnline": "Желіде",
+  "settingsConnectionOffline": "Желі жоқ",
+  "settingsCachedSummary": "Кэштегі курстар: {courses} · Модульдер: {modules}",
+  "@settingsCachedSummary": {
+    "placeholders": {
+      "courses": { "type": "int" },
+      "modules": { "type": "int" }
+    }
+  },
+  "settingsPendingSyncCount": "Синхрондауды күтуде: {count}",
+  "@settingsPendingSyncCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsAllSyncedLabel": "Барлық деректер синхрондалды",
+  "settingsSyncNowButton": "Синхрондау",
+  "settingsClearCacheButton": "Кэшті тазалау",
+  "settingsClearCacheTitle": "Офлайн-кэшті тазалау керек пе?",
+  "settingsClearCacheMessage": "Жүктелген курстар мен карточкалар кэші құрылғыдан өшіріледі. Жіберілмеген нәтижелер сақталады.",
+  "settingsCacheClearedSuccess": "Офлайн-кэш тазаланды",
+  "settingsSyncCompletedSuccess": "Синхрондау аяқталды",
+  "settingsAboutTitle": "Қосымша туралы",
+  "settingsAboutDescription": "MicroStep — микрооқыту қосымшасы: 5 минуттық сабақтар, ЖИ-курстар және терминдер карточкалары.",
+  "settingsVersionLabel": "Нұсқа {version}",
+  "@settingsVersionLabel": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "logoutConfirmTitle": "Аккаунттан шығу керек пе?",
+  "logoutConfirmMessage": "Бұл құрылғыдағы жергілікті сессия мен офлайн-кэш тазаланады.",
+  "logoutConfirmButton": "Шығу",
+  "settingsGuestUpgradeTitle": "Қонақ аккаунтын сақтау",
+  "settingsGuestUpgradeSubtitle": "Прогресті тұрақты аккаунтқа көшіру үшін пошта мен кіру деректерін енгізіңіз.",
+  "settingsEmailBoundSuccess": "Пошта сәтті байланыстырылды",
+
+  "authLoginHeading": "Аккаунтқа кіру",
+  "authLoginSubtitle": "Оқуды жалғастыр және прогресіңді бақыла",
+  "authRegisterHeading": "Аккаунт құру",
+  "authRegisterSubtitle": "Бүгіннен бастап қосыл және оқуды баста",
+  "authInvalidEmailFormat": "Дұрыс пошта мекенжайын енгізіңіз",
+  "authPasswordResetHint": "Қалпына келтіру кодын алу үшін email енгізіңіз, содан кейін жаңа құпиясөз орнатыңыз.",
+  "authTermsNotice": "Аккаунт құру арқылы сіз MicroStep пайдалану шарттарын қабылдайсыз."
 }

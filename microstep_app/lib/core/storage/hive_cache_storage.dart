@@ -240,8 +240,20 @@ class HiveCacheStorage {
       getPendingResolvedMistakeIds().length +
       getPendingQuizletSessions().length;
 
+  int get cachedCoursesCount => getAllOfflineCourseBundles().length;
+
+  int get cachedModulesCount => getAllCachedModules().length;
+
   Future<void> clearPendingSyncQueue() async {
     await _syncQueueBox.clear();
+  }
+
+  Future<void> clearCachedContentOnly() async {
+    await Future.wait([
+      _coursesBox.clear(),
+      _quizletBox.clear(),
+      _mistakesBox.clear(),
+    ]);
   }
 
   Future<void> clearAllUserCaches() async {

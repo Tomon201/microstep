@@ -16,15 +16,31 @@ class GetProfileDashboardUseCase
       _repository.getProfileDashboard();
 }
 
+class GetProfileDetailedStatsUseCase
+    implements UseCase<ProfileDetailedStatsEntity, StatsPeriod> {
+  const GetProfileDetailedStatsUseCase(this._repository);
+  final ProfileRepository _repository;
+
+  @override
+  Future<Result<ProfileDetailedStatsEntity>> call(StatsPeriod period) =>
+      _repository.getDetailedStats(period: period);
+}
+
 final class UpdateProfileParams extends Equatable {
-  const UpdateProfileParams({this.displayName, this.bio, this.avatarUrl});
+  const UpdateProfileParams({
+    this.displayName,
+    this.bio,
+    this.avatarUrl,
+    this.clearAvatar = false,
+  });
 
   final String? displayName;
   final String? bio;
   final String? avatarUrl;
+  final bool clearAvatar;
 
   @override
-  List<Object?> get props => [displayName, bio, avatarUrl];
+  List<Object?> get props => [displayName, bio, avatarUrl, clearAvatar];
 }
 
 class UpdateProfileUseCase implements UseCase<UserEntity, UpdateProfileParams> {
@@ -37,6 +53,7 @@ class UpdateProfileUseCase implements UseCase<UserEntity, UpdateProfileParams> {
         displayName: params.displayName,
         bio: params.bio,
         avatarUrl: params.avatarUrl,
+        clearAvatar: params.clearAvatar,
       );
 }
 

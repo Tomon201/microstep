@@ -7,6 +7,7 @@ import '../../features/settings/presentation/bloc/settings_state.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import 'app_motion.dart';
 
 /// Unified header icon action button used across all AppBars & top bars
 /// (Notifications bell, Settings gear, Create, etc.) so sizing,
@@ -38,45 +39,71 @@ class HeaderIconActionButton extends StatelessWidget {
     final resolvedIconColor = iconColor ?? theme.colorScheme.onSurface;
     final resolvedBadge = badgeColor ?? theme.colorScheme.primary;
 
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: onPressed,
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: Center(
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: backgroundColor ?? colors.surfaceMuted,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(icon, size: 20, color: resolvedIconColor),
-                      if (showBadgeDot)
+    return PressableScale(
+      pressedScale: 0.92,
+      enableHaptics: true,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(22),
+              onTap: onPressed,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: backgroundColor ?? colors.surfaceMuted,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: AppMotion.resolve(context, AppMotion.fast),
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: ScaleTransition(scale: anim, child: child),
+                          ),
+                          child: Icon(
+                            icon,
+                            key: ValueKey<IconData>(icon),
+                            size: 20,
+                            color: resolvedIconColor,
+                          ),
+                        ),
                         Positioned(
                           top: 8,
                           right: 9,
-                          child: Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: resolvedBadge,
-                              shape: BoxShape.circle,
+                          child: AnimatedScale(
+                            scale: showBadgeDot ? 1.0 : 0.0,
+                            duration:
+                                AppMotion.resolve(context, AppMotion.fast),
+                            curve: AppMotion.curve,
+                            child: AnimatedOpacity(
+                              opacity: showBadgeDot ? 1.0 : 0.0,
+                              duration:
+                                  AppMotion.resolve(context, AppMotion.fast),
+                              child: Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: resolvedBadge,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -88,10 +115,21 @@ class HeaderIconActionButton extends StatelessWidget {
   }
 }
 
-/// Opens the shared study reminders bottom sheet with quick toggle + link to Settings.
+/// Opens the shared study reminders bottom sheet with quick toggle,
+/// multi-reminder chips (add/edit/remove), and link to Settings.
 Future<void> showRemindersBottomSheet(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   final theme = Theme.of(context);
+
+  TimeOfDay parseTime(String hhMm) {
+    final parts = hhMm.split(':');
+    final h = int.tryParse(parts.isNotEmpty ? parts[0] : '20') ?? 20;
+    final m = int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0;
+    return TimeOfDay(hour: h.clamp(0, 23), minute: m.clamp(0, 59));
+  }
+
+  String formatTime(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   return showModalBottomSheet<void>(
     context: context,
@@ -100,6 +138,7 @@ Future<void> showRemindersBottomSheet(BuildContext context) {
       return BlocBuilder<SettingsBloc, SettingsState>(
         builder: (ctx, settingsState) {
           final settings = settingsState.settings;
+          final times = settings.effectiveReminderTimes;
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -130,24 +169,157 @@ Future<void> showRemindersBottomSheet(BuildContext context) {
                     contentPadding: EdgeInsets.zero,
                     value: settings.reminderEnabled,
                     title: Text(l10n.settingsRemindersToggle),
-                    subtitle: Text(
-                      settings.reminderEnabled
-                          ? '${l10n.settingsReminderTimeLabel}: ${settings.reminderTime}'
-                          : l10n.homeRemindersDisabledNote,
+                    subtitle: AnimatedSwitcher(
+                      duration: AppMotion.resolve(ctx, AppMotion.fast),
+                      child: Align(
+                        key: ValueKey(
+                          '${settings.reminderEnabled}_${times.join(",")}',
+                        ),
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          settings.reminderEnabled
+                              ? '${l10n.settingsReminderTimeLabel}: ${times.join(', ')}'
+                              : l10n.homeRemindersDisabledNote,
+                        ),
+                      ),
                     ),
                     onChanged: (enabled) => ctx.read<SettingsBloc>().add(
                           SettingsReminderUpdated(
                             enabled: enabled,
-                            reminderTime: settings.reminderTime,
+                            reminderTime: times.first,
+                            reminderTimes: times,
                           ),
                         ),
                   ),
-                  const SizedBox(height: 12),
+                  AnimatedSize(
+                    duration: AppMotion.resolve(ctx, AppMotion.standard),
+                    curve: AppMotion.curve,
+                    alignment: Alignment.topCenter,
+                    child: settings.reminderEnabled
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 6, bottom: 8),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (var i = 0; i < times.length; i++)
+                                  InputChip(
+                                    avatar: Icon(
+                                      Icons.access_time_rounded,
+                                      size: 16,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                    label: Text(
+                                      times[i],
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                    onPressed: () async {
+                                      final picked = await showTimePicker(
+                                        context: ctx,
+                                        initialTime: parseTime(times[i]),
+                                      );
+                                      if (picked == null || !ctx.mounted) {
+                                        return;
+                                      }
+                                      final formatted = formatTime(picked);
+                                      if (times.contains(formatted) &&
+                                          times[i] != formatted) {
+                                        ScaffoldMessenger.of(ctx).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.settingsReminderDuplicate,
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      final next = List<String>.of(times)
+                                        ..[i] = formatted
+                                        ..sort();
+                                      ctx.read<SettingsBloc>().add(
+                                            SettingsReminderUpdated(
+                                              enabled: true,
+                                              reminderTime: next.first,
+                                              reminderTimes: next,
+                                            ),
+                                          );
+                                    },
+                                    onDeleted: times.length > 1
+                                        ? () {
+                                            final next = times
+                                                .where((t) => t != times[i])
+                                                .toList();
+                                            ctx.read<SettingsBloc>().add(
+                                                  SettingsReminderUpdated(
+                                                    enabled: true,
+                                                    reminderTime: next.first,
+                                                    reminderTimes: next,
+                                                  ),
+                                                );
+                                          }
+                                        : null,
+                                  ),
+                                ActionChip(
+                                  avatar: Icon(
+                                    Icons.add_alarm_rounded,
+                                    size: 16,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                  label: Text(l10n.settingsAddReminder),
+                                  onPressed: () async {
+                                    const defaults = [
+                                      '09:00',
+                                      '13:00',
+                                      '18:00',
+                                      '20:00',
+                                      '21:30',
+                                    ];
+                                    final suggested = defaults.firstWhere(
+                                      (t) => !times.contains(t),
+                                      orElse: () => '12:00',
+                                    );
+                                    final picked = await showTimePicker(
+                                      context: ctx,
+                                      initialTime: parseTime(suggested),
+                                    );
+                                    if (picked == null || !ctx.mounted) return;
+                                    final formatted = formatTime(picked);
+                                    if (times.contains(formatted)) {
+                                      ScaffoldMessenger.of(ctx).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            l10n.settingsReminderDuplicate,
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    final next = [...times, formatted]..sort();
+                                    ctx.read<SettingsBloc>().add(
+                                          SettingsReminderUpdated(
+                                            enabled: true,
+                                            reminderTime: next.first,
+                                            reminderTimes: next,
+                                          ),
+                                        );
+                                  },
+                                ),
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(sheetCtx).pop();
                       Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                        AppPageRoute(builder: (_) => const SettingsPage()),
                       );
                     },
                     icon: const Icon(Icons.settings_outlined),
@@ -200,7 +372,7 @@ class SettingsHeaderButton extends StatelessWidget {
       icon: Icons.settings_outlined,
       tooltip: l10n.settingsTitle,
       onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SettingsPage()),
+        AppPageRoute(builder: (_) => const SettingsPage()),
       ),
     );
   }
@@ -391,50 +563,83 @@ class MicrostepSegmentedBar<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final duration = AppMotion.resolve(context, AppMotion.standard);
+    final count = options.length;
+    final selectedIndex = options.indexWhere((o) => o.value == selectedValue);
+    final safeIndex = selectedIndex < 0 ? 0 : selectedIndex;
+    final alignX = count <= 1 ? 0.0 : -1.0 + (2.0 * safeIndex / (count - 1));
 
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.cardBorder.withValues(alpha: 0.5)),
       ),
-      child: Row(
-        children: options.map((opt) {
-          final isSelected = opt.value == selectedValue;
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => onChanged(opt.value),
-              child: AnimatedContainer(
-                duration:
-                    disableAnim ? Duration.zero : const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? theme.colorScheme.primary
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  opt.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    color: isSelected
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.72),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: Alignment(alignX, 0),
+              duration: duration,
+              curve: AppMotion.curve,
+              child: FractionallySizedBox(
+                widthFactor: count <= 1 ? 1.0 : 1.0 / count,
+                heightFactor: 1.0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+          Row(
+            children: options.map((opt) {
+              final isSelected = opt.value == selectedValue;
+              return Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => onChanged(opt.value),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 10,
+                    ),
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: duration,
+                        curve: AppMotion.curve,
+                        style: (theme.textTheme.labelLarge ?? const TextStyle())
+                            .copyWith(
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: isSelected
+                              ? theme.colorScheme.onPrimary
+                              : theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.72),
+                        ),
+                        child: Text(
+                          opt.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }

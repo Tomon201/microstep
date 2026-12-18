@@ -32,15 +32,17 @@ final class SettingsReminderUpdated extends SettingsEvent {
   const SettingsReminderUpdated({
     required this.enabled,
     required this.reminderTime,
+    this.reminderTimes,
     this.fcmToken,
   });
 
   final bool enabled;
   final String reminderTime;
+  final List<String>? reminderTimes;
   final String? fcmToken;
 
   @override
-  List<Object?> get props => [enabled, reminderTime, fcmToken];
+  List<Object?> get props => [enabled, reminderTime, reminderTimes, fcmToken];
 }
 
 final class SettingsOnboardingCompleted extends SettingsEvent {

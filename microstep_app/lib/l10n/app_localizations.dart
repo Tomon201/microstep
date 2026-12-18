@@ -4113,6 +4113,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'4 режима'**
   String get onboardingModesBadge;
+
+  /// No description provided for @settingsAddReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить напоминание'**
+  String get settingsAddReminder;
+
+  /// No description provided for @settingsReminderDuplicate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание на это время уже есть'**
+  String get settingsReminderDuplicate;
+
+  /// No description provided for @homeCoursesEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсов пока нет'**
+  String get homeCoursesEmptyTitle;
+
+  /// No description provided for @homeCoursesEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся ваши курсы'**
+  String get homeCoursesEmptySubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -28,26 +29,102 @@ class _SettingsPageState extends State<SettingsPage> {
     context.read<OfflineSyncBloc>().add(const OfflineSyncStatsRefreshed());
   }
 
-  Future<void> _pickReminderTime(
+  TimeOfDay _parseTimeOfDay(String hhMm) {
+    final parts = hhMm.split(':');
+    final h = int.tryParse(parts.isNotEmpty ? parts[0] : '20') ?? 20;
+    final m = int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0;
+    return TimeOfDay(hour: h.clamp(0, 23), minute: m.clamp(0, 59));
+  }
+
+  String _formatTimeOfDay(TimeOfDay t) {
+    final hh = t.hour.toString().padLeft(2, '0');
+    final mm = t.minute.toString().padLeft(2, '0');
+    return '$hh:$mm';
+  }
+
+  Future<void> _editReminderTime(
     BuildContext context,
     SettingsState state,
+    int index,
   ) async {
-    final parts = state.settings.reminderTime.split(':');
-    final initialHour = int.tryParse(parts.isNotEmpty ? parts[0] : '20') ?? 20;
-    final initialMinute = int.tryParse(parts.length > 1 ? parts[1] : '0') ?? 0;
+    final times = List<String>.of(state.settings.effectiveReminderTimes);
+    final initial = _parseTimeOfDay(times[index]);
 
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: initialHour, minute: initialMinute),
+      initialTime: initial,
     );
     if (picked == null || !context.mounted) return;
 
-    final hh = picked.hour.toString().padLeft(2, '0');
-    final mm = picked.minute.toString().padLeft(2, '0');
+    final formatted = _formatTimeOfDay(picked);
+    if (times.contains(formatted) && times[index] != formatted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).settingsReminderDuplicate),
+        ),
+      );
+      return;
+    }
+    times[index] = formatted;
+    times.sort();
     context.read<SettingsBloc>().add(
           SettingsReminderUpdated(
             enabled: state.settings.reminderEnabled,
-            reminderTime: '$hh:$mm',
+            reminderTime: times.first,
+            reminderTimes: times,
+          ),
+        );
+  }
+
+  Future<void> _addReminderTime(
+    BuildContext context,
+    SettingsState state,
+  ) async {
+    final existing = state.settings.effectiveReminderTimes;
+    const defaults = ['09:00', '13:00', '18:00', '20:00', '21:30'];
+    final suggested = defaults.firstWhere(
+      (t) => !existing.contains(t),
+      orElse: () => '12:00',
+    );
+
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _parseTimeOfDay(suggested),
+    );
+    if (picked == null || !context.mounted) return;
+
+    final formatted = _formatTimeOfDay(picked);
+    if (existing.contains(formatted)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).settingsReminderDuplicate),
+        ),
+      );
+      return;
+    }
+    final next = [...existing, formatted]..sort();
+    context.read<SettingsBloc>().add(
+          SettingsReminderUpdated(
+            enabled: true,
+            reminderTime: next.first,
+            reminderTimes: next,
+          ),
+        );
+  }
+
+  void _removeReminderTime(
+    BuildContext context,
+    SettingsState state,
+    String time,
+  ) {
+    final existing = state.settings.effectiveReminderTimes;
+    if (existing.length <= 1) return;
+    final next = existing.where((t) => t != time).toList();
+    context.read<SettingsBloc>().add(
+          SettingsReminderUpdated(
+            enabled: state.settings.reminderEnabled,
+            reminderTime: next.first,
+            reminderTimes: next,
           ),
         );
   }
@@ -195,7 +272,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 return SingleChildScrollView(
                   child: AdaptiveContentContainer(
                     maxWidth: 720,
-                    child: Column(
+                    child: StaggeredColumn(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
@@ -283,26 +360,133 @@ class _SettingsPageState extends State<SettingsPage> {
                                         SettingsReminderUpdated(
                                           enabled: enabled,
                                           reminderTime: settings.reminderTime,
+                                          reminderTimes:
+                                              settings.effectiveReminderTimes,
                                         ),
                                       );
                                 },
                               ),
-                              const Divider(height: 1),
-                              ListTile(
-                                leading: const Icon(Icons.access_time_outlined),
-                                title: Text(l10n.settingsReminderTimeLabel),
-                                trailing: Text(
-                                  settings.reminderTime,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w700,
+                              AnimatedSize(
+                                duration: AppMotion.resolve(
+                                  context,
+                                  AppMotion.standard,
+                                ),
+                                curve: AppMotion.curve,
+                                alignment: Alignment.topCenter,
+                                child: AnimatedOpacity(
+                                  duration: AppMotion.resolve(
+                                    context,
+                                    AppMotion.standard,
+                                  ),
+                                  opacity:
+                                      settings.reminderEnabled ? 1.0 : 0.45,
+                                  child: Column(
+                                    children: [
+                                      for (var i = 0;
+                                          i <
+                                              settings
+                                                  .effectiveReminderTimes
+                                                  .length;
+                                          i++) ...[
+                                        const Divider(height: 1),
+                                        ListTile(
+                                          key: ValueKey(
+                                            'reminder_${settings.effectiveReminderTimes[i]}',
+                                          ),
+                                          leading: const Icon(
+                                            Icons.access_time_outlined,
+                                          ),
+                                          title: Text(
+                                            l10n.settingsReminderTimeLabel,
+                                          ),
+                                          trailing: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                settings
+                                                    .effectiveReminderTimes[i],
+                                                style: theme
+                                                    .textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                  fontWeight: FontWeight.w700,
+                                                  fontFeatures: const [
+                                                    FontFeature
+                                                        .tabularFigures(),
+                                                  ],
+                                                ),
+                                              ),
+                                              if (settings
+                                                      .effectiveReminderTimes
+                                                      .length >
+                                                  1) ...[
+                                                const SizedBox(width: 4),
+                                                IconButton(
+                                                  tooltip: l10n.commonDelete,
+                                                  visualDensity:
+                                                      VisualDensity.compact,
+                                                  icon: Icon(
+                                                    Icons.close_rounded,
+                                                    size: 18,
+                                                    color: theme
+                                                        .colorScheme.onSurface
+                                                        .withValues(
+                                                      alpha: 0.55,
+                                                    ),
+                                                  ),
+                                                  onPressed: settings
+                                                          .reminderEnabled
+                                                      ? () =>
+                                                          _removeReminderTime(
+                                                            context,
+                                                            settingsState,
+                                                            settings
+                                                                .effectiveReminderTimes[i],
+                                                          )
+                                                      : null,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                          enabled: settings.reminderEnabled,
+                                          onTap: settings.reminderEnabled
+                                              ? () => _editReminderTime(
+                                                    context,
+                                                    settingsState,
+                                                    i,
+                                                  )
+                                              : null,
+                                        ),
+                                      ],
+                                      const Divider(height: 1),
+                                      ListTile(
+                                        leading: Icon(
+                                          Icons.add_alarm_rounded,
+                                          color: settings.reminderEnabled
+                                              ? theme.colorScheme.primary
+                                              : null,
+                                        ),
+                                        title: Text(
+                                          l10n.settingsAddReminder,
+                                          style: TextStyle(
+                                            color: settings.reminderEnabled
+                                                ? theme.colorScheme.primary
+                                                : null,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        enabled: settings.reminderEnabled,
+                                        onTap: settings.reminderEnabled
+                                            ? () => _addReminderTime(
+                                                  context,
+                                                  settingsState,
+                                                )
+                                            : null,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                enabled: settings.reminderEnabled,
-                                onTap: settings.reminderEnabled
-                                    ? () =>
-                                        _pickReminderTime(context, settingsState)
-                                    : null,
                               ),
                             ],
                           ),

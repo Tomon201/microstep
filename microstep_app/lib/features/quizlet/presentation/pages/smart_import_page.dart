@@ -5,7 +5,9 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/media/device_media_picker.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/quizlet_entities.dart';
 import '../bloc/smart_import/smart_import_bloc.dart';
 import '../bloc/smart_import/smart_import_event.dart';
 import '../bloc/smart_import/smart_import_state.dart';
@@ -17,10 +19,12 @@ class SmartImportPage extends StatelessWidget {
     super.key,
     this.moduleId,
     this.initialFolderId,
+    this.returnTermsOnly = false,
   });
 
   final String? moduleId;
   final String? initialFolderId;
+  final bool returnTermsOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,7 @@ class SmartImportPage extends StatelessWidget {
       child: _SmartImportView(
         moduleId: moduleId,
         initialFolderId: initialFolderId,
+        returnTermsOnly: returnTermsOnly,
       ),
     );
   }
@@ -38,10 +43,12 @@ class _SmartImportView extends StatefulWidget {
   const _SmartImportView({
     this.moduleId,
     this.initialFolderId,
+    this.returnTermsOnly = false,
   });
 
   final String? moduleId;
   final String? initialFolderId;
+  final bool returnTermsOnly;
 
   @override
   State<_SmartImportView> createState() => _SmartImportViewState();
@@ -123,7 +130,7 @@ class _SmartImportViewState extends State<_SmartImportView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_isCreateDeckMode) ...[
+                  if (_isCreateDeckMode && !widget.returnTermsOnly) ...[
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -304,7 +311,7 @@ class _SmartImportViewState extends State<_SmartImportView> {
                                     SmartImportInputChanged(smartCleanup: v),
                                   ),
                         ),
-                        if (!_isCreateDeckMode) ...[
+                        if (!_isCreateDeckMode && !widget.returnTermsOnly) ...[
                           const Divider(height: 1),
                           SwitchListTile(
                             title: Text(l10n.smartImportReplaceSwitch),
@@ -370,35 +377,57 @@ class _SmartImportViewState extends State<_SmartImportView> {
                       ),
                     ),
                   ],
-                  if (state.preview.cards.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Column(
-                        children: [
-                          for (var i = 0;
-                              i < state.preview.cards.take(20).length;
-                              i++) ...[
-                            if (i > 0) const Divider(height: 1),
-                            ListTile(
-                              title: Text(
-                                state.preview.cards[i].term,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                  AnimatedSize(
+                    duration: AppMotion.resolve(context, AppMotion.standard),
+                    curve: AppMotion.curve,
+                    alignment: Alignment.topCenter,
+                    child: state.preview.cards.isNotEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Card(
+                              child: Column(
+                                children: [
+                                  for (var i = 0;
+                                      i < state.preview.cards.take(20).length;
+                                      i++) ...[
+                                    if (i > 0) const Divider(height: 1),
+                                    ListTile(
+                                      title: Text(
+                                        state.preview.cards[i].term,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        state.preview.cards[i].definition,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                              subtitle: Text(state.preview.cards[i].definition),
                             ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   const SizedBox(height: 20),
                   FilledButton(
                     onPressed: state.canCommit &&
-                            (!_isCreateDeckMode ||
+                            (widget.returnTermsOnly ||
+                                !_isCreateDeckMode ||
                                 _titleCtrl.text.trim().isNotEmpty)
                         ? () {
+                            if (widget.returnTermsOnly) {
+                              final drafts = state.preview.cards
+                                  .map(
+                                    (c) => TermDraftInput(
+                                      term: c.term,
+                                      definition: c.definition,
+                                    ),
+                                  )
+                                  .toList();
+                              Navigator.of(context).pop(drafts);
+                              return;
+                            }
                             if (_isCreateDeckMode) {
                               context.read<SmartImportBloc>().add(
                                     SmartImportCreateModuleSubmitted(
@@ -422,7 +451,7 @@ class _SmartImportViewState extends State<_SmartImportView> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(
-                            _isCreateDeckMode
+                            (!widget.returnTermsOnly && _isCreateDeckMode)
                                 ? l10n.smartImportCreateModuleButton(
                                     state.preview.parsedCount,
                                   )

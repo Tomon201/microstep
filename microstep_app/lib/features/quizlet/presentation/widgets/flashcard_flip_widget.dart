@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/quizlet_entities.dart';
 
@@ -36,16 +38,47 @@ class FlashcardFlipWidget extends StatefulWidget {
   State<FlashcardFlipWidget> createState() => _FlashcardFlipWidgetState();
 }
 
-class _FlashcardFlipWidgetState extends State<FlashcardFlipWidget> {
+class _FlashcardFlipWidgetState extends State<FlashcardFlipWidget>
+    with SingleTickerProviderStateMixin {
   static const double _swipeThreshold = 90;
   double _dragDx = 0;
+  late final AnimationController _flipController;
+  late final Animation<double> _flipAngle;
+
+  @override
+  void initState() {
+    super.initState();
+    _flipController = AnimationController(
+      vsync: this,
+      duration: AppMotion.flip,
+      value: widget.isFlipped ? 1.0 : 0.0,
+    );
+    _flipAngle = Tween<double>(begin: 0.0, end: math.pi).animate(
+      CurvedAnimation(parent: _flipController, curve: AppMotion.curve),
+    );
+  }
 
   @override
   void didUpdateWidget(covariant FlashcardFlipWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.card.id != widget.card.id) {
       _dragDx = 0;
+      _flipController.value = widget.isFlipped ? 1.0 : 0.0;
+    } else if (oldWidget.isFlipped != widget.isFlipped) {
+      if (AppMotion.reduceMotion(context)) {
+        _flipController.value = widget.isFlipped ? 1.0 : 0.0;
+      } else if (widget.isFlipped) {
+        _flipController.forward();
+      } else {
+        _flipController.reverse();
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    _flipController.dispose();
+    super.dispose();
   }
 
   @override
@@ -53,9 +86,7 @@ class _FlashcardFlipWidgetState extends State<FlashcardFlipWidget> {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
 
-    final targetAngle = widget.isFlipped ? math.pi : 0.0;
     final dragRatio = (_dragDx / _swipeThreshold).clamp(-1.0, 1.0);
     final isSwipingRight = _dragDx > 16;
     final isSwipingLeft = _dragDx < -16;
@@ -76,9 +107,11 @@ class _FlashcardFlipWidgetState extends State<FlashcardFlipWidget> {
       onHorizontalDragEnd: widget.enabled
           ? (_) {
               if (_dragDx >= _swipeThreshold) {
+                HapticFeedback.selectionClick();
                 setState(() => _dragDx = 0);
                 widget.onSwipeRight();
               } else if (_dragDx <= -_swipeThreshold) {
+                HapticFeedback.selectionClick();
                 setState(() => _dragDx = 0);
                 widget.onSwipeLeft();
               } else {
@@ -91,12 +124,10 @@ class _FlashcardFlipWidgetState extends State<FlashcardFlipWidget> {
         offset: Offset(_dragDx * 0.65, 0),
         child: Transform.rotate(
           angle: dragRatio * 0.05,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: targetAngle),
-            duration:
-                disableAnim ? Duration.zero : const Duration(milliseconds: 340),
-            curve: Curves.easeOutCubic,
-            builder: (context, angle, _) {
+          child: AnimatedBuilder(
+            animation: _flipAngle,
+            builder: (context, _) {
+              final angle = _flipAngle.value;
               final showBack = angle > math.pi / 2;
               final displayAngle = showBack ? angle - math.pi : angle;
               final isTermSide = showBack
@@ -122,7 +153,12 @@ class _FlashcardFlipWidgetState extends State<FlashcardFlipWidget> {
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(24),
-                    onTap: widget.enabled ? widget.onTapFlip : null,
+                    onTap: widget.enabled
+                        ? () {
+                            HapticFeedback.selectionClick();
+                            widget.onTapFlip();
+                          }
+                        : null,
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Column(

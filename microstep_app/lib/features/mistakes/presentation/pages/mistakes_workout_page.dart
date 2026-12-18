@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/confetti_celebration_widget.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -46,6 +47,8 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
   String? _selectedOption;
   bool _isReferenceRevealed = false;
   int? _completedRemainingCount;
+  int _wrongShakeTrigger = 0;
+  bool _wasChecked = false;
 
   @override
   void dispose() {
@@ -65,6 +68,17 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
 
     return BlocConsumer<MistakesWorkoutBloc, MistakesWorkoutState>(
       listener: (context, state) {
+        if (state is MistakesWorkoutActive) {
+          final isNewlyWrong = state.isAnswerChecked &&
+              !_wasChecked &&
+              state.isLastCorrect == false;
+          _wasChecked = state.isAnswerChecked;
+          if (isNewlyWrong) {
+            setState(() => _wrongShakeTrigger++);
+          }
+        } else {
+          _wasChecked = false;
+        }
         if (state is MistakesWorkoutCompleted) {
           _completedRemainingCount = state.result.remainingUnresolved;
           context.read<AuthBloc>().add(
@@ -166,10 +180,25 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
             LessonStepProgressBar(currentStep: current, totalSteps: total),
             const SizedBox(height: 18),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 240),
+              duration: AppMotion.resolve(context, AppMotion.pageTransition),
+              switchInCurve: AppMotion.curve,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.03, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
               child: KeyedSubtree(
                 key: ValueKey('mistake_${item.id}_${state.currentIndex}'),
-                child: _buildMistakeCard(context, state, item),
+                child: ShakeWidget(
+                  trigger: _wrongShakeTrigger,
+                  child: _buildMistakeCard(context, state, item),
+                ),
               ),
             ),
           ],
@@ -241,29 +270,34 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: isChecked
-                    ? null
-                    : () {
-                        setState(() => _selectedOption = opt);
-                        context
-                            .read<MistakesWorkoutBloc>()
-                            .add(MistakeAnswerSubmitted(opt));
-                      },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: border != null
-                        ? Border.all(color: border, width: 1.6)
-                        : null,
-                  ),
-                  child: Row(
+              child: PressableScale(
+                enabled: !isChecked,
+                enableHaptics: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: isChecked
+                      ? null
+                      : () {
+                          setState(() => _selectedOption = opt);
+                          context
+                              .read<MistakesWorkoutBloc>()
+                              .add(MistakeAnswerSubmitted(opt));
+                        },
+                  child: AnimatedContainer(
+                    duration: AppMotion.resolve(context, AppMotion.fast),
+                    curve: AppMotion.curve,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(16),
+                      border: border != null
+                          ? Border.all(color: border, width: 1.6)
+                          : null,
+                    ),
+                    child: Row(
                     children: [
                       Icon(
                         isSelected
@@ -287,6 +321,7 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
                     ],
                   ),
                 ),
+              ),
               ),
             );
           }),

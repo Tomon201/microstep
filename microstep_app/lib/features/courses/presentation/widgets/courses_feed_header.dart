@@ -4,20 +4,20 @@ import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Top header for [HomeDashboardPage]:
-/// greeting + subtitle, unified notification bell, settings gear, and coins pill.
+/// calm greeting + subtitle and 2 unified actions (notification bell & settings).
 class CoursesFeedHeader extends StatelessWidget {
   const CoursesFeedHeader({
     super.key,
     required this.displayName,
-    required this.coinsBalance,
+    this.coinsBalance = 0,
     this.streakDays = 0,
-    required this.onWalletTap,
+    this.onWalletTap,
   });
 
   final String displayName;
   final int coinsBalance;
   final int streakDays;
-  final VoidCallback onWalletTap;
+  final VoidCallback? onWalletTap;
 
   @override
   Widget build(BuildContext context) {
@@ -48,20 +48,15 @@ class CoursesFeedHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         const NotificationsBellButton(),
         const SettingsHeaderButton(),
-        const SizedBox(width: 4),
-        CoinsBalancePill(
-          balance: coinsBalance,
-          onTap: onWalletTap,
-        ),
       ],
     );
   }

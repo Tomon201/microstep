@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -330,7 +331,7 @@ class _WalletView extends StatelessWidget {
           return SingleChildScrollView(
             child: AdaptiveContentContainer(
               maxWidth: 720,
-              child: Column(
+              child: StaggeredColumn(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Soft-teal Balance Hero Card
@@ -372,14 +373,17 @@ class _WalletView extends StatelessWidget {
                                     size: 30,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    '${wallet.coinsBalance}',
-                                    style: theme.textTheme.headlineMedium
-                                        ?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                                  AnimatedStatValue(
+                                    value: wallet.coinsBalance.toDouble(),
+                                    builder: (context, animatedCoins) => Text(
+                                      '${animatedCoins.round()}',
+                                      style: theme.textTheme.headlineMedium
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],

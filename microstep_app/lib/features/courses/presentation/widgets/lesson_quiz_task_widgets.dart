@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
 import 'lesson_step_progress_bar.dart';
@@ -35,64 +36,72 @@ class LessonFeedbackBanner extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final accent = isCorrect ? colors.success : theme.colorScheme.error;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withValues(alpha: 0.45)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(
-                isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                color: accent,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  feedbackTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: accent,
+    return StaggeredEntrance(
+      index: 0,
+      total: 1,
+      duration: AppMotion.standard,
+      slideOffset: 0.04,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: accent.withValues(alpha: 0.45)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                  color: accent,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    feedbackTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: accent,
+                    ),
                   ),
                 ),
+              ],
+            ),
+            if (explanation.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                explanation,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
               ),
             ],
-          ),
-          if (explanation.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              explanation,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
-            ),
-          ],
-          const SizedBox(height: 14),
-          if (!isCorrect &&
-              overrideActionLabel != null &&
-              onOverridePressed != null) ...[
-            OutlinedButton.icon(
-              onPressed: isSubmitting ? null : onOverridePressed,
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: colors.success.withValues(alpha: 0.65)),
-                foregroundColor: colors.success,
+            const SizedBox(height: 14),
+            if (!isCorrect &&
+                overrideActionLabel != null &&
+                onOverridePressed != null) ...[
+              OutlinedButton.icon(
+                onPressed: isSubmitting ? null : onOverridePressed,
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(
+                    color: colors.success.withValues(alpha: 0.65),
+                  ),
+                  foregroundColor: colors.success,
+                ),
+                icon: const Icon(Icons.check_circle_outline_rounded),
+                label: Text(overrideActionLabel!),
               ),
-              icon: const Icon(Icons.check_circle_outline_rounded),
-              label: Text(overrideActionLabel!),
+              const SizedBox(height: 10),
+            ],
+            FilledButton.icon(
+              onPressed: isSubmitting ? null : onNextPressed,
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: Text(
+                isLastQuestion ? l10n.commonFinish : l10n.commonNext,
+              ),
             ),
-            const SizedBox(height: 10),
           ],
-          FilledButton.icon(
-            onPressed: isSubmitting ? null : onNextPressed,
-            icon: const Icon(Icons.arrow_forward_rounded),
-            label: Text(
-              isLastQuestion ? l10n.commonFinish : l10n.commonNext,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -168,7 +177,9 @@ class LessonChoiceTaskView extends StatelessWidget {
             }
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
+              child: AnimatedContainer(
+                duration: AppMotion.resolve(context, AppMotion.fast),
+                curve: AppMotion.curve,
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(16),
@@ -212,43 +223,49 @@ class LessonChoiceTaskView extends StatelessWidget {
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: isChecked ? null : () => onSingleSelected(i),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: border != null
-                        ? Border.all(color: border, width: 1.6)
-                        : null,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        selected
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        color: selected
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface
-                                .withValues(alpha: 0.45),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          question.options[i],
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+              child: PressableScale(
+                enabled: !isChecked,
+                enableHaptics: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: isChecked ? null : () => onSingleSelected(i),
+                  child: AnimatedContainer(
+                    duration: AppMotion.resolve(context, AppMotion.fast),
+                    curve: AppMotion.curve,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(16),
+                      border: border != null
+                          ? Border.all(color: border, width: 1.6)
+                          : null,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          selected
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                          color: selected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.45),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            question.options[i],
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                      ?trailing,
-                    ],
+                        ?trailing,
+                      ],
+                    ),
                   ),
                 ),
               ),

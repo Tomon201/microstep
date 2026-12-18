@@ -13,6 +13,7 @@ abstract interface class SettingsRepository {
   Future<Result<AppSettingsEntity>> updateReminderSettings({
     required bool enabled,
     required String reminderTime,
+    List<String>? reminderTimes,
     String? fcmToken,
   });
 

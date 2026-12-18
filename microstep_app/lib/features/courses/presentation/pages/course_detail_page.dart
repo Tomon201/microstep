@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -23,24 +24,26 @@ import 'lesson_player_page.dart';
 /// actions, 4-metric meta block, course progress card with trophy icon, 3 tabs
 /// (About / Lessons & Modules / Reviews), and sticky bottom start/continue CTA.
 class CourseDetailPage extends StatelessWidget {
-  const CourseDetailPage({super.key, required this.courseId});
+  const CourseDetailPage({super.key, required this.courseId, this.heroTag});
 
   final String courseId;
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CourseDetailBloc>(
       create: (_) =>
           sl<CourseDetailBloc>()..add(CourseDetailRequested(courseId)),
-      child: _CourseDetailView(courseId: courseId),
+      child: _CourseDetailView(courseId: courseId, heroTag: heroTag),
     );
   }
 }
 
 class _CourseDetailView extends StatefulWidget {
-  const _CourseDetailView({required this.courseId});
+  const _CourseDetailView({required this.courseId, this.heroTag});
 
   final String courseId;
+  final String? heroTag;
 
   @override
   State<_CourseDetailView> createState() => _CourseDetailViewState();
@@ -226,7 +229,7 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
 
   Future<void> _openEditCourse(String courseId) async {
     final updated = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => CourseBuilderPage(courseId: courseId)),
+      AppPageRoute(builder: (_) => CourseBuilderPage(courseId: courseId)),
     );
     if (updated == true && mounted) {
       context
@@ -241,7 +244,7 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
     CourseDetailEntity? course,
   }) async {
     final completed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => LessonPlayerPage(
           courseId: courseId,
           lessonId: lessonId,
@@ -308,59 +311,69 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
             title: Text(l10n.navCourses),
             actions: [
               if (loadedCourse != null && loadedState != null) ...[
-                if (currentUserId != null &&
-                    loadedCourse.authorId == currentUserId)
-                  IconButton(
-                    tooltip: l10n.commonEdit,
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => _openEditCourse(loadedCourse.id),
+                PressableScale(
+                  pressedScale: 0.9,
+                  enableHaptics: true,
+                  child: IconButton(
+                    tooltip: loadedCourse.isBookmarked
+                        ? l10n.coursesBookmarkRemove
+                        : l10n.coursesBookmarkAdd,
+                    icon: AnimatedSwitcher(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      transitionBuilder: (child, anim) =>
+                          ScaleTransition(scale: anim, child: child),
+                      child: Icon(
+                        loadedCourse.isBookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        key: ValueKey<bool>(loadedCourse.isBookmarked),
+                        color: loadedCourse.isBookmarked
+                            ? theme.colorScheme.primary
+                            : null,
+                      ),
+                    ),
+                    onPressed: loadedState.isTogglingBookmark
+                        ? null
+                        : () => context
+                            .read<CourseDetailBloc>()
+                            .add(const CourseBookmarkToggled()),
                   ),
-                IconButton(
-                  tooltip: loadedCourse.isBookmarked
-                      ? l10n.coursesBookmarkRemove
-                      : l10n.coursesBookmarkAdd,
-                  icon: Icon(
-                    loadedCourse.isBookmarked
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                    color: loadedCourse.isBookmarked
-                        ? theme.colorScheme.primary
-                        : null,
-                  ),
-                  onPressed: loadedState.isTogglingBookmark
-                      ? null
-                      : () => context
-                          .read<CourseDetailBloc>()
-                          .add(const CourseBookmarkToggled()),
                 ),
-                IconButton(
-                  tooltip: l10n.courseShareAction,
-                  icon: const Icon(Icons.share_outlined),
-                  onPressed: () => _showShareSheet(context, loadedCourse),
-                ),
-                IconButton(
-                  tooltip: loadedCourse.isDownloadedOffline
-                      ? l10n.coursesDownloadedOffline
-                      : l10n.coursesDownloadOffline,
-                  icon: loadedState.isDownloadingOffline
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          loadedCourse.isDownloadedOffline
-                              ? Icons.offline_pin_rounded
-                              : Icons.download_for_offline_outlined,
-                          color: loadedCourse.isDownloadedOffline
-                              ? colors.success
-                              : null,
-                        ),
-                  onPressed: loadedState.isDownloadingOffline
-                      ? null
-                      : () => context
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert_rounded),
+                  onSelected: (val) {
+                    if (val == 'edit') {
+                      _openEditCourse(loadedCourse.id);
+                    } else if (val == 'share') {
+                      _showShareSheet(context, loadedCourse);
+                    } else if (val == 'offline' &&
+                        !loadedState.isDownloadingOffline) {
+                      context
                           .read<CourseDetailBloc>()
-                          .add(const CourseOfflineDownloadToggled()),
+                          .add(const CourseOfflineDownloadToggled());
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    if (currentUserId != null &&
+                        loadedCourse.authorId == currentUserId)
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Text(l10n.commonEdit),
+                      ),
+                    PopupMenuItem(
+                      value: 'share',
+                      child: Text(l10n.courseShareAction),
+                    ),
+                    PopupMenuItem(
+                      value: 'offline',
+                      enabled: !loadedState.isDownloadingOffline,
+                      child: Text(
+                        loadedCourse.isDownloadedOffline
+                            ? l10n.coursesDownloadedOffline
+                            : l10n.coursesDownloadOffline,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],
@@ -380,31 +393,36 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                         constraints: const BoxConstraints(maxWidth: 840),
                         child: SizedBox(
                           width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: loadedState.isEnrolling
-                                ? null
-                                : () => _handlePrimaryAction(
-                                      loadedState,
-                                      loadedCourse,
+                          child: PressableScale(
+                            enabled: !loadedState.isEnrolling,
+                            pressedScale: 0.96,
+                            enableHaptics: true,
+                            child: FilledButton.icon(
+                              onPressed: loadedState.isEnrolling
+                                  ? null
+                                  : () => _handlePrimaryAction(
+                                        loadedState,
+                                        loadedCourse,
+                                      ),
+                              icon: loadedState.isEnrolling
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Icon(
+                                      loadedCourse.isEnrolled
+                                          ? Icons.play_arrow_rounded
+                                          : Icons.school_outlined,
                                     ),
-                            icon: loadedState.isEnrolling
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Icon(
-                                    loadedCourse.isEnrolled
-                                        ? Icons.play_arrow_rounded
-                                        : Icons.school_outlined,
-                                  ),
-                            label: Text(
-                              loadedCourse.isEnrolled &&
-                                      loadedCourse.progressPercent > 0
-                                  ? l10n.courseContinueButton
-                                  : l10n.courseStartButton,
+                              label: Text(
+                                loadedCourse.isEnrolled &&
+                                        loadedCourse.progressPercent > 0
+                                    ? l10n.courseContinueButton
+                                    : l10n.courseStartButton,
+                              ),
                             ),
                           ),
                         ),
@@ -439,7 +457,10 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      CourseDetailHeroCard(course: course),
+                      CourseDetailHeroCard(
+                        course: course,
+                        heroTag: widget.heroTag,
+                      ),
                       const SizedBox(height: 14),
                       CourseMetaBar(course: course),
                       const SizedBox(height: 14),
@@ -453,34 +474,55 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                             setState(() => _selectedTab = idx),
                       ),
                       const SizedBox(height: 16),
-                      if (_selectedTab == 0)
-                        CourseAboutTab(
-                          course: course,
-                          isDownloadingOffline: state.isDownloadingOffline,
-                          onToggleOffline: () => context
-                              .read<CourseDetailBloc>()
-                              .add(const CourseOfflineDownloadToggled()),
-                        )
-                      else if (_selectedTab == 1)
-                        CourseLessonsTab(
-                          course: course,
-                          onLessonTap: (lesson) => _openLesson(
-                            course.id,
-                            lesson.id,
-                            course: course,
+                      AnimatedSwitcher(
+                        duration: AppMotion.resolve(context, AppMotion.standard),
+                        switchInCurve: AppMotion.curve,
+                        switchOutCurve: AppMotion.standardCurve,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0.05, 0),
+                              end: Offset.zero,
+                            ).animate(anim),
+                            child: child,
                           ),
-                        )
-                      else
-                        CourseReviewsTab(
-                          reviews: reviews,
-                          currentUserId: currentUserId,
-                          isSubmitting: state.isSubmittingReview,
-                          onWriteOrEditReview: (existing) =>
-                              _showReviewDialog(context, existing: existing),
-                          onDeleteMyReview: () => context
-                              .read<CourseDetailBloc>()
-                              .add(const CourseMyReviewDeleted()),
                         ),
+                        child: KeyedSubtree(
+                          key: ValueKey<int>(_selectedTab),
+                          child: _selectedTab == 0
+                              ? CourseAboutTab(
+                                  course: course,
+                                  isDownloadingOffline:
+                                      state.isDownloadingOffline,
+                                  onToggleOffline: () => context
+                                      .read<CourseDetailBloc>()
+                                      .add(const CourseOfflineDownloadToggled()),
+                                )
+                              : _selectedTab == 1
+                                  ? CourseLessonsTab(
+                                      course: course,
+                                      onLessonTap: (lesson) => _openLesson(
+                                        course.id,
+                                        lesson.id,
+                                        course: course,
+                                      ),
+                                    )
+                                  : CourseReviewsTab(
+                                      reviews: reviews,
+                                      currentUserId: currentUserId,
+                                      isSubmitting: state.isSubmittingReview,
+                                      onWriteOrEditReview: (existing) =>
+                                          _showReviewDialog(
+                                            context,
+                                            existing: existing,
+                                          ),
+                                      onDeleteMyReview: () => context
+                                          .read<CourseDetailBloc>()
+                                          .add(const CourseMyReviewDeleted()),
+                                    ),
+                        ),
+                      ),
                     ],
                   ),
                 ),

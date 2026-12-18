@@ -261,11 +261,37 @@ class LessonEntity extends Equatable {
   final bool isCompleted;
   final DateTime createdAt;
 
+  /// Unified key terms derived from both explicit [keyTerms] and all
+  /// `QuizQuestionType.matching` task pairs (deduplicated by term).
+  List<LessonKeyTermEntity> get effectiveKeyTerms {
+    final result = <LessonKeyTermEntity>[];
+    final seen = <String>{};
+    void addTerm(String rawTerm, String rawDef) {
+      final t = rawTerm.trim();
+      final d = rawDef.trim();
+      if (t.isNotEmpty && d.isNotEmpty && seen.add(t.toLowerCase())) {
+        result.add(LessonKeyTermEntity(term: t, definition: d));
+      }
+    }
+
+    for (final k in keyTerms) {
+      addTerm(k.term, k.definition);
+    }
+    for (final q in quizzes) {
+      if (q.questionType == QuizQuestionType.matching) {
+        for (final p in q.pairs) {
+          addTerm(p.left, p.right);
+        }
+      }
+    }
+    return result;
+  }
+
   bool get hasTheoryContent =>
       theoryMarkdown.trim().isNotEmpty ||
       examples.isNotEmpty ||
       imageUrls.isNotEmpty ||
-      keyTerms.isNotEmpty;
+      effectiveKeyTerms.isNotEmpty;
 
   LessonEntity copyWith({bool? isCompleted}) {
     return LessonEntity(

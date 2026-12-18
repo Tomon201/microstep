@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -82,23 +83,25 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
     _reload();
   }
 
-  Future<void> _openCourseDetail(String courseId) async {
+  Future<void> _openCourseDetail(String courseId, {String? heroTag}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => CourseDetailPage(courseId: courseId)),
+      AppPageRoute(
+        builder: (_) => CourseDetailPage(courseId: courseId, heroTag: heroTag),
+      ),
     );
     if (mounted) _reload();
   }
 
   Future<void> _openCreateManual() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const CourseBuilderPage()),
+      AppPageRoute(builder: (_) => const CourseBuilderPage()),
     );
     if (created == true && mounted) _reload();
   }
 
   Future<void> _openCreateAi() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const AiCourseGeneratorPage()),
+      AppPageRoute(builder: (_) => const AiCourseGeneratorPage()),
     );
     if (created == true && mounted) _reload();
   }
@@ -191,6 +194,96 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
     return presets;
   }
 
+  String _sortLabel(AppLocalizations l10n) => switch (_sort) {
+        'top' => l10n.coursesSortTop,
+        'free' => l10n.coursesSortFree,
+        _ => l10n.coursesSortNewest,
+      };
+
+  Future<void> _showCategorySheet(List<_CategoryOption> categories) async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                l10n.courseCategoryLabel,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            for (final cat in categories)
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                title: Text(cat.label),
+                trailing: _selectedCategory == cat.value
+                    ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                    : null,
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  setState(() => _selectedCategory = cat.value);
+                  _reload();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showSortSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final options = [
+      ('newest', l10n.coursesSortNewest),
+      ('top', l10n.coursesSortTop),
+      ('free', l10n.coursesSortFree),
+    ];
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final opt in options)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  title: Text(opt.$2),
+                  trailing: _sort == opt.$1
+                      ? Icon(
+                          Icons.check_rounded,
+                          color: theme.colorScheme.primary,
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    setState(() => _sort = opt.$1);
+                    _reload();
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -252,19 +345,28 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                       decoration: InputDecoration(
                         hintText: l10n.coursesSearchHint,
                         prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _searchCtrl.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.close_rounded),
-                                onPressed: () {
-                                  _searchCtrl.clear();
-                                  setState(() {});
-                                  _reload();
-                                },
-                              )
-                            : IconButton(
-                                icon: const Icon(Icons.arrow_forward_rounded),
-                                onPressed: _reload,
-                              ),
+                        suffixIcon: AnimatedSwitcher(
+                          duration: AppMotion.resolve(context, AppMotion.fast),
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: ScaleTransition(scale: anim, child: child),
+                          ),
+                          child: _searchCtrl.text.isNotEmpty
+                              ? IconButton(
+                                  key: const ValueKey('search_clear'),
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () {
+                                    _searchCtrl.clear();
+                                    setState(() {});
+                                    _reload();
+                                  },
+                                )
+                              : IconButton(
+                                  key: const ValueKey('search_go'),
+                                  icon: const Icon(Icons.arrow_forward_rounded),
+                                  onPressed: _reload,
+                                ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -289,62 +391,34 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                         _reload();
                       },
                     ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 38,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: categories.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (_, i) {
-                          final cat = categories[i];
-                          final selected = _selectedCategory == cat.value;
-                          return ChoiceChip(
-                            label: Text(cat.label),
-                            selected: selected,
-                            onSelected: (_) {
-                              setState(() => _selectedCategory = cat.value);
-                              _reload();
-                            },
-                          );
-                        },
-                      ),
-                    ),
                     const SizedBox(height: 10),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          ChoiceChip(
-                            label: Text(l10n.coursesSortNewest),
-                            selected: _sort == 'newest',
-                            onSelected: (_) {
-                              setState(() => _sort = 'newest');
-                              _reload();
-                            },
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _CompactFilterButton(
+                            icon: Icons.category_outlined,
+                            label: categories
+                                .firstWhere(
+                                  (c) => c.value == _selectedCategory,
+                                  orElse: () => categories.first,
+                                )
+                                .label,
+                            active: _selectedCategory != null,
+                            onTap: () => _showCategorySheet(categories),
                           ),
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text(l10n.coursesSortTop),
-                            selected: _sort == 'top',
-                            onSelected: (_) {
-                              setState(() => _sort = 'top');
-                              _reload();
-                            },
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _CompactFilterButton(
+                            icon: Icons.sort_rounded,
+                            label: _sortLabel(l10n),
+                            active: _sort != 'newest',
+                            onTap: _showSortSheet,
                           ),
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text(l10n.coursesSortFree),
-                            selected: _sort == 'free',
-                            onSelected: (_) {
-                              setState(() => _sort = 'free');
-                              _reload();
-                            },
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     if (state is CoursesFeedLoading)
                       const SkeletonListView(itemCount: 4)
                     else if (state is CoursesFeedError)
@@ -364,38 +438,60 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                             : _openCreateManual,
                       )
                     else if (state is CoursesFeedLoaded) ...[
-                      if (showTopStrip) ...[
-                        SectionHeaderRow(title: l10n.topCoursesTitle),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 166,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: state.feed.topCourses.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 12),
-                            itemBuilder: (_, i) {
-                              final c = state.feed.topCourses[i];
-                              return SizedBox(
-                                width: 248,
-                                child: FeaturedCourseCard(
-                                  course: c,
-                                  onTap: () => _openCourseDetail(c.id),
-                                  onBookmarkTap: () => context
-                                      .read<CoursesFeedBloc>()
-                                      .add(
-                                        CoursesFeedBookmarkToggled(
-                                          courseId: c.id,
-                                          bookmark: !c.isBookmarked,
-                                        ),
+                      AnimatedSize(
+                        duration: AppMotion.resolve(context, AppMotion.standard),
+                        curve: AppMotion.curve,
+                        alignment: Alignment.topCenter,
+                        child: AnimatedOpacity(
+                          duration: AppMotion.resolve(context, AppMotion.fast),
+                          opacity: showTopStrip ? 1.0 : 0.0,
+                          child: showTopStrip
+                              ? Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SectionHeaderRow(title: l10n.topCoursesTitle),
+                                    const SizedBox(height: 10),
+                                    SizedBox(
+                                      height: 166,
+                                      child: ListView.separated(
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount:
+                                            state.feed.topCourses.length,
+                                        separatorBuilder: (_, _) =>
+                                            const SizedBox(width: 12),
+                                        itemBuilder: (_, i) {
+                                          final c = state.feed.topCourses[i];
+                                          final heroTag =
+                                              'feed_top_course_${c.id}';
+                                          return SizedBox(
+                                            width: 248,
+                                            child: FeaturedCourseCard(
+                                              course: c,
+                                              heroTag: heroTag,
+                                              onTap: () => _openCourseDetail(
+                                                c.id,
+                                                heroTag: heroTag,
+                                              ),
+                                              onBookmarkTap: () => context
+                                                  .read<CoursesFeedBloc>()
+                                                  .add(
+                                                    CoursesFeedBookmarkToggled(
+                                                      courseId: c.id,
+                                                      bookmark: !c.isBookmarked,
+                                                    ),
+                                                  ),
+                                            ),
+                                          );
+                                        },
                                       ),
-                                ),
-                              );
-                            },
-                          ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
                         ),
-                        const SizedBox(height: 20),
-                      ],
+                      ),
                       SectionHeaderRow(title: l10n.coursesAllTitle),
                       const SizedBox(height: 10),
                       LayoutBuilder(
@@ -412,9 +508,14 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                                   const SizedBox(height: 10),
                               itemBuilder: (_, i) {
                                 final c = state.feed.items[i];
+                                final heroTag = 'feed_course_${c.id}';
                                 return CourseCardWidget(
                                   course: c,
-                                  onTap: () => _openCourseDetail(c.id),
+                                  heroTag: heroTag,
+                                  onTap: () => _openCourseDetail(
+                                    c.id,
+                                    heroTag: heroTag,
+                                  ),
                                   onBookmarkTap: () => context
                                       .read<CoursesFeedBloc>()
                                       .add(
@@ -440,9 +541,14 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                             ),
                             itemBuilder: (_, i) {
                               final c = state.feed.items[i];
+                              final heroTag = 'feed_course_${c.id}';
                               return CourseCardWidget(
                                 course: c,
-                                onTap: () => _openCourseDetail(c.id),
+                                heroTag: heroTag,
+                                onTap: () => _openCourseDetail(
+                                  c.id,
+                                  heroTag: heroTag,
+                                ),
                                 onBookmarkTap: () => context
                                     .read<CoursesFeedBloc>()
                                     .add(
@@ -492,4 +598,61 @@ class _CategoryOption {
 
   final String? value;
   final String label;
+}
+
+class _CompactFilterButton extends StatelessWidget {
+  const _CompactFilterButton({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final fg = active
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface.withValues(alpha: 0.78);
+
+    return PressableScale(
+      pressedScale: 0.96,
+      enableHaptics: true,
+      child: Material(
+        color: colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Icon(icon, size: 17, color: fg),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: fg,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

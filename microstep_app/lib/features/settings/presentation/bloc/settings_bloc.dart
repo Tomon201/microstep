@@ -74,6 +74,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       UpdateReminderParams(
         enabled: event.enabled,
         reminderTime: event.reminderTime,
+        reminderTimes: event.reminderTimes,
         fcmToken: event.fcmToken,
       ),
     );

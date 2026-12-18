@@ -29,15 +29,17 @@ final class UpdateReminderParams extends Equatable {
   const UpdateReminderParams({
     required this.enabled,
     required this.reminderTime,
+    this.reminderTimes,
     this.fcmToken,
   });
 
   final bool enabled;
   final String reminderTime;
+  final List<String>? reminderTimes;
   final String? fcmToken;
 
   @override
-  List<Object?> get props => [enabled, reminderTime, fcmToken];
+  List<Object?> get props => [enabled, reminderTime, reminderTimes, fcmToken];
 }
 
 class UpdateReminderSettingsUseCase
@@ -50,6 +52,7 @@ class UpdateReminderSettingsUseCase
       _repository.updateReminderSettings(
         enabled: params.enabled,
         reminderTime: params.reminderTime,
+        reminderTimes: params.reminderTimes,
         fcmToken: params.fcmToken,
       );
 }

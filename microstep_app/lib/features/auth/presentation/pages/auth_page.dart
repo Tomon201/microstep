@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
@@ -293,72 +294,112 @@ class _AuthPageState extends State<AuthPage> {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            if (!_isRegisterMode) ...[
-                              Center(
-                                child: Container(
-                                  width: 64,
-                                  height: 64,
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primary
-                                        .withValues(alpha: 0.14),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.menu_book_rounded,
-                                    size: 32,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
+                            AnimatedSize(
+                              duration: AppMotion.resolve(
+                                context,
+                                AppMotion.standard,
                               ),
-                              const SizedBox(height: 12),
-                              Text(
-                                l10n.appTitle,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: theme.colorScheme.primary,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 22),
-                            ] else
-                              const SizedBox(height: 8),
-                            Text(
-                              _isRegisterMode
-                                  ? l10n.authRegisterHeading
-                                  : l10n.authLoginHeading,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                              curve: AppMotion.curve,
+                              alignment: Alignment.topCenter,
+                              child: !_isRegisterMode
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Center(
+                                          child: Container(
+                                            width: 64,
+                                            height: 64,
+                                            decoration: BoxDecoration(
+                                              color: theme.colorScheme.primary
+                                                  .withValues(alpha: 0.14),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(
+                                              Icons.menu_book_rounded,
+                                              size: 32,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          l10n.appTitle,
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.headlineMedium
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                            color: theme.colorScheme.primary,
+                                            letterSpacing: -0.5,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 22),
+                                      ],
+                                    )
+                                  : const SizedBox(height: 8),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _isRegisterMode
-                                  ? l10n.authRegisterSubtitle
-                                  : l10n.authLoginSubtitle,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.68),
+                            AnimatedSwitcher(
+                              duration: AppMotion.resolve(
+                                context,
+                                AppMotion.standard,
+                              ),
+                              switchInCurve: AppMotion.curve,
+                              child: Column(
+                                key: ValueKey<bool>(_isRegisterMode),
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    _isRegisterMode
+                                        ? l10n.authRegisterHeading
+                                        : l10n.authLoginHeading,
+                                    style:
+                                        theme.textTheme.headlineSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _isRegisterMode
+                                        ? l10n.authRegisterSubtitle
+                                        : l10n.authLoginSubtitle,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.68),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 20),
-                            if (state.errorMessage != null) ...[
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.error
-                                      .withValues(alpha: 0.10),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Text(
-                                  state.errorMessage!,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
+                            AnimatedSize(
+                              duration: AppMotion.resolve(
+                                context,
+                                AppMotion.standard,
                               ),
-                              const SizedBox(height: 16),
-                            ],
+                              curve: AppMotion.curve,
+                              alignment: Alignment.topCenter,
+                              child: state.errorMessage != null
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(bottom: 16),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(14),
+                                        decoration: BoxDecoration(
+                                          color: theme.colorScheme.error
+                                              .withValues(alpha: 0.10),
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                        child: Text(
+                                          state.errorMessage!,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                            color: theme.colorScheme.error,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
                             if (state.infoMessage != null) ...[
                               Container(
                                 padding: const EdgeInsets.all(14),
@@ -393,18 +434,29 @@ class _AuthPageState extends State<AuthPage> {
                               ),
                               const SizedBox(height: 16),
                             ],
-                            if (_isRegisterMode) ...[
-                              TextFormField(
-                                controller: _displayNameController,
-                                enabled: !isBusy,
-                                textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  labelText: l10n.authDisplayNameLabel,
-                                  prefixIcon: const Icon(Icons.badge_outlined),
-                                ),
+                            AnimatedSize(
+                              duration: AppMotion.resolve(
+                                context,
+                                AppMotion.standard,
                               ),
-                              const SizedBox(height: 12),
-                            ],
+                              curve: AppMotion.curve,
+                              alignment: Alignment.topCenter,
+                              child: _isRegisterMode
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(bottom: 12),
+                                      child: TextFormField(
+                                        controller: _displayNameController,
+                                        enabled: !isBusy,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText: l10n.authDisplayNameLabel,
+                                          prefixIcon:
+                                              const Icon(Icons.badge_outlined),
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
                             TextFormField(
                               controller: _usernameController,
                               enabled: !isBusy,

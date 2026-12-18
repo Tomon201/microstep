@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/confetti_celebration_widget.dart';
 import '../../../../core/widgets/mastery_progress_bar.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -89,6 +90,8 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
   final _typedAnswerCtrl = TextEditingController();
   Timer? _matchTimer;
   int _matchElapsedSeconds = 0;
+  int _matchMismatchTrigger = 0;
+  bool _hadMismatch = false;
 
   @override
   void dispose() {
@@ -155,6 +158,16 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
       body: BlocConsumer<QuizletStudyBloc, QuizletStudyState>(
         listener: (context, state) {
           _ensureMatchTimerRunning(state);
+          if (state is QuizletStudyActive &&
+              state.mode == QuizletStudyMode.match) {
+            final hasMismatch = state.mismatchedTileIds.isNotEmpty;
+            if (hasMismatch && !_hadMismatch) {
+              setState(() => _matchMismatchTrigger++);
+            }
+            _hadMismatch = hasMismatch;
+          } else {
+            _hadMismatch = false;
+          }
           if (state is QuizletStudyFinished) {
             context.read<AuthBloc>().add(
                   AuthUserSnapshotUpdated(
@@ -248,98 +261,125 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
           ),
           const SizedBox(height: 14),
           Expanded(
-            child: FlashcardFlipWidget(
-              card: card,
-              isFlipped: state.isCardFlipped,
-              showTermFirst: state.showTermFirst,
-              enabled: !state.isSubmittingSession,
-              onTapFlip: () => context
-                  .read<QuizletStudyBloc>()
-                  .add(const FlashcardFlipped()),
-              onSwipeLeft: () => context
-                  .read<QuizletStudyBloc>()
-                  .add(const FlashcardGraded(knewIt: false)),
-              onSwipeRight: () => context
-                  .read<QuizletStudyBloc>()
-                  .add(const FlashcardGraded(knewIt: true)),
-              onToggleFavorite: () => context
-                  .read<QuizletStudyBloc>()
-                  .add(const StudyCardFavoriteToggled()),
+            child: AnimatedSwitcher(
+              duration: AppMotion.resolve(context, AppMotion.pageTransition),
+              switchInCurve: AppMotion.curve,
+              switchOutCurve: AppMotion.standardCurve,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.08, 0),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.94, end: 1.0).animate(anim),
+                    child: child,
+                  ),
+                ),
+              ),
+              child: FlashcardFlipWidget(
+                key: ValueKey<String>(card.id),
+                card: card,
+                isFlipped: state.isCardFlipped,
+                showTermFirst: state.showTermFirst,
+                enabled: !state.isSubmittingSession,
+                onTapFlip: () => context
+                    .read<QuizletStudyBloc>()
+                    .add(const FlashcardFlipped()),
+                onSwipeLeft: () => context
+                    .read<QuizletStudyBloc>()
+                    .add(const FlashcardGraded(knewIt: false)),
+                onSwipeRight: () => context
+                    .read<QuizletStudyBloc>()
+                    .add(const FlashcardGraded(knewIt: true)),
+                onToggleFavorite: () => context
+                    .read<QuizletStudyBloc>()
+                    .add(const StudyCardFavoriteToggled()),
+              ),
             ),
           ),
           const SizedBox(height: 18),
           Row(
             children: [
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: state.isSubmittingSession
-                      ? null
-                      : () => context
-                          .read<QuizletStudyBloc>()
-                          .add(const FlashcardGraded(knewIt: false)),
-                  child: Container(
-                    height: 54,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.error.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: theme.colorScheme.error.withValues(alpha: 0.3),
+                child: PressableScale(
+                  enabled: !state.isSubmittingSession,
+                  enableHaptics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: state.isSubmittingSession
+                        ? null
+                        : () => context
+                            .read<QuizletStudyBloc>()
+                            .add(const FlashcardGraded(knewIt: false)),
+                    child: Container(
+                      height: 54,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.error.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: theme.colorScheme.error.withValues(alpha: 0.3),
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.replay_rounded,
-                          color: theme.colorScheme.error,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.studyRepeatAction,
-                          style: theme.textTheme.titleSmall?.copyWith(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.replay_rounded,
                             color: theme.colorScheme.error,
-                            fontWeight: FontWeight.w800,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.studyRepeatAction,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: theme.colorScheme.error,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: state.isSubmittingSession
-                      ? null
-                      : () => context
-                          .read<QuizletStudyBloc>()
-                          .add(const FlashcardGraded(knewIt: true)),
-                  child: Container(
-                    height: 54,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colors.success.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: colors.success.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check_rounded, color: colors.success),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.moduleKnowIt,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: colors.success,
-                            fontWeight: FontWeight.w800,
-                          ),
+                child: PressableScale(
+                  enabled: !state.isSubmittingSession,
+                  enableHaptics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: state.isSubmittingSession
+                        ? null
+                        : () => context
+                            .read<QuizletStudyBloc>()
+                            .add(const FlashcardGraded(knewIt: true)),
+                    child: Container(
+                      height: 54,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.success.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: colors.success.withValues(alpha: 0.35),
                         ),
-                      ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.check_rounded, color: colors.success),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.moduleKnowIt,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colors.success,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -588,13 +628,16 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
           const SizedBox(height: 14),
           Expanded(
             child: SingleChildScrollView(
-              child: _QuizletMatchBoard(
-                tiles: state.matchTiles,
-                selectedTileId: state.selectedMatchTileId,
-                mismatchedTileIds: state.mismatchedTileIds,
-                onTileTap: (tileId) => context
-                    .read<QuizletStudyBloc>()
-                    .add(MatchTileSelected(tileId)),
+              child: ShakeWidget(
+                trigger: _matchMismatchTrigger,
+                child: _QuizletMatchBoard(
+                  tiles: state.matchTiles,
+                  selectedTileId: state.selectedMatchTileId,
+                  mismatchedTileIds: state.mismatchedTileIds,
+                  onTileTap: (tileId) => context
+                      .read<QuizletStudyBloc>()
+                      .add(MatchTileSelected(tileId)),
+                ),
               ),
             ),
           ),
@@ -801,7 +844,7 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
         SingleChildScrollView(
           child: AdaptiveContentContainer(
             maxWidth: 620,
-            child: Column(
+            child: StaggeredColumn(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 8),
@@ -1244,31 +1287,34 @@ class _QuizletMatchBoardState extends State<_QuizletMatchBoard> {
       borderWidth = 2.0;
     }
 
-    return Material(
-      key: _tileKeys[tile.tileId],
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: tile.isMatched ? null : () => widget.onTileTap(tile.tileId),
-        child: AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
-          constraints: const BoxConstraints(minHeight: 62),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border, width: borderWidth),
-          ),
-          alignment: Alignment.centerLeft,
-          child: Text(
-            tile.text,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: isLeft ? FontWeight.w700 : FontWeight.w500,
-              height: 1.3,
+    return PressableScale(
+      enabled: !tile.isMatched,
+      enableHaptics: true,
+      child: Material(
+        key: _tileKeys[tile.tileId],
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: tile.isMatched ? null : () => widget.onTileTap(tile.tileId),
+          child: AnimatedContainer(
+            duration: AppMotion.resolve(context, AppMotion.standard),
+            curve: AppMotion.curve,
+            constraints: const BoxConstraints(minHeight: 62),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: border, width: borderWidth),
+            ),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              tile.text,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: isLeft ? FontWeight.w700 : FontWeight.w500,
+                height: 1.3,
+              ),
             ),
           ),
         ),

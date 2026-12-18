@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../settings/presentation/bloc/settings_event.dart';
@@ -164,7 +165,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           (index) {
                             final isActive = index == _currentPage;
                             return AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
+                              duration: AppMotion.resolve(
+                                context,
+                                AppMotion.standard,
+                              ),
+                              curve: AppMotion.curve,
                               margin: const EdgeInsets.symmetric(horizontal: 4),
                               width: isActive ? 24 : 8,
                               height: 8,
@@ -179,19 +184,28 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         ),
                       ),
                       const SizedBox(height: 22),
-                      FilledButton(
-                        onPressed: _nextSlide,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _currentPage == slides.length - 1
-                                  ? l10n.onboardingStartButton
-                                  : l10n.commonNext,
+                      PressableScale(
+                        enableHaptics: true,
+                        child: FilledButton(
+                          onPressed: _nextSlide,
+                          child: AnimatedSwitcher(
+                            duration: AppMotion.resolve(context, AppMotion.fast),
+                            child: Row(
+                              key: ValueKey<bool>(
+                                _currentPage == slides.length - 1,
+                              ),
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  _currentPage == slides.length - 1
+                                      ? l10n.onboardingStartButton
+                                      : l10n.commonNext,
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.arrow_forward_rounded, size: 18),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.arrow_forward_rounded, size: 18),
-                          ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),

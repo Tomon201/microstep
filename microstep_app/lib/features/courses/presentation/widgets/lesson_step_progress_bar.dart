@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/markdown_lite_text.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -35,7 +36,11 @@ class LessonStepProgressBar extends StatelessWidget {
                       if (i > 0) const SizedBox(width: 6),
                       Expanded(
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 240),
+                          duration: AppMotion.resolve(
+                            context,
+                            AppMotion.standard,
+                          ),
+                          curve: AppMotion.curve,
                           height: 7,
                           decoration: BoxDecoration(
                             color: i < safeCurrent
@@ -48,13 +53,10 @@ class LessonStepProgressBar extends StatelessWidget {
                     ],
                   ],
                 )
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: safeCurrent / safeTotal,
-                    minHeight: 7,
-                    backgroundColor: colors.cardBorder,
-                  ),
+              : AnimatedProgressBar(
+                  value: safeCurrent / safeTotal,
+                  height: 7,
+                  backgroundColor: colors.cardBorder,
                 ),
         ),
         const SizedBox(width: 12),
@@ -359,21 +361,21 @@ class LessonTheoryStepView extends StatelessWidget {
             ),
           ),
         ],
-        if (lesson.keyTerms.isNotEmpty) ...[
+        if (lesson.effectiveKeyTerms.isNotEmpty) ...[
           const SizedBox(height: 18),
           SectionHeaderRow(title: l10n.lessonKeyTermsTitle),
           const SizedBox(height: 10),
           Card(
             child: Column(
               children: [
-                for (var i = 0; i < lesson.keyTerms.length; i++) ...[
+                for (var i = 0; i < lesson.effectiveKeyTerms.length; i++) ...[
                   if (i > 0) const Divider(height: 1),
                   ListTile(
                     title: Text(
-                      lesson.keyTerms[i].term,
+                      lesson.effectiveKeyTerms[i].term,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: Text(lesson.keyTerms[i].definition),
+                    subtitle: Text(lesson.effectiveKeyTerms[i].definition),
                   ),
                 ],
               ],

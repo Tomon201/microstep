@@ -9,7 +9,7 @@ import '../../../sync_and_media/domain/entities/sync_media_entities.dart';
 import '../../domain/entities/lesson_entities.dart';
 import 'lesson_task_editor_page.dart';
 
-enum _BlockKind { quiz, matching, freeAnswer, example, keyTerm }
+enum _BlockKind { quiz, matching, freeAnswer, example }
 
 /// Lesson constructor: title + type, markdown theory block with a formatting
 /// toolbar, images, and additional blocks (tasks of all 3 kinds, code
@@ -34,7 +34,6 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
   late String _lessonType;
   late final List<QuizQuestionEntity> _quizzes;
   late final List<LessonExampleEntity> _examples;
-  late final List<LessonKeyTermEntity> _keyTerms;
   late final List<String> _imageUrls;
   int _imageFieldKey = 0;
 
@@ -51,8 +50,36 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
     _lessonType = init?.lessonType ?? 'theory';
     _quizzes = List.of(init?.quizzes ?? const []);
     _examples = List.of(init?.examples ?? const []);
-    _keyTerms = List.of(init?.keyTerms ?? const []);
     _imageUrls = List.of(init?.imageUrls ?? const []);
+
+    // Unify legacy keyTerms into a Matching task if not already represented.
+    final legacyTerms = init?.keyTerms ?? const <LessonKeyTermEntity>[];
+    if (legacyTerms.isNotEmpty) {
+      final existingMatchingLefts = <String>{
+        for (final q in _quizzes)
+          if (q.questionType == QuizQuestionType.matching)
+            for (final p in q.pairs) p.left.trim().toLowerCase(),
+      };
+      final missingPairs = [
+        for (final kt in legacyTerms)
+          if (kt.term.trim().isNotEmpty &&
+              kt.definition.trim().isNotEmpty &&
+              !existingMatchingLefts.contains(kt.term.trim().toLowerCase()))
+            MatchingPairEntity(
+              left: kt.term.trim(),
+              right: kt.definition.trim(),
+            ),
+      ];
+      if (missingPairs.isNotEmpty) {
+        _quizzes.add(
+          QuizQuestionEntity(
+            question: init?.title.trim().isNotEmpty == true ? init!.title : '',
+            questionType: QuizQuestionType.matching,
+            pairs: missingPairs,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -138,7 +165,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
             ),
             _SheetTile(
               icon: Icons.compare_arrows_rounded,
-              title: l10n.taskTypeMatching,
+              title: '${l10n.taskTypeMatching} / ${l10n.lessonBlockKeyTerm}',
               onTap: () => Navigator.of(ctx).pop(_BlockKind.matching),
             ),
             _SheetTile(
@@ -150,11 +177,6 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
               icon: Icons.lightbulb_outline_rounded,
               title: l10n.lessonBlockExample,
               onTap: () => Navigator.of(ctx).pop(_BlockKind.example),
-            ),
-            _SheetTile(
-              icon: Icons.bookmark_add_outlined,
-              title: l10n.lessonBlockKeyTerm,
-              onTap: () => Navigator.of(ctx).pop(_BlockKind.keyTerm),
             ),
           ],
         ),
@@ -170,8 +192,6 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
         await _editTask(kind: LessonTaskKind.freeAnswer);
       case _BlockKind.example:
         await _editExample();
-      case _BlockKind.keyTerm:
-        await _editKeyTerm();
     }
   }
 
@@ -281,66 +301,30 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
     });
   }
 
-  Future<void> _editKeyTerm({int? index}) async {
-    final l10n = AppLocalizations.of(context);
-    final init = index == null ? null : _keyTerms[index];
-    final termCtrl = TextEditingController(text: init?.term ?? '');
-    final defCtrl = TextEditingController(text: init?.definition ?? '');
-
-    final result = await showDialogWithControllers<LessonKeyTermEntity>(
-      context: context,
-      controllers: [termCtrl, defCtrl],
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(l10n.lessonBlockKeyTerm),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: termCtrl,
-              decoration: InputDecoration(labelText: l10n.lessonTermLabel),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: defCtrl,
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l10n.lessonDefinitionLabel),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              final t = termCtrl.text.trim();
-              final d = defCtrl.text.trim();
-              if (t.isEmpty || d.isEmpty) return;
-              Navigator.of(dialogCtx)
-                  .pop(LessonKeyTermEntity(term: t, definition: d));
-            },
-            child: Text(l10n.commonSave),
-          ),
-        ],
-      ),
-    );
-    if (result == null || !mounted) return;
-    setState(() {
-      if (index == null) {
-        _keyTerms.add(result);
-      } else {
-        _keyTerms[index] = result;
-      }
-    });
-  }
-
   // ------------------------------------------------------------------- save
 
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final minutes = (int.tryParse(_minutesCtrl.text.trim()) ?? 5).clamp(1, 30);
+
+    // Key terms and Matching pairs are unified: derive keyTerms from all
+    // Matching tasks in this lesson (deduplicated by term).
+    final syncedKeyTerms = <LessonKeyTermEntity>[];
+    final seenTerms = <String>{};
+    for (final q in _quizzes) {
+      if (q.questionType == QuizQuestionType.matching) {
+        for (final p in q.pairs) {
+          final term = p.left.trim();
+          final def = p.right.trim();
+          if (term.isNotEmpty &&
+              def.isNotEmpty &&
+              seenTerms.add(term.toLowerCase())) {
+            syncedKeyTerms.add(LessonKeyTermEntity(term: term, definition: def));
+          }
+        }
+      }
+    }
+
     Navigator.of(context).pop(
       (widget.initialLesson ??
               const LessonDraftInput(title: '', theoryMarkdown: ''))
@@ -352,7 +336,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
         imageUrls: List.unmodifiable(_imageUrls),
         examples: List.unmodifiable(_examples),
         quizzes: List.unmodifiable(_quizzes),
-        keyTerms: List.unmodifiable(_keyTerms),
+        keyTerms: List.unmodifiable(syncedKeyTerms),
       ),
     );
   }
@@ -388,8 +372,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.microstepColors;
-    final hasBlocks =
-        _quizzes.isNotEmpty || _examples.isNotEmpty || _keyTerms.isNotEmpty;
+    final hasBlocks = _quizzes.isNotEmpty || _examples.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.lessonEditorTitle)),
@@ -592,16 +575,6 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
                           onTap: () => _editExample(index: i),
                           onDelete: () =>
                               setState(() => _examples.removeAt(i)),
-                          deleteTooltip: l10n.commonDelete,
-                        ),
-                      for (var i = 0; i < _keyTerms.length; i++)
-                        _BlockTile(
-                          icon: Icons.bookmark_outline_rounded,
-                          title: _keyTerms[i].term,
-                          subtitle: _keyTerms[i].definition,
-                          onTap: () => _editKeyTerm(index: i),
-                          onDelete: () =>
-                              setState(() => _keyTerms.removeAt(i)),
                           deleteTooltip: l10n.commonDelete,
                         ),
                       const SizedBox(height: 8),

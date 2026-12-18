@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/mastery_progress_bar.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -24,10 +25,12 @@ class FolderDetailPage extends StatefulWidget {
     super.key,
     required this.folderId,
     this.initialDetail,
+    this.heroTag,
   });
 
   final String folderId;
   final FolderDetailEntity? initialDetail;
+  final String? heroTag;
 
   @override
   State<FolderDetailPage> createState() => _FolderDetailPageState();
@@ -348,7 +351,31 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(detail?.title ?? l10n.navFolders),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.heroTag != null && detail != null) ...[
+              Hero(
+                tag: widget.heroTag!,
+                child: Icon(
+                  FolderAppearance.resolveIcon(detail.iconName),
+                  size: 22,
+                  color: FolderAppearance.resolveColor(
+                    context,
+                    detail.colorHex,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                detail?.title ?? l10n.navFolders,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: [
           if (detail != null && !isOwner && detail.isPublic)
             TextButton.icon(
@@ -455,10 +482,17 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                 ),
               ],
               const SizedBox(height: 14),
-              if (_selectedTab == 0)
-                _buildModulesTab(context, l10n, theme, detail, isOwner)
-              else
-                _buildTermsTab(context, l10n, theme, colors, detail),
+              AnimatedSwitcher(
+                duration: AppMotion.resolve(context, AppMotion.standard),
+                switchInCurve: AppMotion.curve,
+                switchOutCurve: AppMotion.standardCurve,
+                child: KeyedSubtree(
+                  key: ValueKey<int>(_selectedTab),
+                  child: _selectedTab == 0
+                      ? _buildModulesTab(context, l10n, theme, detail, isOwner)
+                      : _buildTermsTab(context, l10n, theme, colors, detail),
+                ),
+              ),
             ],
           ),
         ),
@@ -485,34 +519,42 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           )
         else ...[
           ...detail.modules.map((mod) {
+            final deckHeroTag = 'folder_deck_${mod.id}';
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ModuleDetailPage(moduleId: mod.id),
+              child: PressableScale(
+                child: Card(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        AppPageRoute(
+                          builder: (_) => ModuleDetailPage(
+                            moduleId: mod.id,
+                            heroTag: deckHeroTag,
+                          ),
+                        ),
+                      );
+                      if (mounted) await _load();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
                       ),
-                    );
-                    if (mounted) await _load();
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.auto_awesome_motion_rounded,
-                              size: 22,
-                              color: theme.colorScheme.primary,
-                            ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Hero(
+                                tag: deckHeroTag,
+                                child: Icon(
+                                  Icons.auto_awesome_motion_rounded,
+                                  size: 22,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -556,6 +598,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                     ),
                   ),
                 ),
+              ),
               ),
             );
           }),

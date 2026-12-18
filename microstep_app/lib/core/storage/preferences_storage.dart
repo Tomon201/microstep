@@ -21,6 +21,7 @@ class PreferencesStorage {
   static const String _onlyFavoritesKey = 'pref_quizlet_only_favorites';
   static const String _reminderEnabledKey = 'pref_reminder_enabled';
   static const String _reminderTimeKey = 'pref_reminder_time';
+  static const String _reminderTimesKey = 'pref_reminder_times';
   static const String _fcmTokenKey = 'pref_fcm_token';
   static const String _lastContinueItemKey = 'pref_last_continue_item_json';
   static const String _onboardingCompletedKey = 'pref_onboarding_completed';
@@ -71,6 +72,32 @@ class PreferencesStorage {
 
   Future<void> setReminderTime(String hhMm) =>
       _prefs.setString(_reminderTimeKey, hhMm);
+
+  List<String> getReminderTimes() {
+    final stored = _prefs.getStringList(_reminderTimesKey);
+    if (stored == null || stored.isEmpty) {
+      return [getReminderTime()];
+    }
+    final normalized = stored
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    return normalized.isEmpty ? [getReminderTime()] : normalized;
+  }
+
+  Future<void> setReminderTimes(List<String> times) async {
+    final normalized = times
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    final safe = normalized.isEmpty ? [getReminderTime()] : normalized;
+    await _prefs.setStringList(_reminderTimesKey, safe);
+    await _prefs.setString(_reminderTimeKey, safe.first);
+  }
 
   String? getFcmToken() => _prefs.getString(_fcmTokenKey);
 

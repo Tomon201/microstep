@@ -7,9 +7,14 @@ import '../../domain/entities/course_entities.dart';
 /// Hero cover banner with category badge, optional AI/Offline badges,
 /// cover image (with dark gradient scrim) or teal gradient fallback, and author.
 class CourseDetailHeroCard extends StatelessWidget {
-  const CourseDetailHeroCard({super.key, required this.course});
+  const CourseDetailHeroCard({
+    super.key,
+    required this.course,
+    this.heroTag,
+  });
 
   final CourseDetailEntity course;
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +24,7 @@ class CourseDetailHeroCard extends StatelessWidget {
     final hasCover =
         course.coverUrl != null && course.coverUrl!.trim().isNotEmpty;
 
-    return ClipRRect(
+    final card = ClipRRect(
       borderRadius: BorderRadius.circular(22),
       child: Stack(
         children: [
@@ -186,6 +191,14 @@ class CourseDetailHeroCard extends StatelessWidget {
         ],
       ),
     );
+
+    if (heroTag != null) {
+      return Hero(
+        tag: heroTag!,
+        child: Material(type: MaterialType.transparency, child: card),
+      );
+    }
+    return card;
   }
 }
 

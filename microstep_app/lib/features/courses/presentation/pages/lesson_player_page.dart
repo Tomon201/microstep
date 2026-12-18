@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/matching_pairs_widget.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -85,6 +86,8 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
   final _textAnswerController = TextEditingController();
   Map<int, int> _matchedPairIndices = {};
   bool _hasCompletedAnyLesson = false;
+  int _wrongShakeTrigger = 0;
+  bool _wasChecked = false;
 
   @override
   void dispose() {
@@ -162,6 +165,17 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
 
     return BlocConsumer<LessonPlayerBloc, LessonPlayerState>(
       listener: (context, state) {
+        if (state is LessonPlayerInProgress) {
+          final isNewlyWrong = state.isCurrentQuestionChecked &&
+              !_wasChecked &&
+              state.isLastAnswerCorrect == false;
+          _wasChecked = state.isCurrentQuestionChecked;
+          if (isNewlyWrong) {
+            setState(() => _wrongShakeTrigger++);
+          }
+        } else {
+          _wasChecked = false;
+        }
         if (state is LessonPlayerCompleted) {
           _hasCompletedAnyLesson = true;
           context.read<AuthBloc>().add(
@@ -285,8 +299,8 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
             ),
             const SizedBox(height: 18),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              switchInCurve: Curves.easeOutCubic,
+              duration: AppMotion.resolve(context, AppMotion.pageTransition),
+              switchInCurve: AppMotion.curve,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
@@ -311,7 +325,10 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
                               .add(const LessonProceedToQuizPressed());
                         },
                       )
-                    : _buildQuizTask(context, state),
+                    : ShakeWidget(
+                        trigger: _wrongShakeTrigger,
+                        child: _buildQuizTask(context, state),
+                      ),
               ),
             ),
           ],

@@ -397,7 +397,10 @@ class LessonPlayerBloc extends Bloc<LessonPlayerEvent, LessonPlayerState> {
       newModuleTitle: event.newModuleTitle ?? 'Термины: ${current.lesson.title}',
       folderId: event.folderId,
       isPublic: event.isPublic,
-      customTerms: event.customTerms,
+      customTerms: event.customTerms ??
+          (current.lesson.keyTerms.isEmpty
+              ? current.lesson.effectiveKeyTerms
+              : null),
     );
 
     res.fold(

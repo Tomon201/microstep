@@ -5,7 +5,7 @@ Platforms: Android, iOS, Web, Desktop (4-tab shell explicitly requested by user:
 Visits: on
 
 ## Top tasks
-1. Open `HomeDashboardPage` to resume the active 5-minute micro-lesson, review daily streak/XP/activity chart (tap opens `ActivityCalendarPage(initialTab: 1)`), or launch AI generation / course creation / mistakes workout (no "Import words" on Home).
+1. Open `HomeDashboardPage` to resume the last studied course/lesson/module («Продолжить последний», hidden if no history), review daily study statistics chart (tap opens `ActivityCalendarPage(initialTab: 1)`), or view the read-only courses preview (no course creation or quick actions on Home).
 2. Browse, filter (`All / Mine / Saved`), and search courses on `CoursesFeedPage`, then study in `CourseDetailPage` -> `LessonPlayerPage` (with written-answer self-grading override).
 3. Study Quizlet flashcard decks (`Flashcards / Learn / Match / Test`, with written-answer self-grading override) on `FoldersPage` (Cards tab) -> `ModuleDetailPage` -> `QuizletStudyPage`.
 4. Track streak, chart-first statistics, activity heatmap, achievements, course progress, and settings on `ProfilePage`.
@@ -17,7 +17,7 @@ Learners taking 5-minute micro-lessons and reviewing flashcards daily on mobile 
 - Color: Deep Teal `#0D9488` (light) / Bright Teal `#14B8A6` (dark), Secondary Amber `#F59E0B`, Light bg `#FAF9F6`, Light surface `#FFFFFF`, Light surfaceMuted `#F2F0EB`, Dark bg `#0E1314`, Dark surface `#171E20`, Dark surfaceMuted `#1D2629`. Always accessed via `Theme.of(context)`, `ColorScheme`, and `context.microstepColors` (`AppColors`). Never hardcode colors in widgets.
 - Type: Platform/Material 3 scale via `Theme.of(context).textTheme` with `FontFeature.tabularFigures()` for counters and metrics.
 - Copy: 100% localized via `AppLocalizations` (`app_ru.arb`, `app_kk.arb`, `app_en.arb`). Zero hardcoded user-facing strings; avoid em-dashes in ARB copy.
-- Keep: Deep Teal brand accent, 4-tab navigation (`Home`, `Courses`, `Cards`, `Profile`), unified `NotificationsBellButton` + `SettingsHeaderButton` across tabs, compact 3-button Home quick actions without "Import words", self-grading overrides in `QuizletStudyPage` and `LessonPlayerPage`, chart-first statistics, v11 Light & Dark palette tokens tested by `stage2_foundation_test.dart`.
+- Keep: Deep Teal brand accent, 4-tab navigation (`Home`, `Courses`, `Cards`, `Profile`), unified `NotificationsBellButton` + `SettingsHeaderButton` across tabs, minimalist `HomeDashboardPage` without course creation or quick actions, self-grading overrides in `QuizletStudyPage` and `LessonPlayerPage`, chart-first statistics, v11 Light & Dark palette tokens tested by `stage2_foundation_test.dart`.
 - Style: none
 
 ## Accepted

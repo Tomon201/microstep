@@ -173,7 +173,7 @@ final class LessonPlayerCompleted extends LessonPlayerState {
   final ExportedTermsModuleEntity? exportedModule;
   final String? exportError;
 
-  bool get canExportTermsToQuizlet => lesson.keyTerms.isNotEmpty;
+  bool get canExportTermsToQuizlet => lesson.effectiveKeyTerms.isNotEmpty;
 
   LessonPlayerCompleted copyWith({
     bool? isExportingTerms,

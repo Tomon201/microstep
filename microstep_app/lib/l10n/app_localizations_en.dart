@@ -2199,4 +2199,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingModesBadge => '4 modes';
+
+  @override
+  String get settingsAddReminder => 'Add reminder';
+
+  @override
+  String get settingsReminderDuplicate =>
+      'A reminder for this time already exists';
+
+  @override
+  String get homeCoursesEmptyTitle => 'No courses yet';
+
+  @override
+  String get homeCoursesEmptySubtitle => 'Your courses will appear here';
 }

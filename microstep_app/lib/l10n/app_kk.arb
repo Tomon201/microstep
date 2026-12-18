@@ -839,5 +839,9 @@
   "coursesSegmentMine": "Менікі",
   "coursesSegmentBookmarked": "Бетбелгілер",
   "coursesCreateSheetTitle": "Курс құру",
-  "onboardingModesBadge": "4 режим"
+  "onboardingModesBadge": "4 режим",
+  "settingsAddReminder": "Еске салғыш қосу",
+  "settingsReminderDuplicate": "Бұл уақытқа еске салғыш бұрыннан бар",
+  "homeCoursesEmptyTitle": "Әзірге курстар жоқ",
+  "homeCoursesEmptySubtitle": "Мұнда сіздің курстарыңыз пайда болады"
 }

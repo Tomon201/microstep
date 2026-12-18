@@ -2205,4 +2205,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingModesBadge => '4 режима';
+
+  @override
+  String get settingsAddReminder => 'Добавить напоминание';
+
+  @override
+  String get settingsReminderDuplicate => 'Напоминание на это время уже есть';
+
+  @override
+  String get homeCoursesEmptyTitle => 'Курсов пока нет';
+
+  @override
+  String get homeCoursesEmptySubtitle => 'Здесь появятся ваши курсы';
 }

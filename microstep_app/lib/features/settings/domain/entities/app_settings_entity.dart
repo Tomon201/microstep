@@ -7,6 +7,7 @@ class AppSettingsEntity extends Equatable {
     required this.localeCode,
     required this.reminderEnabled,
     required this.reminderTime,
+    this.reminderTimes = const [],
     this.fcmToken,
     this.onboardingCompleted = false,
     this.offlineDownloadsEnabled = true,
@@ -15,18 +16,24 @@ class AppSettingsEntity extends Equatable {
   final ThemeMode themeMode;
   final String localeCode; // 'ru' | 'kk' | 'en'
   final bool reminderEnabled;
-  final String reminderTime; // 'HH:mm'
+  final String reminderTime; // Primary 'HH:mm'
+  final List<String> reminderTimes; // Sorted unique 'HH:mm' list
   final String? fcmToken;
   final bool onboardingCompleted;
   final bool offlineDownloadsEnabled;
 
   Locale get locale => Locale(localeCode);
 
+  /// Always returns at least one reminder time (falling back to [reminderTime]).
+  List<String> get effectiveReminderTimes =>
+      reminderTimes.isNotEmpty ? reminderTimes : [reminderTime];
+
   AppSettingsEntity copyWith({
     ThemeMode? themeMode,
     String? localeCode,
     bool? reminderEnabled,
     String? reminderTime,
+    List<String>? reminderTimes,
     String? fcmToken,
     bool? onboardingCompleted,
     bool? offlineDownloadsEnabled,
@@ -36,6 +43,7 @@ class AppSettingsEntity extends Equatable {
       localeCode: localeCode ?? this.localeCode,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderTime: reminderTime ?? this.reminderTime,
+      reminderTimes: reminderTimes ?? this.reminderTimes,
       fcmToken: fcmToken ?? this.fcmToken,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       offlineDownloadsEnabled:
@@ -49,6 +57,7 @@ class AppSettingsEntity extends Equatable {
         localeCode,
         reminderEnabled,
         reminderTime,
+        reminderTimes,
         fcmToken,
         onboardingCompleted,
         offlineDownloadsEnabled,

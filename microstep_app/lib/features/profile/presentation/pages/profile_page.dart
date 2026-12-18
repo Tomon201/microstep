@@ -5,6 +5,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/navigation/navigation_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -12,10 +13,6 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../courses/presentation/pages/course_detail_page.dart';
-import '../../../settings/presentation/bloc/settings_bloc.dart';
-import '../../../settings/presentation/bloc/settings_event.dart';
-import '../../../settings/presentation/bloc/settings_state.dart';
-import '../../../settings/presentation/pages/settings_page.dart';
 import '../../domain/entities/profile_entities.dart';
 import '../bloc/profile/profile_bloc.dart';
 import '../bloc/profile/profile_event.dart';
@@ -70,7 +67,7 @@ class _ProfileViewState extends State<_ProfileView> {
   void _openActivity(BuildContext context, {int initialTab = 0}) {
     final profileBloc = context.read<ProfileBloc>();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => ActivityCalendarPage(
           profileBloc: profileBloc,
           initialTab: initialTab,
@@ -81,7 +78,7 @@ class _ProfileViewState extends State<_ProfileView> {
 
   Future<void> _openWallet(BuildContext context) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const WalletPage()),
+      AppPageRoute(builder: (_) => const WalletPage()),
     );
     if (context.mounted) {
       context.read<ProfileBloc>().add(
@@ -90,62 +87,9 @@ class _ProfileViewState extends State<_ProfileView> {
     }
   }
 
-  Future<void> _showLanguagePicker(
-    BuildContext context,
-    String currentLocale,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.settingsLanguageSection,
-                style: Theme.of(sheetCtx).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 12),
-              for (final entry in const [
-                ('ru', 'Русский'),
-                ('kk', 'Қазақша'),
-                ('en', 'English'),
-              ])
-                ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  title: Text(entry.$2),
-                  trailing: currentLocale == entry.$1
-                      ? Icon(
-                          Icons.check_circle_rounded,
-                          color: Theme.of(sheetCtx).colorScheme.primary,
-                        )
-                      : null,
-                  onTap: () => Navigator.of(sheetCtx).pop(entry.$1),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    if (selected != null && context.mounted) {
-      context.read<SettingsBloc>().add(SettingsLocaleChanged(selected));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
 
     return MultiBlocListener(
       listeners: [
@@ -202,10 +146,13 @@ class _ProfileViewState extends State<_ProfileView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.navProfile),
-          actions: const [
-            NotificationsBellButton(),
-            SettingsHeaderButton(),
-            SizedBox(width: 8),
+          actions: [
+            _AppBarStreakChip(
+              onTap: () => _openActivity(context, initialTab: 0),
+            ),
+            const NotificationsBellButton(),
+            const SettingsHeaderButton(),
+            const SizedBox(width: 4),
           ],
         ),
         body: BlocBuilder<ProfileBloc, ProfileState>(
@@ -242,7 +189,7 @@ class _ProfileViewState extends State<_ProfileView> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: AdaptiveContentContainer(
                   maxWidth: 860,
-                  child: Column(
+                  child: StaggeredColumn(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (d.isGuest) ...[
@@ -262,142 +209,7 @@ class _ProfileViewState extends State<_ProfileView> {
                         levelRatio: levelRatio,
                         isUpdating: state.isUpdating,
                         onEditTap: () => showEditProfileSheet(context, d),
-                      ),
-                      const SizedBox(height: 12),
-                      // Streak + Balance Row (2-column)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Card(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(18),
-                                onTap: () =>
-                                    _openActivity(context, initialTab: 0),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.local_fire_department_rounded,
-                                        color: colors.warningAmber,
-                                        size: 24,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              l10n.profileStreakDays(
-                                                d.currentStreak,
-                                              ),
-                                              style: theme.textTheme.titleMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.w800,
-                                                fontFeatures: const [
-                                                  FontFeature.tabularFigures(),
-                                                ],
-                                              ),
-                                            ),
-                                            Text(
-                                              l10n.profileStreakSubtitle,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                color: theme
-                                                    .colorScheme.onSurface
-                                                    .withValues(alpha: 0.65),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Icon(
-                                        Icons.chevron_right_rounded,
-                                        size: 18,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.45),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Card(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(18),
-                                onTap: () => _openWallet(context),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.monetization_on_rounded,
-                                        color: colors.warningAmber,
-                                        size: 24,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '${d.coinsBalance}',
-                                              style: theme.textTheme.titleMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.w800,
-                                                fontFeatures: const [
-                                                  FontFeature.tabularFigures(),
-                                                ],
-                                              ),
-                                            ),
-                                            Text(
-                                              l10n.profileBalanceTitle,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                color: theme
-                                                    .colorScheme.onSurface
-                                                    .withValues(alpha: 0.65),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        width: 24,
-                                        height: 24,
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.primary
-                                              .withValues(alpha: 0.14),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          Icons.add_rounded,
-                                          size: 16,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        onWalletTap: () => _openWallet(context),
                       ),
                       const SizedBox(height: 18),
                       // Chart-First Learning Statistics Section (tap opens detailed view)
@@ -451,19 +263,7 @@ class _ProfileViewState extends State<_ProfileView> {
                               : null,
                         ),
                       ],
-                      const SizedBox(height: 18),
-                      // Quick Settings & Account Card (matches light mockup)
-                      _QuickSettingsCard(
-                        onOpenSettings: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const SettingsPage(),
-                          ),
-                        ),
-                        onPickLanguage: (code) =>
-                            _showLanguagePicker(context, code),
-                        onLogout: () => showLogoutConfirmationDialog(context),
-                      ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
@@ -544,12 +344,14 @@ class _ProfileHeroCard extends StatelessWidget {
     required this.levelRatio,
     required this.isUpdating,
     required this.onEditTap,
+    required this.onWalletTap,
   });
 
   final ProfileDashboardEntity dashboard;
   final double levelRatio;
   final bool isUpdating;
   final VoidCallback onEditTap;
+  final VoidCallback onWalletTap;
 
   @override
   Widget build(BuildContext context) {
@@ -563,32 +365,45 @@ class _ProfileHeroCard extends StatelessWidget {
         ? dashboard.displayName[0].toUpperCase()
         : '?';
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onEditTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      CircleAvatar(
-                        radius: 32,
-                        backgroundColor:
-                            theme.colorScheme.primary.withValues(alpha: 0.16),
-                        child: hasAvatar
-                            ? ClipOval(
-                                child: Image.network(
-                                  dashboard.avatarUrl!,
-                                  width: 64,
-                                  height: 64,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Text(
+    return PressableScale(
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onEditTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Hero(
+                          tag: 'profile_user_avatar',
+                          child: CircleAvatar(
+                            radius: 32,
+                            backgroundColor: theme.colorScheme.primary
+                                .withValues(alpha: 0.16),
+                            child: hasAvatar
+                                ? ClipOval(
+                                    child: Image.network(
+                                      dashboard.avatarUrl!,
+                                      width: 64,
+                                      height: 64,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => Text(
+                                        initial,
+                                        style: theme.textTheme.headlineSmall
+                                            ?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Text(
                                     initial,
                                     style:
                                         theme.textTheme.headlineSmall?.copyWith(
@@ -596,16 +411,8 @@ class _ProfileHeroCard extends StatelessWidget {
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                ),
-                              )
-                            : Text(
-                                initial,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                      ),
+                          ),
+                        ),
                       Positioned(
                         right: -2,
                         bottom: -2,
@@ -718,15 +525,68 @@ class _ProfileHeroCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              LinearProgressIndicator(
+              AnimatedProgressBar(
                 value: levelRatio,
-                minHeight: 8,
+                height: 8,
                 borderRadius: BorderRadius.circular(6),
+              ),
+              const SizedBox(height: 12),
+              Divider(
+                height: 1,
+                color: colors.cardBorder.withValues(alpha: 0.55),
+              ),
+              const SizedBox(height: 6),
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onWalletTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 16,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.55),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.profileBalanceTitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.65),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${dashboard.coinsBalance} ${l10n.commonCoinsShort}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.78),
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.42),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -795,12 +655,13 @@ class _LearningOverviewCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.profileHeatmapTitle,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                    l10n.activityPeriodWeek,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   ActivityBarChartWidget(bars: bars, compact: true),
                 ],
               );
@@ -1023,196 +884,73 @@ class _ProfileCoursesSection extends StatelessWidget {
   }
 }
 
-class _QuickSettingsCard extends StatelessWidget {
-  const _QuickSettingsCard({
-    required this.onOpenSettings,
-    required this.onPickLanguage,
-    required this.onLogout,
-  });
+class _AppBarStreakChip extends StatelessWidget {
+  const _AppBarStreakChip({required this.onTap});
 
-  final VoidCallback onOpenSettings;
-  final ValueChanged<String> onPickLanguage;
-  final VoidCallback onLogout;
-
-  String _languageName(String code) {
-    return switch (code) {
-      'kk' => 'Қазақша',
-      'en' => 'English',
-      _ => 'Русский',
-    };
-  }
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final authStreak = context.select<AuthBloc, int>(
+      (b) => b.state.user?.currentStreak ?? 0,
+    );
 
-    return BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, settingsState) {
-        final settings = settingsState.settings;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SectionHeaderRow(
-              title: l10n.settingsTitle,
-              actionLabel: l10n.profileAllSettingsAction,
-              onActionTap: onOpenSettings,
-            ),
-            const SizedBox(height: 10),
-            Card(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final selector = SegmentedButton<ThemeMode>(
-                          showSelectedIcon: false,
-                          style: SegmentedButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10),
-                          ),
-                          segments: [
-                            ButtonSegment(
-                              value: ThemeMode.light,
-                              label: Text(l10n.settingsThemeLight),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.dark,
-                              label: Text(l10n.settingsThemeDark),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.system,
-                              label: Text(l10n.settingsThemeSystem),
-                            ),
-                          ],
-                          selected: {settings.themeMode},
-                          onSelectionChanged: (sel) =>
-                              context.read<SettingsBloc>().add(
-                                    SettingsThemeChanged(sel.first),
-                                  ),
-                        );
+    return BlocBuilder<ProfileBloc, ProfileState>(
+      builder: (context, state) {
+        final streak =
+            state is ProfileLoaded ? state.dashboard.currentStreak : authStreak;
 
-                        if (constraints.maxWidth < 360) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.dark_mode_outlined,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.settingsAppearanceSection,
-                                      style: theme.textTheme.bodyLarge
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              selector,
-                            ],
-                          );
-                        }
-
-                        return Row(
-                          children: [
-                            Icon(
-                              Icons.dark_mode_outlined,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                l10n.settingsAppearanceSection,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            selector,
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      Icons.language_rounded,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text(l10n.settingsLanguageSection),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _languageName(settings.localeCode),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.65),
+        return PressableScale(
+          pressedScale: 0.92,
+          enableHaptics: true,
+          child: Semantics(
+            button: true,
+            label: l10n.profileStreakDays(streak),
+            child: Tooltip(
+              message: l10n.profileStreakDays(streak),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 2),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: onTap,
+                    child: Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 16,
+                            color: colors.warningAmber,
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(Icons.chevron_right_rounded),
-                      ],
-                    ),
-                    onTap: () => onPickLanguage(settings.localeCode),
-                  ),
-                  const Divider(height: 1),
-                  SwitchListTile(
-                    secondary: Icon(
-                      Icons.notifications_none_rounded,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text(l10n.settingsRemindersToggle),
-                    value: settings.reminderEnabled,
-                    onChanged: (enabled) => context.read<SettingsBloc>().add(
-                          SettingsReminderUpdated(
-                            enabled: enabled,
-                            reminderTime: settings.reminderTime,
+                          const SizedBox(width: 4),
+                          Text(
+                            '$streak',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                        ),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      Icons.tune_rounded,
-                      color: theme.colorScheme.primary,
-                    ),
-                    title: Text(l10n.profileAllSettingsAction),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: onOpenSettings,
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(
-                      Icons.logout_rounded,
-                      color: theme.colorScheme.error,
-                    ),
-                    title: Text(
-                      l10n.settingsLogoutButton,
-                      style: TextStyle(
-                        color: theme.colorScheme.error,
-                        fontWeight: FontWeight.w600,
+                        ],
                       ),
                     ),
-                    onTap: onLogout,
                   ),
-                ],
+                ),
               ),
             ),
-          ],
+          ),
         );
       },
     );

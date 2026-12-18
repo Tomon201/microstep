@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 
 class QuizletPillTabOption<T> {
   const QuizletPillTabOption({
@@ -30,50 +31,83 @@ class QuizletPillTabBar<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
+    final duration = AppMotion.resolve(context, AppMotion.standard);
+    final count = options.length;
+    final selectedIndex = options.indexWhere((o) => o.value == selectedValue);
+    final safeIndex = selectedIndex < 0 ? 0 : selectedIndex;
+    final alignX = count <= 1 ? 0.0 : -1.0 + (2.0 * safeIndex / (count - 1));
 
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.cardBorder.withValues(alpha: 0.5)),
       ),
-      child: Row(
-        children: options.map((opt) {
-          final isSelected = opt.value == selectedValue;
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => onChanged(opt.value),
-              child: AnimatedContainer(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? theme.colorScheme.primary
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  opt.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    color: isSelected
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.72),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: Alignment(alignX, 0),
+              duration: duration,
+              curve: AppMotion.curve,
+              child: FractionallySizedBox(
+                widthFactor: count <= 1 ? 1.0 : 1.0 / count,
+                heightFactor: 1.0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+          Row(
+            children: options.map((opt) {
+              final isSelected = opt.value == selectedValue;
+              return Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => onChanged(opt.value),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: duration,
+                        curve: AppMotion.curve,
+                        style: (theme.textTheme.labelLarge ?? const TextStyle())
+                            .copyWith(
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: isSelected
+                              ? theme.colorScheme.onPrimary
+                              : theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.72),
+                        ),
+                        child: Text(
+                          opt.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
@@ -108,7 +142,9 @@ class QuizletSegmentedProgressBar extends StatelessWidget {
             children: List.generate(segmentCount, (index) {
               final isFilled = index < filledSegments;
               return Expanded(
-                child: Container(
+                child: AnimatedContainer(
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  curve: AppMotion.curve,
                   height: 6,
                   margin: EdgeInsets.only(
                     right: index == segmentCount - 1 ? 0 : 4,
@@ -125,12 +161,16 @@ class QuizletSegmentedProgressBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Text(
-          trailingLabel ?? '$current / $total',
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
-            fontFeatures: const [FontFeature.tabularFigures()],
+        AnimatedSwitcher(
+          duration: AppMotion.resolve(context, AppMotion.fast),
+          child: Text(
+            trailingLabel ?? '$current / $total',
+            key: ValueKey<String>(trailingLabel ?? '$current / $total'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],

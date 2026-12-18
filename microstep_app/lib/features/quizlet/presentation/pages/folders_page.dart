@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/mastery_progress_bar.dart';
@@ -352,7 +353,7 @@ class _FoldersViewState extends State<_FoldersView> {
 
   Future<void> _openDeckBuilder({String? moduleId}) async {
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => ModuleEditorPage(moduleId: moduleId),
       ),
     );
@@ -363,24 +364,29 @@ class _FoldersViewState extends State<_FoldersView> {
 
   Future<void> _openSmartImportCreate() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const SmartImportPage()),
+      AppPageRoute(builder: (_) => const SmartImportPage()),
     );
     if (created == true && mounted) {
       _reload();
     }
   }
 
-  Future<void> _openModuleDetail(String moduleId) async {
+  Future<void> _openModuleDetail(String moduleId, {String? heroTag}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ModuleDetailPage(moduleId: moduleId)),
+      AppPageRoute(
+        builder: (_) => ModuleDetailPage(moduleId: moduleId, heroTag: heroTag),
+      ),
     );
     if (mounted) _reload();
   }
 
-  Future<void> _openFolderDetail(FolderEntity folder) async {
+  Future<void> _openFolderDetail(FolderEntity folder, {String? heroTag}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => FolderDetailPage(folderId: folder.id),
+      AppPageRoute(
+        builder: (_) => FolderDetailPage(
+          folderId: folder.id,
+          heroTag: heroTag,
+        ),
       ),
     );
     if (mounted) _reload();
@@ -563,7 +569,7 @@ class _FoldersViewState extends State<_FoldersView> {
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         child: AdaptiveContentContainer(
-                          child: Column(
+                          child: StaggeredColumn(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               if (showFolders) ...[
@@ -583,10 +589,14 @@ class _FoldersViewState extends State<_FoldersView> {
                                           width: cardWidth,
                                           child: _FolderCard(
                                             folder: folder,
+                                            heroTag: 'hub_folder_${folder.id}',
                                             isOwner: isOwner,
                                             isPublicTab: _activeTab == 'public',
-                                            onTap: () =>
-                                                _openFolderDetail(folder),
+                                            onTap: () => _openFolderDetail(
+                                              folder,
+                                              heroTag:
+                                                  'hub_folder_${folder.id}',
+                                            ),
                                             onEdit: isOwner
                                                 ? () => _showFolderDialog(
                                                       existing: folder,
@@ -638,9 +648,12 @@ class _FoldersViewState extends State<_FoldersView> {
                                           width: cardWidth,
                                           child: _DeckSummaryCard(
                                             module: mod,
+                                            heroTag: 'hub_deck_${mod.id}',
                                             isOwner: isOwner,
-                                            onTap: () =>
-                                                _openModuleDetail(mod.id),
+                                            onTap: () => _openModuleDetail(
+                                              mod.id,
+                                              heroTag: 'hub_deck_${mod.id}',
+                                            ),
                                             onEdit: isOwner
                                                 ? () => _openDeckBuilder(
                                                       moduleId: mod.id,
@@ -695,25 +708,30 @@ class _FilterPillChip extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? theme.colorScheme.primary : colors.surfaceMuted,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: selected
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurface.withValues(alpha: 0.78),
+    return PressableScale(
+      pressedScale: 0.96,
+      enableHaptics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.resolve(context, AppMotion.fast),
+          curve: AppMotion.curve,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? theme.colorScheme.primary : colors.surfaceMuted,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: AnimatedDefaultTextStyle(
+            duration: AppMotion.resolve(context, AppMotion.fast),
+            curve: AppMotion.curve,
+            style: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
+              fontWeight: FontWeight.w700,
+              color: selected
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.78),
+            ),
+            child: Text(label),
           ),
         ),
       ),
@@ -726,6 +744,7 @@ class _DeckSummaryCard extends StatelessWidget {
     required this.module,
     required this.isOwner,
     required this.onTap,
+    this.heroTag,
     this.onEdit,
     this.onDelete,
   });
@@ -733,6 +752,7 @@ class _DeckSummaryCard extends StatelessWidget {
   final ModuleSummaryEntity module;
   final bool isOwner;
   final VoidCallback onTap;
+  final String? heroTag;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
@@ -742,23 +762,28 @@ class _DeckSummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final masteredPct = module.mastery.masteredPercent.round();
+    final deckIcon = Icon(
+      Icons.style_rounded,
+      size: 22,
+      color: theme.colorScheme.primary,
+    );
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.style_rounded,
-                    size: 22,
-                    color: theme.colorScheme.primary,
-                  ),
+    return PressableScale(
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    if (heroTag != null)
+                      Hero(tag: heroTag!, child: deckIcon)
+                    else
+                      deckIcon,
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -854,6 +879,7 @@ class _DeckSummaryCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -864,6 +890,7 @@ class _FolderCard extends StatelessWidget {
     required this.isOwner,
     required this.isPublicTab,
     required this.onTap,
+    this.heroTag,
     this.onEdit,
     this.onDelete,
     this.onToggleSave,
@@ -873,6 +900,7 @@ class _FolderCard extends StatelessWidget {
   final bool isOwner;
   final bool isPublicTab;
   final VoidCallback onTap;
+  final String? heroTag;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final VoidCallback? onToggleSave;
@@ -883,29 +911,34 @@ class _FolderCard extends StatelessWidget {
     final theme = Theme.of(context);
     final folderColor = FolderAppearance.resolveColor(context, folder.colorHex);
     final folderIcon = FolderAppearance.resolveIcon(folder.iconName);
+    final iconWidget = Icon(folderIcon, size: 28, color: folderColor);
 
     final subtitleText = isPublicTab
         ? '${l10n.commonModulesCount(folder.modulesCount)} · ${l10n.commonTermsCount(folder.termsCount)} · ${folder.ownerName}'
         : '${l10n.commonModulesCount(folder.modulesCount)} · ${l10n.commonTermsCount(folder.termsCount)}';
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          child: Row(
-            children: [
-              Container(
-                width: 4,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: folderColor,
-                  borderRadius: BorderRadius.circular(4),
+    return PressableScale(
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            child: Row(
+              children: [
+                Container(
+                  width: 4,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: folderColor,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Icon(folderIcon, size: 28, color: folderColor),
+                const SizedBox(width: 12),
+                if (heroTag != null)
+                  Hero(tag: heroTag!, child: iconWidget)
+                else
+                  iconWidget,
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -976,6 +1009,7 @@ class _FolderCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

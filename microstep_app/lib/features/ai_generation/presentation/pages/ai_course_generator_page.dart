@@ -6,6 +6,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/media/device_media_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
@@ -143,8 +144,9 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                 children: [
                   AbsorbPointer(
                     absorbing: busy,
-                    child: Opacity(
-                      opacity: busy ? 0.55 : 1,
+                    child: AnimatedOpacity(
+                      duration: AppMotion.resolve(context, AppMotion.standard),
+                      opacity: busy ? 0.55 : 1.0,
                       child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -267,11 +269,15 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                           Expanded(
                             child: _SectionLabel(l10n.aiLessonsCountLabel),
                           ),
-                          Text(
-                            l10n.commonLessonsCount(lessons),
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w800,
+                          AnimatedSwitcher(
+                            duration: AppMotion.resolve(context, AppMotion.fast),
+                            child: Text(
+                              l10n.commonLessonsCount(lessons),
+                              key: ValueKey<int>(lessons),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
@@ -308,19 +314,29 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                             const SizedBox(height: 8),
                             Align(
                               alignment: AlignmentDirectional.centerStart,
-                              child: _file == null
-                                  ? OutlinedButton.icon(
-                                      onPressed: _pickFile,
-                                      icon: const Icon(Icons.attach_file),
-                                      label: Text(l10n.aiGenAttachFile),
-                                    )
-                                  : InputChip(
-                                      avatar:
-                                          const Icon(Icons.description_outlined),
-                                      label: Text(_file!.fileName),
-                                      onDeleted: () =>
-                                          setState(() => _file = null),
-                                    ),
+                              child: AnimatedSwitcher(
+                                duration: AppMotion.resolve(
+                                  context,
+                                  AppMotion.standard,
+                                ),
+                                switchInCurve: AppMotion.curve,
+                                child: _file == null
+                                    ? OutlinedButton.icon(
+                                        key: const ValueKey('attach_btn'),
+                                        onPressed: _pickFile,
+                                        icon: const Icon(Icons.attach_file),
+                                        label: Text(l10n.aiGenAttachFile),
+                                      )
+                                    : InputChip(
+                                        key: ValueKey(_file!.fileName),
+                                        avatar: const Icon(
+                                          Icons.description_outlined,
+                                        ),
+                                        label: Text(_file!.fileName),
+                                        onDeleted: () =>
+                                            setState(() => _file = null),
+                                      ),
+                              ),
                             ),
                             const SizedBox(height: 8),
                           ],
@@ -359,16 +375,32 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                       ),
                     ),
                   ),
-                  if (busy) ...[
-                    const SizedBox(height: 16),
-                    _GeneratingCard(state: state),
-                  ] else if (state.status == AiCourseStatus.error) ...[
-                    const SizedBox(height: 16),
-                    _ErrorCard(
-                      state: state,
-                      onRetryGenerate: () => _submit(context),
+                  AnimatedSize(
+                    duration: AppMotion.resolve(context, AppMotion.standard),
+                    curve: AppMotion.curve,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.resolve(context, AppMotion.standard),
+                      child: busy
+                          ? Padding(
+                              key: const ValueKey('ai_busy'),
+                              padding: const EdgeInsets.only(top: 16),
+                              child: _GeneratingCard(state: state),
+                            )
+                          : state.status == AiCourseStatus.error
+                              ? Padding(
+                                  key: const ValueKey('ai_err'),
+                                  padding: const EdgeInsets.only(top: 16),
+                                  child: _ErrorCard(
+                                    state: state,
+                                    onRetryGenerate: () => _submit(context),
+                                  ),
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey('ai_idle'),
+                                ),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -851,41 +883,46 @@ class _DifficultyCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? theme.colorScheme.primary.withValues(alpha: 0.12)
-              : colors.surfaceMuted,
-          borderRadius: BorderRadius.circular(16),
-          border: selected
-              ? Border.all(color: theme.colorScheme.primary, width: 1.8)
-              : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: selected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: selected ? theme.colorScheme.primary : null,
+    return PressableScale(
+      enableHaptics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.resolve(context, AppMotion.fast),
+          curve: AppMotion.curve,
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                : colors.surfaceMuted,
+            borderRadius: BorderRadius.circular(16),
+            border: selected
+                ? Border.all(color: theme.colorScheme.primary, width: 1.8)
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: selected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
-            ),
-          ],
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: selected ? theme.colorScheme.primary : null,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

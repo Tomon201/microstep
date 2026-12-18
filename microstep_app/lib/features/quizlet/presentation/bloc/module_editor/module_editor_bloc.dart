@@ -12,6 +12,7 @@ class ModuleEditorBloc extends Bloc<ModuleEditorEvent, ModuleEditorState> {
     on<ModuleEditorStarted>(_onStarted);
     on<ModuleEditorMetadataChanged>(_onMetadataChanged);
     on<ModuleEditorCardAdded>(_onCardAdded);
+    on<ModuleEditorCardsImported>(_onCardsImported);
     on<ModuleEditorCardUpdated>(_onCardUpdated);
     on<ModuleEditorCardRemoved>(_onCardRemoved);
     on<ModuleEditorCardSwapped>(_onCardSwapped);
@@ -129,6 +130,34 @@ class ModuleEditorBloc extends Bloc<ModuleEditorEvent, ModuleEditorState> {
             definition: event.definition,
           ),
         ],
+        clearValidationError: true,
+        clearErrorMessage: true,
+      ),
+    );
+  }
+
+  void _onCardsImported(
+    ModuleEditorCardsImported event,
+    Emitter<ModuleEditorState> emit,
+  ) {
+    if (event.terms.isEmpty) return;
+    final nonEmptyExisting = state.cards.where(
+      (c) =>
+          c.term.trim().isNotEmpty ||
+          c.definition.trim().isNotEmpty ||
+          (c.imageUrl != null && c.imageUrl!.trim().isNotEmpty),
+    );
+    final imported = event.terms.map(
+      (t) => EditableTermCard(
+        localKey: _nextKey(),
+        term: t.term,
+        definition: t.definition,
+        imageUrl: t.imageUrl,
+      ),
+    );
+    emit(
+      state.copyWith(
+        cards: [...nonEmptyExisting, ...imported],
         clearValidationError: true,
         clearErrorMessage: true,
       ),

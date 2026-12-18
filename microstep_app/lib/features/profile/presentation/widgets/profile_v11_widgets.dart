@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/navigation/navigation_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -148,7 +149,8 @@ class ActivityBarChartWidget extends StatelessWidget {
       },
     );
 
-    final barMaxHeight = compact ? 54.0 : 108.0;
+    final hasAnyData = items.any((b) => _barMetric(b) > 0);
+    final barMaxHeight = compact ? (hasAnyData ? 54.0 : 16.0) : 108.0;
     final barWidth = compact
         ? 12.0
         : (items.length > 14 ? 8.0 : 16.0);
@@ -184,19 +186,37 @@ class ActivityBarChartWidget extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    width: barWidth,
-                    height: height,
-                    decoration: BoxDecoration(
-                      color: barColor,
-                      borderRadius: BorderRadius.circular(barWidth),
-                      border: isSelected
-                          ? Border.all(
-                              color: theme.colorScheme.onSurface,
-                              width: 1.3,
-                            )
-                          : null,
+                  AnimatedScale(
+                    scale: isSelected ? 1.12 : 1.0,
+                    duration: AppMotion.resolve(context, AppMotion.fast),
+                    curve: AppMotion.curve,
+                    alignment: Alignment.bottomCenter,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 6.0, end: height),
+                      duration: AppMotion.resolve(
+                        context,
+                        Duration(milliseconds: 420 + (i * 35).clamp(0, 350)),
+                      ),
+                      curve: AppMotion.curve,
+                      builder: (context, animatedHeight, _) {
+                        return AnimatedContainer(
+                          duration:
+                              AppMotion.resolve(context, AppMotion.standard),
+                          curve: AppMotion.curve,
+                          width: barWidth,
+                          height: animatedHeight,
+                          decoration: BoxDecoration(
+                            color: barColor,
+                            borderRadius: BorderRadius.circular(barWidth),
+                            border: isSelected
+                                ? Border.all(
+                                    color: theme.colorScheme.onSurface,
+                                    width: 1.4,
+                                  )
+                                : null,
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -312,10 +332,9 @@ class AchievementsStripWidget extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               if (!item.isUnlocked)
-                                LinearProgressIndicator(
+                                AnimatedProgressBar(
                                   value: item.progressRatio,
-                                  minHeight: 4,
-                                  borderRadius: BorderRadius.circular(4),
+                                  height: 4,
                                 )
                               else
                                 Text(

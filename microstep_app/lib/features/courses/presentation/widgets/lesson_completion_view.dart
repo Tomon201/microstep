@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/confetti_celebration_widget.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
@@ -57,7 +58,7 @@ class LessonCompletionView extends StatelessWidget {
         SingleChildScrollView(
           child: AdaptiveContentContainer(
             maxWidth: 640,
-            child: Column(
+            child: StaggeredColumn(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 8),
@@ -111,46 +112,50 @@ class LessonCompletionView extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 86,
-                        height: 86,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              width: 86,
-                              height: 86,
-                              child: CircularProgressIndicator(
-                                value: percent / 100.0,
-                                strokeWidth: 8,
-                                strokeCap: StrokeCap.round,
-                                backgroundColor: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.10),
+                      AnimatedStatValue(
+                        value: percent.toDouble(),
+                        builder: (context, animatedPct) => SizedBox(
+                          width: 86,
+                          height: 86,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              SizedBox(
+                                width: 86,
+                                height: 86,
+                                child: CircularProgressIndicator(
+                                  value: animatedPct / 100.0,
+                                  strokeWidth: 8,
+                                  strokeCap: StrokeCap.round,
+                                  backgroundColor: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.10),
+                                ),
                               ),
-                            ),
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '$percent%',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${animatedPct.round()}%',
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  l10n.lessonAccuracyLabel,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontSize: 10,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.65),
+                                  Text(
+                                    l10n.lessonAccuracyLabel,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontSize: 10,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.65),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 20),

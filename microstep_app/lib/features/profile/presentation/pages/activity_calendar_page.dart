@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -167,10 +168,17 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  if (_selectedTab == 0)
-                    _buildCalendarTab(context, dashboard)
-                  else
-                    _buildStatsTab(context, state),
+                  AnimatedSwitcher(
+                    duration: AppMotion.resolve(context, AppMotion.standard),
+                    switchInCurve: AppMotion.curve,
+                    switchOutCurve: AppMotion.standardCurve,
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(_selectedTab),
+                      child: _selectedTab == 0
+                          ? _buildCalendarTab(context, dashboard)
+                          : _buildStatsTab(context, state),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -237,11 +245,17 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                       icon: const Icon(Icons.chevron_left_rounded),
                     ),
                     Expanded(
-                      child: Text(
-                        '${_monthTitle(_displayedMonth.month, l10n)} ${_displayedMonth.year}',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                      child: AnimatedSwitcher(
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        child: Text(
+                          '${_monthTitle(_displayedMonth.month, l10n)} ${_displayedMonth.year}',
+                          key: ValueKey(
+                            '${_displayedMonth.year}_${_displayedMonth.month}',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
@@ -322,27 +336,34 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                     return GestureDetector(
                       onTap: () => setState(() => _selectedDate = date),
                       child: Center(
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: bgColor,
-                            shape: BoxShape.circle,
-                            border: isSelected && !isToday
-                                ? Border.all(
-                                    color: theme.colorScheme.primary,
-                                    width: 1.8,
-                                  )
-                                : null,
-                          ),
-                          child: Text(
-                            '${date.day}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: isToday || hasActivity || isSelected
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
-                              color: textColor,
+                        child: AnimatedScale(
+                          scale: isSelected ? 1.12 : 1.0,
+                          duration: AppMotion.resolve(context, AppMotion.fast),
+                          curve: AppMotion.curve,
+                          child: AnimatedContainer(
+                            duration: AppMotion.resolve(context, AppMotion.fast),
+                            curve: AppMotion.curve,
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: bgColor,
+                              shape: BoxShape.circle,
+                              border: isSelected && !isToday
+                                  ? Border.all(
+                                      color: theme.colorScheme.primary,
+                                      width: 1.8,
+                                    )
+                                  : null,
+                            ),
+                            child: Text(
+                              '${date.day}',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: isToday || hasActivity || isSelected
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
+                                color: textColor,
+                              ),
                             ),
                           ),
                         ),
@@ -350,39 +371,47 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                     );
                   },
                 ),
-                if (_selectedDate != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color:
-                            theme.colorScheme.primary.withValues(alpha: 0.22),
-                      ),
-                    ),
-                    child: Text(
-                      selectedDayData != null
-                          ? l10n.activityDaySummary(
-                              selectedDayData.studyDate,
-                              selectedDayData.lessonsCompleted,
-                              selectedDayData.cardsReviewed,
-                              selectedDayData.minutesSpent,
-                              selectedDayData.xpEarned,
-                            )
-                          : '${_formatDateKey(_selectedDate!)} · ${l10n.activityNoActivityOnDay}',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
+                AnimatedSize(
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  curve: AppMotion.curve,
+                  alignment: Alignment.topCenter,
+                  child: _selectedDate != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: theme.colorScheme.primary
+                                    .withValues(alpha: 0.22),
+                              ),
+                            ),
+                            child: Text(
+                              selectedDayData != null
+                                  ? l10n.activityDaySummary(
+                                      selectedDayData.studyDate,
+                                      selectedDayData.lessonsCompleted,
+                                      selectedDayData.cardsReviewed,
+                                      selectedDayData.minutesSpent,
+                                      selectedDayData.xpEarned,
+                                    )
+                                  : '${_formatDateKey(_selectedDate!)} · ${l10n.activityNoActivityOnDay}',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/quizlet/domain/entities/quizlet_entities.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import 'app_motion.dart';
 
 /// 3-color word mastery indicator bar (Plan v9):
 /// - Green: Mastered (Выучено)
@@ -37,24 +38,39 @@ class MasteryProgressBar extends StatelessWidget {
             width: double.infinity,
             child: total == 0
                 ? ColoredBox(color: colors.masteryNew)
-                : Row(
-                    children: [
-                      if (mastery.masteredCount > 0)
-                        Expanded(
-                          flex: mastery.masteredCount,
-                          child: ColoredBox(color: colors.masteryMastered),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final totalWidth = constraints.maxWidth;
+                      final masteredWidth =
+                          totalWidth * (mastery.masteredCount / total);
+                      final learningWidth =
+                          totalWidth * (mastery.learningCount / total);
+                      final duration = AppMotion.resolve(
+                        context,
+                        AppMotion.progress,
+                      );
+                      return ColoredBox(
+                        color: colors.masteryNew,
+                        child: Row(
+                          children: [
+                            AnimatedContainer(
+                              duration: duration,
+                              curve: AppMotion.curve,
+                              width: masteredWidth,
+                              height: height,
+                              color: colors.masteryMastered,
+                            ),
+                            AnimatedContainer(
+                              duration: duration,
+                              curve: AppMotion.curve,
+                              width: learningWidth,
+                              height: height,
+                              color: colors.masteryLearning,
+                            ),
+                          ],
                         ),
-                      if (mastery.learningCount > 0)
-                        Expanded(
-                          flex: mastery.learningCount,
-                          child: ColoredBox(color: colors.masteryLearning),
-                        ),
-                      if (mastery.newCount > 0)
-                        Expanded(
-                          flex: mastery.newCount,
-                          child: ColoredBox(color: colors.masteryNew),
-                        ),
-                    ],
+                      );
+                    },
                   ),
           ),
         ),

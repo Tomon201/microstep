@@ -2205,4 +2205,18 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get onboardingModesBadge => '4 режим';
+
+  @override
+  String get settingsAddReminder => 'Еске салғыш қосу';
+
+  @override
+  String get settingsReminderDuplicate =>
+      'Бұл уақытқа еске салғыш бұрыннан бар';
+
+  @override
+  String get homeCoursesEmptyTitle => 'Әзірге курстар жоқ';
+
+  @override
+  String get homeCoursesEmptySubtitle =>
+      'Мұнда сіздің курстарыңыз пайда болады';
 }

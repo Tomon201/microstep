@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/course_categories.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/image_upload_field.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -238,7 +239,7 @@ class _CourseBuilderViewState extends State<_CourseBuilderView>
   }) async {
     final module = _bloc.state.modules[moduleIndex];
     final result = await Navigator.of(context).push<LessonDraftInput>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => LessonEditorPage(
           initialLesson:
               lessonIndex == null ? null : module.lessons[lessonIndex],

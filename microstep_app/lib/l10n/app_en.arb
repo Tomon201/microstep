@@ -839,5 +839,9 @@
   "coursesSegmentMine": "Mine",
   "coursesSegmentBookmarked": "Saved",
   "coursesCreateSheetTitle": "Create course",
-  "onboardingModesBadge": "4 modes"
+  "onboardingModesBadge": "4 modes",
+  "settingsAddReminder": "Add reminder",
+  "settingsReminderDuplicate": "A reminder for this time already exists",
+  "homeCoursesEmptyTitle": "No courses yet",
+  "homeCoursesEmptySubtitle": "Your courses will appear here"
 }

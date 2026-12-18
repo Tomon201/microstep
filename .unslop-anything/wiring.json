@@ -1,7 +1,7 @@
 {
   "version": 1,
   "targets": [
-    "c:\\microstep\\microstep_app\\lib"
+    "microstep_app/lib"
   ],
   "items": [
     {
@@ -114,6 +114,18 @@
     },
     {
       "kind": "file",
+      "value": "microstep_app/lib/core/widgets/app_motion.dart",
+      "file": "microstep_app/lib/core/widgets/app_motion.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onTap widget.enabled",
+      "line": 127,
+      "file": "microstep_app/lib/core/widgets/app_motion.dart"
+    },
+    {
+      "kind": "file",
       "value": "microstep_app/lib/core/widgets/confetti_celebration_widget.dart",
       "file": "microstep_app/lib/core/widgets/confetti_celebration_widget.dart",
       "line": 1
@@ -133,49 +145,61 @@
     {
       "kind": "handler",
       "value": "onTap onPressed",
-      "line": 50,
+      "line": 54,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged ctx.read",
-      "line": 138,
+      "line": 186,
+      "file": "microstep_app/lib/core/widgets/design_components.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed final",
+      "line": 221,
+      "file": "microstep_app/lib/core/widgets/design_components.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed const",
+      "line": 274,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 147,
+      "line": 319,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed showRemindersBottomSheet",
-      "line": 185,
+      "line": 357,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 202,
+      "line": 374,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 232,
+      "line": 404,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onActionTap",
-      "line": 347,
+      "line": 519,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onChanged",
-      "line": 408,
+      "line": 611,
       "file": "microstep_app/lib/core/widgets/design_components.dart"
     },
     {
@@ -331,67 +355,91 @@
     {
       "kind": "handler",
       "value": "onPressed _topicCtrl.clear",
-      "line": 166,
+      "line": 168,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap setState",
-      "line": 196,
+      "line": 198,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap setState",
-      "line": 206,
+      "line": 208,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap setState",
-      "line": 216,
+      "line": 218,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 286,
+      "line": 292,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _pickFile",
-      "line": 313,
+      "line": 326,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onTopUp",
-      "line": 593,
+      "line": 625,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed bloc.add",
-      "line": 801,
+      "line": 833,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed bloc.add",
-      "line": 810,
+      "line": 842,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSave",
-      "line": 820,
+      "line": 852,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 856,
+      "line": 890,
+      "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
+    },
+    {
+      "kind": "testid",
+      "value": "attach_btn",
+      "line": 325,
+      "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
+    },
+    {
+      "kind": "testid",
+      "value": "ai_busy",
+      "line": 386,
+      "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
+    },
+    {
+      "kind": "testid",
+      "value": "ai_err",
+      "line": 392,
+      "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
+    },
+    {
+      "kind": "testid",
+      "value": "ai_idle",
+      "line": 400,
       "file": "microstep_app/lib/features/ai_generation/presentation/pages/ai_course_generator_page.dart"
     },
     {
@@ -469,73 +517,73 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 133,
+      "line": 134,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 137,
+      "line": 138,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isBusy",
-      "line": 227,
+      "line": 228,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _showForgotPasswordDialog",
-      "line": 384,
+      "line": 425,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onFieldSubmitted _isRegisterMode",
-      "line": 468,
+      "line": 520,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed setState",
-      "line": 474,
+      "line": 526,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onFieldSubmitted _submit",
-      "line": 502,
+      "line": 554,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed setState",
-      "line": 508,
+      "line": 560,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isBusy",
-      "line": 535,
+      "line": 587,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isBusy",
-      "line": 544,
+      "line": 596,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isBusy",
-      "line": 597,
+      "line": 649,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isBusy",
-      "line": 621,
+      "line": 673,
       "file": "microstep_app/lib/features/auth/presentation/pages/auth_page.dart"
     },
     {
@@ -547,13 +595,13 @@
     {
       "kind": "handler",
       "value": "onPressed _completeOnboarding",
-      "line": 144,
+      "line": 145,
       "file": "microstep_app/lib/features/auth/presentation/pages/onboarding_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _nextSlide",
-      "line": 183,
+      "line": 190,
       "file": "microstep_app/lib/features/auth/presentation/pages/onboarding_page.dart"
     },
     {
@@ -709,79 +757,121 @@
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 141,
+      "line": 144,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 157,
+      "line": 160,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap Navigator.of",
+      "line": 232,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap Navigator.of",
+      "line": 274,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _showCreateSheet",
-      "line": 212,
+      "line": 305,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onRefresh _reload",
-      "line": 241,
+      "line": 334,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 250,
+      "line": 343,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onSubmitted _reload",
-      "line": 251,
+      "line": 344,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _searchCtrl.clear",
-      "line": 258,
+      "line": 358,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _reload",
-      "line": 266,
+      "line": 367,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 287,
+      "line": 389,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap _showCategorySheet",
+      "line": 407,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap _showSortSheet",
+      "line": 416,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 383,
+      "line": 472,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 417,
+      "line": 515,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 445,
+      "line": 548,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed state.isLoadingMore",
-      "line": 462,
+      "line": 568,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onTap",
+      "line": 632,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "testid",
+      "value": "search_clear",
+      "line": 356,
+      "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
+    },
+    {
+      "kind": "testid",
+      "value": "search_go",
+      "line": 365,
       "file": "microstep_app/lib/features/courses/presentation/pages/courses_feed_page.dart"
     },
     {
@@ -793,133 +883,133 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 152,
+      "line": 153,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 156,
+      "line": 157,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onSubmitted Navigator.of",
-      "line": 178,
+      "line": 179,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 184,
+      "line": 185,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 188,
+      "line": 189,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 304,
+      "line": 305,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed saving",
-      "line": 445,
+      "line": 446,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed saving",
-      "line": 457,
+      "line": 458,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _addModule",
-      "line": 555,
+      "line": 556,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _syncMetadata",
-      "line": 579,
+      "line": 580,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _syncMetadata",
-      "line": 588,
+      "line": 589,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _bloc.add",
-      "line": 596,
+      "line": 597,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _bloc.add",
-      "line": 613,
+      "line": 614,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _syncMetadata",
-      "line": 650,
+      "line": 651,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _syncMetadata",
-      "line": 657,
+      "line": 658,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _bloc.add",
-      "line": 669,
+      "line": 670,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onEdit",
-      "line": 718,
+      "line": 719,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onEdit",
-      "line": 785,
+      "line": 786,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onToggle",
-      "line": 927,
+      "line": 928,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onAddLesson",
-      "line": 1046,
+      "line": 1047,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onEdit",
-      "line": 1090,
+      "line": 1091,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onEdit",
-      "line": 1132,
+      "line": 1133,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_builder_page.dart"
     },
     {
@@ -931,55 +1021,37 @@
     {
       "kind": "handler",
       "value": "onPressed Clipboard.setData",
-      "line": 141,
+      "line": 144,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed setDialogState",
-      "line": 184,
+      "line": 187,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 205,
+      "line": 208,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context.read",
-      "line": 209,
-      "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed _openEditCourse",
-      "line": 316,
+      "line": 212,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed loadedState.isTogglingBookmark",
-      "line": 330,
-      "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed _showShareSheet",
-      "line": 339,
-      "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed loadedState.isDownloadingOffline",
-      "line": 359,
+      "line": 335,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed loadedState.isEnrolling",
-      "line": 384,
+      "line": 401,
       "file": "microstep_app/lib/features/courses/presentation/pages/course_detail_page.dart"
     },
     {
@@ -991,43 +1063,37 @@
     {
       "kind": "handler",
       "value": "onRefresh _reloadAll",
-      "line": 210,
+      "line": 179,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openDetailedStats",
-      "line": 243,
+      "line": 200,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 308,
+      "line": 250,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 337,
+      "line": 284,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
-      "value": "onPressed context",
+      "value": "onPressed onOpenCoursesTab",
       "line": 355,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
-      "value": "onTap onBrowseCourses",
-      "line": 396,
-      "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
-    },
-    {
-      "kind": "handler",
       "value": "onTap onTap",
-      "line": 468,
+      "line": 389,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
@@ -1039,139 +1105,115 @@
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 137,
+      "line": 164,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 142,
+      "line": 169,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 147,
+      "line": 174,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 152,
-      "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap Navigator.of",
-      "line": 157,
+      "line": 179,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 251,
-      "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed Navigator.of",
-      "line": 313,
-      "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed final",
-      "line": 317,
+      "line": 271,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 453,
+      "line": 436,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap setState",
-      "line": 535,
+      "line": 518,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 554,
+      "line": 537,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _editTask",
-      "line": 581,
+      "line": 564,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _editExample",
-      "line": 592,
-      "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap _editKeyTerm",
-      "line": 602,
+      "line": 575,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _showAddBlockSheet",
-      "line": 609,
+      "line": 582,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 623,
+      "line": 596,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _save",
-      "line": 631,
+      "line": 604,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onTap",
-      "line": 690,
+      "line": 663,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onCode",
-      "line": 720,
+      "line": 693,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onList",
-      "line": 725,
+      "line": 698,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 765,
+      "line": 738,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onDelete",
-      "line": 784,
+      "line": 757,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 810,
+      "line": 783,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_editor_page.dart"
     },
     {
@@ -1183,13 +1225,13 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 120,
+      "line": 123,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_player_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 124,
+      "line": 127,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_player_page.dart"
     },
     {
@@ -1201,55 +1243,55 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 328,
+      "line": 343,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _save",
-      "line": 336,
+      "line": 351,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged _setMultiple",
-      "line": 361,
+      "line": 376,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _toggleCorrect",
-      "line": 370,
+      "line": 385,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _options.length",
-      "line": 394,
+      "line": 409,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _options.length",
-      "line": 403,
+      "line": 418,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _pairs.length",
-      "line": 445,
+      "line": 460,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _pairs.length",
-      "line": 454,
+      "line": 469,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 482,
+      "line": 497,
       "file": "microstep_app/lib/features/courses/presentation/pages/lesson_task_editor_page.dart"
     },
     {
@@ -1257,12 +1299,6 @@
       "value": "microstep_app/lib/features/courses/presentation/widgets/courses_feed_header.dart",
       "file": "microstep_app/lib/features/courses/presentation/widgets/courses_feed_header.dart",
       "line": 1
-    },
-    {
-      "kind": "handler",
-      "value": "onTap onWalletTap",
-      "line": 63,
-      "file": "microstep_app/lib/features/courses/presentation/widgets/courses_feed_header.dart"
     },
     {
       "kind": "file",
@@ -1273,25 +1309,25 @@
     {
       "kind": "handler",
       "value": "onTap onCreateAiTap",
-      "line": 33,
+      "line": 36,
       "file": "microstep_app/lib/features/courses/presentation/widgets/courses_quick_actions.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onCreateCourseTap",
-      "line": 39,
+      "line": 42,
       "file": "microstep_app/lib/features/courses/presentation/widgets/courses_quick_actions.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onMistakesTap",
-      "line": 48,
+      "line": 49,
       "file": "microstep_app/lib/features/courses/presentation/widgets/courses_quick_actions.dart"
     },
     {
       "kind": "handler",
       "value": "onTap data.onTap",
-      "line": 111,
+      "line": 127,
       "file": "microstep_app/lib/features/courses/presentation/widgets/courses_quick_actions.dart"
     },
     {
@@ -1303,31 +1339,31 @@
     {
       "kind": "handler",
       "value": "onTap onContinuePressed",
-      "line": 34,
-      "file": "microstep_app/lib/features/courses/presentation/widgets/course_card_widget.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap onTap",
-      "line": 199,
+      "line": 38,
       "file": "microstep_app/lib/features/courses/presentation/widgets/course_card_widget.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onBookmarkTap",
-      "line": 285,
+      "line": 264,
       "file": "microstep_app/lib/features/courses/presentation/widgets/course_card_widget.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 385,
+      "line": 301,
+      "file": "microstep_app/lib/features/courses/presentation/widgets/course_card_widget.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onTap",
+      "line": 403,
       "file": "microstep_app/lib/features/courses/presentation/widgets/course_card_widget.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onBookmarkTap",
-      "line": 537,
+      "line": 546,
       "file": "microstep_app/lib/features/courses/presentation/widgets/course_card_widget.dart"
     },
     {
@@ -1399,31 +1435,31 @@
     {
       "kind": "handler",
       "value": "onPressed onOpenMistakesWorkout",
-      "line": 304,
+      "line": 309,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_completion_view.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed state.isExportingTerms",
-      "line": 333,
+      "line": 338,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_completion_view.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onNextLesson",
-      "line": 350,
+      "line": 355,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_completion_view.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onBackToCourse",
-      "line": 356,
+      "line": 361,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_completion_view.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onBackToCourse",
-      "line": 362,
+      "line": 367,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_completion_view.dart"
     },
     {
@@ -1435,49 +1471,49 @@
     {
       "kind": "handler",
       "value": "onPressed isSubmitting",
-      "line": 78,
+      "line": 84,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSubmitting",
-      "line": 89,
+      "line": 97,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged isChecked",
-      "line": 185,
+      "line": 196,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onTap isChecked",
-      "line": 217,
+      "line": 231,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSubmitting",
-      "line": 260,
+      "line": 277,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSubmitting",
-      "line": 341,
+      "line": 358,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSubmitting",
-      "line": 413,
+      "line": 430,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSubmitting",
-      "line": 425,
+      "line": 442,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_quiz_task_widgets.dart"
     },
     {
@@ -1489,13 +1525,13 @@
     {
       "kind": "handler",
       "value": "onPressed Clipboard.setData",
-      "line": 123,
+      "line": 125,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_step_progress_bar.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onContinue",
-      "line": 385,
+      "line": 387,
       "file": "microstep_app/lib/features/courses/presentation/widgets/lesson_step_progress_bar.dart"
     },
     {
@@ -1561,31 +1597,31 @@
     {
       "kind": "handler",
       "value": "onTap isChecked",
-      "line": 246,
+      "line": 278,
       "file": "microstep_app/lib/features/mistakes/presentation/pages/mistakes_workout_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 306,
+      "line": 341,
       "file": "microstep_app/lib/features/mistakes/presentation/pages/mistakes_workout_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context.read",
-      "line": 357,
+      "line": 392,
       "file": "microstep_app/lib/features/mistakes/presentation/pages/mistakes_workout_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context.read",
-      "line": 374,
+      "line": 409,
       "file": "microstep_app/lib/features/mistakes/presentation/pages/mistakes_workout_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 488,
+      "line": 523,
       "file": "microstep_app/lib/features/mistakes/presentation/pages/mistakes_workout_page.dart"
     },
     {
@@ -1669,25 +1705,25 @@
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 156,
+      "line": 157,
       "file": "microstep_app/lib/features/profile/presentation/pages/activity_calendar_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed setState",
-      "line": 229,
+      "line": 237,
       "file": "microstep_app/lib/features/profile/presentation/pages/activity_calendar_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed setState",
-      "line": 249,
+      "line": 263,
       "file": "microstep_app/lib/features/profile/presentation/pages/activity_calendar_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap setState",
-      "line": 323,
+      "line": 337,
       "file": "microstep_app/lib/features/profile/presentation/pages/activity_calendar_page.dart"
     },
     {
@@ -1698,80 +1734,56 @@
     },
     {
       "kind": "handler",
-      "value": "onTap Navigator.of",
-      "line": 131,
+      "value": "onTap _openActivity",
+      "line": 151,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
       "value": "onRefresh context",
-      "line": 238,
+      "line": 185,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap showBindOrUpgradeEmailDialog",
-      "line": 250,
-      "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap _openActivity",
-      "line": 274,
-      "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap _openWallet",
-      "line": 337,
+      "line": 197,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onTap",
-      "line": 532,
+      "line": 332,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onEditTap",
-      "line": 569,
+      "line": 372,
+      "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onWalletTap",
+      "line": 541,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onOpenStats",
-      "line": 754,
+      "line": 614,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 936,
+      "line": 797,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
       "kind": "handler",
-      "value": "onTap onPickLanguage",
-      "line": 1170,
-      "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onChanged context.read",
-      "line": 1180,
-      "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap onOpenSettings",
-      "line": 1195,
-      "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap onLogout",
-      "line": 1210,
+      "value": "onTap onTap",
+      "line": 920,
       "file": "microstep_app/lib/features/profile/presentation/pages/profile_page.dart"
     },
     {
@@ -1783,37 +1795,37 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 185,
+      "line": 186,
       "file": "microstep_app/lib/features/profile/presentation/pages/wallet_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 190,
+      "line": 191,
       "file": "microstep_app/lib/features/profile/presentation/pages/wallet_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 268,
+      "line": 269,
       "file": "microstep_app/lib/features/profile/presentation/pages/wallet_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _confirmAndBuy",
-      "line": 430,
+      "line": 434,
       "file": "microstep_app/lib/features/profile/presentation/pages/wallet_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap enabled",
-      "line": 550,
+      "line": 554,
       "file": "microstep_app/lib/features/profile/presentation/pages/wallet_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed enabled",
-      "line": 619,
+      "line": 623,
       "file": "microstep_app/lib/features/profile/presentation/pages/wallet_page.dart"
     },
     {
@@ -1873,37 +1885,37 @@
     {
       "kind": "handler",
       "value": "onTap onBarTap",
-      "line": 183,
+      "line": 185,
       "file": "microstep_app/lib/features/profile/presentation/widgets/profile_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onSeeAllTap",
-      "line": 275,
+      "line": 295,
       "file": "microstep_app/lib/features/profile/presentation/widgets/profile_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 513,
+      "line": 532,
       "file": "microstep_app/lib/features/profile/presentation/widgets/profile_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 521,
+      "line": 540,
       "file": "microstep_app/lib/features/profile/presentation/widgets/profile_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 630,
+      "line": 649,
       "file": "microstep_app/lib/features/profile/presentation/widgets/profile_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 634,
+      "line": 653,
       "file": "microstep_app/lib/features/profile/presentation/widgets/profile_v11_widgets.dart"
     },
     {
@@ -2047,169 +2059,169 @@
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 99,
+      "line": 100,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 115,
+      "line": 116,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 131,
+      "line": 132,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap setDialogState",
-      "line": 195,
+      "line": 196,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setDialogState",
-      "line": 249,
+      "line": 250,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 256,
+      "line": 257,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 260,
+      "line": 261,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 306,
+      "line": 307,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 314,
+      "line": 315,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 334,
+      "line": 335,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 342,
+      "line": 343,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _showCreateSheet",
-      "line": 406,
+      "line": 412,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onSubmitted _reload",
-      "line": 440,
+      "line": 446,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 441,
+      "line": 447,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _searchCtrl.clear",
-      "line": 448,
+      "line": 454,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _reload",
-      "line": 455,
+      "line": 461,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 472,
+      "line": 478,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap context.read",
-      "line": 485,
+      "line": 491,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap context.read",
-      "line": 495,
+      "line": 501,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap context.read",
-      "line": 505,
+      "line": 511,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onRefresh _reload",
-      "line": 562,
+      "line": 568,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openFolderDetail",
-      "line": 588,
+      "line": 595,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openModuleDetail",
-      "line": 642,
+      "line": 653,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _openDeckBuilder",
-      "line": 664,
+      "line": 677,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 700,
+      "line": 716,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 749,
+      "line": 775,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 894,
+      "line": 924,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onToggleSave",
-      "line": 947,
+      "line": 980,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folders_page.dart"
     },
     {
@@ -2221,73 +2233,73 @@
     {
       "kind": "handler",
       "value": "onTap saving",
-      "line": 147,
+      "line": 150,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged saving",
-      "line": 205,
+      "line": 208,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed saving",
-      "line": 214,
+      "line": 217,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed saving",
-      "line": 219,
+      "line": 222,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 264,
+      "line": 267,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 272,
+      "line": 275,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _toggleSave",
-      "line": 355,
+      "line": 382,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onRefresh _load",
-      "line": 421,
+      "line": 448,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 441,
+      "line": 468,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 493,
+      "line": 529,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _openCreateDeck",
-      "line": 567,
+      "line": 610,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap Navigator.of",
-      "line": 604,
+      "line": 647,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/folder_detail_page.dart"
     },
     {
@@ -2299,121 +2311,109 @@
     {
       "kind": "handler",
       "value": "onChanged setDialogState",
-      "line": 100,
+      "line": 107,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 110,
+      "line": 117,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed final",
-      "line": 114,
+      "line": 121,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 156,
+      "line": 163,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 164,
+      "line": 171,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 187,
+      "line": 194,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 195,
-      "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed final",
-      "line": 255,
-      "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed final",
-      "line": 272,
+      "line": 202,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context",
-      "line": 352,
+      "line": 383,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onRefresh context",
-      "line": 411,
+      "line": 442,
+      "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed launchStudy",
+      "line": 457,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap launchStudy",
-      "line": 429,
+      "line": 476,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap launchStudy",
-      "line": 438,
+      "line": 490,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap launchStudy",
-      "line": 451,
-      "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onTap launchStudy",
-      "line": 460,
+      "line": 504,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context",
-      "line": 534,
+      "line": 564,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context",
-      "line": 566,
+      "line": 596,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _searchCtrl.clear",
-      "line": 575,
+      "line": 605,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context",
-      "line": 706,
+      "line": 736,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 833,
+      "line": 834,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_detail_page.dart"
     },
     {
@@ -2425,91 +2425,79 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 87,
+      "line": 88,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 95,
+      "line": 96,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged bloc.add",
-      "line": 193,
+      "line": 199,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged bloc.add",
-      "line": 205,
+      "line": 211,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged isSaving",
-      "line": 260,
+      "line": 256,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged isSaving",
-      "line": 293,
+      "line": 282,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSaving",
-      "line": 359,
-      "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed isSaving",
-      "line": 375,
-      "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed isSaving",
-      "line": 387,
+      "line": 303,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged bloc.add",
-      "line": 400,
+      "line": 430,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged bloc.add",
-      "line": 413,
+      "line": 443,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged bloc.add",
-      "line": 427,
+      "line": 465,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSaving",
-      "line": 445,
+      "line": 485,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed isSaving",
-      "line": 457,
+      "line": 497,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged widget.onChanged",
-      "line": 534,
+      "line": 574,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/module_editor_page.dart"
     },
     {
@@ -2521,103 +2509,103 @@
     {
       "kind": "handler",
       "value": "onPressed context",
-      "line": 145,
+      "line": 148,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap state.isSubmittingSession",
-      "line": 276,
+      "line": 311,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap state.isSubmittingSession",
-      "line": 315,
+      "line": 354,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed _typedAnswerCtrl.clear",
-      "line": 409,
+      "line": 449,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap checked",
-      "line": 461,
+      "line": 501,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onSubmitted state.isLearnAnswerChecked",
-      "line": 500,
+      "line": 540,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context",
-      "line": 511,
+      "line": 551,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap context",
-      "line": 703,
+      "line": 746,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap context",
-      "line": 718,
+      "line": 761,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap context",
-      "line": 739,
+      "line": 782,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context",
-      "line": 752,
+      "line": 795,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed state.canSubmitTest",
-      "line": 772,
+      "line": 815,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 1032,
+      "line": 1075,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context",
-      "line": 1038,
+      "line": 1081,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed context",
-      "line": 1047,
+      "line": 1090,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap tile.isMatched",
-      "line": 1252,
+      "line": 1298,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 1431,
+      "line": 1477,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/quizlet_study_page.dart"
     },
     {
@@ -2629,55 +2617,55 @@
     {
       "kind": "handler",
       "value": "onChanged setState",
-      "line": 143,
+      "line": 150,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged busy",
-      "line": 161,
+      "line": 168,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed busy",
-      "line": 174,
+      "line": 181,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context.read",
-      "line": 207,
+      "line": 214,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context.read",
-      "line": 266,
+      "line": 273,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context.read",
-      "line": 281,
+      "line": 288,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged busy",
-      "line": 301,
+      "line": 308,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged busy",
-      "line": 312,
+      "line": 319,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed state.canCommit",
-      "line": 398,
+      "line": 414,
       "file": "microstep_app/lib/features/quizlet/presentation/pages/smart_import_page.dart"
     },
     {
@@ -2689,13 +2677,13 @@
     {
       "kind": "handler",
       "value": "onTap widget.enabled",
-      "line": 125,
+      "line": 156,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/flashcard_flip_widget.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed widget.onToggleFavorite",
-      "line": 166,
+      "line": 202,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/flashcard_flip_widget.dart"
     },
     {
@@ -2713,37 +2701,37 @@
     {
       "kind": "handler",
       "value": "onTap onChanged",
-      "line": 46,
+      "line": 79,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/quizlet_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onPressed",
-      "line": 164,
+      "line": 204,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/quizlet_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onPressed",
-      "line": 217,
+      "line": 257,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/quizlet_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onActionPressed",
-      "line": 308,
+      "line": 348,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/quizlet_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onSecondaryActionPressed",
-      "line": 339,
+      "line": 379,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/quizlet_v11_widgets.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed onActionPressed",
-      "line": 350,
+      "line": 390,
       "file": "microstep_app/lib/features/quizlet/presentation/widgets/quizlet_v11_widgets.dart"
     },
     {
@@ -2803,67 +2791,79 @@
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 65,
+      "line": 142,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 73,
+      "line": 150,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
       "value": "onPressed Navigator.of",
-      "line": 126,
+      "line": 203,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
       "value": "onChanged context.read",
-      "line": 281,
+      "line": 358,
+      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed settings",
+      "line": 438,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap settings.reminderEnabled",
-      "line": 302,
-      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onChanged context.read",
-      "line": 333,
-      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed syncState.isOnline",
-      "line": 425,
-      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed _confirmClearCache",
       "line": 453,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
+      "value": "onTap settings.reminderEnabled",
+      "line": 480,
+      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onChanged context.read",
+      "line": 517,
+      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed syncState.isOnline",
+      "line": 609,
+      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed _confirmClearCache",
+      "line": 637,
+      "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
+    },
+    {
+      "kind": "handler",
       "value": "onTap showBindOrUpgradeEmailDialog",
-      "line": 494,
+      "line": 678,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _showAboutDialog",
-      "line": 506,
+      "line": 690,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap showLogoutConfirmationDialog",
-      "line": 521,
+      "line": 705,
       "file": "microstep_app/lib/features/settings/presentation/pages/settings_page.dart"
     },
     {

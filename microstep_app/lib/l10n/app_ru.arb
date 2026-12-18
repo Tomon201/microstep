@@ -1084,5 +1084,9 @@
   "coursesSegmentMine": "Мои",
   "coursesSegmentBookmarked": "Закладки",
   "coursesCreateSheetTitle": "Создать курс",
-  "onboardingModesBadge": "4 режима"
+  "onboardingModesBadge": "4 режима",
+  "settingsAddReminder": "Добавить напоминание",
+  "settingsReminderDuplicate": "Напоминание на это время уже есть",
+  "homeCoursesEmptyTitle": "Курсов пока нет",
+  "homeCoursesEmptySubtitle": "Здесь появятся ваши курсы"
 }

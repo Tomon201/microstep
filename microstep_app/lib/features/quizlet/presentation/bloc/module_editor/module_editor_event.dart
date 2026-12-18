@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../domain/entities/quizlet_entities.dart';
+
 sealed class ModuleEditorEvent extends Equatable {
   const ModuleEditorEvent();
 
@@ -50,6 +52,15 @@ final class ModuleEditorCardAdded extends ModuleEditorEvent {
 
   @override
   List<Object?> get props => [term, definition];
+}
+
+final class ModuleEditorCardsImported extends ModuleEditorEvent {
+  const ModuleEditorCardsImported(this.terms);
+
+  final List<TermDraftInput> terms;
+
+  @override
+  List<Object?> get props => [terms];
 }
 
 final class ModuleEditorCardUpdated extends ModuleEditorEvent {

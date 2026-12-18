@@ -22,11 +22,13 @@ final class SettingsRepositoryImpl implements SettingsRepository {
 
   @override
   AppSettingsEntity readLocalSettings() {
+    final reminderTimes = _preferences.getReminderTimes();
     return AppSettingsEntity(
       themeMode: _preferences.getThemeMode(),
       localeCode: _preferences.getLocaleCode(),
       reminderEnabled: _preferences.getReminderEnabled(),
-      reminderTime: _preferences.getReminderTime(),
+      reminderTime: reminderTimes.first,
+      reminderTimes: reminderTimes,
       fcmToken: _preferences.getFcmToken(),
       onboardingCompleted: _preferences.getOnboardingCompleted(),
       offlineDownloadsEnabled: _preferences.getOfflineDownloadsEnabled(),
@@ -64,11 +66,24 @@ final class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<AppSettingsEntity>> updateReminderSettings({
     required bool enabled,
     required String reminderTime,
+    List<String>? reminderTimes,
     String? fcmToken,
   }) async {
     try {
       await _preferences.setReminderEnabled(enabled);
-      await _preferences.setReminderTime(reminderTime);
+      final List<String> resolvedTimes;
+      if (reminderTimes != null && reminderTimes.isNotEmpty) {
+        await _preferences.setReminderTimes(reminderTimes);
+        resolvedTimes = _preferences.getReminderTimes();
+      } else {
+        final existing = _preferences.getReminderTimes();
+        if (existing.length <= 1) {
+          await _preferences.setReminderTimes([reminderTime]);
+        } else {
+          await _preferences.setReminderTime(reminderTime);
+        }
+        resolvedTimes = _preferences.getReminderTimes();
+      }
       if (fcmToken != null) {
         await _preferences.setFcmToken(fcmToken);
       }
@@ -76,7 +91,7 @@ final class SettingsRepositoryImpl implements SettingsRepository {
         try {
           await _remote.patchRemoteSettings(
             reminderEnabled: enabled,
-            reminderTime: reminderTime,
+            reminderTime: resolvedTimes.first,
             fcmToken: fcmToken,
           );
         } catch (_) {

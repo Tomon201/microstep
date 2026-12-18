@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
 
@@ -299,9 +300,23 @@ class _LessonTaskEditorPageState extends State<LessonTaskEditorPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              if (_kind == LessonTaskKind.quiz) _buildQuiz(context),
-              if (_kind == LessonTaskKind.matching) _buildMatching(context),
-              if (_kind == LessonTaskKind.freeAnswer) _buildFreeAnswer(context),
+              AnimatedSize(
+                duration: AppMotion.resolve(context, AppMotion.standard),
+                curve: AppMotion.curve,
+                alignment: Alignment.topCenter,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  switchInCurve: AppMotion.curve,
+                  child: KeyedSubtree(
+                    key: ValueKey<LessonTaskKind>(_kind),
+                    child: switch (_kind) {
+                      LessonTaskKind.quiz => _buildQuiz(context),
+                      LessonTaskKind.matching => _buildMatching(context),
+                      LessonTaskKind.freeAnswer => _buildFreeAnswer(context),
+                    },
+                  ),
+                ),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: _explanationCtrl,
@@ -426,7 +441,7 @@ class _LessonTaskEditorPageState extends State<LessonTaskEditorPage> {
                   child: TextField(
                     controller: _pairs[i].left,
                     decoration:
-                        InputDecoration(labelText: l10n.taskPairLeftLabel),
+                        InputDecoration(labelText: l10n.lessonTermLabel),
                   ),
                 ),
                 const Padding(
@@ -437,7 +452,7 @@ class _LessonTaskEditorPageState extends State<LessonTaskEditorPage> {
                   child: TextField(
                     controller: _pairs[i].right,
                     decoration:
-                        InputDecoration(labelText: l10n.taskPairRightLabel),
+                        InputDecoration(labelText: l10n.lessonDefinitionLabel),
                   ),
                 ),
                 IconButton(

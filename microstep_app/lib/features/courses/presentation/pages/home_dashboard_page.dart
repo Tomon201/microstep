@@ -3,21 +3,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/navigation/navigation_cubit.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../ai_generation/presentation/pages/ai_course_generator_page.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
-import '../../../mistakes/presentation/pages/mistakes_workout_page.dart';
 import '../../../profile/domain/entities/profile_entities.dart';
 import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../../profile/presentation/bloc/profile/profile_event.dart';
 import '../../../profile/presentation/bloc/profile/profile_state.dart';
 import '../../../profile/presentation/pages/activity_calendar_page.dart';
-import '../../../profile/presentation/pages/wallet_page.dart';
 import '../../../profile/presentation/widgets/profile_v11_widgets.dart';
 import '../../../quizlet/presentation/pages/module_detail_page.dart';
 import '../../domain/entities/course_entities.dart';
@@ -26,15 +23,14 @@ import '../bloc/courses_feed/courses_feed_event.dart';
 import '../bloc/courses_feed/courses_feed_state.dart';
 import '../widgets/course_card_widget.dart';
 import '../widgets/courses_feed_header.dart';
-import '../widgets/courses_quick_actions.dart';
-import 'course_builder_page.dart';
 import 'course_detail_page.dart';
 import 'lesson_player_page.dart';
 
-/// Tab 1 («Главная»): greeting + unified header actions, Continue Learning hero,
-/// daily summary (streak, XP, interactive activity chart), compact 3-button
-/// quick actions (Create AI, Create Course, Mistakes Workout), and a 2-3 card
-/// preview of courses linking to the full Courses tab.
+/// Tab 1 («Главная»): minimalist return-to-study hub with:
+/// 1. Calm header (greeting + unified notifications & settings icons).
+/// 2. «Продолжить последний» card (shown only when study history exists).
+/// 3. Chart-first study statistics (tap opens detailed stats).
+/// 4. Read-only courses list (or honest minimalist empty state).
 class HomeDashboardPage extends StatelessWidget {
   const HomeDashboardPage({super.key});
 
@@ -66,7 +62,7 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
     if (item.isCourse) {
       if (item.nextLessonId != null && item.nextLessonId!.isNotEmpty) {
         await Navigator.of(context).push(
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => LessonPlayerPage(
               courseId: item.id,
               lessonId: item.nextLessonId!,
@@ -75,14 +71,14 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
         );
       } else {
         await Navigator.of(context).push(
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => CourseDetailPage(courseId: item.id),
           ),
         );
       }
     } else {
       await Navigator.of(context).push(
-        MaterialPageRoute(
+        AppPageRoute(
           builder: (_) => ModuleDetailPage(moduleId: item.id),
         ),
       );
@@ -90,50 +86,29 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
     if (mounted) _reloadAll();
   }
 
-  Future<void> _openCourseDetail(String courseId) async {
+  Future<void> _openCourseDetail(String courseId, {String? heroTag}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => CourseDetailPage(courseId: courseId)),
+      AppPageRoute(
+        builder: (_) => CourseDetailPage(courseId: courseId, heroTag: heroTag),
+      ),
     );
     if (mounted) _reloadAll();
-  }
-
-  Future<void> _openCreateManual() async {
-    final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const CourseBuilderPage()),
-    );
-    if (created == true && mounted) _reloadAll();
-  }
-
-  Future<void> _openCreateAi() async {
-    final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const AiCourseGeneratorPage()),
-    );
-    if (created == true && mounted) _reloadAll();
-  }
-
-  Future<void> _openMistakes() async {
-    final remaining = await Navigator.of(context).push<int>(
-      MaterialPageRoute(builder: (_) => const MistakesWorkoutPage()),
-    );
-    if (!mounted) return;
-    if (remaining != null) {
-      context
-          .read<CoursesFeedBloc>()
-          .add(CoursesFeedPendingMistakesUpdated(remaining));
-    }
-    _reloadAll();
   }
 
   void _openDetailedStats() {
     final profileBloc = context.read<ProfileBloc>();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => ActivityCalendarPage(
           profileBloc: profileBloc,
           initialTab: 1,
         ),
       ),
     );
+  }
+
+  void _goToCoursesTab() {
+    context.read<NavigationCubit>().selectTab(MainNavTab.courses);
   }
 
   List<CourseCardEntity> _pickPreviewCourses(CoursesFeedEntity feed) {
@@ -146,7 +121,7 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
     ]) {
       if (seen.add(c.id)) {
         result.add(c);
-        if (result.length >= 3) break;
+        if (result.length >= 4) break;
       }
     }
     return result;
@@ -155,7 +130,6 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     return MultiBlocListener(
       listeners: [
@@ -200,62 +174,36 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                   : (feedState is CoursesFeedEmpty
                       ? feedState.continueItem
                       : null);
-              final pendingMistakes = feedState is CoursesFeedLoaded
-                  ? feedState.feed.pendingMistakesCount
-                  : (feedState is CoursesFeedEmpty
-                      ? feedState.pendingMistakesCount
-                      : 0);
 
               return RefreshIndicator(
                 onRefresh: () async => _reloadAll(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: AdaptiveContentContainer(
-                    child: Column(
+                    child: StaggeredColumn(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         CoursesFeedHeader(
                           displayName: authUser?.displayName ?? l10n.appTitle,
-                          coinsBalance: authUser?.coinsBalance ?? 0,
-                          streakDays: authUser?.currentStreak ?? 0,
-                          onWalletTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const WalletPage(),
-                            ),
-                          ),
                         ),
-                        const SizedBox(height: 16),
-                        if (continueItem != null)
+                        if (continueItem != null) ...[
+                          const SizedBox(height: 16),
                           ContinueLearningCard(
                             item: continueItem,
                             streakDays: authUser?.currentStreak,
                             onContinuePressed: () =>
                                 _openContinueItem(continueItem),
-                          )
-                        else
-                          _ContinueStarterCard(
-                            onBrowseCourses: () => context
-                                .read<NavigationCubit>()
-                                .selectTab(MainNavTab.courses),
                           ),
-                        const SizedBox(height: 14),
+                        ],
+                        const SizedBox(height: 16),
                         _HomeDailySummaryCard(
                           onTap: _openDetailedStats,
-                        ),
-                        const SizedBox(height: 14),
-                        CoursesQuickActionsGrid(
-                          onCreateAiTap: _openCreateAi,
-                          onCreateCourseTap: _openCreateManual,
-                          onMistakesTap: _openMistakes,
-                          pendingMistakesCount: pendingMistakes,
                         ),
                         const SizedBox(height: 22),
                         SectionHeaderRow(
                           title: l10n.homeRecommendedCoursesTitle,
                           actionLabel: l10n.homeAllCoursesAction,
-                          onActionTap: () => context
-                              .read<NavigationCubit>()
-                              .selectTab(MainNavTab.courses),
+                          onActionTap: _goToCoursesTab,
                         ),
                         const SizedBox(height: 10),
                         if (feedState is CoursesFeedLoading)
@@ -266,25 +214,17 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                             onRetry: _reloadAll,
                           )
                         else if (feedState is CoursesFeedEmpty)
-                          EmptyStateView(
-                            icon: Icons.menu_book_outlined,
-                            title: l10n.coursesEmptyTitle,
-                            ctaLabel: l10n.coursesEmptyCta,
-                            onCtaPressed: _openCreateManual,
+                          _HomeEmptyCoursesNotice(
+                            onOpenCoursesTab: _goToCoursesTab,
                           )
-                        else if (feedState is CoursesFeedLoaded) ...[
+                        else if (feedState is CoursesFeedLoaded)
                           Builder(
                             builder: (context) {
                               final preview =
                                   _pickPreviewCourses(feedState.feed);
                               if (preview.isEmpty) {
-                                return EmptyStateView(
-                                  icon: Icons.menu_book_outlined,
-                                  title: l10n.coursesEmptyTitle,
-                                  ctaLabel: l10n.homeAllCoursesAction,
-                                  onCtaPressed: () => context
-                                      .read<NavigationCubit>()
-                                      .selectTab(MainNavTab.courses),
+                                return _HomeEmptyCoursesNotice(
+                                  onOpenCoursesTab: _goToCoursesTab,
                                 );
                               }
                               return LayoutBuilder(
@@ -303,9 +243,14 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                                           const SizedBox(height: 10),
                                       itemBuilder: (_, i) {
                                         final c = preview[i];
+                                        final heroTag = 'home_course_${c.id}';
                                         return CourseCardWidget(
                                           course: c,
-                                          onTap: () => _openCourseDetail(c.id),
+                                          heroTag: heroTag,
+                                          onTap: () => _openCourseDetail(
+                                            c.id,
+                                            heroTag: heroTag,
+                                          ),
                                           onBookmarkTap: () => context
                                               .read<CoursesFeedBloc>()
                                               .add(
@@ -332,9 +277,14 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                                     ),
                                     itemBuilder: (_, i) {
                                       final c = preview[i];
+                                      final heroTag = 'home_course_${c.id}';
                                       return CourseCardWidget(
                                         course: c,
-                                        onTap: () => _openCourseDetail(c.id),
+                                        heroTag: heroTag,
+                                        onTap: () => _openCourseDetail(
+                                          c.id,
+                                          heroTag: heroTag,
+                                        ),
                                         onBookmarkTap: () => context
                                             .read<CoursesFeedBloc>()
                                             .add(
@@ -350,19 +300,7 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                               );
                             },
                           ),
-                          const SizedBox(height: 12),
-                          OutlinedButton.icon(
-                            onPressed: () => context
-                                .read<NavigationCubit>()
-                                .selectTab(MainNavTab.courses),
-                            icon: const Icon(Icons.menu_book_outlined, size: 18),
-                            label: Text(l10n.homeAllCoursesAction),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                       ],
                     ),
                   ),
@@ -376,65 +314,48 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
   }
 }
 
-class _ContinueStarterCard extends StatelessWidget {
-  const _ContinueStarterCard({required this.onBrowseCourses});
+class _HomeEmptyCoursesNotice extends StatelessWidget {
+  const _HomeEmptyCoursesNotice({required this.onOpenCoursesTab});
 
-  final VoidCallback onBrowseCourses;
+  final VoidCallback onOpenCoursesTab;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onBrowseCourses,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.homeContinueEmptyTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.homeContinueEmptySubtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  color: theme.colorScheme.onPrimary,
-                ),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.menu_book_outlined,
+            size: 32,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.42),
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.homeCoursesEmptyTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.homeCoursesEmptySubtitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.62),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: onOpenCoursesTab,
+            child: Text(l10n.homeAllCoursesAction),
+          ),
+        ],
       ),
     );
   }
@@ -449,7 +370,6 @@ class _HomeDailySummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colors = context.microstepColors;
     final authUser = context.watch<AuthBloc>().state.user;
 
     return BlocBuilder<ProfileBloc, ProfileState>(
@@ -462,107 +382,71 @@ class _HomeDailySummaryCard extends StatelessWidget {
         final level = loaded?.dashboard.levelInfo.level ?? 1;
         final bars = loaded?.detailedStats?.bars ?? const <StatsBarEntity>[];
 
-        return Card(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.homeDailySummaryTitle,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+        return PressableScale(
+          child: Card(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.homeDailySummaryTitle,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                      _SummaryBadge(
-                        icon: Icons.local_fire_department_rounded,
-                        color: colors.warningAmber,
-                        label: l10n.profileStreakDays(streak),
-                      ),
-                      const SizedBox(width: 8),
-                      _SummaryBadge(
-                        icon: Icons.bolt_rounded,
-                        color: theme.colorScheme.primary,
-                        label:
-                            '${l10n.homeXpTotalLabel(xp)} · ${l10n.commonLevelShort(level)}',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  ActivityBarChartWidget(bars: bars, compact: true),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.homeActivityChartHint,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.62),
+                        AnimatedStatValue(
+                          value: xp.toDouble(),
+                          builder: (context, animatedXp) => Text(
+                            '${l10n.profileStreakDays(streak)} · ${l10n.homeXpTotalLabel(animatedXp.round())} · ${l10n.commonLevelShort(level)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.65),
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.45),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    ActivityBarChartWidget(bars: bars, compact: true),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.homeActivityChartHint,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.58),
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.45),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         );
       },
-    );
-  }
-}
-
-class _SummaryBadge extends StatelessWidget {
-  const _SummaryBadge({
-    required this.icon,
-    required this.color,
-    required this.label,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.surfaceMuted,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -10,6 +10,7 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../battles/presentation/pages/battles_hub_page.dart';
 import '../../../profile/domain/entities/profile_entities.dart';
 import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../../profile/presentation/bloc/profile/profile_event.dart';
@@ -107,6 +108,13 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
     );
   }
 
+  Future<void> _openBattles() async {
+    await Navigator.of(context).push(
+      AppPageRoute(builder: (_) => const BattlesHubPage()),
+    );
+    if (mounted) _reloadAll();
+  }
+
   void _goToCoursesTab() {
     context.read<NavigationCubit>().selectTab(MainNavTab.courses);
   }
@@ -186,18 +194,38 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                         CoursesFeedHeader(
                           displayName: authUser?.displayName ?? l10n.appTitle,
                         ),
-                        if (continueItem != null) ...[
-                          const SizedBox(height: 16),
-                          ContinueLearningCard(
-                            item: continueItem,
-                            streakDays: authUser?.currentStreak,
-                            onContinuePressed: () =>
-                                _openContinueItem(continueItem),
+                        AnimatedSize(
+                          duration:
+                              AppMotion.resolve(context, AppMotion.standard),
+                          curve: AppMotion.curve,
+                          alignment: Alignment.topCenter,
+                          child: AppAnimatedSwitch(
+                            alignment: Alignment.topCenter,
+                            child: continueItem != null
+                                ? Padding(
+                                    key: ValueKey<String>(
+                                      'continue_${continueItem.id}',
+                                    ),
+                                    padding: const EdgeInsets.only(top: 16),
+                                    child: ContinueLearningCard(
+                                      item: continueItem,
+                                      streakDays: authUser?.currentStreak,
+                                      onContinuePressed: () =>
+                                          _openContinueItem(continueItem),
+                                    ),
+                                  )
+                                : const SizedBox.shrink(
+                                    key: ValueKey<String>('no_continue'),
+                                  ),
                           ),
-                        ],
+                        ),
                         const SizedBox(height: 16),
                         _HomeDailySummaryCard(
                           onTap: _openDetailedStats,
+                        ),
+                        const SizedBox(height: 12),
+                        _HomeBattlesEntryCard(
+                          onTap: _openBattles,
                         ),
                         const SizedBox(height: 22),
                         SectionHeaderRow(
@@ -206,100 +234,117 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
                           onActionTap: _goToCoursesTab,
                         ),
                         const SizedBox(height: 10),
-                        if (feedState is CoursesFeedLoading)
-                          const SkeletonListView(itemCount: 2)
-                        else if (feedState is CoursesFeedError)
-                          ErrorStateView(
-                            message: feedState.message,
-                            onRetry: _reloadAll,
-                          )
-                        else if (feedState is CoursesFeedEmpty)
-                          _HomeEmptyCoursesNotice(
-                            onOpenCoursesTab: _goToCoursesTab,
-                          )
-                        else if (feedState is CoursesFeedLoaded)
-                          Builder(
-                            builder: (context) {
-                              final preview =
-                                  _pickPreviewCourses(feedState.feed);
-                              if (preview.isEmpty) {
-                                return _HomeEmptyCoursesNotice(
-                                  onOpenCoursesTab: _goToCoursesTab,
-                                );
-                              }
-                              return LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final cols =
-                                      AdaptiveBreakpoints.gridColumnsForWidth(
-                                    constraints.maxWidth,
-                                  );
-                                  if (cols == 1) {
-                                    return ListView.separated(
-                                      shrinkWrap: true,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      itemCount: preview.length,
-                                      separatorBuilder: (_, _) =>
-                                          const SizedBox(height: 10),
-                                      itemBuilder: (_, i) {
-                                        final c = preview[i];
-                                        final heroTag = 'home_course_${c.id}';
-                                        return CourseCardWidget(
-                                          course: c,
-                                          heroTag: heroTag,
-                                          onTap: () => _openCourseDetail(
-                                            c.id,
-                                            heroTag: heroTag,
-                                          ),
-                                          onBookmarkTap: () => context
-                                              .read<CoursesFeedBloc>()
-                                              .add(
-                                                CoursesFeedBookmarkToggled(
-                                                  courseId: c.id,
-                                                  bookmark: !c.isBookmarked,
-                                                ),
-                                              ),
-                                        );
-                                      },
+                        AppAnimatedSwitch(
+                          alignment: Alignment.topCenter,
+                          child: switch (feedState) {
+                            CoursesFeedLoading() => const SkeletonListView(
+                                key: ValueKey<String>('home_courses_loading'),
+                                itemCount: 2,
+                              ),
+                            CoursesFeedError(:final message) => ErrorStateView(
+                                key: const ValueKey<String>(
+                                  'home_courses_error',
+                                ),
+                                message: message,
+                                onRetry: _reloadAll,
+                              ),
+                            CoursesFeedEmpty() => _HomeEmptyCoursesNotice(
+                                key: const ValueKey<String>(
+                                  'home_courses_empty',
+                                ),
+                                onOpenCoursesTab: _goToCoursesTab,
+                              ),
+                            CoursesFeedLoaded(:final feed) => Builder(
+                                key: const ValueKey<String>(
+                                  'home_courses_loaded',
+                                ),
+                                builder: (context) {
+                                  final preview = _pickPreviewCourses(feed);
+                                  if (preview.isEmpty) {
+                                    return _HomeEmptyCoursesNotice(
+                                      key: const ValueKey<String>(
+                                        'home_courses_preview_empty',
+                                      ),
+                                      onOpenCoursesTab: _goToCoursesTab,
                                     );
                                   }
-                                  return GridView.builder(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: preview.length,
-                                    gridDelegate:
-                                        SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: cols,
-                                      crossAxisSpacing: 12,
-                                      mainAxisSpacing: 12,
-                                      mainAxisExtent: 112,
-                                    ),
-                                    itemBuilder: (_, i) {
-                                      final c = preview[i];
-                                      final heroTag = 'home_course_${c.id}';
-                                      return CourseCardWidget(
-                                        course: c,
-                                        heroTag: heroTag,
-                                        onTap: () => _openCourseDetail(
-                                          c.id,
-                                          heroTag: heroTag,
-                                        ),
-                                        onBookmarkTap: () => context
-                                            .read<CoursesFeedBloc>()
-                                            .add(
-                                              CoursesFeedBookmarkToggled(
-                                                courseId: c.id,
-                                                bookmark: !c.isBookmarked,
+                                  return LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final cols = AdaptiveBreakpoints
+                                          .gridColumnsForWidth(
+                                        constraints.maxWidth,
+                                      );
+                                      if (cols == 1) {
+                                        return ListView.separated(
+                                          shrinkWrap: true,
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          itemCount: preview.length,
+                                          separatorBuilder: (_, _) =>
+                                              const SizedBox(height: 10),
+                                          itemBuilder: (_, i) {
+                                            final c = preview[i];
+                                            final heroTag =
+                                                'home_course_${c.id}';
+                                            return CourseCardWidget(
+                                              course: c,
+                                              heroTag: heroTag,
+                                              onTap: () => _openCourseDetail(
+                                                c.id,
+                                                heroTag: heroTag,
                                               ),
+                                              onBookmarkTap: () => context
+                                                  .read<CoursesFeedBloc>()
+                                                  .add(
+                                                    CoursesFeedBookmarkToggled(
+                                                      courseId: c.id,
+                                                      bookmark: !c.isBookmarked,
+                                                    ),
+                                                  ),
+                                            );
+                                          },
+                                        );
+                                      }
+                                      return GridView.builder(
+                                        shrinkWrap: true,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        itemCount: preview.length,
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: cols,
+                                          crossAxisSpacing: 12,
+                                          mainAxisSpacing: 12,
+                                          mainAxisExtent: 112,
+                                        ),
+                                        itemBuilder: (_, i) {
+                                          final c = preview[i];
+                                          final heroTag =
+                                              'home_course_${c.id}';
+                                          return CourseCardWidget(
+                                            course: c,
+                                            heroTag: heroTag,
+                                            onTap: () => _openCourseDetail(
+                                              c.id,
+                                              heroTag: heroTag,
                                             ),
+                                            onBookmarkTap: () => context
+                                                .read<CoursesFeedBloc>()
+                                                .add(
+                                                  CoursesFeedBookmarkToggled(
+                                                    courseId: c.id,
+                                                    bookmark: !c.isBookmarked,
+                                                  ),
+                                                ),
+                                          );
+                                        },
                                       );
                                     },
                                   );
                                 },
-                              );
-                            },
-                          ),
+                              ),
+                          },
+                        ),
                         const SizedBox(height: 16),
                       ],
                     ),
@@ -314,8 +359,52 @@ class _HomeDashboardViewState extends State<_HomeDashboardView> {
   }
 }
 
+class _HomeBattlesEntryCard extends StatelessWidget {
+  const _HomeBattlesEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return PressableScale(
+      pressedScale: 0.97,
+      child: Card(
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          onTap: onTap,
+          leading: Icon(
+            Icons.bolt_rounded,
+            color: theme.colorScheme.primary,
+          ),
+          title: Text(
+            l10n.battlesTitle,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          subtitle: Text(
+            l10n.homeBattlesSubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+            ),
+          ),
+          trailing: Icon(
+            Icons.chevron_right_rounded,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HomeEmptyCoursesNotice extends StatelessWidget {
-  const _HomeEmptyCoursesNotice({required this.onOpenCoursesTab});
+  const _HomeEmptyCoursesNotice({super.key, required this.onOpenCoursesTab});
 
   final VoidCallback onOpenCoursesTab;
 
@@ -402,17 +491,22 @@ class _HomeDailySummaryCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        AnimatedStatValue(
-                          value: xp.toDouble(),
-                          builder: (context, animatedXp) => Text(
-                            '${l10n.profileStreakDays(streak)} · ${l10n.homeXpTotalLabel(animatedXp.round())} · ${l10n.commonLevelShort(level)}',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.65),
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                        AppAnimatedIntCounter(
+                          value: streak,
+                          duration: AppMotion.count,
+                          builder: (context, animatedStreak) =>
+                              AnimatedStatValue(
+                            value: xp.toDouble(),
+                            builder: (context, animatedXp) => Text(
+                              '${l10n.profileStreakDays(animatedStreak)} · ${l10n.homeXpTotalLabel(animatedXp.round())} · ${l10n.commonLevelShort(level)}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.65),
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                         ),

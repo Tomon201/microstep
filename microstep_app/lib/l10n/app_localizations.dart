@@ -4137,6 +4137,874 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Здесь появятся ваши курсы'**
   String get homeCoursesEmptySubtitle;
+
+  /// No description provided for @battlesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Битвы'**
+  String get battlesTitle;
+
+  /// No description provided for @homeBattlesSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Онлайн-викторины с живыми игроками'**
+  String get homeBattlesSubtitle;
+
+  /// No description provided for @battleJoinByCodeButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по коду'**
+  String get battleJoinByCodeButton;
+
+  /// No description provided for @battleJoinByCodeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход по коду комнаты'**
+  String get battleJoinByCodeTitle;
+
+  /// No description provided for @battleJoinRoomAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти в комнату'**
+  String get battleJoinRoomAction;
+
+  /// No description provided for @battleRoomCodeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код комнаты'**
+  String get battleRoomCodeLabel;
+
+  /// No description provided for @battleRoomCodeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'4 цифры'**
+  String get battleRoomCodeHint;
+
+  /// No description provided for @battleRefreshTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить список'**
+  String get battleRefreshTooltip;
+
+  /// No description provided for @battleTabOpenRooms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытые комнаты'**
+  String get battleTabOpenRooms;
+
+  /// No description provided for @battleTabPublic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публичные'**
+  String get battleTabPublic;
+
+  /// No description provided for @battleTabMine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои'**
+  String get battleTabMine;
+
+  /// No description provided for @battleCreateBattlefieldAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать поле'**
+  String get battleCreateBattlefieldAction;
+
+  /// No description provided for @battleOpenRoomsEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытых комнат пока нет'**
+  String get battleOpenRoomsEmptyTitle;
+
+  /// No description provided for @battleOpenRoomsEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновите список позже или создайте свою комнату из макета'**
+  String get battleOpenRoomsEmptySubtitle;
+
+  /// No description provided for @battlePublicEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публичных полей битвы пока нет'**
+  String get battlePublicEmptyTitle;
+
+  /// No description provided for @battlePublicEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте первое поле битвы и откройте его другим игрокам'**
+  String get battlePublicEmptySubtitle;
+
+  /// No description provided for @battleMineEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас пока нет полей битвы'**
+  String get battleMineEmptyTitle;
+
+  /// No description provided for @battleMineEmptySubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте макет с вопросами вручную или с помощью ИИ'**
+  String get battleMineEmptySubtitle;
+
+  /// No description provided for @battleHostLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хост: {host}'**
+  String battleHostLabel(String host);
+
+  /// No description provided for @battleAuthorLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор: {author}'**
+  String battleAuthorLabel(String author);
+
+  /// No description provided for @battleOpenRoomMeta.
+  ///
+  /// In ru, this message translates to:
+  /// **'{current} / {max} · {seconds} с · {scoring}'**
+  String battleOpenRoomMeta(int current, int max, int seconds, String scoring);
+
+  /// No description provided for @battleQuestionsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} вопр.'**
+  String battleQuestionsCount(int count);
+
+  /// No description provided for @battleSecondsShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'{seconds} с'**
+  String battleSecondsShort(int seconds);
+
+  /// No description provided for @battleScoringSpeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скорость'**
+  String get battleScoringSpeed;
+
+  /// No description provided for @battleScoringFixed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фикс'**
+  String get battleScoringFixed;
+
+  /// No description provided for @battleVisibilityPublic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публичная'**
+  String get battleVisibilityPublic;
+
+  /// No description provided for @battleVisibilityCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'По коду'**
+  String get battleVisibilityCode;
+
+  /// No description provided for @battleDifficultyMixed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смешанная'**
+  String get battleDifficultyMixed;
+
+  /// No description provided for @battleDifficultyEasy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лёгкий'**
+  String get battleDifficultyEasy;
+
+  /// No description provided for @battleDifficultyMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний'**
+  String get battleDifficultyMedium;
+
+  /// No description provided for @battleDifficultyHard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сложный'**
+  String get battleDifficultyHard;
+
+  /// No description provided for @battleOfflineTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется подключение к интернету'**
+  String get battleOfflineTitle;
+
+  /// No description provided for @battleOfflineSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Онлайн-битвы проходят только с живыми игроками в реальном времени.'**
+  String get battleOfflineSubtitle;
+
+  /// No description provided for @battlefieldDetailTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поле битвы'**
+  String get battlefieldDetailTitle;
+
+  /// No description provided for @battlePublicRoomToggle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Публичная комната'**
+  String get battlePublicRoomToggle;
+
+  /// No description provided for @battlePublicRoomHintOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комната появится в списке открытых комнат'**
+  String get battlePublicRoomHintOn;
+
+  /// No description provided for @battlePublicRoomHintOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход только по 4-значному коду'**
+  String get battlePublicRoomHintOff;
+
+  /// No description provided for @battleCreateRoomButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать комнату'**
+  String get battleCreateRoomButton;
+
+  /// No description provided for @battleDetailMetaLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{questions} вопр. · ответ {answerSec} с · выбор {pickSec} с · {scoring}'**
+  String battleDetailMetaLine(
+    int questions,
+    int answerSec,
+    int pickSec,
+    String scoring,
+  );
+
+  /// No description provided for @battleDetailMaxQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'раундов до {maxQuestions}'**
+  String battleDetailMaxQuestions(int maxQuestions);
+
+  /// No description provided for @battleDeleteConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить поле битвы?'**
+  String get battleDeleteConfirmTitle;
+
+  /// No description provided for @battleDeleteConfirmMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Макет и его вопросы будут удалены без возможности восстановления.'**
+  String get battleDeleteConfirmMessage;
+
+  /// No description provided for @battleDeletedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поле битвы удалено'**
+  String get battleDeletedSuccess;
+
+  /// No description provided for @battleMoreActionsTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия'**
+  String get battleMoreActionsTooltip;
+
+  /// No description provided for @battleEditorCreateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое поле битвы'**
+  String get battleEditorCreateTitle;
+
+  /// No description provided for @battleEditorEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать поле'**
+  String get battleEditorEditTitle;
+
+  /// No description provided for @battleEditorTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название поля битвы'**
+  String get battleEditorTitleLabel;
+
+  /// No description provided for @battleEditorTitleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например: Основы SQL'**
+  String get battleEditorTitleHint;
+
+  /// No description provided for @battleEditorDescriptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание (необязательно)'**
+  String get battleEditorDescriptionLabel;
+
+  /// No description provided for @battleEditorSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки матча'**
+  String get battleEditorSettingsTitle;
+
+  /// No description provided for @battleEditorAnswerTimeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время на ответ'**
+  String get battleEditorAnswerTimeLabel;
+
+  /// No description provided for @battleEditorPickTimeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время на выбор вопроса'**
+  String get battleEditorPickTimeLabel;
+
+  /// No description provided for @battleEditorScoringLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подсчёт очков'**
+  String get battleEditorScoringLabel;
+
+  /// No description provided for @battleEditorVisibilityLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видимость макета'**
+  String get battleEditorVisibilityLabel;
+
+  /// No description provided for @battleEditorMaxQuestionsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Макс. вопросов в матче (необязательно)'**
+  String get battleEditorMaxQuestionsLabel;
+
+  /// No description provided for @battleEditorMaxQuestionsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оставьте пустым для всех вопросов (3..100)'**
+  String get battleEditorMaxQuestionsHint;
+
+  /// No description provided for @battleEditorQuestionsHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопросы ({count})'**
+  String battleEditorQuestionsHeader(int count);
+
+  /// No description provided for @battleEditorQuestionNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}'**
+  String battleEditorQuestionNumber(int number);
+
+  /// No description provided for @battleEditorQuestionTextLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст вопроса'**
+  String get battleEditorQuestionTextLabel;
+
+  /// No description provided for @battleEditorPickerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Метка карточки (необязательно)'**
+  String get battleEditorPickerLabel;
+
+  /// No description provided for @battleEditorPickerLabelHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Короткая подсказка темы без спойлера'**
+  String get battleEditorPickerLabelHint;
+
+  /// No description provided for @battleEditorOptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вариант {number}'**
+  String battleEditorOptionLabel(int number);
+
+  /// No description provided for @battleEditorMarkCorrectTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить как верный ответ'**
+  String get battleEditorMarkCorrectTooltip;
+
+  /// No description provided for @battleEditorRemoveOptionTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить вариант'**
+  String get battleEditorRemoveOptionTooltip;
+
+  /// No description provided for @battleEditorRemoveQuestionTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить вопрос'**
+  String get battleEditorRemoveQuestionTooltip;
+
+  /// No description provided for @battleEditorAddOption.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вариант'**
+  String get battleEditorAddOption;
+
+  /// No description provided for @battleEditorAddQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить вопрос'**
+  String get battleEditorAddQuestion;
+
+  /// No description provided for @battleEditorCreateSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать поле'**
+  String get battleEditorCreateSubmit;
+
+  /// No description provided for @battleEditorSaveSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить изменения'**
+  String get battleEditorSaveSubmit;
+
+  /// No description provided for @battleEditorSavedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поле битвы сохранено'**
+  String get battleEditorSavedSuccess;
+
+  /// No description provided for @battleCounterCharsWords.
+  ///
+  /// In ru, this message translates to:
+  /// **'{chars}/{maxChars} симв. · {words}/{maxWords} слов'**
+  String battleCounterCharsWords(
+    int chars,
+    int maxChars,
+    int words,
+    int maxWords,
+  );
+
+  /// No description provided for @battleAiGenerateButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сгенерировать с ИИ'**
+  String get battleAiGenerateButton;
+
+  /// No description provided for @battleAiSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИ-генерация вопросов'**
+  String get battleAiSheetTitle;
+
+  /// No description provided for @battleAiBalanceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс: {balance}'**
+  String battleAiBalanceLabel(int balance);
+
+  /// No description provided for @battleAiTopicLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема вопросов'**
+  String get battleAiTopicLabel;
+
+  /// No description provided for @battleAiTopicHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 3 символа'**
+  String get battleAiTopicHint;
+
+  /// No description provided for @battleAiDescLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уточнение (необязательно)'**
+  String get battleAiDescLabel;
+
+  /// No description provided for @battleAiQuestionCountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество вопросов: {count}'**
+  String battleAiQuestionCountLabel(int count);
+
+  /// No description provided for @battleAiOptionsCountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вариантов на вопрос'**
+  String get battleAiOptionsCountLabel;
+
+  /// No description provided for @battleAiDifficultyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сложность'**
+  String get battleAiDifficultyLabel;
+
+  /// No description provided for @battleAiConfirmButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сгенерировать · {cost}'**
+  String battleAiConfirmButton(int cost);
+
+  /// No description provided for @battleAiGeneratingLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Генерация...'**
+  String get battleAiGeneratingLabel;
+
+  /// No description provided for @battleAiQuestionsAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено вопросов: {count}'**
+  String battleAiQuestionsAdded(int count);
+
+  /// No description provided for @battleConnectingLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключение к комнате...'**
+  String get battleConnectingLabel;
+
+  /// No description provided for @battleTapToCopyCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите, чтобы скопировать код'**
+  String get battleTapToCopyCode;
+
+  /// No description provided for @battleCodeCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код комнаты скопирован'**
+  String get battleCodeCopied;
+
+  /// No description provided for @battleTtlRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'осталось {minutes} мин'**
+  String battleTtlRemaining(int minutes);
+
+  /// No description provided for @battleParticipantsHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники ({current} / {max})'**
+  String battleParticipantsHeader(int current, int max);
+
+  /// No description provided for @battleYouLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы'**
+  String get battleYouLabel;
+
+  /// No description provided for @battleHostBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хост'**
+  String get battleHostBadge;
+
+  /// No description provided for @battleStartMatchButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать игру'**
+  String get battleStartMatchButton;
+
+  /// No description provided for @battleNeedTwoPlayersHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для старта нужно минимум 2 игрока'**
+  String get battleNeedTwoPlayersHint;
+
+  /// No description provided for @battleWaitingForHost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидание старта от хоста'**
+  String get battleWaitingForHost;
+
+  /// No description provided for @battleGetReadyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приготовьтесь'**
+  String get battleGetReadyLabel;
+
+  /// No description provided for @battleTotalRoundsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раундов: {total}'**
+  String battleTotalRoundsLabel(int total);
+
+  /// No description provided for @battleRoundProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {current} из {total}'**
+  String battleRoundProgress(int current, int total);
+
+  /// No description provided for @battleAnsweredProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответили {answered}/{total}'**
+  String battleAnsweredProgress(int answered, int total);
+
+  /// No description provided for @battleScoreCompact.
+  ///
+  /// In ru, this message translates to:
+  /// **'{score} очк.'**
+  String battleScoreCompact(int score);
+
+  /// No description provided for @battleRoundPointsEarned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Верно! +{points} очк.'**
+  String battleRoundPointsEarned(int points);
+
+  /// No description provided for @battleRoundWrongAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный ответ'**
+  String get battleRoundWrongAnswer;
+
+  /// No description provided for @battleRoundNoAnswer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время вышло'**
+  String get battleRoundNoAnswer;
+
+  /// No description provided for @battlePickNextTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите следующий вопрос'**
+  String get battlePickNextTitle;
+
+  /// No description provided for @battleCardNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос #{number}'**
+  String battleCardNumber(int number);
+
+  /// No description provided for @battleOtherPlayerPicking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Игрок {name} выбирает следующий вопрос'**
+  String battleOtherPlayerPicking(String name);
+
+  /// No description provided for @battleMatchFinishedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги битвы'**
+  String get battleMatchFinishedTitle;
+
+  /// No description provided for @battleWinnerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Победитель: {names}'**
+  String battleWinnerLabel(String names);
+
+  /// No description provided for @battleCorrectCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Верно: {correct} из {total}'**
+  String battleCorrectCount(int correct, int total);
+
+  /// No description provided for @battleRematchButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реванш'**
+  String get battleRematchButton;
+
+  /// No description provided for @battleExitButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get battleExitButton;
+
+  /// No description provided for @battleWaitingForRematchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хост может запустить реванш'**
+  String get battleWaitingForRematchHint;
+
+  /// No description provided for @battleLeaveMatchTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покинуть матч?'**
+  String get battleLeaveMatchTitle;
+
+  /// No description provided for @battleLeaveMatchMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если выйти сейчас, матч завершится для всех участников.'**
+  String get battleLeaveMatchMessage;
+
+  /// No description provided for @battleLeaveConfirmButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из матча'**
+  String get battleLeaveConfirmButton;
+
+  /// No description provided for @battleMatchCancelledPlayerLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Матч отменён: игрок {name} покинул комнату'**
+  String battleMatchCancelledPlayerLeft(String name);
+
+  /// No description provided for @battleMatchCancelledGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Матч был отменён'**
+  String get battleMatchCancelledGeneric;
+
+  /// No description provided for @battleConnectionLostMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Соединение с комнатой прервано. Матч остановлен.'**
+  String get battleConnectionLostMatch;
+
+  /// No description provided for @battleErrInsufficientBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно монет для генерации'**
+  String get battleErrInsufficientBalance;
+
+  /// No description provided for @battleErrAiRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подождите несколько секунд перед следующим запросом'**
+  String get battleErrAiRateLimited;
+
+  /// No description provided for @battleErrAiBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Генерация уже выполняется, дождитесь результата'**
+  String get battleErrAiBusy;
+
+  /// No description provided for @battleErrAiGenerationFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сгенерировать вопросы. Монеты возвращены.'**
+  String get battleErrAiGenerationFailed;
+
+  /// No description provided for @battleErrAiUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'ИИ-генерация сейчас недоступна'**
+  String get battleErrAiUnavailable;
+
+  /// No description provided for @battleErrAiTopicTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема должна содержать минимум 3 символа'**
+  String get battleErrAiTopicTooShort;
+
+  /// No description provided for @battleErrAiTopicTooLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема не должна превышать 150 символов'**
+  String get battleErrAiTopicTooLong;
+
+  /// No description provided for @battleErrRoomNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комната с таким кодом не найдена'**
+  String get battleErrRoomNotFound;
+
+  /// No description provided for @battleErrRoomExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время жизни комнаты истекло'**
+  String get battleErrRoomExpired;
+
+  /// No description provided for @battleErrMatchStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Матч в этой комнате уже начался'**
+  String get battleErrMatchStarted;
+
+  /// No description provided for @battleErrRoomFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'В комнате больше нет свободных мест'**
+  String get battleErrRoomFull;
+
+  /// No description provided for @battleErrBattlefieldNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поле битвы не найдено'**
+  String get battleErrBattlefieldNotFound;
+
+  /// No description provided for @battleErrForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно прав для этого действия'**
+  String get battleErrForbidden;
+
+  /// No description provided for @battleErrUnauthorized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт, чтобы продолжить'**
+  String get battleErrUnauthorized;
+
+  /// No description provided for @battleErrNotEnoughQuestions.
+  ///
+  /// In ru, this message translates to:
+  /// **'В поле битвы должно быть минимум 3 вопроса'**
+  String get battleErrNotEnoughQuestions;
+
+  /// No description provided for @battleErrNotEnoughPlayers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 игрока для старта'**
+  String get battleErrNotEnoughPlayers;
+
+  /// No description provided for @battleErrNotHost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это действие доступно только хосту'**
+  String get battleErrNotHost;
+
+  /// No description provided for @battleErrAlreadyAnswered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ на этот вопрос уже отправлен'**
+  String get battleErrAlreadyAnswered;
+
+  /// No description provided for @battleErrGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось выполнить запрос. Попробуйте снова.'**
+  String get battleErrGeneric;
+
+  /// No description provided for @battleValTitleRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название поля битвы'**
+  String get battleValTitleRequired;
+
+  /// No description provided for @battleValMaxQuestionsRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит вопросов должен быть от 3 до 100'**
+  String get battleValMaxQuestionsRange;
+
+  /// No description provided for @battleValQuestionTextEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}: введите текст вопроса'**
+  String battleValQuestionTextEmpty(int number);
+
+  /// No description provided for @battleValQuestionTextLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}: превышен лимит (350 симв. / 50 слов)'**
+  String battleValQuestionTextLimit(int number);
+
+  /// No description provided for @battleValPickerLabelLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}: метка длиннее 25 симв. или 3 слов'**
+  String battleValPickerLabelLimit(int number);
+
+  /// No description provided for @battleValOptionEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}: заполните все варианты ответа'**
+  String battleValOptionEmpty(int number);
+
+  /// No description provided for @battleValOptionLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}: вариант превышает 400 симв. / 50 слов'**
+  String battleValOptionLimit(int number);
+
+  /// No description provided for @battleValOptionsDuplicate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вопрос {number}: варианты ответа не должны повторяться'**
+  String battleValOptionsDuplicate(int number);
 }
 
 class _AppLocalizationsDelegate

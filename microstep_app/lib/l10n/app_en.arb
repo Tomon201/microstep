@@ -843,5 +843,333 @@
   "settingsAddReminder": "Add reminder",
   "settingsReminderDuplicate": "A reminder for this time already exists",
   "homeCoursesEmptyTitle": "No courses yet",
-  "homeCoursesEmptySubtitle": "Your courses will appear here"
+  "homeCoursesEmptySubtitle": "Your courses will appear here",
+
+  "battlesTitle": "Battles",
+  "homeBattlesSubtitle": "Live online quiz matches with players",
+  "battleJoinByCodeButton": "Join by code",
+  "battleJoinByCodeTitle": "Join room by code",
+  "battleJoinRoomAction": "Join room",
+  "battleRoomCodeLabel": "Room code",
+  "battleRoomCodeHint": "4 digits",
+  "battleRefreshTooltip": "Refresh list",
+  "battleTabOpenRooms": "Open rooms",
+  "battleTabPublic": "Public",
+  "battleTabMine": "Mine",
+  "battleCreateBattlefieldAction": "New battlefield",
+  "battleOpenRoomsEmptyTitle": "No open rooms right now",
+  "battleOpenRoomsEmptySubtitle": "Refresh later or create your own room from a battlefield",
+  "battlePublicEmptyTitle": "No public battlefields yet",
+  "battlePublicEmptySubtitle": "Create the first battlefield and share it with other players",
+  "battleMineEmptyTitle": "No battlefields yet",
+  "battleMineEmptySubtitle": "Build a question set manually or with AI",
+  "battleHostLabel": "Host: {host}",
+  "@battleHostLabel": {
+    "placeholders": {
+      "host": { "type": "String" }
+    }
+  },
+  "battleAuthorLabel": "By {author}",
+  "@battleAuthorLabel": {
+    "placeholders": {
+      "author": { "type": "String" }
+    }
+  },
+  "battleOpenRoomMeta": "{current} / {max} · {seconds}s · {scoring}",
+  "@battleOpenRoomMeta": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" },
+      "seconds": { "type": "int" },
+      "scoring": { "type": "String" }
+    }
+  },
+  "battleQuestionsCount": "{count} q.",
+  "@battleQuestionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleSecondsShort": "{seconds}s",
+  "@battleSecondsShort": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "battleScoringSpeed": "Speed",
+  "battleScoringFixed": "Fixed",
+  "battleVisibilityPublic": "Public",
+  "battleVisibilityCode": "By code",
+  "battleDifficultyMixed": "Mixed",
+  "battleDifficultyEasy": "Easy",
+  "battleDifficultyMedium": "Medium",
+  "battleDifficultyHard": "Hard",
+
+  "battleOfflineTitle": "Internet connection required",
+  "battleOfflineSubtitle": "Online battles are played live with real players only.",
+
+  "battlefieldDetailTitle": "Battlefield",
+  "battlePublicRoomToggle": "Public room",
+  "battlePublicRoomHintOn": "Room will be visible in Open rooms",
+  "battlePublicRoomHintOff": "Join by 4-digit code only",
+  "battleCreateRoomButton": "Create room",
+  "battleDetailMetaLine": "{questions} q. · answer {answerSec}s · pick {pickSec}s · {scoring}",
+  "@battleDetailMetaLine": {
+    "placeholders": {
+      "questions": { "type": "int" },
+      "answerSec": { "type": "int" },
+      "pickSec": { "type": "int" },
+      "scoring": { "type": "String" }
+    }
+  },
+  "battleDetailMaxQuestions": "up to {maxQuestions} rounds",
+  "@battleDetailMaxQuestions": {
+    "placeholders": {
+      "maxQuestions": { "type": "int" }
+    }
+  },
+  "battleDeleteConfirmTitle": "Delete battlefield?",
+  "battleDeleteConfirmMessage": "This battlefield and its questions will be permanently removed.",
+  "battleDeletedSuccess": "Battlefield deleted",
+  "battleMoreActionsTooltip": "Actions",
+
+  "battleEditorCreateTitle": "New battlefield",
+  "battleEditorEditTitle": "Edit battlefield",
+  "battleEditorTitleLabel": "Battlefield title",
+  "battleEditorTitleHint": "e.g. SQL Fundamentals",
+  "battleEditorDescriptionLabel": "Description (optional)",
+  "battleEditorSettingsTitle": "Match settings",
+  "battleEditorAnswerTimeLabel": "Answer time",
+  "battleEditorPickTimeLabel": "Question pick time",
+  "battleEditorScoringLabel": "Scoring mode",
+  "battleEditorVisibilityLabel": "Battlefield visibility",
+  "battleEditorMaxQuestionsLabel": "Max questions per match (optional)",
+  "battleEditorMaxQuestionsHint": "Leave blank to play all questions (3..100)",
+  "battleEditorQuestionsHeader": "Questions ({count})",
+  "@battleEditorQuestionsHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleEditorQuestionNumber": "Question {number}",
+  "@battleEditorQuestionNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleEditorQuestionTextLabel": "Question text",
+  "battleEditorPickerLabel": "Card label (optional)",
+  "battleEditorPickerLabelHint": "Short subtopic hint without spoiling",
+  "battleEditorOptionLabel": "Option {number}",
+  "@battleEditorOptionLabel": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleEditorMarkCorrectTooltip": "Mark as correct answer",
+  "battleEditorRemoveOptionTooltip": "Remove option",
+  "battleEditorRemoveQuestionTooltip": "Remove question",
+  "battleEditorAddOption": "Add option",
+  "battleEditorAddQuestion": "Add question",
+  "battleEditorCreateSubmit": "Create battlefield",
+  "battleEditorSaveSubmit": "Save changes",
+  "battleEditorSavedSuccess": "Battlefield saved",
+  "battleCounterCharsWords": "{chars}/{maxChars} chars · {words}/{maxWords} words",
+  "@battleCounterCharsWords": {
+    "placeholders": {
+      "chars": { "type": "int" },
+      "maxChars": { "type": "int" },
+      "words": { "type": "int" },
+      "maxWords": { "type": "int" }
+    }
+  },
+
+  "battleAiGenerateButton": "Generate with AI",
+  "battleAiSheetTitle": "AI question generator",
+  "battleAiBalanceLabel": "Balance: {balance}",
+  "@battleAiBalanceLabel": {
+    "placeholders": {
+      "balance": { "type": "int" }
+    }
+  },
+  "battleAiTopicLabel": "Topic",
+  "battleAiTopicHint": "At least 3 characters",
+  "battleAiDescLabel": "Focus notes (optional)",
+  "battleAiQuestionCountLabel": "Questions: {count}",
+  "@battleAiQuestionCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleAiOptionsCountLabel": "Options per question",
+  "battleAiDifficultyLabel": "Difficulty",
+  "battleAiConfirmButton": "Generate · {cost}",
+  "@battleAiConfirmButton": {
+    "placeholders": {
+      "cost": { "type": "int" }
+    }
+  },
+  "battleAiGeneratingLabel": "Generating...",
+  "battleAiQuestionsAdded": "Added {count} questions",
+  "@battleAiQuestionsAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "battleConnectingLabel": "Connecting to room...",
+  "battleTapToCopyCode": "Tap to copy room code",
+  "battleCodeCopied": "Room code copied",
+  "battleTtlRemaining": "{minutes} min left",
+  "@battleTtlRemaining": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "battleParticipantsHeader": "Players ({current} / {max})",
+  "@battleParticipantsHeader": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "battleYouLabel": "You",
+  "battleHostBadge": "Host",
+  "battleStartMatchButton": "Start match",
+  "battleNeedTwoPlayersHint": "At least 2 players are needed to start",
+  "battleWaitingForHost": "Waiting for host to start",
+  "battleGetReadyLabel": "Get ready",
+  "battleTotalRoundsLabel": "Rounds: {total}",
+  "@battleTotalRoundsLabel": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "battleRoundProgress": "Question {current} of {total}",
+  "@battleRoundProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleAnsweredProgress": "Answered {answered}/{total}",
+  "@battleAnsweredProgress": {
+    "placeholders": {
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleScoreCompact": "{score} pts",
+  "@battleScoreCompact": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "battleRoundPointsEarned": "Correct! +{points} pts",
+  "@battleRoundPointsEarned": {
+    "placeholders": {
+      "points": { "type": "int" }
+    }
+  },
+  "battleRoundWrongAnswer": "Incorrect answer",
+  "battleRoundNoAnswer": "Time is up",
+  "battlePickNextTitle": "Pick the next question",
+  "battleCardNumber": "Question #{number}",
+  "@battleCardNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleOtherPlayerPicking": "{name} is picking the next question",
+  "@battleOtherPlayerPicking": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "battleMatchFinishedTitle": "Match results",
+  "battleWinnerLabel": "Winner: {names}",
+  "@battleWinnerLabel": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
+  "battleCorrectCount": "Correct: {correct}/{total}",
+  "@battleCorrectCount": {
+    "placeholders": {
+      "correct": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleRematchButton": "Rematch",
+  "battleExitButton": "Leave",
+  "battleWaitingForRematchHint": "The host can start a rematch",
+  "battleLeaveMatchTitle": "Leave match?",
+  "battleLeaveMatchMessage": "Leaving now will cancel the match for all players.",
+  "battleLeaveConfirmButton": "Leave match",
+  "battleMatchCancelledPlayerLeft": "Match cancelled: {name} left the room",
+  "@battleMatchCancelledPlayerLeft": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "battleMatchCancelledGeneric": "Match was cancelled",
+  "battleConnectionLostMatch": "Connection lost. The match was stopped.",
+
+  "battleErrInsufficientBalance": "Not enough coins for generation",
+  "battleErrAiRateLimited": "Please wait a few seconds before trying again",
+  "battleErrAiBusy": "Generation is already running, please wait",
+  "battleErrAiGenerationFailed": "Could not generate questions. Coins were refunded.",
+  "battleErrAiUnavailable": "AI generation is currently unavailable",
+  "battleErrAiTopicTooShort": "Topic must be at least 3 characters",
+  "battleErrAiTopicTooLong": "Topic must not exceed 150 characters",
+  "battleErrRoomNotFound": "Room with this code was not found",
+  "battleErrRoomExpired": "This room has expired",
+  "battleErrMatchStarted": "The match in this room has already started",
+  "battleErrRoomFull": "This room is full",
+  "battleErrBattlefieldNotFound": "Battlefield not found",
+  "battleErrForbidden": "You do not have permission for this action",
+  "battleErrUnauthorized": "Sign in to continue",
+  "battleErrNotEnoughQuestions": "A battlefield requires at least 3 questions",
+  "battleErrNotEnoughPlayers": "At least 2 players are required to start",
+  "battleErrNotHost": "Only the host can perform this action",
+  "battleErrAlreadyAnswered": "You have already answered this question",
+  "battleErrGeneric": "Request failed. Please try again.",
+  "battleValTitleRequired": "Enter a battlefield title",
+  "battleValMaxQuestionsRange": "Max questions must be between 3 and 100",
+  "battleValQuestionTextEmpty": "Question {number}: enter question text",
+  "@battleValQuestionTextEmpty": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValQuestionTextLimit": "Question {number}: exceeds limit (350 chars / 50 words)",
+  "@battleValQuestionTextLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValPickerLabelLimit": "Question {number}: card label exceeds 25 chars or 3 words",
+  "@battleValPickerLabelLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionEmpty": "Question {number}: fill in all answer options",
+  "@battleValOptionEmpty": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionLimit": "Question {number}: option exceeds 400 chars / 50 words",
+  "@battleValOptionLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionsDuplicate": "Question {number}: answer options must be unique",
+  "@battleValOptionsDuplicate": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  }
 }

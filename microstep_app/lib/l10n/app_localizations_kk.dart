@@ -2219,4 +2219,525 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get homeCoursesEmptySubtitle =>
       'Мұнда сіздің курстарыңыз пайда болады';
+
+  @override
+  String get battlesTitle => 'Шайқастар';
+
+  @override
+  String get homeBattlesSubtitle => 'Нақты ойыншылармен онлайн-викториналар';
+
+  @override
+  String get battleJoinByCodeButton => 'Кодпен кіру';
+
+  @override
+  String get battleJoinByCodeTitle => 'Бөлме коды арқылы кіру';
+
+  @override
+  String get battleJoinRoomAction => 'Бөлмеге кіру';
+
+  @override
+  String get battleRoomCodeLabel => 'Бөлме коды';
+
+  @override
+  String get battleRoomCodeHint => '4 сан';
+
+  @override
+  String get battleRefreshTooltip => 'Тізімді жаңарту';
+
+  @override
+  String get battleTabOpenRooms => 'Ашық бөлмелер';
+
+  @override
+  String get battleTabPublic => 'Ашық макеттер';
+
+  @override
+  String get battleTabMine => 'Менікі';
+
+  @override
+  String get battleCreateBattlefieldAction => 'Алаң құру';
+
+  @override
+  String get battleOpenRoomsEmptyTitle => 'Ашық бөлмелер әзірге жоқ';
+
+  @override
+  String get battleOpenRoomsEmptySubtitle =>
+      'Тізімді кейінірек жаңартыңыз немесе макеттен өз бөлмеңізді ашыңыз';
+
+  @override
+  String get battlePublicEmptyTitle => 'Ашық шайқас алаңдары әзірге жоқ';
+
+  @override
+  String get battlePublicEmptySubtitle =>
+      'Алғашқы шайқас алаңын жасап, басқа ойыншыларға ашыңыз';
+
+  @override
+  String get battleMineEmptyTitle => 'Сізде әзірге шайқас алаңдары жоқ';
+
+  @override
+  String get battleMineEmptySubtitle =>
+      'Сұрақтар жинағын қолмен немесе ЖИ көмегімен жасаңыз';
+
+  @override
+  String battleHostLabel(String host) {
+    return 'Жүргізуші: $host';
+  }
+
+  @override
+  String battleAuthorLabel(String author) {
+    return 'Автор: $author';
+  }
+
+  @override
+  String battleOpenRoomMeta(int current, int max, int seconds, String scoring) {
+    return '$current / $max · $seconds с · $scoring';
+  }
+
+  @override
+  String battleQuestionsCount(int count) {
+    return '$count сұрақ';
+  }
+
+  @override
+  String battleSecondsShort(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get battleScoringSpeed => 'Жылдамдық';
+
+  @override
+  String get battleScoringFixed => 'Тұрақты';
+
+  @override
+  String get battleVisibilityPublic => 'Ашық';
+
+  @override
+  String get battleVisibilityCode => 'Кодпен';
+
+  @override
+  String get battleDifficultyMixed => 'Аралас';
+
+  @override
+  String get battleDifficultyEasy => 'Жеңіл';
+
+  @override
+  String get battleDifficultyMedium => 'Орташа';
+
+  @override
+  String get battleDifficultyHard => 'Қиын';
+
+  @override
+  String get battleOfflineTitle => 'Интернет байланысы қажет';
+
+  @override
+  String get battleOfflineSubtitle =>
+      'Онлайн-шайқастар тек нақты ойыншылармен нақты уақытта өтеді.';
+
+  @override
+  String get battlefieldDetailTitle => 'Шайқас алаңы';
+
+  @override
+  String get battlePublicRoomToggle => 'Ашық бөлме';
+
+  @override
+  String get battlePublicRoomHintOn => 'Бөлме ашық бөлмелер тізімінде көрінеді';
+
+  @override
+  String get battlePublicRoomHintOff => 'Кіру тек 4 таңбалы код арқылы';
+
+  @override
+  String get battleCreateRoomButton => 'Бөлме құру';
+
+  @override
+  String battleDetailMetaLine(
+    int questions,
+    int answerSec,
+    int pickSec,
+    String scoring,
+  ) {
+    return '$questions сұрақ · жауап $answerSec с · таңдау $pickSec с · $scoring';
+  }
+
+  @override
+  String battleDetailMaxQuestions(int maxQuestions) {
+    return '$maxQuestions раундқа дейін';
+  }
+
+  @override
+  String get battleDeleteConfirmTitle => 'Шайқас алаңын жою керек пе?';
+
+  @override
+  String get battleDeleteConfirmMessage =>
+      'Макет және оның сұрақтары қайтарымсыз жойылады.';
+
+  @override
+  String get battleDeletedSuccess => 'Шайқас алаңы жойылды';
+
+  @override
+  String get battleMoreActionsTooltip => 'Әрекеттер';
+
+  @override
+  String get battleEditorCreateTitle => 'Жаңа шайқас алаңы';
+
+  @override
+  String get battleEditorEditTitle => 'Алаңды өңдеу';
+
+  @override
+  String get battleEditorTitleLabel => 'Шайқас алаңының атауы';
+
+  @override
+  String get battleEditorTitleHint => 'Мысалы: SQL негіздері';
+
+  @override
+  String get battleEditorDescriptionLabel => 'Сипаттама (міндетті емес)';
+
+  @override
+  String get battleEditorSettingsTitle => 'Матч баптаулары';
+
+  @override
+  String get battleEditorAnswerTimeLabel => 'Жауап беру уақыты';
+
+  @override
+  String get battleEditorPickTimeLabel => 'Сұрақ таңдау уақыты';
+
+  @override
+  String get battleEditorScoringLabel => 'Ұпай есептеу';
+
+  @override
+  String get battleEditorVisibilityLabel => 'Макеттің көрінуі';
+
+  @override
+  String get battleEditorMaxQuestionsLabel =>
+      'Матчтағы макс. сұрақ (міндетті емес)';
+
+  @override
+  String get battleEditorMaxQuestionsHint =>
+      'Барлық сұрақ үшін бос қалдырыңыз (3..100)';
+
+  @override
+  String battleEditorQuestionsHeader(int count) {
+    return 'Сұрақтар ($count)';
+  }
+
+  @override
+  String battleEditorQuestionNumber(int number) {
+    return 'Сұрақ $number';
+  }
+
+  @override
+  String get battleEditorQuestionTextLabel => 'Сұрақ мәтіні';
+
+  @override
+  String get battleEditorPickerLabel => 'Карточка белгісі (міндетті емес)';
+
+  @override
+  String get battleEditorPickerLabelHint => 'Спойлерсіз қысқа тақырып белгісі';
+
+  @override
+  String battleEditorOptionLabel(int number) {
+    return 'Нұсқа $number';
+  }
+
+  @override
+  String get battleEditorMarkCorrectTooltip => 'Дұрыс жауап ретінде белгілеу';
+
+  @override
+  String get battleEditorRemoveOptionTooltip => 'Нұсқаны жою';
+
+  @override
+  String get battleEditorRemoveQuestionTooltip => 'Сұрақты жою';
+
+  @override
+  String get battleEditorAddOption => 'Нұсқа қосу';
+
+  @override
+  String get battleEditorAddQuestion => 'Сұрақ қосу';
+
+  @override
+  String get battleEditorCreateSubmit => 'Алаңды құру';
+
+  @override
+  String get battleEditorSaveSubmit => 'Өзгерістерді сақтау';
+
+  @override
+  String get battleEditorSavedSuccess => 'Шайқас алаңы сақталды';
+
+  @override
+  String battleCounterCharsWords(
+    int chars,
+    int maxChars,
+    int words,
+    int maxWords,
+  ) {
+    return '$chars/$maxChars таңба · $words/$maxWords сөз';
+  }
+
+  @override
+  String get battleAiGenerateButton => 'ЖИ арқылы жасау';
+
+  @override
+  String get battleAiSheetTitle => 'ЖИ сұрақ генерациясы';
+
+  @override
+  String battleAiBalanceLabel(int balance) {
+    return 'Баланс: $balance';
+  }
+
+  @override
+  String get battleAiTopicLabel => 'Сұрақтар тақырыбы';
+
+  @override
+  String get battleAiTopicHint => 'Кемінде 3 таңба';
+
+  @override
+  String get battleAiDescLabel => 'Нақтылау (міндетті емес)';
+
+  @override
+  String battleAiQuestionCountLabel(int count) {
+    return 'Сұрақтар саны: $count';
+  }
+
+  @override
+  String get battleAiOptionsCountLabel => 'Сұраққа нұсқалар саны';
+
+  @override
+  String get battleAiDifficultyLabel => 'Күрделілік';
+
+  @override
+  String battleAiConfirmButton(int cost) {
+    return 'Жасау · $cost';
+  }
+
+  @override
+  String get battleAiGeneratingLabel => 'Жасалуда...';
+
+  @override
+  String battleAiQuestionsAdded(int count) {
+    return 'Қосылған сұрақтар: $count';
+  }
+
+  @override
+  String get battleConnectingLabel => 'Бөлмеге қосылуда...';
+
+  @override
+  String get battleTapToCopyCode => 'Кодты көшіру үшін басыңыз';
+
+  @override
+  String get battleCodeCopied => 'Бөлме коды көшірілді';
+
+  @override
+  String battleTtlRemaining(int minutes) {
+    return '$minutes мин қалды';
+  }
+
+  @override
+  String battleParticipantsHeader(int current, int max) {
+    return 'Қатысушылар ($current / $max)';
+  }
+
+  @override
+  String get battleYouLabel => 'Сіз';
+
+  @override
+  String get battleHostBadge => 'Жүргізуші';
+
+  @override
+  String get battleStartMatchButton => 'Ойынды бастау';
+
+  @override
+  String get battleNeedTwoPlayersHint => 'Бастау үшін кемінде 2 ойыншы қажет';
+
+  @override
+  String get battleWaitingForHost => 'Жүргізушінің бастауын күтуде';
+
+  @override
+  String get battleGetReadyLabel => 'Дайындалыңыз';
+
+  @override
+  String battleTotalRoundsLabel(int total) {
+    return 'Раундтар: $total';
+  }
+
+  @override
+  String battleRoundProgress(int current, int total) {
+    return 'Сұрақ $current / $total';
+  }
+
+  @override
+  String battleAnsweredProgress(int answered, int total) {
+    return 'Жауап берді $answered/$total';
+  }
+
+  @override
+  String battleScoreCompact(int score) {
+    return '$score ұпай';
+  }
+
+  @override
+  String battleRoundPointsEarned(int points) {
+    return 'Дұрыс! +$points ұпай';
+  }
+
+  @override
+  String get battleRoundWrongAnswer => 'Қате жауап';
+
+  @override
+  String get battleRoundNoAnswer => 'Уақыт аяқталды';
+
+  @override
+  String get battlePickNextTitle => 'Келесі сұрақты таңдаңыз';
+
+  @override
+  String battleCardNumber(int number) {
+    return 'Сұрақ #$number';
+  }
+
+  @override
+  String battleOtherPlayerPicking(String name) {
+    return '$name ойыншысы келесі сұрақты таңдап жатыр';
+  }
+
+  @override
+  String get battleMatchFinishedTitle => 'Шайқас қорытындысы';
+
+  @override
+  String battleWinnerLabel(String names) {
+    return 'Жеңімпаз: $names';
+  }
+
+  @override
+  String battleCorrectCount(int correct, int total) {
+    return 'Дұрыс: $correct / $total';
+  }
+
+  @override
+  String get battleRematchButton => 'Реванш';
+
+  @override
+  String get battleExitButton => 'Шығу';
+
+  @override
+  String get battleWaitingForRematchHint => 'Жүргізуші реванш бастай алады';
+
+  @override
+  String get battleLeaveMatchTitle => 'Матчтан шығу керек пе?';
+
+  @override
+  String get battleLeaveMatchMessage =>
+      'Қазір шықсаңыз, матч барлық қатысушылар үшін тоқтайды.';
+
+  @override
+  String get battleLeaveConfirmButton => 'Матчтан шығу';
+
+  @override
+  String battleMatchCancelledPlayerLeft(String name) {
+    return 'Матч тоқтатылды: $name ойыншысы бөлмеден шықты';
+  }
+
+  @override
+  String get battleMatchCancelledGeneric => 'Матч тоқтатылды';
+
+  @override
+  String get battleConnectionLostMatch =>
+      'Бөлмемен байланыс үзілді. Матч тоқтатылды.';
+
+  @override
+  String get battleErrInsufficientBalance =>
+      'Генерация үшін монета жеткіліксіз';
+
+  @override
+  String get battleErrAiRateLimited =>
+      'Келесі сұраныс алдында бірнеше секунд күтіңіз';
+
+  @override
+  String get battleErrAiBusy => 'Генерация орындалуда, нәтижені күтіңіз';
+
+  @override
+  String get battleErrAiGenerationFailed =>
+      'Сұрақтарды жасау мүмкін болмады. Монеталар қайтарылды.';
+
+  @override
+  String get battleErrAiUnavailable => 'ЖИ-генерация қазір қолжетімсіз';
+
+  @override
+  String get battleErrAiTopicTooShort =>
+      'Тақырып кемінде 3 таңбадан тұруы керек';
+
+  @override
+  String get battleErrAiTopicTooLong => 'Тақырып 150 таңбадан аспауы керек';
+
+  @override
+  String get battleErrRoomNotFound => 'Мұндай кодпен бөлме табылмады';
+
+  @override
+  String get battleErrRoomExpired => 'Бөлменің уақыты аяқталды';
+
+  @override
+  String get battleErrMatchStarted => 'Бұл бөлмеде матч басталып кетті';
+
+  @override
+  String get battleErrRoomFull => 'Бөлмеде бос орын қалмады';
+
+  @override
+  String get battleErrBattlefieldNotFound => 'Шайқас алаңы табылмады';
+
+  @override
+  String get battleErrForbidden => 'Бұл әрекетке құқығыңыз жоқ';
+
+  @override
+  String get battleErrUnauthorized => 'Жалғастыру үшін аккаунтқа кіріңіз';
+
+  @override
+  String get battleErrNotEnoughQuestions =>
+      'Шайқас алаңында кемінде 3 сұрақ болуы керек';
+
+  @override
+  String get battleErrNotEnoughPlayers => 'Бастау үшін кемінде 2 ойыншы қажет';
+
+  @override
+  String get battleErrNotHost => 'Бұл әрекет тек жүргізушіге қолжетімді';
+
+  @override
+  String get battleErrAlreadyAnswered => 'Бұл сұраққа жауап жіберіліп қойған';
+
+  @override
+  String get battleErrGeneric =>
+      'Сұранысты орындау мүмкін болмады. Қайталап көріңіз.';
+
+  @override
+  String get battleValTitleRequired => 'Шайқас алаңының атауын енгізіңіз';
+
+  @override
+  String get battleValMaxQuestionsRange =>
+      'Сұрақтар шегі 3 пен 100 аралығында болуы керек';
+
+  @override
+  String battleValQuestionTextEmpty(int number) {
+    return 'Сұрақ $number: сұрақ мәтінін енгізіңіз';
+  }
+
+  @override
+  String battleValQuestionTextLimit(int number) {
+    return 'Сұрақ $number: шектен асты (350 таңба / 50 сөз)';
+  }
+
+  @override
+  String battleValPickerLabelLimit(int number) {
+    return 'Сұрақ $number: белгі 25 таңбадан немесе 3 сөзден асты';
+  }
+
+  @override
+  String battleValOptionEmpty(int number) {
+    return 'Сұрақ $number: барлық жауап нұсқаларын толтырыңыз';
+  }
+
+  @override
+  String battleValOptionLimit(int number) {
+    return 'Сұрақ $number: нұсқа 400 таңба / 50 сөзден асты';
+  }
+
+  @override
+  String battleValOptionsDuplicate(int number) {
+    return 'Сұрақ $number: жауап нұсқалары қайталанбауы керек';
+  }
 }

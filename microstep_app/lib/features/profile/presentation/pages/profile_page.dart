@@ -157,118 +157,127 @@ class _ProfileViewState extends State<_ProfileView> {
         ),
         body: BlocBuilder<ProfileBloc, ProfileState>(
           builder: (context, state) {
+            final Widget body;
             if (state is ProfileLoading) {
-              return const SingleChildScrollView(
+              body = const SingleChildScrollView(
+                key: ValueKey<String>('profile_loading'),
                 child: AdaptiveContentContainer(
                   maxWidth: 860,
                   child: SkeletonListView(itemCount: 4),
                 ),
               );
-            }
-            if (state is ProfileError) {
-              return ErrorStateView(
+            } else if (state is ProfileError) {
+              body = ErrorStateView(
+                key: const ValueKey<String>('profile_error'),
                 message: state.message,
                 onRetry: () => context
                     .read<ProfileBloc>()
                     .add(const ProfileDashboardRequested()),
               );
-            }
-            if (state is! ProfileLoaded) return const SizedBox.shrink();
+            } else if (state is! ProfileLoaded) {
+              body = const SizedBox.shrink(
+                key: ValueKey<String>('profile_idle'),
+              );
+            } else {
+              final d = state.dashboard;
+              final levelInfo = d.levelInfo;
+              final levelRatio =
+                  (levelInfo.levelProgressPercent / 100.0).clamp(0.0, 1.0);
+              final bars =
+                  state.detailedStats?.bars ?? const <StatsBarEntity>[];
 
-            final d = state.dashboard;
-            final levelInfo = d.levelInfo;
-            final levelRatio =
-                (levelInfo.levelProgressPercent / 100.0).clamp(0.0, 1.0);
-            final bars = state.detailedStats?.bars ?? const <StatsBarEntity>[];
-
-            return RefreshIndicator(
-              onRefresh: () async => context
-                  .read<ProfileBloc>()
-                  .add(const ProfileDashboardRequested(silent: true)),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: AdaptiveContentContainer(
-                  maxWidth: 860,
-                  child: StaggeredColumn(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (d.isGuest) ...[
-                        _GuestUpgradeBanner(
-                          onTap: () => showBindOrUpgradeEmailDialog(
-                            context,
-                            isGuest: true,
-                            initialEmail: d.email,
-                            initialDisplayName: d.displayName,
+              body = RefreshIndicator(
+                key: const ValueKey<String>('profile_loaded'),
+                onRefresh: () async => context
+                    .read<ProfileBloc>()
+                    .add(const ProfileDashboardRequested(silent: true)),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: AdaptiveContentContainer(
+                    maxWidth: 860,
+                    child: StaggeredColumn(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (d.isGuest) ...[
+                          _GuestUpgradeBanner(
+                            onTap: () => showBindOrUpgradeEmailDialog(
+                              context,
+                              isGuest: true,
+                              initialEmail: d.email,
+                              initialDisplayName: d.displayName,
+                            ),
                           ),
+                          const SizedBox(height: 12),
+                        ],
+                        // Hero Profile Card (v11 Light & Dark)
+                        _ProfileHeroCard(
+                          dashboard: d,
+                          levelRatio: levelRatio,
+                          isUpdating: state.isUpdating,
+                          onEditTap: () => showEditProfileSheet(context, d),
+                          onWalletTap: () => _openWallet(context),
                         ),
-                        const SizedBox(height: 12),
-                      ],
-                      // Hero Profile Card (v11 Light & Dark)
-                      _ProfileHeroCard(
-                        dashboard: d,
-                        levelRatio: levelRatio,
-                        isUpdating: state.isUpdating,
-                        onEditTap: () => showEditProfileSheet(context, d),
-                        onWalletTap: () => _openWallet(context),
-                      ),
-                      const SizedBox(height: 18),
-                      // Chart-First Learning Statistics Section (tap opens detailed view)
-                      SectionHeaderRow(
-                        title: l10n.profileLearningStatsTitle,
-                        actionLabel: l10n.profileDetailedStatsAction,
-                        onActionTap: () =>
-                            _openActivity(context, initialTab: 1),
-                      ),
-                      const SizedBox(height: 10),
-                      _LearningOverviewCard(
-                        dashboard: d,
-                        bars: bars,
-                        onOpenStats: () =>
-                            _openActivity(context, initialTab: 1),
-                      ),
-                      const SizedBox(height: 14),
-                      ActivityHeatmapWidget(days: d.heatmap),
-                      if (d.achievements.isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        AchievementsStripWidget(
-                          achievements: d.achievements,
-                          onSeeAllTap: () => showAllAchievementsSheet(
-                            context,
-                            d.achievements,
+                        // Chart-First Learning Statistics Section (tap opens detailed view)
+                        SectionHeaderRow(
+                          title: l10n.profileLearningStatsTitle,
+                          actionLabel: l10n.profileDetailedStatsAction,
+                          onActionTap: () =>
+                              _openActivity(context, initialTab: 1),
+                        ),
+                        const SizedBox(height: 10),
+                        _LearningOverviewCard(
+                          dashboard: d,
+                          bars: bars,
+                          onOpenStats: () =>
+                              _openActivity(context, initialTab: 1),
+                        ),
+                        const SizedBox(height: 14),
+                        ActivityHeatmapWidget(days: d.heatmap),
+                        if (d.achievements.isNotEmpty) ...[
+                          const SizedBox(height: 18),
+                          AchievementsStripWidget(
+                            achievements: d.achievements,
+                            onSeeAllTap: () => showAllAchievementsSheet(
+                              context,
+                              d.achievements,
+                            ),
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: 18),
-                      // Course Progress Section (Enrolled courses)
-                      _ProfileCoursesSection(
-                        title: l10n.profileCourseProgressTitle,
-                        courses: d.enrolledCourses,
-                        showAll: _showAllEnrolled,
-                        onToggleShowAll: d.enrolledCourses.length > 3
-                            ? () => setState(
-                                  () => _showAllEnrolled = !_showAllEnrolled,
-                                )
-                            : null,
-                      ),
-                      if (d.createdCourses.isNotEmpty) ...[
+                        ],
                         const SizedBox(height: 18),
+                        // Course Progress Section (Enrolled courses)
                         _ProfileCoursesSection(
-                          title: l10n.profileCreatedCoursesTitle,
-                          courses: d.createdCourses,
-                          showAll: _showAllCreated,
-                          onToggleShowAll: d.createdCourses.length > 3
+                          title: l10n.profileCourseProgressTitle,
+                          courses: d.enrolledCourses,
+                          showAll: _showAllEnrolled,
+                          onToggleShowAll: d.enrolledCourses.length > 3
                               ? () => setState(
-                                    () => _showAllCreated = !_showAllCreated,
+                                    () => _showAllEnrolled = !_showAllEnrolled,
                                   )
                               : null,
                         ),
+                        if (d.createdCourses.isNotEmpty) ...[
+                          const SizedBox(height: 18),
+                          _ProfileCoursesSection(
+                            title: l10n.profileCreatedCoursesTitle,
+                            courses: d.createdCourses,
+                            showAll: _showAllCreated,
+                            onToggleShowAll: d.createdCourses.length > 3
+                                ? () => setState(
+                                      () => _showAllCreated = !_showAllCreated,
+                                    )
+                                : null,
+                          ),
+                        ],
+                        const SizedBox(height: 16),
                       ],
-                      const SizedBox(height: 16),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
+              );
+            }
+
+            return AppAnimatedSwitch(alignment: Alignment.topCenter, child: body);
           },
         ),
       ),
@@ -515,11 +524,17 @@ class _ProfileHeroCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    '${levelInfo.currentLevelXp} / ${levelInfo.nextLevelXp} XP',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      fontWeight: FontWeight.w700,
+                  AppAnimatedIntCounter(
+                    value: levelInfo.currentLevelXp,
+                    duration: AppMotion.count,
+                    builder: (_, animatedXp) => Text(
+                      '$animatedXp / ${levelInfo.nextLevelXp} XP',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ],
@@ -562,13 +577,17 @@ class _ProfileHeroCard extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      Text(
-                        '${dashboard.coinsBalance} ${l10n.commonCoinsShort}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.78),
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      AppAnimatedIntCounter(
+                        value: dashboard.coinsBalance,
+                        duration: AppMotion.count,
+                        builder: (_, animatedCoins) => Text(
+                          '$animatedCoins ${l10n.commonCoinsShort}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.78),
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 2),
@@ -629,24 +648,29 @@ class _LearningOverviewCard extends StatelessWidget {
                     icon: Icons.menu_book_rounded,
                     label: l10n.profileCompletedCoursesLabel,
                     value: '${stats.completedCoursesCount}',
+                    numericValue: stats.completedCoursesCount,
                   ),
                   const SizedBox(height: 8),
                   _CompactMetricRow(
                     icon: Icons.style_rounded,
                     label: l10n.profileMasteredWordsLabel,
                     value: '${stats.masteredWordsCount}',
+                    numericValue: stats.masteredWordsCount,
                   ),
                   const SizedBox(height: 8),
                   _CompactMetricRow(
                     icon: Icons.check_circle_outline_rounded,
                     label: l10n.profileLessonsCompletedLabel,
                     value: '${stats.totalLessonsCompleted}',
+                    numericValue: stats.totalLessonsCompleted,
                   ),
                   const SizedBox(height: 8),
                   _CompactMetricRow(
                     icon: Icons.bar_chart_rounded,
                     label: l10n.profileStatAvgScore,
                     value: '${stats.averageScorePercent.round()}%',
+                    numericValue: stats.averageScorePercent.round(),
+                    formatter: (v) => '$v%',
                   ),
                 ],
               );
@@ -698,15 +722,23 @@ class _CompactMetricRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.numericValue,
+    this.formatter,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final int? numericValue;
+  final String Function(int value)? formatter;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final valueStyle = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Row(
       children: [
         Icon(
@@ -726,13 +758,17 @@ class _CompactMetricRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          value,
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
+        if (numericValue != null)
+          AppAnimatedIntCounter(
+            value: numericValue!,
+            duration: AppMotion.count,
+            builder: (_, animated) => Text(
+              formatter != null ? formatter!(animated) : '$animated',
+              style: valueStyle,
+            ),
+          )
+        else
+          Text(value, style: valueStyle),
       ],
     );
   }
@@ -783,100 +819,113 @@ class _ProfileCoursesSection extends StatelessWidget {
           )
         else
           Card(
-            child: Column(
-              children: [
-                for (var i = 0; i < visibleCourses.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  InkWell(
-                    borderRadius: BorderRadius.vertical(
-                      top: i == 0 ? const Radius.circular(18) : Radius.zero,
-                      bottom: i == visibleCourses.length - 1
-                          ? const Radius.circular(18)
-                          : Radius.zero,
-                    ),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => CourseDetailPage(
-                          courseId: visibleCourses[i].id,
+            child: AnimatedSize(
+              duration: AppMotion.resolve(context, AppMotion.standard),
+              curve: AppMotion.curve,
+              alignment: Alignment.topCenter,
+              child: Column(
+                children: [
+                  for (var i = 0; i < visibleCourses.length; i++) ...[
+                    if (i > 0) const Divider(height: 1),
+                    InkWell(
+                      borderRadius: BorderRadius.vertical(
+                        top: i == 0 ? const Radius.circular(18) : Radius.zero,
+                        bottom: i == visibleCourses.length - 1
+                            ? const Radius.circular(18)
+                            : Radius.zero,
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        AppPageRoute(
+                          builder: (_) => CourseDetailPage(
+                            courseId: visibleCourses[i].id,
+                          ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            if (visibleCourses[i].coverUrl != null &&
+                                visibleCourses[i].coverUrl!.isNotEmpty)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  visibleCourses[i].coverUrl!,
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 26,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              )
+                            else
+                              Icon(
+                                Icons.menu_book_rounded,
+                                size: 26,
+                                color: theme.colorScheme.primary,
+                              ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    visibleCourses[i].title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style:
+                                        theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: AnimatedProgressBar(
+                                          value: (visibleCourses[i]
+                                                      .progressPercent /
+                                                  100.0)
+                                              .clamp(0.0, 1.0),
+                                          height: 6,
+                                          borderRadius:
+                                              BorderRadius.circular(4),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      AppAnimatedIntCounter(
+                                        value: visibleCourses[i]
+                                            .progressPercent
+                                            .round(),
+                                        duration: AppMotion.count,
+                                        builder: (_, animatedPct) => Text(
+                                          '$animatedPct%',
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
                         ),
                       ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        children: [
-                          if (visibleCourses[i].coverUrl != null &&
-                              visibleCourses[i].coverUrl!.isNotEmpty)
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                visibleCourses[i].coverUrl!,
-                                width: 44,
-                                height: 44,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Icon(
-                                  Icons.menu_book_rounded,
-                                  size: 26,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            )
-                          else
-                            Icon(
-                              Icons.menu_book_rounded,
-                              size: 26,
-                              color: theme.colorScheme.primary,
-                            ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  visibleCourses[i].title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: LinearProgressIndicator(
-                                        value: (visibleCourses[i]
-                                                    .progressPercent /
-                                                100.0)
-                                            .clamp(0.0, 1.0),
-                                        minHeight: 6,
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      '${visibleCourses[i].progressPercent.round()}%',
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.chevron_right_rounded),
-                        ],
-                      ),
-                    ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
       ],
@@ -934,13 +983,17 @@ class _AppBarStreakChip extends StatelessWidget {
                             color: colors.warningAmber,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            '$streak',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                          AppAnimatedIntCounter(
+                            value: streak,
+                            duration: AppMotion.count,
+                            builder: (_, animatedStreak) => Text(
+                              '$animatedStreak',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                         ],

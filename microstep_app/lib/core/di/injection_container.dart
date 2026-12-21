@@ -11,6 +11,15 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/auth_usecases.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/battles/data/datasources/battle_ws_data_source.dart';
+import '../../features/battles/data/datasources/battles_remote_data_source.dart';
+import '../../features/battles/data/repositories/battles_repository_impl.dart';
+import '../../features/battles/domain/repositories/battles_repository.dart';
+import '../../features/battles/domain/usecases/battles_usecases.dart';
+import '../../features/battles/presentation/bloc/battle_room/battle_room_bloc.dart';
+import '../../features/battles/presentation/bloc/battlefield_detail/battlefield_detail_bloc.dart';
+import '../../features/battles/presentation/bloc/battlefield_editor/battlefield_editor_bloc.dart';
+import '../../features/battles/presentation/bloc/battles_hub/battles_hub_bloc.dart';
 import '../../features/courses/data/datasources/courses_local_data_source.dart';
 import '../../features/courses/data/datasources/courses_remote_data_source.dart';
 import '../../features/courses/data/repositories/courses_repository_impl.dart';
@@ -118,7 +127,11 @@ Future<void> initDependencies() async {
     )
     ..registerLazySingleton<SyncMediaRemoteDataSource>(
       () => SyncMediaRemoteDataSourceImpl(sl<DioClient>()),
-    );
+    )
+    ..registerLazySingleton<BattlesRemoteDataSource>(
+      () => BattlesRemoteDataSourceImpl(sl<DioClient>()),
+    )
+    ..registerLazySingleton<BattleWsDataSource>(BattleWsDataSourceImpl.new);
 
   // --- 3. Repositories ---
   sl
@@ -167,6 +180,12 @@ Future<void> initDependencies() async {
         remoteDataSource: sl<SyncMediaRemoteDataSource>(),
         hiveCache: sl<HiveCacheStorage>(),
         tokenStorage: sl<TokenStorage>(),
+      ),
+    )
+    ..registerLazySingleton<BattlesRepository>(
+      () => BattlesRepositoryImpl(
+        remoteDataSource: sl<BattlesRemoteDataSource>(),
+        wsDataSource: sl<BattleWsDataSource>(),
       ),
     );
 
@@ -233,7 +252,18 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => PurchaseSimulatedCoinsUseCase(sl()))
     // Media & Offline Sync
     ..registerLazySingleton(() => UploadImageMediaUseCase(sl()))
-    ..registerLazySingleton(() => SyncOfflineProgressUseCase(sl()));
+    ..registerLazySingleton(() => SyncOfflineProgressUseCase(sl()))
+    // Online Battles («Поля битвы»)
+    ..registerLazySingleton(() => GetBattlefieldsUseCase(sl()))
+    ..registerLazySingleton(() => GetBattlefieldDetailUseCase(sl()))
+    ..registerLazySingleton(() => CreateBattlefieldUseCase(sl()))
+    ..registerLazySingleton(() => UpdateBattlefieldUseCase(sl()))
+    ..registerLazySingleton(() => DeleteBattlefieldUseCase(sl()))
+    ..registerLazySingleton(() => GetBattleAiConfigUseCase(sl()))
+    ..registerLazySingleton(() => GenerateBattleQuestionsUseCase(sl()))
+    ..registerLazySingleton(() => GetPublicBattleRoomsUseCase(sl()))
+    ..registerLazySingleton(() => CreateBattleRoomUseCase(sl()))
+    ..registerLazySingleton(() => CheckBattleRoomUseCase(sl()));
 
   // --- 5. BLoCs & Cubits ---
   sl
@@ -323,5 +353,31 @@ Future<void> initDependencies() async {
         syncOfflineProgress: sl(),
         uploadImageMedia: sl(),
       ),
+    )
+    ..registerFactory<BattlesHubBloc>(
+      () => BattlesHubBloc(
+        getPublicRooms: sl(),
+        getBattlefields: sl(),
+        checkRoom: sl(),
+      ),
+    )
+    ..registerFactory<BattlefieldDetailBloc>(
+      () => BattlefieldDetailBloc(
+        getDetail: sl(),
+        createRoom: sl(),
+        deleteBattlefield: sl(),
+      ),
+    )
+    ..registerFactory<BattlefieldEditorBloc>(
+      () => BattlefieldEditorBloc(
+        getDetail: sl(),
+        createBattlefield: sl(),
+        updateBattlefield: sl(),
+        getAiConfig: sl(),
+        generateQuestions: sl(),
+      ),
+    )
+    ..registerFactory<BattleRoomBloc>(
+      () => BattleRoomBloc(repository: sl()),
     );
 }

@@ -49,6 +49,7 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
   double _lessonsCount = 5;
   final Set<String> _goals = {'understand_topic'};
   PickedTextDocument? _file;
+  bool _extraExpanded = false;
 
   @override
   void initState() {
@@ -99,7 +100,7 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
     }
     if (state.status == AiCourseStatus.success && state.createdCourse != null) {
       Navigator.of(context).pushReplacement<void, bool>(
-        MaterialPageRoute(
+        AppPageRoute(
           builder: (_) => CourseDetailPage(courseId: state.createdCourse!.id),
         ),
         result: true,
@@ -297,48 +298,106 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                         formatValue: l10n.aiGenFormatValue(lessons),
                       ),
                       const SizedBox(height: 8),
-                      Theme(
-                        data: theme.copyWith(dividerColor: Colors.transparent),
-                        child: ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: Text(l10n.aiGenExtraSection),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            TextField(
-                              controller: _extraPromptCtrl,
-                              maxLines: 3,
-                              maxLength: 3000,
-                              decoration: InputDecoration(
-                                labelText: l10n.aiExtraPromptLabel,
+                            InkWell(
+                              onTap: () => setState(
+                                () => _extraExpanded = !_extraExpanded,
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: AnimatedSwitcher(
-                                duration: AppMotion.resolve(
-                                  context,
-                                  AppMotion.standard,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
                                 ),
-                                switchInCurve: AppMotion.curve,
-                                child: _file == null
-                                    ? OutlinedButton.icon(
-                                        key: const ValueKey('attach_btn'),
-                                        onPressed: _pickFile,
-                                        icon: const Icon(Icons.attach_file),
-                                        label: Text(l10n.aiGenAttachFile),
-                                      )
-                                    : InputChip(
-                                        key: ValueKey(_file!.fileName),
-                                        avatar: const Icon(
-                                          Icons.description_outlined,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        l10n.aiGenExtraSection,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
                                         ),
-                                        label: Text(_file!.fileName),
-                                        onDeleted: () =>
-                                            setState(() => _file = null),
                                       ),
+                                    ),
+                                    AnimatedRotation(
+                                      turns: _extraExpanded ? 0.5 : 0.0,
+                                      duration: AppMotion.resolve(
+                                        context,
+                                        AppMotion.standard,
+                                      ),
+                                      curve: AppMotion.curve,
+                                      child: Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.68),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            AppCollapsibleSection(
+                              expanded: _extraExpanded,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  0,
+                                  14,
+                                  12,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    TextField(
+                                      controller: _extraPromptCtrl,
+                                      maxLines: 3,
+                                      maxLength: 3000,
+                                      decoration: InputDecoration(
+                                        labelText: l10n.aiExtraPromptLabel,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Align(
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: AnimatedSwitcher(
+                                        duration: AppMotion.resolve(
+                                          context,
+                                          AppMotion.standard,
+                                        ),
+                                        switchInCurve: AppMotion.curve,
+                                        child: _file == null
+                                            ? OutlinedButton.icon(
+                                                key: const ValueKey('attach_btn'),
+                                                onPressed: _pickFile,
+                                                icon: const Icon(
+                                                  Icons.attach_file,
+                                                ),
+                                                label: Text(
+                                                  l10n.aiGenAttachFile,
+                                                ),
+                                              )
+                                            : InputChip(
+                                                key: ValueKey(_file!.fileName),
+                                                avatar: const Icon(
+                                                  Icons.description_outlined,
+                                                ),
+                                                label: Text(_file!.fileName),
+                                                onDeleted: () => setState(
+                                                  () => _file = null,
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -348,18 +407,25 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                         balance: balance,
                         canAfford: canAfford,
                         onTopUp: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const WalletPage()),
+                          AppPageRoute(builder: (_) => const WalletPage()),
                         ),
                       ),
                       const SizedBox(height: 14),
-                      FilledButton.icon(
-                        onPressed: (_topicValid && canAfford && !busy)
-                            ? () => _submit(context)
-                            : null,
-                        icon: const Icon(Icons.auto_awesome_rounded),
-                        label: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: Text('${l10n.aiGenerateButton} · ₸$cost'),
+                      AnimatedOpacity(
+                        opacity: (_topicValid && canAfford && !busy)
+                            ? 1.0
+                            : 0.58,
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        curve: AppMotion.curve,
+                        child: FilledButton.icon(
+                          onPressed: (_topicValid && canAfford && !busy)
+                              ? () => _submit(context)
+                              : null,
+                          icon: const Icon(Icons.auto_awesome_rounded),
+                          label: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            child: Text('${l10n.aiGenerateButton} · ₸$cost'),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -842,7 +908,7 @@ class _ErrorCard extends StatelessWidget {
                 onPressed: () {
                   bloc.add(const AiCourseErrorDismissed());
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const WalletPage()),
+                    AppPageRoute(builder: (_) => const WalletPage()),
                   );
                 },
                 child: Text(l10n.aiGenTopUpAction),

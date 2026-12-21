@@ -55,32 +55,48 @@ class MainShellPage extends StatelessWidget {
                       },
                       destinations: [
                         NavigationRailDestination(
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.home_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.home_outlined,
+                            selectedIcon: Icons.home_rounded,
+                            selected: selectedIndex == 0,
                           ),
-                          label: Text(l10n.navHome),
+                          label: _AnimatedRailLabel(
+                            label: l10n.navHome,
+                            selected: selectedIndex == 0,
+                          ),
                         ),
                         NavigationRailDestination(
-                          icon: const Icon(Icons.menu_book_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.menu_book_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.menu_book_outlined,
+                            selectedIcon: Icons.menu_book_rounded,
+                            selected: selectedIndex == 1,
                           ),
-                          label: Text(l10n.navCourses),
+                          label: _AnimatedRailLabel(
+                            label: l10n.navCourses,
+                            selected: selectedIndex == 1,
+                          ),
                         ),
                         NavigationRailDestination(
-                          icon: const Icon(Icons.style_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.style_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.style_outlined,
+                            selectedIcon: Icons.style_rounded,
+                            selected: selectedIndex == 2,
                           ),
-                          label: Text(l10n.navCards),
+                          label: _AnimatedRailLabel(
+                            label: l10n.navCards,
+                            selected: selectedIndex == 2,
+                          ),
                         ),
                         NavigationRailDestination(
-                          icon: const Icon(Icons.person_outline_rounded),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.person_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.person_outline_rounded,
+                            selectedIcon: Icons.person_rounded,
+                            selected: selectedIndex == 3,
                           ),
-                          label: Text(l10n.navProfile),
+                          label: _AnimatedRailLabel(
+                            label: l10n.navProfile,
+                            selected: selectedIndex == 3,
+                          ),
                         ),
                       ],
                     ),
@@ -122,30 +138,34 @@ class MainShellPage extends StatelessWidget {
                       },
                       destinations: [
                         NavigationDestination(
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.home_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.home_outlined,
+                            selectedIcon: Icons.home_rounded,
+                            selected: selectedIndex == 0,
                           ),
                           label: l10n.navHome,
                         ),
                         NavigationDestination(
-                          icon: const Icon(Icons.menu_book_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.menu_book_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.menu_book_outlined,
+                            selectedIcon: Icons.menu_book_rounded,
+                            selected: selectedIndex == 1,
                           ),
                           label: l10n.navCourses,
                         ),
                         NavigationDestination(
-                          icon: const Icon(Icons.style_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.style_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.style_outlined,
+                            selectedIcon: Icons.style_rounded,
+                            selected: selectedIndex == 2,
                           ),
                           label: l10n.navCards,
                         ),
                         NavigationDestination(
-                          icon: const Icon(Icons.person_outline_rounded),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.person_rounded,
+                          icon: _AnimatedNavIcon(
+                            icon: Icons.person_outline_rounded,
+                            selectedIcon: Icons.person_rounded,
+                            selected: selectedIndex == 3,
                           ),
                           label: l10n.navProfile,
                         ),
@@ -160,6 +180,9 @@ class MainShellPage extends StatelessWidget {
   }
 }
 
+/// Keeps all tab subtrees permanently mounted inside a [Stack] so BLoCs,
+/// state, and scroll positions survive tab switches while animating fade +
+/// gentle horizontal slide without rebuilding tabs.
 class _AnimatedTabHost extends StatelessWidget {
   const _AnimatedTabHost({
     required this.selectedIndex,
@@ -171,46 +194,125 @@ class _AnimatedTabHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      key: ValueKey<int>(selectedIndex),
-      tween: Tween<double>(begin: 0.0, end: 1.0),
-      duration: AppMotion.resolve(context, AppMotion.pageTransition),
-      curve: AppMotion.curve,
-      child: IndexedStack(index: selectedIndex, children: children),
-      builder: (context, t, child) {
-        final dy = (1.0 - t) * 14.0;
-        final scale = 0.985 + (0.015 * t);
-        return Opacity(
-          opacity: t.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(0, dy),
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.topCenter,
-              child: child,
+    final reduce = AppMotion.reduceMotion(context);
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < children.length; i++)
+            _AnimatedTabPane(
+              key: ValueKey<int>(i),
+              isActive: i == selectedIndex,
+              slideOffset: reduce
+                  ? Offset.zero
+                  : Offset(
+                      i == selectedIndex
+                          ? 0.0
+                          : (i < selectedIndex ? -0.025 : 0.025),
+                      0,
+                    ),
+              child: children[i],
             ),
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
 
-class _AnimatedSelectedNavIcon extends StatelessWidget {
-  const _AnimatedSelectedNavIcon({required this.icon});
+class _AnimatedTabPane extends StatelessWidget {
+  const _AnimatedTabPane({
+    super.key,
+    required this.isActive,
+    required this.slideOffset,
+    required this.child,
+  });
 
-  final IconData icon;
+  final bool isActive;
+  final Offset slideOffset;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0.76, end: 1.0),
-      duration: AppMotion.resolve(context, AppMotion.standard),
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: !isActive,
+        child: ExcludeSemantics(
+          excluding: !isActive,
+          child: AnimatedOpacity(
+            opacity: isActive ? 1.0 : 0.0,
+            duration: AppMotion.resolve(context, AppMotion.stateSwitch),
+            curve: AppMotion.curve,
+            child: AnimatedSlide(
+              offset: slideOffset,
+              duration: AppMotion.resolve(context, AppMotion.standard),
+              curve: AppMotion.curve,
+              child: TickerMode(
+                enabled: isActive,
+                child: FocusScope(
+                  canRequestFocus: isActive,
+                  skipTraversal: !isActive,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AnimatedNavIcon extends StatelessWidget {
+  const _AnimatedNavIcon({
+    required this.icon,
+    required this.selectedIcon,
+    required this.selected,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: selected ? 1.08 : 1.0,
+      duration: AppMotion.resolve(context, AppMotion.fast),
       curve: AppMotion.curve,
-      child: Icon(icon),
-      builder: (context, scale, child) {
-        return Transform.scale(scale: scale, child: child);
-      },
+      child: AppAnimatedSwitch(
+        duration: AppMotion.quick,
+        scaleBegin: 0.85,
+        child: Icon(
+          selected ? selectedIcon : icon,
+          key: ValueKey<bool>(selected),
+        ),
+      ),
+    );
+  }
+}
+
+class _AnimatedRailLabel extends StatelessWidget {
+  const _AnimatedRailLabel({
+    required this.label,
+    required this.selected,
+  });
+
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final selectedStyle = theme.navigationRailTheme.selectedLabelTextStyle ??
+        theme.textTheme.labelMedium;
+    final unselectedStyle =
+        theme.navigationRailTheme.unselectedLabelTextStyle ??
+            theme.textTheme.labelMedium;
+    return AnimatedDefaultTextStyle(
+      duration: AppMotion.resolve(context, AppMotion.fast),
+      curve: AppMotion.curve,
+      style: (selected ? selectedStyle : unselectedStyle) ?? const TextStyle(),
+      child: Text(label),
     );
   }
 }

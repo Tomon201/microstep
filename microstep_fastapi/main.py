@@ -9,15 +9,20 @@ from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.migrations import run_safe_schema_migrations
 import app.models  # noqa: F401 - register all SQLAlchemy models
-from app.routers import ai, auth, courses, media_and_sync, mistakes, profile, quizlet, reviews
+from app.routers import ai, auth, battles, courses, media_and_sync, mistakes, profile, quizlet, reviews
+from app.services.battle_manager import battle_manager
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(app_instance: FastAPI):
     Base.metadata.create_all(bind=engine)
     run_safe_schema_migrations(engine)
     settings.local_uploads_dir.mkdir(parents=True, exist_ok=True)
-    yield
+    await battle_manager.on_startup(app_instance)
+    try:
+        yield
+    finally:
+        await battle_manager.on_shutdown()
 
 
 app = FastAPI(
@@ -55,6 +60,7 @@ app.include_router(quizlet.router, prefix=API_V1_PREFIX)
 app.include_router(mistakes.router, prefix=API_V1_PREFIX)
 app.include_router(ai.router, prefix=API_V1_PREFIX)
 app.include_router(media_and_sync.router, prefix=API_V1_PREFIX)
+app.include_router(battles.router, prefix=API_V1_PREFIX)
 
 
 @app.get("/health", tags=["Health"])

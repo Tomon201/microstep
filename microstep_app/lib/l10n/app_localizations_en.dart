@@ -2212,4 +2212,527 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeCoursesEmptySubtitle => 'Your courses will appear here';
+
+  @override
+  String get battlesTitle => 'Battles';
+
+  @override
+  String get homeBattlesSubtitle => 'Live online quiz matches with players';
+
+  @override
+  String get battleJoinByCodeButton => 'Join by code';
+
+  @override
+  String get battleJoinByCodeTitle => 'Join room by code';
+
+  @override
+  String get battleJoinRoomAction => 'Join room';
+
+  @override
+  String get battleRoomCodeLabel => 'Room code';
+
+  @override
+  String get battleRoomCodeHint => '4 digits';
+
+  @override
+  String get battleRefreshTooltip => 'Refresh list';
+
+  @override
+  String get battleTabOpenRooms => 'Open rooms';
+
+  @override
+  String get battleTabPublic => 'Public';
+
+  @override
+  String get battleTabMine => 'Mine';
+
+  @override
+  String get battleCreateBattlefieldAction => 'New battlefield';
+
+  @override
+  String get battleOpenRoomsEmptyTitle => 'No open rooms right now';
+
+  @override
+  String get battleOpenRoomsEmptySubtitle =>
+      'Refresh later or create your own room from a battlefield';
+
+  @override
+  String get battlePublicEmptyTitle => 'No public battlefields yet';
+
+  @override
+  String get battlePublicEmptySubtitle =>
+      'Create the first battlefield and share it with other players';
+
+  @override
+  String get battleMineEmptyTitle => 'No battlefields yet';
+
+  @override
+  String get battleMineEmptySubtitle =>
+      'Build a question set manually or with AI';
+
+  @override
+  String battleHostLabel(String host) {
+    return 'Host: $host';
+  }
+
+  @override
+  String battleAuthorLabel(String author) {
+    return 'By $author';
+  }
+
+  @override
+  String battleOpenRoomMeta(int current, int max, int seconds, String scoring) {
+    return '$current / $max · ${seconds}s · $scoring';
+  }
+
+  @override
+  String battleQuestionsCount(int count) {
+    return '$count q.';
+  }
+
+  @override
+  String battleSecondsShort(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get battleScoringSpeed => 'Speed';
+
+  @override
+  String get battleScoringFixed => 'Fixed';
+
+  @override
+  String get battleVisibilityPublic => 'Public';
+
+  @override
+  String get battleVisibilityCode => 'By code';
+
+  @override
+  String get battleDifficultyMixed => 'Mixed';
+
+  @override
+  String get battleDifficultyEasy => 'Easy';
+
+  @override
+  String get battleDifficultyMedium => 'Medium';
+
+  @override
+  String get battleDifficultyHard => 'Hard';
+
+  @override
+  String get battleOfflineTitle => 'Internet connection required';
+
+  @override
+  String get battleOfflineSubtitle =>
+      'Online battles are played live with real players only.';
+
+  @override
+  String get battlefieldDetailTitle => 'Battlefield';
+
+  @override
+  String get battlePublicRoomToggle => 'Public room';
+
+  @override
+  String get battlePublicRoomHintOn => 'Room will be visible in Open rooms';
+
+  @override
+  String get battlePublicRoomHintOff => 'Join by 4-digit code only';
+
+  @override
+  String get battleCreateRoomButton => 'Create room';
+
+  @override
+  String battleDetailMetaLine(
+    int questions,
+    int answerSec,
+    int pickSec,
+    String scoring,
+  ) {
+    return '$questions q. · answer ${answerSec}s · pick ${pickSec}s · $scoring';
+  }
+
+  @override
+  String battleDetailMaxQuestions(int maxQuestions) {
+    return 'up to $maxQuestions rounds';
+  }
+
+  @override
+  String get battleDeleteConfirmTitle => 'Delete battlefield?';
+
+  @override
+  String get battleDeleteConfirmMessage =>
+      'This battlefield and its questions will be permanently removed.';
+
+  @override
+  String get battleDeletedSuccess => 'Battlefield deleted';
+
+  @override
+  String get battleMoreActionsTooltip => 'Actions';
+
+  @override
+  String get battleEditorCreateTitle => 'New battlefield';
+
+  @override
+  String get battleEditorEditTitle => 'Edit battlefield';
+
+  @override
+  String get battleEditorTitleLabel => 'Battlefield title';
+
+  @override
+  String get battleEditorTitleHint => 'e.g. SQL Fundamentals';
+
+  @override
+  String get battleEditorDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get battleEditorSettingsTitle => 'Match settings';
+
+  @override
+  String get battleEditorAnswerTimeLabel => 'Answer time';
+
+  @override
+  String get battleEditorPickTimeLabel => 'Question pick time';
+
+  @override
+  String get battleEditorScoringLabel => 'Scoring mode';
+
+  @override
+  String get battleEditorVisibilityLabel => 'Battlefield visibility';
+
+  @override
+  String get battleEditorMaxQuestionsLabel =>
+      'Max questions per match (optional)';
+
+  @override
+  String get battleEditorMaxQuestionsHint =>
+      'Leave blank to play all questions (3..100)';
+
+  @override
+  String battleEditorQuestionsHeader(int count) {
+    return 'Questions ($count)';
+  }
+
+  @override
+  String battleEditorQuestionNumber(int number) {
+    return 'Question $number';
+  }
+
+  @override
+  String get battleEditorQuestionTextLabel => 'Question text';
+
+  @override
+  String get battleEditorPickerLabel => 'Card label (optional)';
+
+  @override
+  String get battleEditorPickerLabelHint =>
+      'Short subtopic hint without spoiling';
+
+  @override
+  String battleEditorOptionLabel(int number) {
+    return 'Option $number';
+  }
+
+  @override
+  String get battleEditorMarkCorrectTooltip => 'Mark as correct answer';
+
+  @override
+  String get battleEditorRemoveOptionTooltip => 'Remove option';
+
+  @override
+  String get battleEditorRemoveQuestionTooltip => 'Remove question';
+
+  @override
+  String get battleEditorAddOption => 'Add option';
+
+  @override
+  String get battleEditorAddQuestion => 'Add question';
+
+  @override
+  String get battleEditorCreateSubmit => 'Create battlefield';
+
+  @override
+  String get battleEditorSaveSubmit => 'Save changes';
+
+  @override
+  String get battleEditorSavedSuccess => 'Battlefield saved';
+
+  @override
+  String battleCounterCharsWords(
+    int chars,
+    int maxChars,
+    int words,
+    int maxWords,
+  ) {
+    return '$chars/$maxChars chars · $words/$maxWords words';
+  }
+
+  @override
+  String get battleAiGenerateButton => 'Generate with AI';
+
+  @override
+  String get battleAiSheetTitle => 'AI question generator';
+
+  @override
+  String battleAiBalanceLabel(int balance) {
+    return 'Balance: $balance';
+  }
+
+  @override
+  String get battleAiTopicLabel => 'Topic';
+
+  @override
+  String get battleAiTopicHint => 'At least 3 characters';
+
+  @override
+  String get battleAiDescLabel => 'Focus notes (optional)';
+
+  @override
+  String battleAiQuestionCountLabel(int count) {
+    return 'Questions: $count';
+  }
+
+  @override
+  String get battleAiOptionsCountLabel => 'Options per question';
+
+  @override
+  String get battleAiDifficultyLabel => 'Difficulty';
+
+  @override
+  String battleAiConfirmButton(int cost) {
+    return 'Generate · $cost';
+  }
+
+  @override
+  String get battleAiGeneratingLabel => 'Generating...';
+
+  @override
+  String battleAiQuestionsAdded(int count) {
+    return 'Added $count questions';
+  }
+
+  @override
+  String get battleConnectingLabel => 'Connecting to room...';
+
+  @override
+  String get battleTapToCopyCode => 'Tap to copy room code';
+
+  @override
+  String get battleCodeCopied => 'Room code copied';
+
+  @override
+  String battleTtlRemaining(int minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String battleParticipantsHeader(int current, int max) {
+    return 'Players ($current / $max)';
+  }
+
+  @override
+  String get battleYouLabel => 'You';
+
+  @override
+  String get battleHostBadge => 'Host';
+
+  @override
+  String get battleStartMatchButton => 'Start match';
+
+  @override
+  String get battleNeedTwoPlayersHint =>
+      'At least 2 players are needed to start';
+
+  @override
+  String get battleWaitingForHost => 'Waiting for host to start';
+
+  @override
+  String get battleGetReadyLabel => 'Get ready';
+
+  @override
+  String battleTotalRoundsLabel(int total) {
+    return 'Rounds: $total';
+  }
+
+  @override
+  String battleRoundProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String battleAnsweredProgress(int answered, int total) {
+    return 'Answered $answered/$total';
+  }
+
+  @override
+  String battleScoreCompact(int score) {
+    return '$score pts';
+  }
+
+  @override
+  String battleRoundPointsEarned(int points) {
+    return 'Correct! +$points pts';
+  }
+
+  @override
+  String get battleRoundWrongAnswer => 'Incorrect answer';
+
+  @override
+  String get battleRoundNoAnswer => 'Time is up';
+
+  @override
+  String get battlePickNextTitle => 'Pick the next question';
+
+  @override
+  String battleCardNumber(int number) {
+    return 'Question #$number';
+  }
+
+  @override
+  String battleOtherPlayerPicking(String name) {
+    return '$name is picking the next question';
+  }
+
+  @override
+  String get battleMatchFinishedTitle => 'Match results';
+
+  @override
+  String battleWinnerLabel(String names) {
+    return 'Winner: $names';
+  }
+
+  @override
+  String battleCorrectCount(int correct, int total) {
+    return 'Correct: $correct/$total';
+  }
+
+  @override
+  String get battleRematchButton => 'Rematch';
+
+  @override
+  String get battleExitButton => 'Leave';
+
+  @override
+  String get battleWaitingForRematchHint => 'The host can start a rematch';
+
+  @override
+  String get battleLeaveMatchTitle => 'Leave match?';
+
+  @override
+  String get battleLeaveMatchMessage =>
+      'Leaving now will cancel the match for all players.';
+
+  @override
+  String get battleLeaveConfirmButton => 'Leave match';
+
+  @override
+  String battleMatchCancelledPlayerLeft(String name) {
+    return 'Match cancelled: $name left the room';
+  }
+
+  @override
+  String get battleMatchCancelledGeneric => 'Match was cancelled';
+
+  @override
+  String get battleConnectionLostMatch =>
+      'Connection lost. The match was stopped.';
+
+  @override
+  String get battleErrInsufficientBalance => 'Not enough coins for generation';
+
+  @override
+  String get battleErrAiRateLimited =>
+      'Please wait a few seconds before trying again';
+
+  @override
+  String get battleErrAiBusy => 'Generation is already running, please wait';
+
+  @override
+  String get battleErrAiGenerationFailed =>
+      'Could not generate questions. Coins were refunded.';
+
+  @override
+  String get battleErrAiUnavailable => 'AI generation is currently unavailable';
+
+  @override
+  String get battleErrAiTopicTooShort => 'Topic must be at least 3 characters';
+
+  @override
+  String get battleErrAiTopicTooLong => 'Topic must not exceed 150 characters';
+
+  @override
+  String get battleErrRoomNotFound => 'Room with this code was not found';
+
+  @override
+  String get battleErrRoomExpired => 'This room has expired';
+
+  @override
+  String get battleErrMatchStarted =>
+      'The match in this room has already started';
+
+  @override
+  String get battleErrRoomFull => 'This room is full';
+
+  @override
+  String get battleErrBattlefieldNotFound => 'Battlefield not found';
+
+  @override
+  String get battleErrForbidden => 'You do not have permission for this action';
+
+  @override
+  String get battleErrUnauthorized => 'Sign in to continue';
+
+  @override
+  String get battleErrNotEnoughQuestions =>
+      'A battlefield requires at least 3 questions';
+
+  @override
+  String get battleErrNotEnoughPlayers =>
+      'At least 2 players are required to start';
+
+  @override
+  String get battleErrNotHost => 'Only the host can perform this action';
+
+  @override
+  String get battleErrAlreadyAnswered =>
+      'You have already answered this question';
+
+  @override
+  String get battleErrGeneric => 'Request failed. Please try again.';
+
+  @override
+  String get battleValTitleRequired => 'Enter a battlefield title';
+
+  @override
+  String get battleValMaxQuestionsRange =>
+      'Max questions must be between 3 and 100';
+
+  @override
+  String battleValQuestionTextEmpty(int number) {
+    return 'Question $number: enter question text';
+  }
+
+  @override
+  String battleValQuestionTextLimit(int number) {
+    return 'Question $number: exceeds limit (350 chars / 50 words)';
+  }
+
+  @override
+  String battleValPickerLabelLimit(int number) {
+    return 'Question $number: card label exceeds 25 chars or 3 words';
+  }
+
+  @override
+  String battleValOptionEmpty(int number) {
+    return 'Question $number: fill in all answer options';
+  }
+
+  @override
+  String battleValOptionLimit(int number) {
+    return 'Question $number: option exceeds 400 chars / 50 words';
+  }
+
+  @override
+  String battleValOptionsDuplicate(int number) {
+    return 'Question $number: answer options must be unique';
+  }
 }

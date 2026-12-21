@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
@@ -34,44 +35,69 @@ class CourseDetailTabBar extends StatelessWidget {
       '${l10n.courseTabReviews} ($reviewsCount)',
     ];
 
+    final safeIndex = selectedIndex.clamp(0, tabs.length - 1);
+    final alignX = tabs.length <= 1
+        ? 0.0
+        : -1.0 + (2.0 * safeIndex / (tabs.length - 1));
+
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.cardBorder)),
       ),
-      child: Row(
-        children: List.generate(tabs.length, (idx) {
-          final isSelected = idx == selectedIndex;
-          return Expanded(
-            child: InkWell(
-              onTap: () => onSelected(idx),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isSelected
-                          ? theme.colorScheme.primary
-                          : Colors.transparent,
-                      width: 2.5,
+      child: Stack(
+        children: [
+          Row(
+            children: List.generate(tabs.length, (idx) {
+              final isSelected = idx == safeIndex;
+              return Expanded(
+                child: InkWell(
+                  onTap: () => onSelected(idx),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: AnimatedDefaultTextStyle(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      curve: AppMotion.curve,
+                      style: (theme.textTheme.labelLarge ?? const TextStyle())
+                          .copyWith(
+                        fontWeight:
+                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                        color: isSelected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface
+                                .withValues(alpha: 0.65),
+                      ),
+                      child: Text(
+                        tabs[idx],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
-                child: Text(
-                  tabs[idx],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                  ),
+              );
+            }),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: AnimatedAlign(
+              alignment: Alignment(alignX, 0),
+              duration: AppMotion.resolve(context, AppMotion.standard),
+              curve: AppMotion.curve,
+              child: FractionallySizedBox(
+                widthFactor: 1 / tabs.length,
+                child: AnimatedContainer(
+                  duration: AppMotion.resolve(context, AppMotion.fast),
+                  curve: AppMotion.curve,
+                  height: 2.5,
+                  color: theme.colorScheme.primary,
                 ),
               ),
             ),
-          );
-        }),
+          ),
+        ],
       ),
     );
   }
@@ -184,36 +210,52 @@ class CourseAboutTab extends StatelessWidget {
                 Divider(color: colors.cardBorder),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    course.isDownloadedOffline
-                        ? Icons.offline_pin_rounded
-                        : Icons.download_for_offline_outlined,
-                    color: course.isDownloadedOffline
-                        ? colors.success
-                        : theme.colorScheme.primary,
-                  ),
-                  title: Text(
-                    course.isDownloadedOffline
-                        ? l10n.coursesDownloadedOffline
-                        : l10n.coursesDownloadOffline,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  leading: AppAnimatedSwitch(
+                    duration: AppMotion.fast,
+                    scaleBegin: 0.85,
+                    child: Icon(
+                      course.isDownloadedOffline
+                          ? Icons.offline_pin_rounded
+                          : Icons.download_for_offline_outlined,
+                      key: ValueKey<bool>(course.isDownloadedOffline),
+                      color: course.isDownloadedOffline
+                          ? colors.success
+                          : theme.colorScheme.primary,
                     ),
                   ),
-                  trailing: isDownloadingOffline
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          course.isDownloadedOffline
-                              ? Icons.check_circle_rounded
-                              : Icons.chevron_right_rounded,
-                          color: course.isDownloadedOffline
-                              ? colors.success
-                              : null,
-                        ),
+                  title: AppAnimatedSwitch(
+                    duration: AppMotion.fast,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      course.isDownloadedOffline
+                          ? l10n.coursesDownloadedOffline
+                          : l10n.coursesDownloadOffline,
+                      key: ValueKey<bool>(course.isDownloadedOffline),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  trailing: AppAnimatedSwitch(
+                    duration: AppMotion.fast,
+                    scaleBegin: 0.82,
+                    child: isDownloadingOffline
+                        ? const SizedBox(
+                            key: ValueKey<String>('dl_busy'),
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            course.isDownloadedOffline
+                                ? Icons.check_circle_rounded
+                                : Icons.chevron_right_rounded,
+                            key: ValueKey<bool>(course.isDownloadedOffline),
+                            color: course.isDownloadedOffline
+                                ? colors.success
+                                : null,
+                          ),
+                  ),
                   onTap: isDownloadingOffline ? null : onToggleOffline,
                 ),
               ],
@@ -364,7 +406,7 @@ class CourseLessonsTab extends StatelessWidget {
   }
 }
 
-class _ModuleGroupCard extends StatelessWidget {
+class _ModuleGroupCard extends StatefulWidget {
   const _ModuleGroupCard({
     required this.title,
     required this.lessons,
@@ -378,58 +420,111 @@ class _ModuleGroupCard extends StatelessWidget {
   final ValueChanged<LessonSummaryEntity> onLessonTap;
 
   @override
+  State<_ModuleGroupCard> createState() => _ModuleGroupCardState();
+}
+
+class _ModuleGroupCardState extends State<_ModuleGroupCard> {
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.initiallyExpanded;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final lessons = widget.lessons;
+    final onLessonTap = widget.onLessonTap;
     final totalMin = lessons.fold<int>(0, (s, l) => s + l.estimatedMinutes);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         clipBehavior: Clip.antiAlias,
-        child: Theme(
-          data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            initiallyExpanded: initiallyExpanded,
-            leading: Icon(
-              Icons.folder_outlined,
-              color: theme.colorScheme.primary,
-            ),
-            title: Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.folder_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.title,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${l10n.commonLessonsCount(lessons.length)} · ~${totalMin > 0 ? totalMin : lessons.length * 5} ${l10n.commonMinutesShort}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0.0,
+                      duration: AppMotion.resolve(context, AppMotion.standard),
+                      curve: AppMotion.curve,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.68),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            subtitle: Text(
-              '${l10n.commonLessonsCount(lessons.length)} · ~${totalMin > 0 ? totalMin : lessons.length * 5} ${l10n.commonMinutesShort}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-              ),
-            ),
-            childrenPadding: EdgeInsets.zero,
-            children: [
-              if (lessons.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                  child: Text(
-                    l10n.coursesNoLessonsYet,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                )
-              else
-                for (var i = 0; i < lessons.length; i++) ...[
-                  const Divider(height: 1),
-                  _LessonCardRow(
-                    lesson: lessons[i],
-                    displayNumber: lessons[i].orderIndex > 0
-                        ? lessons[i].orderIndex
-                        : i + 1,
-                    onTap: () => onLessonTap(lessons[i]),
-                  ),
+            AppCollapsibleSection(
+              expanded: _expanded,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (lessons.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                      child: Text(
+                        l10n.coursesNoLessonsYet,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    )
+                  else
+                    for (var i = 0; i < lessons.length; i++) ...[
+                      const Divider(height: 1),
+                      _LessonCardRow(
+                        lesson: lessons[i],
+                        displayNumber: lessons[i].orderIndex > 0
+                            ? lessons[i].orderIndex
+                            : i + 1,
+                        onTap: () => onLessonTap(lessons[i]),
+                      ),
+                    ],
                 ],
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );

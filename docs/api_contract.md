@@ -98,3 +98,204 @@ Auth header: `Authorization: Bearer <access_token>`
 - `POST /api/v1/media/upload` (Auth, `multipart/form-data`, `folder`: `avatars|course_covers|lesson_images|quiz_images|flashcards|general`, supports extension fallback when MIME is `application/octet-stream`)
 - `POST /api/v1/sync/offline` (Auth)
 - `POST /api/v1/notifications/trigger-reminders` (`X-Scheduler-Secret` header)
+
+---
+
+## 10. Online Battles («Поля битвы») — REST, Economical AI Generation & WebSocket
+Base prefix: `/api/v1/battles`  
+Format: Free-for-all (`2–10` live players), no bots/power-ups/teams/chat/wagers/coin rewards/global rankings.  
+Auth note: Authenticated users include both regular accounts and `/api/v1/auth/guest` accounts (`is_guest=true`) with JWT bearer tokens. All Battle error codes are machine-readable keys (no hardcoded Russian messages).
+
+### Content Validation Rules (Pydantic v2 — chars AND words)
+- Battlefield `questions`: min `3`, max `100`.
+- `text`: non-empty, max `350` chars AND max `50` words.
+- `options`: `2` to `4` unique non-empty strings; each max `400` chars AND max `50` words.
+- `correct_index`: strict `int` in `0 .. len(options) - 1`.
+- `picker_label` (optional): nullable; if non-empty, max `25` chars AND max `3` words.
+- `difficulty`: `easy | medium | hard` (default `medium`).
+- `answer_time_sec`: `5 | 10 | 15 | 30` (default `15`); `pick_time_sec`: `5 | 7 | 10` (default `7`); `scoring_mode`: `fixed | speed_bonus` (default `speed_bonus`); `visibility`: `public | code` (default `code`); `max_questions`: nullable (`3..100`).
+
+### Battlefields CRUD
+- `GET /api/v1/battles/battlefields?scope=public|mine` (Optional Auth; `scope=mine` requires Auth -> `401 error_unauthorized`):
+  - Returns `BattlefieldSummaryResponse[]`: `id`, `owner_id`, `owner_display_name`, `is_owner`, `title`, `description`, `visibility`, `answer_time_sec`, `pick_time_sec`, `scoring_mode`, `max_questions`, `questions_count`, `created_at`, `updated_at`.
+- `POST /api/v1/battles/battlefields` (Auth) -> `201 BattlefieldOwnerDetailResponse` (includes `questions[].correct_index`).
+- `GET /api/v1/battles/battlefields/{id}` (Optional Auth):
+  - Owner receives `BattlefieldOwnerDetailResponse` (includes `correct_index`).
+  - Non-owner / unauthenticated receives `BattlefieldPublicDetailResponse` (**strictly omits `correct_index`**).
+  - Missing -> `404 error_battlefield_not_found`.
+- `PUT /api/v1/battles/battlefields/{id}` (Auth, owner only -> `403 error_forbidden`) -> `BattlefieldOwnerDetailResponse`. Replaces metadata and (if provided) full `questions[]` list.
+- `DELETE /api/v1/battles/battlefields/{id}` (Auth, owner only -> `403 error_forbidden`) -> `204`. Evicts any active rooms for that battlefield and cascades DB deletion.
+
+### Economical AI Question Generation (1-Shot + Atomic Coin Deduction + Refund)
+- Reuses existing `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_LOCAL_FALLBACK` and existing wallet (`users.coins_balance`, `coin_transactions`).
+- Configurable env vars: `BATTLE_AI_GEN_COST` (default `20`), `BATTLE_AI_COOLDOWN_SEC` (default `8`).
+- `GET /api/v1/battles/ai/config`:
+  ```json
+  {
+    "cost": 20,
+    "min_questions": 3,
+    "max_questions": 10,
+    "default_questions": 5,
+    "min_options": 2,
+    "max_options": 4,
+    "default_options": 4,
+    "topic_min_length": 3,
+    "topic_max_length": 150,
+    "description_max_length": 250,
+    "cooldown_sec": 8,
+    "supported_difficulties": ["mixed", "easy", "medium", "hard"],
+    "supported_languages": ["ru", "kk", "en"],
+    "available": true
+  }
+  ```
+- `POST /api/v1/battles/ai/generate-questions` (Auth):
+  - Request:
+    ```json
+    {
+      "topic": "Основы SQL",
+      "description": "SELECT, JOIN, индексы",
+      "question_count": 5,
+      "options_count": 4,
+      "difficulty": "mixed",
+      "language": "ru"
+    }
+    ```
+    (`topic`: `3..150` chars, `description`: optional max `250` chars, `question_count`: `3..10` default `5`, `options_count`: `2..4` default `4`, `difficulty`: `mixed|easy|medium|hard` default `mixed`, `language`: `ru|kk|en` default `ru`).
+  - Token-saving guarantees:
+    1. Exactly **1 LLM HTTP call** per request (no retries, no repair/self-check loop).
+    2. Compact prompt with only request fields (no history or DB context).
+    3. Raw JSON array output with short keys (`text`, `options`, `correct_index`, `difficulty`, `picker_label`).
+    4. Hard output cap `min(2800, question_count * 240 + 200)` tokens + `reasoning_effort: "low"` for reasoning/Gemini 2.5+ models.
+    5. Checks availability -> busy -> cooldown (`~8s` per user) BEFORE atomic `UPDATE users SET coins_balance = coins_balance - cost WHERE id = ... AND coins_balance >= cost` (`tx_type="battle_ai_generation"`).
+    6. Clips chars/words, deduplicates options/questions, validates with `BattleQuestionInput`; on any failure or `< 1` valid question, atomically refunds coins (`tx_type="battle_ai_refund"`) and returns `502 error_ai_generation_failed`.
+  - Response `200`:
+    ```json
+    {
+      "questions": [
+        {
+          "text": "Какой оператор объединяет строки из двух таблиц?",
+          "options": ["JOIN", "ORDER BY", "GROUP BY", "LIMIT"],
+          "correct_index": 0,
+          "picker_label": "Объединения",
+          "difficulty": "easy"
+        }
+      ],
+      "cost_charged": 20,
+      "balance_after": 80
+    }
+    ```
+  - Error codes: `400 error_insufficient_balance`, `409 error_ai_busy`, `429 error_ai_rate_limited`, `502 error_ai_generation_failed`, `503 error_ai_unavailable`.
+
+### Battle Rooms & 40-Minute TTL
+- TTL: `expires_at = created_at + 40 min`. Expired rooms are deleted from DB & RAM (lazy check on REST/WS + background `asyncio` task every `5 min`). Active `in_progress` matches get a hard grace ceiling of `expires_at + 15 min`. On server startup, stale `in_progress` and expired rooms are purged.
+- `POST /api/v1/battles/rooms` (Auth) -> `201`:
+  - Request: `{ "battlefield_id": "uuid", "is_public": false, "max_players": 10 }` (`max_players`: `2..10`, default `10`).
+  - Response: `{ "id", "room_code": "1234", "battlefield_id", "host_id", "is_public": false, "status": "lobby", "max_players": 10, "created_at", "expires_at" }`.
+  - Errors: `404 error_battlefield_not_found`, `403 error_forbidden`, `400 error_not_enough_questions`.
+- `GET /api/v1/battles/rooms/public`:
+  - Cleans expired rooms first; returns only `is_public == true`, `status == "lobby"`, non-expired, `participants_count < max_players`, sorted by `created_at` desc.
+  - Item fields: `room_code`, `battlefield_id`, `battlefield_title`, `battlefield_description`, `host_display_name`, `participants_count`, `max_players`, `answer_time_sec`, `scoring_mode`, `expires_at`.
+- `GET /api/v1/battles/rooms/{room_code}`:
+  - Checks existence, TTL, and joinability.
+  - Errors: `404 error_room_not_found`, `410 error_room_expired`.
+  - Response: `room_code`, `battlefield_id`, `battlefield_title`, `battlefield_description`, `host_id`, `host_display_name`, `is_public`, `status`, `participants_count`, `max_players`, `answer_time_sec`, `pick_time_sec`, `scoring_mode`, `expires_at`, `can_join`, `error_code` (`null | error_match_started | error_room_full`).
+
+### WebSocket Protocol
+Endpoint: `WS /api/v1/battles/ws/{room_code}?player_id=<id>&display_name=<name>`
+
+#### Client -> Server Commands
+Accepts command name in `type` (also accepts `action` / `command`):
+- Start match (host only, `>= 2` players, `lobby` phase; snapshots battlefield questions in RAM):
+  `{ "type": "start_match" }`
+- Submit answer (`round_question` phase; validated `0 <= answer_index < len(current_question.options)`):
+  `{ "type": "submit_answer", "answer_index": 0 }`
+- Pick next question (only current picker in `picking_next` phase; must be one of offered candidate IDs):
+  `{ "type": "pick_question", "question_id": "uuid" }`
+- Rematch (host only, `finished` phase, before `expires_at`, `>= 2` players; reshuffles RAM snapshot):
+  `{ "type": "rematch" }`
+- Leave room gracefully:
+  `{ "type": "leave" }`
+
+#### Server -> Client Events
+Timers are synchronized via server-sent `duration_sec`.
+- `lobby_state` (broadcast on join/leave/host transfer):
+  ```json
+  {
+    "type": "lobby_state",
+    "room_code": "1234",
+    "battlefield_id": "uuid",
+    "battlefield_title": "SQL Battle",
+    "battlefield_description": "...",
+    "host_id": "user-id",
+    "is_public": true,
+    "max_players": 10,
+    "answer_time_sec": 15,
+    "pick_time_sec": 7,
+    "scoring_mode": "speed_bonus",
+    "expires_at": "2026-12-21T13:00:00+00:00",
+    "can_start": true,
+    "participants": [{ "player_id": "p1", "display_name": "Alex", "joined_at": "...", "is_host": true }]
+  }
+  ```
+- `countdown`:
+  `{ "type": "countdown", "duration_sec": 3, "total_rounds": 5, "scoring_mode": "speed_bonus", "answer_time_sec": 15, "pick_time_sec": 7 }`
+- `round_question` (**never includes `correct_index`**):
+  ```json
+  {
+    "type": "round_question",
+    "round_number": 1,
+    "total_rounds": 5,
+    "duration_sec": 15,
+    "picked_by_player_id": null,
+    "was_auto_picked": true,
+    "question": { "question_id": "uuid", "text": "...", "options": ["A", "B", "C", "D"], "difficulty": "easy" }
+  }
+  ```
+- `player_answered`:
+  `{ "type": "player_answered", "round_number": 1, "player_id": "p1", "answered_count": 1, "total_players": 2 }`
+- `round_result`:
+  ```json
+  {
+    "type": "round_result",
+    "round_number": 1,
+    "total_rounds": 5,
+    "duration_sec": 3,
+    "question_id": "uuid",
+    "correct_index": 0,
+    "scoring_mode": "speed_bonus",
+    "round_winner_id": "p1",
+    "next_picker_id": "p1",
+    "player_results": [{ "player_id": "p1", "display_name": "Alex", "answer_index": 0, "is_correct": true, "elapsed_ms": 1240, "points_earned": 146, "total_score": 146 }],
+    "leaderboard": [{ "rank": 1, "player_id": "p1", "display_name": "Alex", "score": 146, "correct_count": 1, "total_time_ms": 1240, "is_host": true }]
+  }
+  ```
+- `picking_next` (anti-spoiler — only picker receives up to 3 closed cards without `text`/`options`):
+  ```json
+  {
+    "type": "picking_next",
+    "next_round_number": 2,
+    "total_rounds": 5,
+    "picker_id": "p1",
+    "picker_display_name": "Alex",
+    "duration_sec": 7,
+    "is_picker": true,
+    "cards": [{ "question_id": "uuid", "difficulty": "medium", "picker_label": "JOINs", "card_number": 3 }]
+  }
+  ```
+  (Non-pickers receive `"is_picker": false, "cards": []`.)
+- `match_finished`:
+  ```json
+  {
+    "type": "match_finished",
+    "total_rounds": 5,
+    "scoring_mode": "speed_bonus",
+    "winner_ids": ["p1"],
+    "leaderboard": [{ "rank": 1, "player_id": "p1", "display_name": "Alex", "score": 410, "correct_count": 3, "total_time_ms": 4200, "is_host": true }],
+    "can_rematch": true,
+    "expires_at": "2026-12-21T13:00:00+00:00"
+  }
+  ```
+- `match_cancelled` (immediate stop & DB/RAM cleanup when any player leaves during `countdown`, `round_question`, `round_result`, or `picking_next`):
+  `{ "type": "match_cancelled", "reason": "match_cancelled_player_left", "left_player_id": "p2", "left_display_name": "Bob" }`
+- `error`:
+  `{ "type": "error", "code": "error_room_not_found|error_room_expired|error_match_started|error_room_full|error_invalid_params|error_not_host|error_not_enough_players|error_not_enough_questions|error_invalid_phase|error_already_answered|error_invalid_answer_index|error_not_picker|error_invalid_question_pick|error_invalid_command" }`

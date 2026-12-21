@@ -282,28 +282,28 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        SegmentedButton<ThemeMode>(
-                          segments: [
-                            ButtonSegment(
+                        _SettingsOptionBar<ThemeMode>(
+                          selectedValue: settings.themeMode,
+                          options: [
+                            _SettingsOption(
                               value: ThemeMode.system,
-                              label: Text(l10n.settingsThemeSystem),
-                              icon: const Icon(Icons.brightness_auto_outlined),
+                              label: l10n.settingsThemeSystem,
+                              icon: Icons.brightness_auto_outlined,
                             ),
-                            ButtonSegment(
+                            _SettingsOption(
                               value: ThemeMode.light,
-                              label: Text(l10n.settingsThemeLight),
-                              icon: const Icon(Icons.light_mode_outlined),
+                              label: l10n.settingsThemeLight,
+                              icon: Icons.light_mode_outlined,
                             ),
-                            ButtonSegment(
+                            _SettingsOption(
                               value: ThemeMode.dark,
-                              label: Text(l10n.settingsThemeDark),
-                              icon: const Icon(Icons.dark_mode_outlined),
+                              label: l10n.settingsThemeDark,
+                              icon: Icons.dark_mode_outlined,
                             ),
                           ],
-                          selected: {settings.themeMode},
-                          onSelectionChanged: (sel) {
+                          onChanged: (mode) {
                             context.read<SettingsBloc>().add(
-                                  SettingsThemeChanged(sel.first),
+                                  SettingsThemeChanged(mode),
                                 );
                           },
                         ),
@@ -315,29 +315,19 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment(
-                              value: 'ru',
-                              label: Text('Русский'),
-                            ),
-                            ButtonSegment(
-                              value: 'kk',
-                              label: Text('Қазақша'),
-                            ),
-                            ButtonSegment(
-                              value: 'en',
-                              label: Text('English'),
-                            ),
+                        _SettingsOptionBar<String>(
+                          selectedValue:
+                              {'ru', 'kk', 'en'}.contains(settings.localeCode)
+                                  ? settings.localeCode
+                                  : 'ru',
+                          options: const [
+                            _SettingsOption(value: 'ru', label: 'Русский'),
+                            _SettingsOption(value: 'kk', label: 'Қазақша'),
+                            _SettingsOption(value: 'en', label: 'English'),
                           ],
-                          selected: {
-                            {'ru', 'kk', 'en'}.contains(settings.localeCode)
-                                ? settings.localeCode
-                                : 'ru',
-                          },
-                          onSelectionChanged: (sel) {
+                          onChanged: (code) {
                             context.read<SettingsBloc>().add(
-                                  SettingsLocaleChanged(sel.first),
+                                  SettingsLocaleChanged(code),
                                 );
                           },
                         ),
@@ -402,19 +392,26 @@ class _SettingsPageState extends State<SettingsPage> {
                                           trailing: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Text(
-                                                settings
-                                                    .effectiveReminderTimes[i],
-                                                style: theme
-                                                    .textTheme.titleMedium
-                                                    ?.copyWith(
-                                                  color:
-                                                      theme.colorScheme.primary,
-                                                  fontWeight: FontWeight.w700,
-                                                  fontFeatures: const [
-                                                    FontFeature
-                                                        .tabularFigures(),
-                                                  ],
+                                              AppAnimatedSwitch(
+                                                duration: AppMotion.quick,
+                                                child: Text(
+                                                  settings
+                                                      .effectiveReminderTimes[i],
+                                                  key: ValueKey<String>(
+                                                    settings
+                                                        .effectiveReminderTimes[i],
+                                                  ),
+                                                  style: theme
+                                                      .textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    color: theme
+                                                        .colorScheme.primary,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontFeatures: const [
+                                                      FontFeature
+                                                          .tabularFigures(),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                               if (settings
@@ -531,7 +528,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                       children: [
                                         Row(
                                           children: [
-                                            Container(
+                                            AnimatedContainer(
+                                              duration: AppMotion.resolve(
+                                                context,
+                                                AppMotion.fast,
+                                              ),
+                                              curve: AppMotion.curve,
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                 horizontal: 10,
@@ -547,87 +549,142 @@ class _SettingsPageState extends State<SettingsPage> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Icon(
-                                                    syncState.isOnline
-                                                        ? Icons.cloud_done_outlined
-                                                        : Icons.cloud_off_outlined,
-                                                    size: 14,
-                                                    color: statusColor,
+                                                  AppAnimatedSwitch(
+                                                    duration: AppMotion.fast,
+                                                    scaleBegin: 0.8,
+                                                    child: Icon(
+                                                      syncState.isOnline
+                                                          ? Icons
+                                                              .cloud_done_outlined
+                                                          : Icons
+                                                              .cloud_off_outlined,
+                                                      key: ValueKey<bool>(
+                                                        syncState.isOnline,
+                                                      ),
+                                                      size: 14,
+                                                      color: statusColor,
+                                                    ),
                                                   ),
                                                   const SizedBox(width: 6),
-                                                  Text(
-                                                    syncState.isOnline
-                                                        ? l10n
-                                                            .settingsConnectionOnline
-                                                        : l10n
-                                                            .settingsConnectionOffline,
-                                                    style: theme
-                                                        .textTheme.labelSmall
-                                                        ?.copyWith(
-                                                      color: statusColor,
-                                                      fontWeight:
-                                                          FontWeight.w700,
+                                                  AppAnimatedSwitch(
+                                                    duration: AppMotion.fast,
+                                                    child: Text(
+                                                      syncState.isOnline
+                                                          ? l10n
+                                                              .settingsConnectionOnline
+                                                          : l10n
+                                                              .settingsConnectionOffline,
+                                                      key: ValueKey<bool>(
+                                                        syncState.isOnline,
+                                                      ),
+                                                      style: theme
+                                                          .textTheme.labelSmall
+                                                          ?.copyWith(
+                                                        color: statusColor,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
                                             const Spacer(),
-                                            Text(
-                                              syncState.pendingCount > 0
-                                                  ? l10n.settingsPendingSyncCount(
-                                                      syncState.pendingCount,
-                                                    )
-                                                  : l10n.settingsAllSyncedLabel,
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                color: theme
-                                                    .colorScheme.onSurface
-                                                    .withValues(alpha: 0.7),
-                                                fontWeight: FontWeight.w600,
+                                            AppAnimatedSwitch(
+                                              duration: AppMotion.fast,
+                                              child: Text(
+                                                syncState.pendingCount > 0
+                                                    ? l10n
+                                                        .settingsPendingSyncCount(
+                                                        syncState.pendingCount,
+                                                      )
+                                                    : l10n
+                                                        .settingsAllSyncedLabel,
+                                                key: ValueKey<int>(
+                                                  syncState.pendingCount,
+                                                ),
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color: theme
+                                                      .colorScheme.onSurface
+                                                      .withValues(alpha: 0.7),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
                                         const SizedBox(height: 10),
-                                        Text(
-                                          l10n.settingsCachedSummary(
-                                            syncState.cachedCoursesCount,
-                                            syncState.cachedModulesCount,
-                                          ),
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                            color: theme.colorScheme.onSurface
-                                                .withValues(alpha: 0.68),
+                                        AppAnimatedSwitch(
+                                          duration: AppMotion.fast,
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: Text(
+                                            l10n.settingsCachedSummary(
+                                              syncState.cachedCoursesCount,
+                                              syncState.cachedModulesCount,
+                                            ),
+                                            key: ValueKey<String>(
+                                              '${syncState.cachedCoursesCount}_${syncState.cachedModulesCount}',
+                                            ),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: theme.colorScheme.onSurface
+                                                  .withValues(alpha: 0.68),
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(height: 14),
                                         Row(
                                           children: [
                                             Expanded(
-                                              child: FilledButton.tonalIcon(
-                                                onPressed: syncState.isOnline &&
-                                                        !syncState.isSyncing
-                                                    ? () => context
-                                                        .read<OfflineSyncBloc>()
-                                                        .add(
-                                                          const OfflineSyncFlushRequested(),
-                                                        )
-                                                    : null,
-                                                icon: syncState.isSyncing
-                                                    ? const SizedBox(
-                                                        width: 16,
-                                                        height: 16,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                        ),
-                                                      )
-                                                    : const Icon(
-                                                        Icons.sync_rounded,
-                                                      ),
-                                                label: Text(
-                                                  l10n.settingsSyncNowButton,
+                                              child: AnimatedOpacity(
+                                                opacity: (syncState.isOnline &&
+                                                        !syncState.isSyncing)
+                                                    ? 1.0
+                                                    : 0.55,
+                                                duration: AppMotion.resolve(
+                                                  context,
+                                                  AppMotion.fast,
+                                                ),
+                                                curve: AppMotion.curve,
+                                                child: FilledButton.tonalIcon(
+                                                  onPressed:
+                                                      syncState.isOnline &&
+                                                              !syncState
+                                                                  .isSyncing
+                                                          ? () => context
+                                                              .read<
+                                                                  OfflineSyncBloc>()
+                                                              .add(
+                                                                const OfflineSyncFlushRequested(),
+                                                              )
+                                                          : null,
+                                                  icon: AppAnimatedSwitch(
+                                                    duration: AppMotion.fast,
+                                                    scaleBegin: 0.85,
+                                                    child: syncState.isSyncing
+                                                        ? const SizedBox(
+                                                            key: ValueKey<bool>(
+                                                              true,
+                                                            ),
+                                                            width: 16,
+                                                            height: 16,
+                                                            child:
+                                                                CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                            ),
+                                                          )
+                                                        : const Icon(
+                                                            Icons.sync_rounded,
+                                                            key: ValueKey<bool>(
+                                                              false,
+                                                            ),
+                                                          ),
+                                                  ),
+                                                  label: Text(
+                                                    l10n.settingsSyncNowButton,
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -716,6 +773,129 @@ class _SettingsPageState extends State<SettingsPage> {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _SettingsOption<T> {
+  const _SettingsOption({
+    required this.value,
+    required this.label,
+    this.icon,
+  });
+
+  final T value;
+  final String label;
+  final IconData? icon;
+}
+
+class _SettingsOptionBar<T> extends StatelessWidget {
+  const _SettingsOptionBar({
+    required this.options,
+    required this.selectedValue,
+    required this.onChanged,
+  });
+
+  final List<_SettingsOption<T>> options;
+  final T selectedValue;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final count = options.length;
+    final selectedIndex = options.indexWhere((o) => o.value == selectedValue);
+    final safeIndex = selectedIndex < 0 ? 0 : selectedIndex;
+    final alignX = count <= 1 ? 0.0 : -1.0 + (2.0 * safeIndex / (count - 1));
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.cardBorder.withValues(alpha: 0.5)),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: Alignment(alignX, 0),
+              duration: AppMotion.resolve(context, AppMotion.standard),
+              curve: AppMotion.curve,
+              child: FractionallySizedBox(
+                widthFactor: count <= 1 ? 1.0 : 1 / count,
+                heightFactor: 1.0,
+                child: AnimatedContainer(
+                  duration: AppMotion.resolve(context, AppMotion.fast),
+                  curve: AppMotion.curve,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final opt in options)
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => onChanged(opt.value),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 10,
+                      ),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (opt.icon != null) ...[
+                                Icon(
+                                  opt.icon,
+                                  size: 16,
+                                  color: opt.value == selectedValue
+                                      ? theme.colorScheme.onPrimary
+                                      : theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.72),
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              AnimatedDefaultTextStyle(
+                                duration: AppMotion.resolve(
+                                  context,
+                                  AppMotion.fast,
+                                ),
+                                curve: AppMotion.curve,
+                                style: (theme.textTheme.labelLarge ??
+                                        const TextStyle())
+                                    .copyWith(
+                                  fontWeight: opt.value == selectedValue
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                                  color: opt.value == selectedValue
+                                      ? theme.colorScheme.onPrimary
+                                      : theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.72),
+                                ),
+                                child: Text(opt.label, maxLines: 1),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

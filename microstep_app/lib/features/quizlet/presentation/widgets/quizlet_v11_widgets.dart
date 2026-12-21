@@ -133,31 +133,40 @@ class QuizletSegmentedProgressBar extends StatelessWidget {
     final colors = context.microstepColors;
     final segmentCount = total.clamp(1, 10);
     final ratio = total <= 0 ? 0.0 : (current / total).clamp(0.0, 1.0);
-    final filledSegments = (ratio * segmentCount).round().clamp(0, segmentCount);
 
     return Row(
       children: [
         Expanded(
-          child: Row(
-            children: List.generate(segmentCount, (index) {
-              final isFilled = index < filledSegments;
-              return Expanded(
-                child: AnimatedContainer(
-                  duration: AppMotion.resolve(context, AppMotion.standard),
-                  curve: AppMotion.curve,
-                  height: 6,
-                  margin: EdgeInsets.only(
-                    right: index == segmentCount - 1 ? 0 : 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isFilled
-                        ? theme.colorScheme.primary
-                        : colors.cardBorder,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.0, end: ratio),
+            duration: AppMotion.resolve(context, AppMotion.standard),
+            curve: AppMotion.curve,
+            builder: (context, animatedRatio, _) {
+              return Row(
+                children: List.generate(segmentCount, (index) {
+                  final fillFactor =
+                      ((animatedRatio * segmentCount) - index).clamp(0.0, 1.0);
+                  return Expanded(
+                    child: Container(
+                      height: 6,
+                      margin: EdgeInsets.only(
+                        right: index == segmentCount - 1 ? 0 : 4,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: colors.cardBorder,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: FractionallySizedBox(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: fillFactor,
+                        child: ColoredBox(color: theme.colorScheme.primary),
+                      ),
+                    ),
+                  );
+                }),
               );
-            }),
+            },
           ),
         ),
         const SizedBox(width: 12),

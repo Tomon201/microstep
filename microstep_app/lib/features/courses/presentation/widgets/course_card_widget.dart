@@ -21,7 +21,6 @@ class ContinueLearningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
     final ratio = (item.progressPercent / 100.0).clamp(0.0, 1.0);
 

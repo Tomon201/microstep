@@ -6,6 +6,7 @@ import 'core/navigation/main_shell_page.dart';
 import 'core/navigation/navigation_cubit.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/adaptive_scaffold.dart';
+import 'core/widgets/app_motion.dart';
 import 'core/widgets/state_views.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
@@ -68,13 +69,23 @@ class MicrostepApp extends StatelessWidget {
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: settingsState.settings.themeMode,
+              themeAnimationDuration: (View.maybeOf(context)
+                          ?.platformDispatcher
+                          .accessibilityFeatures
+                          .disableAnimations ??
+                      false)
+                  ? Duration.zero
+                  : AppMotion.standard,
+              themeAnimationCurve: AppMotion.curve,
               locale: settingsState.settings.locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: BlocBuilder<AuthBloc, AuthState>(
                 builder: (context, authState) {
+                  final Widget root;
                   if (authState.status == AuthStatus.initial) {
-                    return const Scaffold(
+                    root = const Scaffold(
+                      key: ValueKey<String>('root_loading'),
                       body: SafeArea(
                         child: AdaptiveContentContainer(
                           maxWidth: 480,
@@ -82,14 +93,24 @@ class MicrostepApp extends StatelessWidget {
                         ),
                       ),
                     );
+                  } else if (authState.isAuthenticated) {
+                    root = MainShellPage(
+                      key: ValueKey<String>('root_shell_${authState.user!.id}'),
+                    );
+                  } else if (!settingsState.settings.onboardingCompleted) {
+                    root = const OnboardingPage(
+                      key: ValueKey<String>('root_onboarding'),
+                    );
+                  } else {
+                    root = const AuthPage(
+                      key: ValueKey<String>('root_auth'),
+                    );
                   }
-                  if (authState.isAuthenticated) {
-                    return MainShellPage(key: ValueKey(authState.user!.id));
-                  }
-                  if (!settingsState.settings.onboardingCompleted) {
-                    return const OnboardingPage();
-                  }
-                  return const AuthPage();
+                  return AppAnimatedSwitch(
+                    duration: AppMotion.pageTransition,
+                    alignment: Alignment.topCenter,
+                    child: root,
+                  );
                 },
               ),
             );

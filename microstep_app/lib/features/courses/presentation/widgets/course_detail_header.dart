@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
 
@@ -310,17 +311,22 @@ class CourseProgressCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '${l10n.courseProgressLessonsRatio(course.completedLessonsCount, course.lessonsCount)} · ${course.progressPercent.round()}%',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  AppAnimatedIntCounter(
+                    value: course.progressPercent.round(),
+                    duration: AppMotion.count,
+                    builder: (_, animatedPct) => Text(
+                      '${l10n.courseProgressLessonsRatio(course.completedLessonsCount, course.lessonsCount)} · $animatedPct%',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.72),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  LinearProgressIndicator(
+                  AnimatedProgressBar(
                     value: (course.progressPercent / 100.0).clamp(0.0, 1.0),
-                    minHeight: 8,
+                    height: 8,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ],

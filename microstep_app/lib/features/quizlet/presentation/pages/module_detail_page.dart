@@ -348,22 +348,24 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
     MicrostepColorsExtension colors,
     bool isOwner,
   ) {
+    final Widget body;
     if (state is ModuleDetailLoading) {
-      return const AdaptiveContentContainer(
+      body = const AdaptiveContentContainer(
+        key: ValueKey<String>('mod_loading'),
         maxWidth: 840,
         child: SkeletonListView(itemCount: 4),
       );
-    }
-    if (state is ModuleDetailError) {
-      return ErrorStateView(
+    } else if (state is ModuleDetailError) {
+      body = ErrorStateView(
+        key: const ValueKey<String>('mod_error'),
         message: state.message,
         onRetry: () => context
             .read<ModuleDetailBloc>()
             .add(ModuleDetailRequested(widget.moduleId)),
       );
-    }
-    if (state is ModuleDetailEmpty) {
-      return SingleChildScrollView(
+    } else if (state is ModuleDetailEmpty) {
+      body = SingleChildScrollView(
+        key: ValueKey<String>('mod_empty_${state.isFavoritesFilterActive}'),
         child: AdaptiveContentContainer(
           maxWidth: 840,
           child: Column(
@@ -398,7 +400,7 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                     ? null
                     : () async {
                         final imported = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute(
+                          AppPageRoute(
                             builder: (_) =>
                                 SmartImportPage(moduleId: widget.moduleId),
                           ),
@@ -414,392 +416,495 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
           ),
         ),
       );
-    }
-    if (state is! ModuleDetailLoaded) return const SizedBox.shrink();
+    } else if (state is! ModuleDetailLoaded) {
+      body = const SizedBox.shrink(key: ValueKey<String>('mod_idle'));
+    } else {
+      final module = state.module;
 
-    final module = state.module;
-
-    Future<void> launchStudy(QuizletStudyMode mode) async {
-      final finished = await Navigator.of(context).push<bool>(
-        AppPageRoute(
-          builder: (_) => QuizletStudyPage(
-            moduleId: module.id,
-            mode: mode,
-            onlyFavorites: state.onlyFavorites,
-            showTermFirst: state.showTermFirst,
-            shuffle: state.shuffleTerms,
+      Future<void> launchStudy(QuizletStudyMode mode) async {
+        final finished = await Navigator.of(context).push<bool>(
+          AppPageRoute(
+            builder: (_) => QuizletStudyPage(
+              moduleId: module.id,
+              mode: mode,
+              onlyFavorites: state.onlyFavorites,
+              showTermFirst: state.showTermFirst,
+              shuffle: state.shuffleTerms,
+            ),
           ),
-        ),
-      );
-      if (finished == true && context.mounted) {
-        context
-            .read<ModuleDetailBloc>()
-            .add(ModuleDetailRequested(widget.moduleId));
+        );
+        if (finished == true && context.mounted) {
+          context
+              .read<ModuleDetailBloc>()
+              .add(ModuleDetailRequested(widget.moduleId));
+        }
       }
-    }
 
-    return RefreshIndicator(
-      onRefresh: () async => context
-          .read<ModuleDetailBloc>()
-          .add(ModuleDetailRequested(widget.moduleId)),
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: AdaptiveContentContainer(
-          maxWidth: 840,
-          child: StaggeredColumn(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Primary Study CTA + compact secondary mode strip
-              PressableScale(
-                pressedScale: 0.96,
-                enableHaptics: true,
-                child: FilledButton.icon(
-                  onPressed: () => launchStudy(QuizletStudyMode.flashcards),
-                  icon: const Icon(Icons.style_rounded, size: 20),
-                  label: Text(l10n.modeFlashcards),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _CompactModeButton(
-                          icon: Icons.school_outlined,
-                          title: l10n.modeLearn,
-                          onTap: () => launchStudy(QuizletStudyMode.learn),
-                        ),
-                      ),
-                      VerticalDivider(
-                        width: 1,
-                        thickness: 1,
-                        indent: 10,
-                        endIndent: 10,
-                        color: colors.cardBorder.withValues(alpha: 0.5),
-                      ),
-                      Expanded(
-                        child: _CompactModeButton(
-                          icon: Icons.link_rounded,
-                          title: l10n.modeMatch,
-                          onTap: () => launchStudy(QuizletStudyMode.match),
-                        ),
-                      ),
-                      VerticalDivider(
-                        width: 1,
-                        thickness: 1,
-                        indent: 10,
-                        endIndent: 10,
-                        color: colors.cardBorder.withValues(alpha: 0.5),
-                      ),
-                      Expanded(
-                        child: _CompactModeButton(
-                          icon: Icons.fact_check_outlined,
-                          title: l10n.modeTest,
-                          onTap: () => launchStudy(QuizletStudyMode.test),
-                        ),
-                      ),
-                    ],
+      body = RefreshIndicator(
+        key: const ValueKey<String>('mod_loaded'),
+        onRefresh: () async => context
+            .read<ModuleDetailBloc>()
+            .add(ModuleDetailRequested(widget.moduleId)),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: AdaptiveContentContainer(
+            maxWidth: 840,
+            child: StaggeredColumn(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Primary Study CTA + compact secondary mode strip
+                PressableScale(
+                  pressedScale: 0.96,
+                  enableHaptics: true,
+                  child: FilledButton.icon(
+                    onPressed: () => launchStudy(QuizletStudyMode.flashcards),
+                    icon: const Icon(Icons.style_rounded, size: 20),
+                    label: Text(l10n.modeFlashcards),
                   ),
                 ),
-              ),
-              const SizedBox(height: 18),
-
-              // Mastery & Metadata Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${module.isPublic ? l10n.commonPublic : l10n.commonPrivate} · ${l10n.commonTermsCount(module.termsCount)}${module.isFromOfflineCache ? ' · ${l10n.moduleOfflineCachedBadge}' : ''}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.65),
-                          fontWeight: FontWeight.w600,
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _CompactModeButton(
+                            icon: Icons.school_outlined,
+                            title: l10n.modeLearn,
+                            onTap: () => launchStudy(QuizletStudyMode.learn),
+                          ),
                         ),
-                      ),
-                      if (module.description.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          module.description,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.72),
+                        VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          indent: 10,
+                          endIndent: 10,
+                          color: colors.cardBorder.withValues(alpha: 0.5),
+                        ),
+                        Expanded(
+                          child: _CompactModeButton(
+                            icon: Icons.link_rounded,
+                            title: l10n.modeMatch,
+                            onTap: () => launchStudy(QuizletStudyMode.match),
+                          ),
+                        ),
+                        VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          indent: 10,
+                          endIndent: 10,
+                          color: colors.cardBorder.withValues(alpha: 0.5),
+                        ),
+                        Expanded(
+                          child: _CompactModeButton(
+                            icon: Icons.fact_check_outlined,
+                            title: l10n.modeTest,
+                            onTap: () => launchStudy(QuizletStudyMode.test),
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
-                      MasteryProgressBar(
-                        mastery: module.mastery,
-                        showLegend: true,
-                        height: 8,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 18),
 
-              // Filter & Display Controls
-              QuizletPillTabBar<bool>(
-                selectedValue: state.onlyFavorites,
-                options: [
-                  QuizletPillTabOption(
-                    value: false,
-                    label: l10n.studyAllTerms,
-                  ),
-                  QuizletPillTabOption(
-                    value: true,
-                    label:
-                        '${l10n.studyOnlyFavorites} (${module.favoritesCount})',
-                  ),
-                ],
-                onChanged: (v) => context
-                    .read<ModuleDetailBloc>()
-                    .add(ModuleOnlyFavoritesToggled(v)),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilterChip(
-                    label: Text(
-                      state.showTermFirst
-                          ? l10n.moduleShowTermFirst
-                          : l10n.moduleShowDefFirst,
+                // Mastery & Metadata Card
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${module.isPublic ? l10n.commonPublic : l10n.commonPrivate} · ${l10n.commonTermsCount(module.termsCount)}${module.isFromOfflineCache ? ' · ${l10n.moduleOfflineCachedBadge}' : ''}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.65),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (module.description.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            module.description,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.72),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 14),
+                        MasteryProgressBar(
+                          mastery: module.mastery,
+                          showLegend: true,
+                          height: 8,
+                        ),
+                      ],
                     ),
-                    selected: state.showTermFirst,
-                    onSelected: (v) => context.read<ModuleDetailBloc>().add(
-                          ModuleDisplayOrderChanged(showTermFirst: v),
-                        ),
                   ),
-                  FilterChip(
-                    label: Text(l10n.moduleShuffleTerms),
-                    selected: state.shuffleTerms,
-                    onSelected: (v) => context.read<ModuleDetailBloc>().add(
-                          ModuleDisplayOrderChanged(shuffleTerms: v),
-                        ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _searchCtrl,
-                onChanged: (v) => context
-                    .read<ModuleDetailBloc>()
-                    .add(ModuleTermsSearchChanged(v)),
-                decoration: InputDecoration(
-                  hintText: l10n.moduleSearchTermsHint,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _searchCtrl.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded),
-                          onPressed: () {
-                            _searchCtrl.clear();
-                            context
-                                .read<ModuleDetailBloc>()
-                                .add(const ModuleTermsSearchChanged(''));
-                          },
-                        )
-                      : null,
                 ),
-              ),
-              const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
+                const SizedBox(height: 16),
+
+                // Filter & Display Controls
+                QuizletPillTabBar<bool>(
+                  selectedValue: state.onlyFavorites,
+                  options: [
+                    QuizletPillTabOption(
+                      value: false,
+                      label: l10n.studyAllTerms,
+                    ),
+                    QuizletPillTabOption(
+                      value: true,
+                      label:
+                          '${l10n.studyOnlyFavorites} (${module.favoritesCount})',
+                    ),
+                  ],
+                  onChanged: (v) => context
+                      .read<ModuleDetailBloc>()
+                      .add(ModuleOnlyFavoritesToggled(v)),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    ChoiceChip(
-                      label: Text(l10n.moduleFilterAllMastery),
-                      selected: state.masteryFilter == null,
-                      onSelected: (_) => context
-                          .read<ModuleDetailBloc>()
-                          .add(const ModuleMasteryFilterChanged(null)),
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: Text(l10n.masteryNew),
-                      selected:
-                          state.masteryFilter == TermMasteryStatus.newTerm,
-                      onSelected: (_) => context.read<ModuleDetailBloc>().add(
-                            const ModuleMasteryFilterChanged(
-                              TermMasteryStatus.newTerm,
-                            ),
+                    FilterChip(
+                      label: Text(
+                        state.showTermFirst
+                            ? l10n.moduleShowTermFirst
+                            : l10n.moduleShowDefFirst,
+                      ),
+                      selected: state.showTermFirst,
+                      onSelected: (v) => context.read<ModuleDetailBloc>().add(
+                            ModuleDisplayOrderChanged(showTermFirst: v),
                           ),
                     ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: Text(l10n.masteryLearning),
-                      selected:
-                          state.masteryFilter == TermMasteryStatus.learning,
-                      onSelected: (_) => context.read<ModuleDetailBloc>().add(
-                            const ModuleMasteryFilterChanged(
-                              TermMasteryStatus.learning,
-                            ),
-                          ),
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: Text(l10n.masteryMastered),
-                      selected:
-                          state.masteryFilter == TermMasteryStatus.mastered,
-                      onSelected: (_) => context.read<ModuleDetailBloc>().add(
-                            const ModuleMasteryFilterChanged(
-                              TermMasteryStatus.mastered,
-                            ),
+                    FilterChip(
+                      label: Text(l10n.moduleShuffleTerms),
+                      selected: state.shuffleTerms,
+                      onSelected: (v) => context.read<ModuleDetailBloc>().add(
+                            ModuleDisplayOrderChanged(shuffleTerms: v),
                           ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 18),
-              SectionHeaderRow(
-                title:
-                    '${l10n.moduleTermsSection} (${state.displayedTerms.length})',
-                actionLabel: isOwner ? l10n.moduleAddTerm : null,
-                onActionTap: isOwner ? () => _showTermDialog(context) : null,
-              ),
-              const SizedBox(height: 10),
-              ...state.displayedTerms.map((term) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: _masteryColor(context, term.masteryStatus),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          if (term.imageUrl != null &&
-                              term.imageUrl!.trim().isNotEmpty) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                term.imageUrl!,
-                                width: 44,
-                                height: 44,
-                                fit: BoxFit.cover,
-                                errorBuilder: (ctx, err, stack) =>
-                                    const SizedBox.shrink(),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                          ],
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  term.term,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  term.definition,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.78),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            icon: Icon(
-                              term.isFavorite
-                                  ? Icons.star_rounded
-                                  : Icons.star_border_rounded,
-                              color: term.isFavorite
-                                  ? colors.warningAmber
-                                  : null,
-                            ),
-                            onPressed: () => context
-                                .read<ModuleDetailBloc>()
-                                .add(ModuleTermFavoriteToggled(term.id)),
-                          ),
-                          PopupMenuButton<String>(
-                            onSelected: (choice) {
-                              switch (choice) {
-                                case 'new':
-                                  context.read<ModuleDetailBloc>().add(
-                                        ModuleTermMasteryChanged(
-                                          termId: term.id,
-                                          status: TermMasteryStatus.newTerm,
-                                        ),
-                                      );
-                                case 'learning':
-                                  context.read<ModuleDetailBloc>().add(
-                                        ModuleTermMasteryChanged(
-                                          termId: term.id,
-                                          status: TermMasteryStatus.learning,
-                                        ),
-                                      );
-                                case 'mastered':
-                                  context.read<ModuleDetailBloc>().add(
-                                        ModuleTermMasteryChanged(
-                                          termId: term.id,
-                                          status: TermMasteryStatus.mastered,
-                                        ),
-                                      );
-                                case 'edit':
-                                  _showTermDialog(context, existing: term);
-                                case 'delete':
-                                  _confirmDeleteTerm(context, term);
-                              }
-                            },
-                            itemBuilder: (_) => [
-                              PopupMenuItem(
-                                value: 'new',
-                                child: Text(l10n.masteryNew),
-                              ),
-                              PopupMenuItem(
-                                value: 'learning',
-                                child: Text(l10n.masteryLearning),
-                              ),
-                              PopupMenuItem(
-                                value: 'mastered',
-                                child: Text(l10n.masteryMastered),
-                              ),
-                              if (isOwner) ...[
-                                const PopupMenuDivider(),
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text(l10n.commonEdit),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text(l10n.commonDelete),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _searchCtrl,
+                  onChanged: (v) => context
+                      .read<ModuleDetailBloc>()
+                      .add(ModuleTermsSearchChanged(v)),
+                  decoration: InputDecoration(
+                    hintText: l10n.moduleSearchTermsHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: AppAnimatedSwitch(
+                      duration: AppMotion.fast,
+                      scaleBegin: 0.85,
+                      child: _searchCtrl.text.isNotEmpty
+                          ? IconButton(
+                              key: const ValueKey<bool>(true),
+                              icon: const Icon(Icons.clear_rounded),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                context
+                                    .read<ModuleDetailBloc>()
+                                    .add(const ModuleTermsSearchChanged(''));
+                              },
+                            )
+                          : const SizedBox.shrink(key: ValueKey<bool>(false)),
                     ),
                   ),
-                );
-              }),
-            ],
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _MasteryFilterPill(
+                        label: l10n.moduleFilterAllMastery,
+                        selected: state.masteryFilter == null,
+                        onTap: () => context
+                            .read<ModuleDetailBloc>()
+                            .add(const ModuleMasteryFilterChanged(null)),
+                      ),
+                      const SizedBox(width: 8),
+                      _MasteryFilterPill(
+                        label: l10n.masteryNew,
+                        selected:
+                            state.masteryFilter == TermMasteryStatus.newTerm,
+                        onTap: () => context.read<ModuleDetailBloc>().add(
+                              const ModuleMasteryFilterChanged(
+                                TermMasteryStatus.newTerm,
+                              ),
+                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      _MasteryFilterPill(
+                        label: l10n.masteryLearning,
+                        selected:
+                            state.masteryFilter == TermMasteryStatus.learning,
+                        onTap: () => context.read<ModuleDetailBloc>().add(
+                              const ModuleMasteryFilterChanged(
+                                TermMasteryStatus.learning,
+                              ),
+                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      _MasteryFilterPill(
+                        label: l10n.masteryMastered,
+                        selected:
+                            state.masteryFilter == TermMasteryStatus.mastered,
+                        onTap: () => context.read<ModuleDetailBloc>().add(
+                              const ModuleMasteryFilterChanged(
+                                TermMasteryStatus.mastered,
+                              ),
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                AnimatedSize(
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  curve: AppMotion.curve,
+                  alignment: Alignment.topCenter,
+                  child: AppAnimatedSwitch(
+                    alignment: Alignment.topCenter,
+                    child: Column(
+                      key: ValueKey<String>(
+                        '${state.onlyFavorites}_${state.masteryFilter?.name ?? 'all'}_${state.showTermFirst}_${state.shuffleTerms}_${state.searchQuery.trim()}',
+                      ),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionHeaderRow(
+                          title:
+                              '${l10n.moduleTermsSection} (${state.displayedTerms.length})',
+                          actionLabel: isOwner ? l10n.moduleAddTerm : null,
+                          onActionTap:
+                              isOwner ? () => _showTermDialog(context) : null,
+                        ),
+                        const SizedBox(height: 10),
+                        ...state.displayedTerms.map((term) {
+                          return Padding(
+                            key: ValueKey<String>(term.id),
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Card(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    AnimatedContainer(
+                                      duration: AppMotion.resolve(
+                                        context,
+                                        AppMotion.standard,
+                                      ),
+                                      curve: AppMotion.curve,
+                                      width: 6,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: _masteryColor(
+                                          context,
+                                          term.masteryStatus,
+                                        ),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    if (term.imageUrl != null &&
+                                        term.imageUrl!.trim().isNotEmpty) ...[
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.network(
+                                          term.imageUrl!,
+                                          width: 44,
+                                          height: 44,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (ctx, err, stack) =>
+                                              const SizedBox.shrink(),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                    ],
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            term.term,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            term.definition,
+                                            style: theme.textTheme.bodyMedium
+                                                ?.copyWith(
+                                              color: theme.colorScheme.onSurface
+                                                  .withValues(alpha: 0.78),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: AppAnimatedSwitch(
+                                        duration: AppMotion.quick,
+                                        scaleBegin: 0.78,
+                                        child: Icon(
+                                          term.isFavorite
+                                              ? Icons.star_rounded
+                                              : Icons.star_border_rounded,
+                                          key: ValueKey<bool>(term.isFavorite),
+                                          color: term.isFavorite
+                                              ? colors.warningAmber
+                                              : null,
+                                        ),
+                                      ),
+                                      onPressed: () => context
+                                          .read<ModuleDetailBloc>()
+                                          .add(
+                                            ModuleTermFavoriteToggled(term.id),
+                                          ),
+                                    ),
+                                    PopupMenuButton<String>(
+                                      onSelected: (choice) {
+                                        switch (choice) {
+                                          case 'new':
+                                            context
+                                                .read<ModuleDetailBloc>()
+                                                .add(
+                                                  ModuleTermMasteryChanged(
+                                                    termId: term.id,
+                                                    status: TermMasteryStatus
+                                                        .newTerm,
+                                                  ),
+                                                );
+                                          case 'learning':
+                                            context
+                                                .read<ModuleDetailBloc>()
+                                                .add(
+                                                  ModuleTermMasteryChanged(
+                                                    termId: term.id,
+                                                    status: TermMasteryStatus
+                                                        .learning,
+                                                  ),
+                                                );
+                                          case 'mastered':
+                                            context
+                                                .read<ModuleDetailBloc>()
+                                                .add(
+                                                  ModuleTermMasteryChanged(
+                                                    termId: term.id,
+                                                    status: TermMasteryStatus
+                                                        .mastered,
+                                                  ),
+                                                );
+                                          case 'edit':
+                                            _showTermDialog(
+                                              context,
+                                              existing: term,
+                                            );
+                                          case 'delete':
+                                            _confirmDeleteTerm(context, term);
+                                        }
+                                      },
+                                      itemBuilder: (_) => [
+                                        PopupMenuItem(
+                                          value: 'new',
+                                          child: Text(l10n.masteryNew),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'learning',
+                                          child: Text(l10n.masteryLearning),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'mastered',
+                                          child: Text(l10n.masteryMastered),
+                                        ),
+                                        if (isOwner) ...[
+                                          const PopupMenuDivider(),
+                                          PopupMenuItem(
+                                            value: 'edit',
+                                            child: Text(l10n.commonEdit),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'delete',
+                                            child: Text(l10n.commonDelete),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AppAnimatedSwitch(alignment: Alignment.topCenter, child: body);
+  }
+}
+
+class _MasteryFilterPill extends StatelessWidget {
+  const _MasteryFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+
+    return PressableScale(
+      pressedScale: 0.96,
+      enableHaptics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.resolve(context, AppMotion.fast),
+          curve: AppMotion.curve,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? theme.colorScheme.primary : colors.surfaceMuted,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: AnimatedDefaultTextStyle(
+            duration: AppMotion.resolve(context, AppMotion.fast),
+            curve: AppMotion.curve,
+            style: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
+              fontWeight: FontWeight.w700,
+              color: selected
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.78),
+            ),
+            child: Text(label),
           ),
         ),
       ),

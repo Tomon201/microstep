@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/image_upload_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../sync_and_media/domain/entities/sync_media_entities.dart';
@@ -92,57 +93,68 @@ class _EditProfileSheetContentState extends State<_EditProfileSheetContent> {
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.profileEditTitle,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+          child: AnimatedSize(
+            duration: AppMotion.resolve(context, AppMotion.standard),
+            curve: AppMotion.curve,
+            alignment: Alignment.topCenter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.profileEditTitle,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: CircleAvatar(
-                  radius: 38,
-                  backgroundColor:
-                      theme.colorScheme.primary.withValues(alpha: 0.14),
-                  child: hasAvatar
-                      ? ClipOval(
-                          child: Image.network(
-                            _avatarUrl!,
-                            width: 76,
-                            height: 76,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Text(
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: CircleAvatar(
+                    radius: 38,
+                    backgroundColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.14),
+                    child: AppAnimatedSwitch(
+                      duration: AppMotion.stateSwitch,
+                      scaleBegin: 0.9,
+                      child: hasAvatar
+                          ? ClipOval(
+                              key: ValueKey<String>(_avatarUrl!),
+                              child: Image.network(
+                                _avatarUrl!,
+                                width: 76,
+                                height: 76,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Text(
+                                  previewInitial,
+                                  style:
+                                      theme.textTheme.headlineSmall?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Text(
                               previewInitial,
+                              key: ValueKey<String>('init_$previewInitial'),
                               style: theme.textTheme.headlineSmall?.copyWith(
                                 color: theme.colorScheme.primary,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          ),
-                        )
-                      : Text(
-                          previewInitial,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                    ),
+                  ),
                 ),
-              ),
               const SizedBox(height: 14),
               ImageUploadField(
                 imageUrl: _avatarUrl,
@@ -206,6 +218,7 @@ class _EditProfileSheetContentState extends State<_EditProfileSheetContent> {
                 ],
               ),
             ],
+            ),
           ),
         ),
       ),

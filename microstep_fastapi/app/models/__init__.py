@@ -1,3 +1,9 @@
+from app.models.battle import (
+    Battlefield,
+    BattlefieldQuestion,
+    BattleRoom,
+    BattleRoomParticipant,
+)
 from app.models.course import (
     Course,
     CourseBookmark,
@@ -38,4 +44,8 @@ __all__ = [
     "FavoriteTerm",
     "UserTermProgress",
     "QuizletSessionResult",
+    "Battlefield",
+    "BattlefieldQuestion",
+    "BattleRoom",
+    "BattleRoomParticipant",
 ]

@@ -30,6 +30,10 @@ final class AuthState extends Equatable {
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
 
+  bool get isGuest => user?.isGuest ?? false;
+
+  bool get isRegisteredUser => isAuthenticated && !isGuest;
+
   AuthState copyWith({
     AuthStatus? status,
     UserEntity? user,

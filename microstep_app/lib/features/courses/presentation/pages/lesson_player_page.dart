@@ -196,7 +196,15 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
             }
           },
           child: Scaffold(
-            appBar: AppBar(title: Text(_resolveAppBarTitle(l10n, state))),
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: l10n.commonCancel,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () =>
+                    Navigator.of(context).pop(_hasCompletedAnyLesson),
+              ),
+              title: Text(_resolveAppBarTitle(l10n, state)),
+            ),
             body: _buildBody(context, state),
           ),
         );

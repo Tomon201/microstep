@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../features/courses/presentation/pages/courses_feed_page.dart';
 import '../../features/courses/presentation/pages/home_dashboard_page.dart';
 import '../../features/profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../features/profile/presentation/bloc/profile/profile_event.dart';
@@ -15,17 +14,17 @@ import '../widgets/adaptive_scaffold.dart';
 import '../widgets/app_motion.dart';
 import 'navigation_cubit.dart';
 
-/// Adaptive 4-tab root shell:
-/// - Mobile (`< 800px`): Material 3 `NavigationBar` (Главная, Курсы, Карточки, Профиль).
-/// - Web / Desktop (`>= 800px`): `NavigationRail` with the same 4 destinations.
+/// Adaptive 3-tab root shell:
+/// - Mobile (`< 800px`): floating rounded pill bar with elevated circular
+///   centered Profile button (`Курсы` — `Профиль` — `Карточки`).
+/// - Web / Desktop (`>= 800px`): `NavigationRail` with the same 3 destinations.
 class MainShellPage extends StatelessWidget {
   const MainShellPage({super.key});
 
   static const List<Widget> _pages = [
     HomeDashboardPage(),
-    CoursesFeedPage(),
-    FoldersPage(),
     ProfilePage(),
+    FoldersPage(),
   ];
 
   @override
@@ -37,7 +36,7 @@ class MainShellPage extends StatelessWidget {
       create: (_) => sl<ProfileBloc>()..add(const ProfileDashboardRequested()),
       child: BlocBuilder<NavigationCubit, NavigationState>(
         builder: (context, navState) {
-          final selectedIndex = navState.selectedIndex;
+          final selectedIndex = navState.selectedIndex.clamp(0, _pages.length - 1);
 
           if (isWide) {
             return Scaffold(
@@ -55,13 +54,6 @@ class MainShellPage extends StatelessWidget {
                       },
                       destinations: [
                         NavigationRailDestination(
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.home_rounded,
-                          ),
-                          label: Text(l10n.navHome),
-                        ),
-                        NavigationRailDestination(
                           icon: const Icon(Icons.menu_book_outlined),
                           selectedIcon: const _AnimatedSelectedNavIcon(
                             icon: Icons.menu_book_rounded,
@@ -69,18 +61,18 @@ class MainShellPage extends StatelessWidget {
                           label: Text(l10n.navCourses),
                         ),
                         NavigationRailDestination(
-                          icon: const Icon(Icons.style_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.style_rounded,
-                          ),
-                          label: Text(l10n.navCards),
-                        ),
-                        NavigationRailDestination(
                           icon: const Icon(Icons.person_outline_rounded),
                           selectedIcon: const _AnimatedSelectedNavIcon(
                             icon: Icons.person_rounded,
                           ),
                           label: Text(l10n.navProfile),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.style_outlined),
+                          selectedIcon: const _AnimatedSelectedNavIcon(
+                            icon: Icons.style_rounded,
+                          ),
+                          label: Text(l10n.navCards),
                         ),
                       ],
                     ),
@@ -98,63 +90,216 @@ class MainShellPage extends StatelessWidget {
           }
 
           return Scaffold(
+            extendBody: true,
             body: _AnimatedTabHost(
               selectedIndex: selectedIndex,
               children: _pages,
             ),
             bottomNavigationBar: navState.isShellNavigationVisible
-                ? DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color: context.microstepColors.cardBorder
-                              .withValues(alpha: 0.45),
-                        ),
-                      ),
-                    ),
-                    child: NavigationBar(
-                      selectedIndex: selectedIndex,
-                      onDestinationSelected: (idx) {
-                        if (idx != selectedIndex) {
-                          HapticFeedback.selectionClick();
-                        }
-                        context.read<NavigationCubit>().selectIndex(idx);
-                      },
-                      destinations: [
-                        NavigationDestination(
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.home_rounded,
-                          ),
-                          label: l10n.navHome,
-                        ),
-                        NavigationDestination(
-                          icon: const Icon(Icons.menu_book_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.menu_book_rounded,
-                          ),
-                          label: l10n.navCourses,
-                        ),
-                        NavigationDestination(
-                          icon: const Icon(Icons.style_outlined),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.style_rounded,
-                          ),
-                          label: l10n.navCards,
-                        ),
-                        NavigationDestination(
-                          icon: const Icon(Icons.person_outline_rounded),
-                          selectedIcon: const _AnimatedSelectedNavIcon(
-                            icon: Icons.person_rounded,
-                          ),
-                          label: l10n.navProfile,
-                        ),
-                      ],
-                    ),
+                ? _FloatingPillBottomBar(
+                    selectedIndex: selectedIndex,
+                    onSelectIndex: (idx) {
+                      if (idx != selectedIndex) {
+                        HapticFeedback.selectionClick();
+                      }
+                      context.read<NavigationCubit>().selectIndex(idx);
+                    },
                   )
                 : null,
           );
         },
+      ),
+    );
+  }
+}
+
+class _FloatingPillBottomBar extends StatelessWidget {
+  const _FloatingPillBottomBar({
+    required this.selectedIndex,
+    required this.onSelectIndex,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelectIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final isDark = theme.brightness == Brightness.dark;
+    final profileSelected = selectedIndex == 1;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: SizedBox(
+          height: 76,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.bottomCenter,
+            children: [
+              Container(
+                height: 64,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(color: colors.cardBorder, width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _NavBarItem(
+                        icon: selectedIndex == 0
+                            ? Icons.menu_book_rounded
+                            : Icons.menu_book_outlined,
+                        label: l10n.navCourses,
+                        selected: selectedIndex == 0,
+                        onTap: () => onSelectIndex(0),
+                      ),
+                    ),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(24),
+                        onTap: () => onSelectIndex(1),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 7),
+                              child: Text(
+                                l10n.navProfile,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: profileSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
+                                  color: profileSelected
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _NavBarItem(
+                        icon: selectedIndex == 2
+                            ? Icons.style_rounded
+                            : Icons.style_outlined,
+                        label: l10n.navCards,
+                        selected: selectedIndex == 2,
+                        onTap: () => onSelectIndex(2),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 0,
+                child: PressableScale(
+                  pressedScale: 0.92,
+                  enableHaptics: true,
+                  child: GestureDetector(
+                    onTap: () => onSelectIndex(1),
+                    child: AnimatedContainer(
+                      duration: AppMotion.resolve(context, AppMotion.standard),
+                      curve: AppMotion.curve,
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: theme.scaffoldBackgroundColor,
+                          width: 3.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: profileSelected ? 0.42 : 0.28,
+                            ),
+                            blurRadius: profileSelected ? 16 : 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        profileSelected
+                            ? Icons.person_rounded
+                            : Icons.person_outline_rounded,
+                        size: 26,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavBarItem extends StatelessWidget {
+  const _NavBarItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface.withValues(alpha: 0.6);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(28),
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedScale(
+            scale: selected ? 1.08 : 1.0,
+            duration: AppMotion.resolve(context, AppMotion.fast),
+            curve: AppMotion.curve,
+            child: Icon(icon, size: 23, color: color),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../../../../core/media/device_media_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/app_motion.dart';
+import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
@@ -121,21 +122,72 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiCourseTitle)),
-      body: BlocConsumer<AiCourseBloc, AiCourseState>(
-        listenWhen: (prev, curr) =>
-            prev.status != curr.status ||
-            prev.remainingCoinsBalance != curr.remainingCoinsBalance,
-        listener: _onStateChanged,
-        builder: (context, state) {
-          final balance = context.watch<AuthBloc>().state.user?.coinsBalance ?? 0;
-          final cost = state.config.costCoins;
-          final canAfford = balance >= cost;
-          final busy = state.isBusy;
-          final lessons = _lessonsCount.round();
+    final balanceForAppBar =
+        context.watch<AuthBloc>().state.user?.coinsBalance ?? 0;
 
-          return SingleChildScrollView(
+    return BlocConsumer<AiCourseBloc, AiCourseState>(
+      listenWhen: (prev, curr) =>
+          prev.status != curr.status ||
+          prev.remainingCoinsBalance != curr.remainingCoinsBalance,
+      listener: _onStateChanged,
+      builder: (context, state) {
+        final balance = balanceForAppBar;
+        final cost = state.config.costCoins;
+        final canAfford = balance >= cost;
+        final busy = state.isBusy;
+        final lessons = _lessonsCount.round();
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.aiCourseTitle),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: CoinsBadgePill(
+                  balance: balance,
+                  onTap: () => Navigator.of(context).push(
+                    AppPageRoute(builder: (_) => const WalletPage()),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          bottomNavigationBar: SafeArea(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                border: Border(
+                  top: BorderSide(color: context.microstepColors.cardBorder),
+                ),
+              ),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: canAfford
+                        ? FilledButton.icon(
+                            onPressed: (_topicValid && !busy)
+                                ? () => _submit(context)
+                                : null,
+                            icon: const Icon(Icons.auto_awesome_rounded),
+                            label: Text('${l10n.aiGenerateButton} · ₸$cost'),
+                          )
+                        : FilledButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              AppPageRoute(builder: (_) => const WalletPage()),
+                            ),
+                            icon: const Icon(Icons.toll_rounded),
+                            label: Text(l10n.aiGenTopUpAction),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          body: SingleChildScrollView(
             controller: _scrollCtrl,
             child: AdaptiveContentContainer(
               maxWidth: 720,
@@ -252,16 +304,14 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                       const SizedBox(height: 18),
                       _SectionLabel(l10n.aiLanguageLabel),
                       const SizedBox(height: 8),
-                      SegmentedButton<String>(
-                        showSelectedIcon: false,
-                        segments: const [
-                          ButtonSegment(value: 'ru', label: Text('RU')),
-                          ButtonSegment(value: 'kk', label: Text('KK')),
-                          ButtonSegment(value: 'en', label: Text('EN')),
+                      MicrostepSegmentedBar<String>(
+                        selectedValue: _language,
+                        options: const [
+                          MicrostepSegmentOption(value: 'ru', label: 'RU'),
+                          MicrostepSegmentOption(value: 'kk', label: 'KK'),
+                          MicrostepSegmentOption(value: 'en', label: 'EN'),
                         ],
-                        selected: {_language},
-                        onSelectionChanged: (s) =>
-                            setState(() => _language = s.first),
+                        onChanged: (lang) => setState(() => _language = lang),
                       ),
                       const SizedBox(height: 18),
                       Row(
@@ -348,21 +398,10 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                         balance: balance,
                         canAfford: canAfford,
                         onTopUp: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const WalletPage()),
+                          AppPageRoute(builder: (_) => const WalletPage()),
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      FilledButton.icon(
-                        onPressed: (_topicValid && canAfford && !busy)
-                            ? () => _submit(context)
-                            : null,
-                        icon: const Icon(Icons.auto_awesome_rounded),
-                        label: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: Text('${l10n.aiGenerateButton} · ₸$cost'),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         l10n.aiGenPrivateNote,
                         textAlign: TextAlign.center,
@@ -404,9 +443,9 @@ class _AiCourseGeneratorViewState extends State<_AiCourseGeneratorView> {
                 ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

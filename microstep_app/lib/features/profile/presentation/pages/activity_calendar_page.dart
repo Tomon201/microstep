@@ -597,27 +597,27 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Period Selector
-        SegmentedButton<StatsPeriod>(
-          segments: [
-            ButtonSegment(
+        MicrostepSegmentedBar<StatsPeriod>(
+          selectedValue: state.selectedPeriod,
+          options: [
+            MicrostepSegmentOption(
               value: StatsPeriod.week,
-              label: Text(l10n.activityPeriodWeek),
+              label: l10n.activityPeriodWeek,
             ),
-            ButtonSegment(
+            MicrostepSegmentOption(
               value: StatsPeriod.month,
-              label: Text(l10n.activityPeriodMonth),
+              label: l10n.activityPeriodMonth,
             ),
-            ButtonSegment(
+            MicrostepSegmentOption(
               value: StatsPeriod.year,
-              label: Text(l10n.activityPeriodYear),
+              label: l10n.activityPeriodYear,
             ),
           ],
-          selected: {state.selectedPeriod},
-          onSelectionChanged: (sel) {
+          onChanged: (period) {
             setState(() => _selectedBarIndex = null);
             context
                 .read<ProfileBloc>()
-                .add(ProfileDetailedStatsRequested(sel.first));
+                .add(ProfileDetailedStatsRequested(period));
           },
         ),
         const SizedBox(height: 14),

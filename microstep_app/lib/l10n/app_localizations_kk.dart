@@ -2219,4 +2219,104 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get homeCoursesEmptySubtitle =>
       'Мұнда сіздің курстарыңыз пайда болады';
+
+  @override
+  String get authTagline => 'Күніне 5 минут оқыңыз';
+
+  @override
+  String get authGuestHint =>
+      'Қонақ режимінде каталогты қарауға болады, бірақ курстарды өтуге болмайды';
+
+  @override
+  String get guestModeTitle => 'Қонақ режимі';
+
+  @override
+  String get guestBannerHomeTitle => 'Оқуды бастау үшін кіріңіз';
+
+  @override
+  String get guestBannerHomeSubtitle =>
+      'Прогресті, күндер сериясын сақтап, марапаттар алыңыз';
+
+  @override
+  String get guestCourseBlockedNotice =>
+      'Қонақ режимінде курстарды өтуге болмайды';
+
+  @override
+  String get guestSignInToStart => 'Бастау үшін кіру';
+
+  @override
+  String get guestSignInToSaveProgress => 'Прогресті сақтау үшін кіріңіз';
+
+  @override
+  String get guestProfileDescription =>
+      'Прогресті, серияны, XP және ₸ монеталарды сақтау үшін кіріңіз';
+
+  @override
+  String get guestSettingsDescription =>
+      'Курстарды өту және прогресті бұлтта сақтау үшін аккаунтқа кіріңіз';
+
+  @override
+  String get guestAvailableAfterLogin => 'Кіргеннен кейін қолжетімді';
+
+  @override
+  String get guestAuthPromptTitle => 'Аккаунтқа кіру қажет';
+
+  @override
+  String get guestAuthPromptBody =>
+      'Курстарды өту, прогресті сақтау және материал жасау үшін кіріңіз немесе тіркеліңіз.';
+
+  @override
+  String get coursesCreateButtonShort => 'Жасау';
+
+  @override
+  String get foldersCreateButtonShort => 'Қалта';
+
+  @override
+  String get foldersTabExplore => 'Шолу';
+
+  @override
+  String foldersMistakesBanner(int count) {
+    return 'Қателермен жұмыс • $count термин';
+  }
+
+  @override
+  String get moduleWordsImportAction => 'Сөздер / Импорт';
+
+  @override
+  String get moduleStudyAction => 'Модульді оқу';
+
+  @override
+  String moduleAllWordsCount(int count) {
+    return 'Барлық сөздер ($count)';
+  }
+
+  @override
+  String moduleFavoritesCount(int count) {
+    return '★ Таңдаулылар ($count)';
+  }
+
+  @override
+  String get mistakesRepeatRemaining => 'Қалғандарын қайталау';
+
+  @override
+  String get settingsLearningSection => 'Оқу';
+
+  @override
+  String get settingsThemeRowLabel => 'Тақырып';
+
+  @override
+  String get settingsThemeAutoShort => 'Авто';
+
+  @override
+  String get settingsLanguageRowLabel => 'Тіл';
+
+  @override
+  String profileXpToNextLevel(int xp, int level) {
+    return '$level-деңгейге дейін $xp XP';
+  }
+
+  @override
+  String courseBuyAndStart(int coins) {
+    return '$coins ₸ сатып алу';
+  }
 }

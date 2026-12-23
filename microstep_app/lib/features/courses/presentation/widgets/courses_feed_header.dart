@@ -3,20 +3,25 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Top header for [HomeDashboardPage]:
-/// calm greeting + subtitle and 2 unified actions (notification bell & settings).
+/// Top header for the unified Courses tab (`HomeDashboardPage`):
+/// greeting + subtitle on the left, compact streak pill, coins `₸` pill,
+/// and reminders bell on the right. No Settings gear here (only on Profile).
 class CoursesFeedHeader extends StatelessWidget {
   const CoursesFeedHeader({
     super.key,
     required this.displayName,
+    this.isGuest = false,
     this.coinsBalance = 0,
     this.streakDays = 0,
+    this.onStreakTap,
     this.onWalletTap,
   });
 
   final String displayName;
+  final bool isGuest;
   final int coinsBalance;
   final int streakDays;
+  final VoidCallback? onStreakTap;
   final VoidCallback? onWalletTap;
 
   @override
@@ -55,8 +60,19 @@ class CoursesFeedHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
+        if (!isGuest) ...[
+          StreakBadgePill(
+            streakDays: streakDays,
+            onTap: onStreakTap ?? () {},
+          ),
+          const SizedBox(width: 6),
+          CoinsBadgePill(
+            balance: coinsBalance,
+            onTap: onWalletTap ?? () {},
+          ),
+          const SizedBox(width: 2),
+        ],
         const NotificationsBellButton(),
-        const SettingsHeaderButton(),
       ],
     );
   }

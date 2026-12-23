@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/app_motion.dart';
+import '../../../../core/widgets/design_components.dart';
+import '../../../../core/widgets/guest_auth_guard.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -40,6 +42,72 @@ class _SettingsPageState extends State<SettingsPage> {
     final hh = t.hour.toString().padLeft(2, '0');
     final mm = t.minute.toString().padLeft(2, '0');
     return '$hh:$mm';
+  }
+
+  String _localeDisplayName(String code) => switch (code) {
+        'en' => 'English',
+        'kk' => 'Қазақша',
+        _ => 'Русский',
+      };
+
+  Future<void> _showLanguagePicker(
+    BuildContext context,
+    String currentCode,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    const options = [
+      ('ru', 'Русский'),
+      ('en', 'English'),
+      ('kk', 'Қазақша'),
+    ];
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 8, bottom: 8),
+                child: Text(
+                  l10n.settingsLanguageSection,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              for (final opt in options)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  title: Text(
+                    opt.$2,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: currentCode == opt.$1
+                      ? Icon(
+                          Icons.check_rounded,
+                          color: theme.colorScheme.primary,
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    context
+                        .read<SettingsBloc>()
+                        .add(SettingsLocaleChanged(opt.$1));
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _editReminderTime(
@@ -268,6 +336,11 @@ class _SettingsPageState extends State<SettingsPage> {
             return BlocBuilder<AuthBloc, AuthState>(
               builder: (context, authState) {
                 final user = authState.user;
+                final isGuest = authState.isGuest;
+                final localeCode =
+                    {'ru', 'kk', 'en'}.contains(settings.localeCode)
+                        ? settings.localeCode
+                        : 'ru';
 
                 return SingleChildScrollView(
                   child: AdaptiveContentContainer(
@@ -275,84 +348,246 @@ class _SettingsPageState extends State<SettingsPage> {
                     child: StaggeredColumn(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Google-style Account Card at top
+                        if (isGuest)
+                          Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide(color: colors.cardBorder),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 52,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: colors.surfaceMuted,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.person_outline_rounded,
+                                          size: 28,
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.5),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              l10n.guestModeTitle,
+                                              style: theme.textTheme.titleMedium
+                                                  ?.copyWith(
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              l10n.guestSettingsDescription,
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                color: theme
+                                                    .colorScheme.onSurface
+                                                    .withValues(alpha: 0.68),
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: FilledButton(
+                                          onPressed: () =>
+                                              openAuthForGuest(context),
+                                          child: Text(l10n.authLoginButton),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: () => openAuthForGuest(
+                                            context,
+                                            initialRegisterMode: true,
+                                          ),
+                                          child: Text(l10n.authRegisterTab),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else if (user != null)
+                          Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide(color: colors.cardBorder),
+                            ),
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              leading: CircleAvatar(
+                                radius: 24,
+                                backgroundColor: theme.colorScheme.primary
+                                    .withValues(alpha: 0.14),
+                                backgroundImage: (user.avatarUrl != null &&
+                                        user.avatarUrl!.isNotEmpty)
+                                    ? NetworkImage(user.avatarUrl!)
+                                    : null,
+                                child: (user.avatarUrl == null ||
+                                        user.avatarUrl!.isEmpty)
+                                    ? Text(
+                                        user.displayName.isNotEmpty
+                                            ? user.displayName[0].toUpperCase()
+                                            : '?',
+                                        style: TextStyle(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              title: Text(
+                                user.displayName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              subtitle: Text(
+                                user.email != null && user.email!.isNotEmpty
+                                    ? user.email!
+                                    : '@${user.username}',
+                              ),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: () => showBindOrUpgradeEmailDialog(
+                                context,
+                                isGuest: false,
+                                initialEmail: user.email,
+                                initialDisplayName: user.displayName,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 20),
+
+                        // Section: Appearance
                         Text(
                           l10n.settingsAppearanceSection,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        SegmentedButton<ThemeMode>(
-                          segments: [
-                            ButtonSegment(
-                              value: ThemeMode.system,
-                              label: Text(l10n.settingsThemeSystem),
-                              icon: const Icon(Icons.brightness_auto_outlined),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.light,
-                              label: Text(l10n.settingsThemeLight),
-                              icon: const Icon(Icons.light_mode_outlined),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.dark,
-                              label: Text(l10n.settingsThemeDark),
-                              icon: const Icon(Icons.dark_mode_outlined),
-                            ),
-                          ],
-                          selected: {settings.themeMode},
-                          onSelectionChanged: (sel) {
-                            context.read<SettingsBloc>().add(
-                                  SettingsThemeChanged(sel.first),
-                                );
-                          },
+                        Card(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  14,
+                                  16,
+                                  12,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.settingsThemeRowLabel,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    MicrostepSegmentedBar<ThemeMode>(
+                                      selectedValue: settings.themeMode,
+                                      options: [
+                                        MicrostepSegmentOption(
+                                          value: ThemeMode.light,
+                                          label: l10n.settingsThemeLight,
+                                        ),
+                                        MicrostepSegmentOption(
+                                          value: ThemeMode.dark,
+                                          label: l10n.settingsThemeDark,
+                                        ),
+                                        MicrostepSegmentOption(
+                                          value: ThemeMode.system,
+                                          label: l10n.settingsThemeAutoShort,
+                                        ),
+                                      ],
+                                      onChanged: (mode) {
+                                        context.read<SettingsBloc>().add(
+                                              SettingsThemeChanged(mode),
+                                            );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(Icons.language_rounded),
+                                title: Text(
+                                  l10n.settingsLanguageRowLabel,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _localeDisplayName(localeCode),
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.65),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.chevron_right_rounded),
+                                  ],
+                                ),
+                                onTap: () =>
+                                    _showLanguagePicker(context, localeCode),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 20),
+
+                        // Section: Learning (Reminders + Offline Sync)
                         Text(
-                          l10n.settingsLanguageSection,
+                          l10n.settingsLearningSection,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment(
-                              value: 'ru',
-                              label: Text('Русский'),
-                            ),
-                            ButtonSegment(
-                              value: 'kk',
-                              label: Text('Қазақша'),
-                            ),
-                            ButtonSegment(
-                              value: 'en',
-                              label: Text('English'),
-                            ),
-                          ],
-                          selected: {
-                            {'ru', 'kk', 'en'}.contains(settings.localeCode)
-                                ? settings.localeCode
-                                : 'ru',
-                          },
-                          onSelectionChanged: (sel) {
-                            context.read<SettingsBloc>().add(
-                                  SettingsLocaleChanged(sel.first),
-                                );
-                          },
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.settingsRemindersSection,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
                         Card(
                           child: Column(
                             children: [
                               SwitchListTile(
+                                secondary: const Icon(
+                                  Icons.notifications_none_rounded,
+                                ),
                                 title: Text(l10n.settingsRemindersToggle),
                                 value: settings.reminderEnabled,
                                 onChanged: (enabled) {
@@ -491,220 +726,275 @@ class _SettingsPageState extends State<SettingsPage> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.settingsSyncSection,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        BlocBuilder<OfflineSyncBloc, OfflineSyncState>(
-                          builder: (context, syncState) {
-                            final statusColor = syncState.isOnline
-                                ? colors.success
-                                : colors.warningAmber;
-                            return Card(
-                              child: Column(
-                                children: [
-                                  SwitchListTile(
-                                    secondary: const Icon(
-                                      Icons.download_for_offline_outlined,
-                                    ),
-                                    title:
-                                        Text(l10n.settingsOfflineDownloadToggle),
-                                    value: settings.offlineDownloadsEnabled,
-                                    onChanged: (enabled) {
-                                      context.read<SettingsBloc>().add(
-                                            SettingsOfflineDownloadsToggled(
-                                              enabled,
-                                            ),
-                                          );
-                                    },
-                                  ),
-                                  const Divider(height: 1),
-                                  Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 10,
-                                                vertical: 4,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: statusColor.withValues(
-                                                  alpha: 0.14,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(
-                                                    syncState.isOnline
-                                                        ? Icons.cloud_done_outlined
-                                                        : Icons.cloud_off_outlined,
-                                                    size: 14,
-                                                    color: statusColor,
-                                                  ),
-                                                  const SizedBox(width: 6),
-                                                  Text(
-                                                    syncState.isOnline
-                                                        ? l10n
-                                                            .settingsConnectionOnline
-                                                        : l10n
-                                                            .settingsConnectionOffline,
-                                                    style: theme
-                                                        .textTheme.labelSmall
-                                                        ?.copyWith(
-                                                      color: statusColor,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            const Spacer(),
-                                            Text(
-                                              syncState.pendingCount > 0
-                                                  ? l10n.settingsPendingSyncCount(
-                                                      syncState.pendingCount,
-                                                    )
-                                                  : l10n.settingsAllSyncedLabel,
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                color: theme
-                                                    .colorScheme.onSurface
-                                                    .withValues(alpha: 0.7),
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          l10n.settingsCachedSummary(
-                                            syncState.cachedCoursesCount,
-                                            syncState.cachedModulesCount,
-                                          ),
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                            color: theme.colorScheme.onSurface
-                                                .withValues(alpha: 0.68),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 14),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: FilledButton.tonalIcon(
-                                                onPressed: syncState.isOnline &&
-                                                        !syncState.isSyncing
-                                                    ? () => context
-                                                        .read<OfflineSyncBloc>()
-                                                        .add(
-                                                          const OfflineSyncFlushRequested(),
-                                                        )
-                                                    : null,
-                                                icon: syncState.isSyncing
-                                                    ? const SizedBox(
-                                                        width: 16,
-                                                        height: 16,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                        ),
-                                                      )
-                                                    : const Icon(
-                                                        Icons.sync_rounded,
-                                                      ),
-                                                label: Text(
-                                                  l10n.settingsSyncNowButton,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: OutlinedButton.icon(
-                                                onPressed: () =>
-                                                    _confirmClearCache(context),
-                                                icon: const Icon(
-                                                  Icons.delete_sweep_outlined,
-                                                ),
-                                                label: Text(
-                                                  l10n.settingsClearCacheButton,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                        const SizedBox(height: 12),
+                        if (isGuest)
+                          Card(
+                            child: ListTile(
+                              leading: Icon(
+                                Icons.cloud_off_outlined,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.45),
                               ),
-                            );
-                          },
-                        ),
+                              title: Text(
+                                l10n.settingsSyncSection,
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.62),
+                                ),
+                              ),
+                              subtitle: Text(l10n.guestAvailableAfterLogin),
+                              trailing: Icon(
+                                Icons.lock_outline_rounded,
+                                size: 18,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.45),
+                              ),
+                              onTap: () => requireRegisteredUserOrPrompt(
+                                context,
+                                reason: l10n.guestSettingsDescription,
+                              ),
+                            ),
+                          )
+                        else
+                          BlocBuilder<OfflineSyncBloc, OfflineSyncState>(
+                            builder: (context, syncState) {
+                              final statusColor = syncState.isOnline
+                                  ? colors.success
+                                  : colors.warningAmber;
+                              return Card(
+                                child: Column(
+                                  children: [
+                                    SwitchListTile(
+                                      secondary: const Icon(
+                                        Icons.download_for_offline_outlined,
+                                      ),
+                                      title: Text(
+                                        l10n.settingsOfflineDownloadToggle,
+                                      ),
+                                      value: settings.offlineDownloadsEnabled,
+                                      onChanged: (enabled) {
+                                        context.read<SettingsBloc>().add(
+                                              SettingsOfflineDownloadsToggled(
+                                                enabled,
+                                              ),
+                                            );
+                                      },
+                                    ),
+                                    const Divider(height: 1),
+                                    Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 10,
+                                                  vertical: 4,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: statusColor.withValues(
+                                                    alpha: 0.14,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                    999,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      syncState.isOnline
+                                                          ? Icons
+                                                              .cloud_done_outlined
+                                                          : Icons
+                                                              .cloud_off_outlined,
+                                                      size: 14,
+                                                      color: statusColor,
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Text(
+                                                      syncState.isOnline
+                                                          ? l10n
+                                                              .settingsConnectionOnline
+                                                          : l10n
+                                                              .settingsConnectionOffline,
+                                                      style: theme
+                                                          .textTheme.labelSmall
+                                                          ?.copyWith(
+                                                        color: statusColor,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const Spacer(),
+                                              Text(
+                                                syncState.pendingCount > 0
+                                                    ? l10n
+                                                        .settingsPendingSyncCount(
+                                                        syncState.pendingCount,
+                                                      )
+                                                    : l10n
+                                                        .settingsAllSyncedLabel,
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color: theme
+                                                      .colorScheme.onSurface
+                                                      .withValues(alpha: 0.7),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Text(
+                                            l10n.settingsCachedSummary(
+                                              syncState.cachedCoursesCount,
+                                              syncState.cachedModulesCount,
+                                            ),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: theme.colorScheme.onSurface
+                                                  .withValues(alpha: 0.68),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 14),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: FilledButton.tonalIcon(
+                                                  onPressed:
+                                                      syncState.isOnline &&
+                                                              !syncState
+                                                                  .isSyncing
+                                                          ? () => context
+                                                              .read<
+                                                                  OfflineSyncBloc>()
+                                                              .add(
+                                                                const OfflineSyncFlushRequested(),
+                                                              )
+                                                          : null,
+                                                  icon: syncState.isSyncing
+                                                      ? const SizedBox(
+                                                          width: 16,
+                                                          height: 16,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                          ),
+                                                        )
+                                                      : const Icon(
+                                                          Icons.sync_rounded,
+                                                        ),
+                                                  label: Text(
+                                                    l10n.settingsSyncNowButton,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: OutlinedButton.icon(
+                                                  onPressed: () =>
+                                                      _confirmClearCache(
+                                                    context,
+                                                  ),
+                                                  icon: const Icon(
+                                                    Icons.delete_sweep_outlined,
+                                                  ),
+                                                  label: Text(
+                                                    l10n.settingsClearCacheButton,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
                         const SizedBox(height: 20),
+
+                        // Section: About & Account
                         Text(
                           l10n.settingsAccountSection,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Card(
                           child: Column(
                             children: [
-                              ListTile(
-                                leading: const Icon(Icons.email_outlined),
-                                title: Text(
-                                  user?.email != null && user!.email!.isNotEmpty
-                                      ? l10n.settingsEmailBound(user.email!)
-                                      : (user?.isGuest == true
-                                          ? l10n.settingsGuestUpgradeTitle
-                                          : l10n.settingsBindEmailButton),
+                              if (!isGuest) ...[
+                                ListTile(
+                                  leading: const Icon(Icons.email_outlined),
+                                  title: Text(
+                                    user?.email != null &&
+                                            user!.email!.isNotEmpty
+                                        ? l10n.settingsEmailBound(user.email!)
+                                        : l10n.settingsBindEmailButton,
+                                  ),
+                                  trailing:
+                                      const Icon(Icons.chevron_right_rounded),
+                                  onTap: () => showBindOrUpgradeEmailDialog(
+                                    context,
+                                    isGuest: false,
+                                    initialEmail: user?.email,
+                                    initialDisplayName: user?.displayName,
+                                  ),
                                 ),
-                                trailing: const Icon(Icons.chevron_right_rounded),
-                                onTap: () => showBindOrUpgradeEmailDialog(
-                                  context,
-                                  isGuest: user?.isGuest ?? false,
-                                  initialEmail: user?.email,
-                                  initialDisplayName: user?.displayName,
-                                ),
-                              ),
-                              const Divider(height: 1),
+                                const Divider(height: 1),
+                              ],
                               ListTile(
                                 leading: const Icon(Icons.info_outline_rounded),
                                 title: Text(l10n.settingsAboutTitle),
-                                trailing: const Icon(Icons.chevron_right_rounded),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '1.0.0',
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.55),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.chevron_right_rounded),
+                                  ],
+                                ),
                                 onTap: () => _showAboutDialog(context),
                               ),
-                              const Divider(height: 1),
-                              ListTile(
-                                leading: Icon(
-                                  Icons.logout_rounded,
-                                  color: theme.colorScheme.error,
-                                ),
-                                title: Text(
-                                  l10n.settingsLogoutButton,
-                                  style: TextStyle(
+                              if (!isGuest) ...[
+                                const Divider(height: 1),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.logout_rounded,
                                     color: theme.colorScheme.error,
-                                    fontWeight: FontWeight.w600,
                                   ),
+                                  title: Text(
+                                    l10n.settingsLogoutButton,
+                                    style: TextStyle(
+                                      color: theme.colorScheme.error,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  onTap: () =>
+                                      showLogoutConfirmationDialog(context),
                                 ),
-                                onTap: () =>
-                                    showLogoutConfirmationDialog(context),
-                              ),
+                              ],
                             ],
                           ),
                         ),

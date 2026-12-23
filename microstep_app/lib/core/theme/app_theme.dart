@@ -44,8 +44,9 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: AppColors.borderLight.withValues(alpha: 0.42),
+          side: const BorderSide(
+            color: AppColors.borderLight,
+            width: 1,
           ),
         ),
       ),
@@ -56,9 +57,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 50),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -68,12 +67,11 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          side: BorderSide(
-            color: AppColors.borderLight.withValues(alpha: 0.85),
+          side: const BorderSide(
+            color: AppColors.borderLight,
+            width: 1,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -82,11 +80,9 @@ abstract final class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-          side: WidgetStatePropertyAll(
-            BorderSide(color: AppColors.borderLight.withValues(alpha: 0.7)),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: AppColors.borderLight),
           ),
           textStyle: const WidgetStatePropertyAll(
             TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -94,10 +90,8 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        side: BorderSide(color: AppColors.borderLight.withValues(alpha: 0.55)),
+        shape: const StadiumBorder(),
+        side: const BorderSide(color: AppColors.borderLight),
         backgroundColor: AppColors.surfaceLight,
         selectedColor: AppColors.primaryLight,
         labelStyle: const TextStyle(
@@ -171,24 +165,24 @@ abstract final class AppTheme {
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: AppColors.borderLight.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(
+            color: AppColors.borderLight,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: AppColors.borderLight.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(
+            color: AppColors.borderLight,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.primaryLight, width: 2),
         ),
       ),
-      dividerTheme: DividerThemeData(
-        color: AppColors.borderLight.withValues(alpha: 0.7),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.borderLight,
         thickness: 1,
       ),
     );
@@ -232,8 +226,9 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: AppColors.borderDark.withValues(alpha: 0.55),
+          side: const BorderSide(
+            color: AppColors.borderDark,
+            width: 1,
           ),
         ),
       ),
@@ -244,9 +239,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 50),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -256,12 +249,11 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          side: BorderSide(
-            color: AppColors.borderDark.withValues(alpha: 0.9),
+          side: const BorderSide(
+            color: AppColors.borderDark,
+            width: 1,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -270,11 +262,9 @@ abstract final class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-          side: WidgetStatePropertyAll(
-            BorderSide(color: AppColors.borderDark.withValues(alpha: 0.8)),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: AppColors.borderDark),
           ),
           textStyle: const WidgetStatePropertyAll(
             TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -282,10 +272,8 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        side: BorderSide(color: AppColors.borderDark.withValues(alpha: 0.7)),
+        shape: const StadiumBorder(),
+        side: const BorderSide(color: AppColors.borderDark),
         backgroundColor: AppColors.surfaceDark,
         selectedColor: AppColors.primaryDark,
         labelStyle: const TextStyle(
@@ -359,24 +347,24 @@ abstract final class AppTheme {
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: AppColors.borderDark.withValues(alpha: 0.75),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(
+            color: AppColors.borderDark,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: AppColors.borderDark.withValues(alpha: 0.75),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(
+            color: AppColors.borderDark,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.primaryDark, width: 2),
         ),
       ),
-      dividerTheme: DividerThemeData(
-        color: AppColors.borderDark.withValues(alpha: 0.8),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.borderDark,
         thickness: 1,
       ),
     );

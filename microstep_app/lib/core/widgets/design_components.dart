@@ -378,6 +378,150 @@ class SettingsHeaderButton extends StatelessWidget {
   }
 }
 
+/// Compact streak pill badge (`[flame] 7`) for top bars.
+class StreakBadgePill extends StatelessWidget {
+  const StreakBadgePill({
+    super.key,
+    required this.streakDays,
+    required this.onTap,
+  });
+
+  final int streakDays;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final l10n = AppLocalizations.of(context);
+
+    return PressableScale(
+      pressedScale: 0.92,
+      enableHaptics: true,
+      child: Tooltip(
+        message: l10n.profileStreakDays(streakDays),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: onTap,
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: colors.warningAmber.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: colors.warningAmber.withValues(alpha: 0.32),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 16,
+                    color: colors.warningAmber,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$streakDays',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact coin balance pill (`[coin] ₸ 320`) for top bars.
+class CoinsBadgePill extends StatelessWidget {
+  const CoinsBadgePill({
+    super.key,
+    required this.balance,
+    required this.onTap,
+    this.showPlus = false,
+  });
+
+  final int balance;
+  final VoidCallback onTap;
+  final bool showPlus;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
+    final l10n = AppLocalizations.of(context);
+
+    return PressableScale(
+      pressedScale: 0.92,
+      enableHaptics: true,
+      child: Tooltip(
+        message: l10n.walletTopUpBannerTitle,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: onTap,
+            child: Container(
+              height: 36,
+              padding: EdgeInsets.symmetric(horizontal: showPlus ? 8 : 10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: colors.cardBorder),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.monetization_on_rounded,
+                    size: 16,
+                    color: colors.warningAmber,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$balance ₸',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSurface,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  if (showPlus) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        size: 14,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Top-right coin balance pill shown on Home & Profile (`[coin] 320 [+]`).
 class CoinsBalancePill extends StatelessWidget {
   const CoinsBalancePill({
@@ -573,8 +717,8 @@ class MicrostepSegmentedBar<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: colors.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.cardBorder.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: colors.cardBorder),
       ),
       child: Stack(
         children: [
@@ -589,14 +733,7 @@ class MicrostepSegmentedBar<T> extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
@@ -607,7 +744,7 @@ class MicrostepSegmentedBar<T> extends StatelessWidget {
               final isSelected = opt.value == selectedValue;
               return Expanded(
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(999),
                   onTap: () => onChanged(opt.value),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

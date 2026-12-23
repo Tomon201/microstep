@@ -132,16 +132,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             ),
                           ),
                           const Spacer(),
-                          FilledButton.tonal(
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 36),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                            ),
+                          TextButton(
                             onPressed: _completeOnboarding,
                             child: Text(l10n.onboardingSkip),
                           ),

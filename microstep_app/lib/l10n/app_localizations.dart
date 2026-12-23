@@ -4137,6 +4137,174 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Здесь появятся ваши курсы'**
   String get homeCoursesEmptySubtitle;
+
+  /// No description provided for @authTagline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учитесь по 5 минут в день'**
+  String get authTagline;
+
+  /// No description provided for @authGuestHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'В гостевом режиме можно смотреть каталог, но нельзя проходить курсы'**
+  String get authGuestHint;
+
+  /// No description provided for @guestModeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Гостевой режим'**
+  String get guestModeTitle;
+
+  /// No description provided for @guestBannerHomeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы начать обучение'**
+  String get guestBannerHomeTitle;
+
+  /// No description provided for @guestBannerHomeSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняйте прогресс, серию дней и получайте награды'**
+  String get guestBannerHomeSubtitle;
+
+  /// No description provided for @guestCourseBlockedNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'В гостевом режиме нельзя проходить курсы'**
+  String get guestCourseBlockedNotice;
+
+  /// No description provided for @guestSignInToStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти, чтобы начать'**
+  String get guestSignInToStart;
+
+  /// No description provided for @guestSignInToSaveProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы сохранять прогресс'**
+  String get guestSignInToSaveProgress;
+
+  /// No description provided for @guestProfileDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт, чтобы сохранять прогресс, серию дней, XP и монеты ₸'**
+  String get guestProfileDescription;
+
+  /// No description provided for @guestSettingsDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт, чтобы проходить курсы и сохранять прогресс в облаке'**
+  String get guestSettingsDescription;
+
+  /// No description provided for @guestAvailableAfterLogin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступно после входа'**
+  String get guestAvailableAfterLogin;
+
+  /// No description provided for @guestAuthPromptTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется вход в аккаунт'**
+  String get guestAuthPromptTitle;
+
+  /// No description provided for @guestAuthPromptBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите или зарегистрируйтесь, чтобы проходить курсы, сохранять прогресс и создавать материалы.'**
+  String get guestAuthPromptBody;
+
+  /// No description provided for @coursesCreateButtonShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get coursesCreateButtonShort;
+
+  /// No description provided for @foldersCreateButtonShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Папка'**
+  String get foldersCreateButtonShort;
+
+  /// No description provided for @foldersTabExplore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор'**
+  String get foldersTabExplore;
+
+  /// No description provided for @foldersMistakesBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа над ошибками • {count} терминов'**
+  String foldersMistakesBanner(int count);
+
+  /// No description provided for @moduleWordsImportAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слова / Импорт'**
+  String get moduleWordsImportAction;
+
+  /// No description provided for @moduleStudyAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учить модуль'**
+  String get moduleStudyAction;
+
+  /// No description provided for @moduleAllWordsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все слова ({count})'**
+  String moduleAllWordsCount(int count);
+
+  /// No description provided for @moduleFavoritesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'★ Избранные ({count})'**
+  String moduleFavoritesCount(int count);
+
+  /// No description provided for @mistakesRepeatRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить оставшиеся'**
+  String get mistakesRepeatRemaining;
+
+  /// No description provided for @settingsLearningSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обучение'**
+  String get settingsLearningSection;
+
+  /// No description provided for @settingsThemeRowLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема'**
+  String get settingsThemeRowLabel;
+
+  /// No description provided for @settingsThemeAutoShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто'**
+  String get settingsThemeAutoShort;
+
+  /// No description provided for @settingsLanguageRowLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык'**
+  String get settingsLanguageRowLabel;
+
+  /// No description provided for @profileXpToNextLevel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {xp} XP до уровня {level}'**
+  String profileXpToNextLevel(int xp, int level);
+
+  /// No description provided for @courseBuyAndStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить за {coins} ₸'**
+  String courseBuyAndStart(int coins);
 }
 
 class _AppLocalizationsDelegate

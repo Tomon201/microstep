@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
+import '../../../../core/widgets/guest_auth_guard.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -50,7 +51,7 @@ class _CourseDetailView extends StatefulWidget {
 }
 
 class _CourseDetailViewState extends State<_CourseDetailView> {
-  int _selectedTab = 0; // 0: About, 1: Lessons/Modules, 2: Reviews
+  int _selectedTab = 0; // 0: Lessons/Modules, 1: About, 2: Reviews
 
   String _localizedSuccess(
     AppLocalizations l10n,
@@ -285,6 +286,7 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
     final currentUserId = context.read<AuthBloc>().state.user?.id;
+    final isGuest = context.watch<AuthBloc>().state.isGuest;
 
     return BlocConsumer<CourseDetailBloc, CourseDetailState>(
       listener: (context, state) {
@@ -311,70 +313,72 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
             title: Text(l10n.navCourses),
             actions: [
               if (loadedCourse != null && loadedState != null) ...[
-                PressableScale(
-                  pressedScale: 0.9,
-                  enableHaptics: true,
-                  child: IconButton(
-                    tooltip: loadedCourse.isBookmarked
-                        ? l10n.coursesBookmarkRemove
-                        : l10n.coursesBookmarkAdd,
-                    icon: AnimatedSwitcher(
-                      duration: AppMotion.resolve(context, AppMotion.fast),
-                      transitionBuilder: (child, anim) =>
-                          ScaleTransition(scale: anim, child: child),
-                      child: Icon(
-                        loadedCourse.isBookmarked
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        key: ValueKey<bool>(loadedCourse.isBookmarked),
-                        color: loadedCourse.isBookmarked
-                            ? theme.colorScheme.primary
-                            : null,
+                IconButton(
+                  tooltip: l10n.courseShareAction,
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () => _showShareSheet(context, loadedCourse),
+                ),
+                if (!isGuest) ...[
+                  PressableScale(
+                    pressedScale: 0.9,
+                    enableHaptics: true,
+                    child: IconButton(
+                      tooltip: loadedCourse.isBookmarked
+                          ? l10n.coursesBookmarkRemove
+                          : l10n.coursesBookmarkAdd,
+                      icon: AnimatedSwitcher(
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        transitionBuilder: (child, anim) =>
+                            ScaleTransition(scale: anim, child: child),
+                        child: Icon(
+                          loadedCourse.isBookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          key: ValueKey<bool>(loadedCourse.isBookmarked),
+                          color: loadedCourse.isBookmarked
+                              ? theme.colorScheme.primary
+                              : null,
+                        ),
                       ),
+                      onPressed: loadedState.isTogglingBookmark
+                          ? null
+                          : () => context
+                              .read<CourseDetailBloc>()
+                              .add(const CourseBookmarkToggled()),
                     ),
-                    onPressed: loadedState.isTogglingBookmark
+                  ),
+                  IconButton(
+                    tooltip: loadedCourse.isDownloadedOffline
+                        ? l10n.coursesDownloadedOffline
+                        : l10n.coursesDownloadOffline,
+                    icon: loadedState.isDownloadingOffline
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            loadedCourse.isDownloadedOffline
+                                ? Icons.offline_pin_rounded
+                                : Icons.download_for_offline_outlined,
+                            color: loadedCourse.isDownloadedOffline
+                                ? colors.success
+                                : null,
+                          ),
+                    onPressed: loadedState.isDownloadingOffline
                         ? null
                         : () => context
                             .read<CourseDetailBloc>()
-                            .add(const CourseBookmarkToggled()),
+                            .add(const CourseOfflineDownloadToggled()),
                   ),
-                ),
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded),
-                  onSelected: (val) {
-                    if (val == 'edit') {
-                      _openEditCourse(loadedCourse.id);
-                    } else if (val == 'share') {
-                      _showShareSheet(context, loadedCourse);
-                    } else if (val == 'offline' &&
-                        !loadedState.isDownloadingOffline) {
-                      context
-                          .read<CourseDetailBloc>()
-                          .add(const CourseOfflineDownloadToggled());
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    if (currentUserId != null &&
-                        loadedCourse.authorId == currentUserId)
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Text(l10n.commonEdit),
-                      ),
-                    PopupMenuItem(
-                      value: 'share',
-                      child: Text(l10n.courseShareAction),
+                  if (currentUserId != null &&
+                      loadedCourse.authorId == currentUserId)
+                    IconButton(
+                      tooltip: l10n.commonEdit,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _openEditCourse(loadedCourse.id),
                     ),
-                    PopupMenuItem(
-                      value: 'offline',
-                      enabled: !loadedState.isDownloadingOffline,
-                      child: Text(
-                        loadedCourse.isDownloadedOffline
-                            ? l10n.coursesDownloadedOffline
-                            : l10n.coursesDownloadOffline,
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ],
             ],
           ),
@@ -391,41 +395,119 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                       heightFactor: 1,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 840),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: PressableScale(
-                            enabled: !loadedState.isEnrolling,
-                            pressedScale: 0.96,
-                            enableHaptics: true,
-                            child: FilledButton.icon(
-                              onPressed: loadedState.isEnrolling
-                                  ? null
-                                  : () => _handlePrimaryAction(
-                                        loadedState,
-                                        loadedCourse,
-                                      ),
-                              icon: loadedState.isEnrolling
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Icon(
-                                      loadedCourse.isEnrolled
-                                          ? Icons.play_arrow_rounded
-                                          : Icons.school_outlined,
+                        child: isGuest
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
                                     ),
-                              label: Text(
-                                loadedCourse.isEnrolled &&
-                                        loadedCourse.progressPercent > 0
-                                    ? l10n.courseContinueButton
-                                    : l10n.courseStartButton,
+                                    decoration: BoxDecoration(
+                                      color: colors.warningAmber
+                                          .withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: colors.warningAmber
+                                            .withValues(alpha: 0.32),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.lock_outline_rounded,
+                                          size: 16,
+                                          color: colors.warningAmber,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Flexible(
+                                          child: Text(
+                                            l10n.guestCourseBlockedNotice,
+                                            style: theme.textTheme.labelMedium
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color:
+                                                  theme.colorScheme.onSurface,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  FilledButton.icon(
+                                    onPressed: () async {
+                                      final ok =
+                                          await openAuthForGuest(context);
+                                      if (ok && context.mounted) {
+                                        context.read<CourseDetailBloc>().add(
+                                              CourseDetailRequested(
+                                                widget.courseId,
+                                              ),
+                                            );
+                                      }
+                                    },
+                                    icon: const Icon(Icons.login_rounded),
+                                    label: Text(l10n.guestSignInToStart),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    l10n.guestSignInToSaveProgress,
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.6),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : SizedBox(
+                                width: double.infinity,
+                                child: PressableScale(
+                                  enabled: !loadedState.isEnrolling,
+                                  pressedScale: 0.96,
+                                  enableHaptics: true,
+                                  child: FilledButton.icon(
+                                    onPressed: loadedState.isEnrolling
+                                        ? null
+                                        : () => _handlePrimaryAction(
+                                              loadedState,
+                                              loadedCourse,
+                                            ),
+                                    icon: loadedState.isEnrolling
+                                        ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : Icon(
+                                            loadedCourse.isEnrolled
+                                                ? Icons.play_arrow_rounded
+                                                : (loadedCourse.priceCoins > 0
+                                                    ? Icons.lock_open_rounded
+                                                    : Icons.school_outlined),
+                                          ),
+                                    label: Text(
+                                      !loadedCourse.isEnrolled &&
+                                              loadedCourse.priceCoins > 0
+                                          ? l10n.courseBuyAndStart(
+                                              loadedCourse.priceCoins,
+                                            )
+                                          : (loadedCourse.isEnrolled &&
+                                                  loadedCourse.progressPercent >
+                                                      0
+                                              ? l10n.courseContinueButton
+                                              : l10n.courseStartButton),
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
                       ),
                     ),
                   ),
@@ -463,8 +545,10 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                       ),
                       const SizedBox(height: 14),
                       CourseMetaBar(course: course),
-                      const SizedBox(height: 14),
-                      CourseProgressCard(course: course),
+                      if (!isGuest) ...[
+                        const SizedBox(height: 14),
+                        CourseProgressCard(course: course),
+                      ],
                       const SizedBox(height: 18),
                       CourseDetailTabBar(
                         selectedIndex: _selectedTab,
@@ -491,32 +575,73 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                         child: KeyedSubtree(
                           key: ValueKey<int>(_selectedTab),
                           child: _selectedTab == 0
-                              ? CourseAboutTab(
+                              ? CourseLessonsTab(
                                   course: course,
-                                  isDownloadingOffline:
-                                      state.isDownloadingOffline,
-                                  onToggleOffline: () => context
-                                      .read<CourseDetailBloc>()
-                                      .add(const CourseOfflineDownloadToggled()),
+                                  isGuest: isGuest,
+                                  onLessonTap: (lesson) async {
+                                    if (isGuest) {
+                                      final ok =
+                                          await requireRegisteredUserOrPrompt(
+                                        context,
+                                        reason: l10n.guestCourseBlockedNotice,
+                                      );
+                                      if (ok && context.mounted) {
+                                        context.read<CourseDetailBloc>().add(
+                                              CourseDetailRequested(
+                                                widget.courseId,
+                                              ),
+                                            );
+                                      }
+                                      return;
+                                    }
+                                    await _openLesson(
+                                      course.id,
+                                      lesson.id,
+                                      course: course,
+                                    );
+                                  },
                                 )
                               : _selectedTab == 1
-                                  ? CourseLessonsTab(
+                                  ? CourseAboutTab(
                                       course: course,
-                                      onLessonTap: (lesson) => _openLesson(
-                                        course.id,
-                                        lesson.id,
-                                        course: course,
-                                      ),
+                                      isGuest: isGuest,
+                                      isDownloadingOffline:
+                                          state.isDownloadingOffline,
+                                      onToggleOffline: () => context
+                                          .read<CourseDetailBloc>()
+                                          .add(
+                                            const CourseOfflineDownloadToggled(),
+                                          ),
                                     )
                                   : CourseReviewsTab(
                                       reviews: reviews,
                                       currentUserId: currentUserId,
+                                      isGuest: isGuest,
                                       isSubmitting: state.isSubmittingReview,
-                                      onWriteOrEditReview: (existing) =>
-                                          _showReviewDialog(
+                                      onWriteOrEditReview: (existing) async {
+                                        if (isGuest) {
+                                          final ok =
+                                              await requireRegisteredUserOrPrompt(
                                             context,
-                                            existing: existing,
-                                          ),
+                                            reason:
+                                                l10n.guestCourseBlockedNotice,
+                                          );
+                                          if (ok && context.mounted) {
+                                            context
+                                                .read<CourseDetailBloc>()
+                                                .add(
+                                                  CourseDetailRequested(
+                                                    widget.courseId,
+                                                  ),
+                                                );
+                                          }
+                                          return;
+                                        }
+                                        await _showReviewDialog(
+                                          context,
+                                          existing: existing,
+                                        );
+                                      },
                                       onDeleteMyReview: () => context
                                           .read<CourseDetailBloc>()
                                           .add(const CourseMyReviewDeleted()),

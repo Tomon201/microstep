@@ -843,5 +843,59 @@
   "settingsAddReminder": "Еске салғыш қосу",
   "settingsReminderDuplicate": "Бұл уақытқа еске салғыш бұрыннан бар",
   "homeCoursesEmptyTitle": "Әзірге курстар жоқ",
-  "homeCoursesEmptySubtitle": "Мұнда сіздің курстарыңыз пайда болады"
+  "homeCoursesEmptySubtitle": "Мұнда сіздің курстарыңыз пайда болады",
+  "authTagline": "Күніне 5 минут оқыңыз",
+  "authGuestHint": "Қонақ режимінде каталогты қарауға болады, бірақ курстарды өтуге болмайды",
+  "guestModeTitle": "Қонақ режимі",
+  "guestBannerHomeTitle": "Оқуды бастау үшін кіріңіз",
+  "guestBannerHomeSubtitle": "Прогресті, күндер сериясын сақтап, марапаттар алыңыз",
+  "guestCourseBlockedNotice": "Қонақ режимінде курстарды өтуге болмайды",
+  "guestSignInToStart": "Бастау үшін кіру",
+  "guestSignInToSaveProgress": "Прогресті сақтау үшін кіріңіз",
+  "guestProfileDescription": "Прогресті, серияны, XP және ₸ монеталарды сақтау үшін кіріңіз",
+  "guestSettingsDescription": "Курстарды өту және прогресті бұлтта сақтау үшін аккаунтқа кіріңіз",
+  "guestAvailableAfterLogin": "Кіргеннен кейін қолжетімді",
+  "guestAuthPromptTitle": "Аккаунтқа кіру қажет",
+  "guestAuthPromptBody": "Курстарды өту, прогресті сақтау және материал жасау үшін кіріңіз немесе тіркеліңіз.",
+  "coursesCreateButtonShort": "Жасау",
+  "foldersCreateButtonShort": "Қалта",
+  "foldersTabExplore": "Шолу",
+  "foldersMistakesBanner": "Қателермен жұмыс • {count} термин",
+  "@foldersMistakesBanner": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleWordsImportAction": "Сөздер / Импорт",
+  "moduleStudyAction": "Модульді оқу",
+  "moduleAllWordsCount": "Барлық сөздер ({count})",
+  "@moduleAllWordsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleFavoritesCount": "★ Таңдаулылар ({count})",
+  "@moduleFavoritesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mistakesRepeatRemaining": "Қалғандарын қайталау",
+  "settingsLearningSection": "Оқу",
+  "settingsThemeRowLabel": "Тақырып",
+  "settingsThemeAutoShort": "Авто",
+  "settingsLanguageRowLabel": "Тіл",
+  "profileXpToNextLevel": "{level}-деңгейге дейін {xp} XP",
+  "@profileXpToNextLevel": {
+    "placeholders": {
+      "xp": { "type": "int" },
+      "level": { "type": "int" }
+    }
+  },
+  "courseBuyAndStart": "{coins} ₸ сатып алу",
+  "@courseBuyAndStart": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  }
 }

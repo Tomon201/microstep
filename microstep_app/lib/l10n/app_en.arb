@@ -843,5 +843,59 @@
   "settingsAddReminder": "Add reminder",
   "settingsReminderDuplicate": "A reminder for this time already exists",
   "homeCoursesEmptyTitle": "No courses yet",
-  "homeCoursesEmptySubtitle": "Your courses will appear here"
+  "homeCoursesEmptySubtitle": "Your courses will appear here",
+  "authTagline": "Learn in 5 minutes a day",
+  "authGuestHint": "In guest mode you can browse the catalog, but cannot take courses",
+  "guestModeTitle": "Guest Mode",
+  "guestBannerHomeTitle": "Sign in to start learning",
+  "guestBannerHomeSubtitle": "Save your progress, daily streak, and earn rewards",
+  "guestCourseBlockedNotice": "Courses cannot be taken in guest mode",
+  "guestSignInToStart": "Sign in to start",
+  "guestSignInToSaveProgress": "Sign in to save your progress",
+  "guestProfileDescription": "Sign in to save your progress, streak, XP, and ₸ coins",
+  "guestSettingsDescription": "Sign in to take courses and sync your progress to the cloud",
+  "guestAvailableAfterLogin": "Available after sign-in",
+  "guestAuthPromptTitle": "Account sign-in required",
+  "guestAuthPromptBody": "Sign in or register to take courses, save progress, and create content.",
+  "coursesCreateButtonShort": "Create",
+  "foldersCreateButtonShort": "Folder",
+  "foldersTabExplore": "Explore",
+  "foldersMistakesBanner": "Mistakes workout • {count} terms",
+  "@foldersMistakesBanner": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleWordsImportAction": "Words / Import",
+  "moduleStudyAction": "Study module",
+  "moduleAllWordsCount": "All words ({count})",
+  "@moduleAllWordsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleFavoritesCount": "★ Favorites ({count})",
+  "@moduleFavoritesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mistakesRepeatRemaining": "Repeat remaining",
+  "settingsLearningSection": "Learning",
+  "settingsThemeRowLabel": "Theme",
+  "settingsThemeAutoShort": "Auto",
+  "settingsLanguageRowLabel": "Language",
+  "profileXpToNextLevel": "{xp} XP to level {level}",
+  "@profileXpToNextLevel": {
+    "placeholders": {
+      "xp": { "type": "int" },
+      "level": { "type": "int" }
+    }
+  },
+  "courseBuyAndStart": "Unlock for {coins} ₸",
+  "@courseBuyAndStart": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  }
 }

@@ -40,6 +40,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthUserSnapshotUpdated>(_onUserSnapshotUpdated);
     on<AuthLogoutRequested>(_onLogoutRequested);
     on<AuthSessionExpiredDetected>(_onSessionExpired);
+    on<AuthErrorCleared>(_onErrorCleared);
 
     _sessionSubscription = _repository.onSessionExpired.listen((_) {
       add(const AuthSessionExpiredDetected());
@@ -346,6 +347,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       const AuthState(
         status: AuthStatus.unauthenticated,
         errorMessage: 'Сессия истекла. Войдите снова.',
+      ),
+    );
+  }
+
+  void _onErrorCleared(
+    AuthErrorCleared event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        clearError: true,
+        clearInfo: true,
       ),
     );
   }

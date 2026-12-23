@@ -1,9 +1,23 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:microstep_app/core/errors/failures.dart';
 import 'package:microstep_app/core/navigation/navigation_cubit.dart';
 import 'package:microstep_app/core/theme/app_theme.dart';
+import 'package:microstep_app/features/auth/domain/entities/user_entity.dart';
+import 'package:microstep_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:microstep_app/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:microstep_app/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:microstep_app/features/auth/presentation/bloc/auth_event.dart';
+import 'package:microstep_app/features/settings/domain/entities/app_settings_entity.dart';
+import 'package:microstep_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:microstep_app/features/settings/domain/usecases/settings_usecases.dart';
+import 'package:microstep_app/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:microstep_app/features/settings/presentation/pages/settings_page.dart';
+import 'package:microstep_app/features/sync_and_media/domain/repositories/sync_media_repository.dart';
+import 'package:microstep_app/features/sync_and_media/domain/usecases/sync_media_usecases.dart';
+import 'package:microstep_app/features/sync_and_media/presentation/bloc/offline_sync_bloc.dart';
 import 'package:microstep_app/features/courses/data/models/course_models.dart';
 import 'package:microstep_app/features/courses/data/models/lesson_models.dart';
 import 'package:microstep_app/features/courses/domain/entities/course_entities.dart';
@@ -40,6 +54,12 @@ class _MockQuizletRepository extends Mock implements QuizletRepository {}
 
 class _MockMistakesRepository extends Mock implements MistakesRepository {}
 
+class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockSettingsRepository extends Mock implements SettingsRepository {}
+
+class _MockSyncMediaRepository extends Mock implements SyncMediaRepository {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(
@@ -53,22 +73,21 @@ void main() {
     );
   });
 
-  group('Core NavigationCubit (4 tabs: Home, Courses, Cards, Profile)', () {
-    test('4-tab order is Home(0), Courses(1), Cards(2), Profile(3)', () {
-      expect(MainNavTab.home.index, 0);
-      expect(MainNavTab.courses.index, 1);
+  group('Core NavigationCubit (3 tabs: Courses, Profile, Cards)', () {
+    test('3-tab order is Courses(0), Profile(1), Cards(2)', () {
+      expect(MainNavTab.courses.index, 0);
+      expect(MainNavTab.profile.index, 1);
       expect(MainNavTab.cards.index, 2);
-      expect(MainNavTab.profile.index, 3);
 
       final cubit = NavigationCubit();
-      expect(cubit.state.selectedTab, MainNavTab.home);
+      expect(cubit.state.selectedTab, MainNavTab.courses);
       expect(cubit.state.selectedIndex, 0);
 
       cubit.selectTab(MainNavTab.profile);
-      expect(cubit.state.selectedIndex, 3);
+      expect(cubit.state.selectedIndex, 1);
 
-      cubit.selectIndex(1);
-      expect(cubit.state.selectedTab, MainNavTab.courses);
+      cubit.selectIndex(2);
+      expect(cubit.state.selectedTab, MainNavTab.cards);
 
       cubit.setShellNavigationVisible(false);
       expect(cubit.state.isShellNavigationVisible, isFalse);
@@ -534,6 +553,98 @@ void main() {
         expect(find.text('Работа над ошибками'), findsOneWidget);
         expect(find.text('2'), findsOneWidget);
         expect(find.text('Импорт слов'), findsNothing);
+      },
+    );
+  });
+
+  group('SettingsPage Guest Mode', () {
+    testWidgets(
+      'shows Google-style guest card and hides Logout button in guest mode',
+      (tester) async {
+        final authRepo = _MockAuthRepository();
+        final settingsRepo = _MockSettingsRepository();
+        final syncRepo = _MockSyncMediaRepository();
+
+        when(() => authRepo.onSessionExpired)
+            .thenAnswer((_) => const Stream<void>.empty());
+        when(() => settingsRepo.readLocalSettings()).thenReturn(
+          const AppSettingsEntity(
+            themeMode: ThemeMode.light,
+            localeCode: 'ru',
+            reminderEnabled: true,
+            reminderTime: '20:00',
+            onboardingCompleted: true,
+            offlineDownloadsEnabled: true,
+          ),
+        );
+        when(() => syncRepo.pendingSyncCount).thenReturn(0);
+        when(() => syncRepo.hasPendingSyncItems).thenReturn(false);
+        when(() => syncRepo.cachedCoursesCount).thenReturn(0);
+        when(() => syncRepo.cachedModulesCount).thenReturn(0);
+
+        final guestUser = UserEntity(
+          id: 'g-1',
+          username: 'guest_test',
+          displayName: 'Гость',
+          isGuest: true,
+          coinsBalance: 100,
+          currentStreak: 0,
+          longestStreak: 0,
+          preferredLang: 'ru',
+          reminderEnabled: true,
+          reminderTime: '20:00',
+          createdAt: DateTime.utc(2026, 12, 22),
+        );
+
+        final authBloc = AuthBloc(
+          repository: authRepo,
+          loginUseCase: LoginUseCase(authRepo),
+          registerUseCase: RegisterUseCase(authRepo),
+          guestLoginUseCase: GuestLoginUseCase(authRepo),
+          getCurrentUserUseCase: GetCurrentUserUseCase(authRepo),
+          bindEmailUseCase: BindEmailUseCase(authRepo),
+          forgotPasswordUseCase: ForgotPasswordUseCase(authRepo),
+          resetPasswordUseCase: ResetPasswordUseCase(authRepo),
+          logoutUseCase: LogoutUseCase(authRepo),
+        )..add(AuthUserSnapshotUpdated(user: guestUser));
+
+        final settingsBloc = SettingsBloc(
+          repository: settingsRepo,
+          updateThemeMode: UpdateThemeModeUseCase(settingsRepo),
+          updateLocale: UpdateLocaleUseCase(settingsRepo),
+          updateReminderSettings: UpdateReminderSettingsUseCase(settingsRepo),
+        );
+
+        final syncBloc = OfflineSyncBloc(
+          repository: syncRepo,
+          syncOfflineProgress: SyncOfflineProgressUseCase(syncRepo),
+          uploadImageMedia: UploadImageMediaUseCase(syncRepo),
+        );
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<SettingsBloc>.value(value: settingsBloc),
+              BlocProvider<OfflineSyncBloc>.value(value: syncBloc),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ru'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: AppTheme.lightTheme,
+              home: const SettingsPage(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(find.text('Гостевой режим'), findsOneWidget);
+        expect(find.text('Войти'), findsOneWidget);
+        expect(find.text('Регистрация'), findsOneWidget);
+        expect(find.text('Выйти из аккаунта'), findsNothing);
+        expect(find.text('Доступно после входа'), findsOneWidget);
       },
     );
   });

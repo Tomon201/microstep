@@ -253,6 +253,7 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
 
         return Scaffold(
           appBar: AppBar(
+            centerTitle: true,
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -261,7 +262,7 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                     tag: widget.heroTag!,
                     child: Icon(
                       Icons.style_rounded,
-                      size: 22,
+                      size: 20,
                       color: theme.colorScheme.primary,
                     ),
                   ),
@@ -277,21 +278,39 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
             ),
             actions: [
               if (isOwner)
+                IconButton(
+                  tooltip: l10n.moduleEditDeckAction,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () async {
+                    final saved = await Navigator.of(context).push<bool>(
+                      AppPageRoute(
+                        builder: (_) =>
+                            ModuleEditorPage(moduleId: widget.moduleId),
+                      ),
+                    );
+                    if (saved == true && context.mounted) {
+                      context
+                          .read<ModuleDetailBloc>()
+                          .add(ModuleDetailRequested(widget.moduleId));
+                    }
+                  },
+                ),
+              if (state is ModuleDetailLoaded)
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded),
+                  icon: const Icon(Icons.more_horiz_rounded),
                   onSelected: (val) async {
-                    if (val == 'edit') {
-                      final saved = await Navigator.of(context).push<bool>(
-                        AppPageRoute(
-                          builder: (_) =>
-                              ModuleEditorPage(moduleId: widget.moduleId),
-                        ),
-                      );
-                      if (saved == true && context.mounted) {
-                        context
-                            .read<ModuleDetailBloc>()
-                            .add(ModuleDetailRequested(widget.moduleId));
-                      }
+                    if (val == 'toggle_side') {
+                      context.read<ModuleDetailBloc>().add(
+                            ModuleDisplayOrderChanged(
+                              showTermFirst: !state.showTermFirst,
+                            ),
+                          );
+                    } else if (val == 'toggle_shuffle') {
+                      context.read<ModuleDetailBloc>().add(
+                            ModuleDisplayOrderChanged(
+                              shuffleTerms: !state.shuffleTerms,
+                            ),
+                          );
                     } else if (val == 'import') {
                       final imported = await Navigator.of(context).push<bool>(
                         AppPageRoute(
@@ -306,34 +325,201 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                       }
                     } else if (val == 'add') {
                       _showTermDialog(context);
-                    } else if (val == 'delete') {
+                    } else if (val == 'delete' && module != null) {
                       _confirmDeleteModule(context, module);
                     }
                   },
                   itemBuilder: (_) => [
                     PopupMenuItem(
-                      value: 'edit',
-                      child: Text(l10n.moduleEditDeckAction),
-                    ),
-                    PopupMenuItem(
-                      value: 'import',
-                      child: Text(l10n.moduleSmartImport),
-                    ),
-                    PopupMenuItem(
-                      value: 'add',
-                      child: Text(l10n.moduleAddTerm),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
+                      value: 'toggle_side',
                       child: Text(
-                        l10n.moduleDeleteDeckAction,
-                        style: TextStyle(color: theme.colorScheme.error),
+                        state.showTermFirst
+                            ? l10n.moduleShowDefFirst
+                            : l10n.moduleShowTermFirst,
                       ),
                     ),
+                    PopupMenuItem(
+                      value: 'toggle_shuffle',
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(l10n.moduleShuffleTerms)),
+                          if (state.shuffleTerms)
+                            Icon(
+                              Icons.check_rounded,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (isOwner) ...[
+                      const PopupMenuDivider(),
+                      PopupMenuItem(
+                        value: 'import',
+                        child: Text(l10n.moduleSmartImport),
+                      ),
+                      PopupMenuItem(
+                        value: 'add',
+                        child: Text(l10n.moduleAddTerm),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(
+                          l10n.moduleDeleteDeckAction,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
             ],
           ),
+          bottomNavigationBar: state is ModuleDetailLoaded
+              ? SafeArea(
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      border: Border(top: BorderSide(color: colors.cardBorder)),
+                    ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 840),
+                        child: Row(
+                          children: [
+                            if (isOwner) ...[
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () async {
+                                    await showModalBottomSheet<void>(
+                                      context: context,
+                                      showDragHandle: true,
+                                      builder: (sheetCtx) => SafeArea(
+                                        child: Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            16,
+                                            4,
+                                            16,
+                                            20,
+                                          ),
+                                          child: Card(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                ListTile(
+                                                  leading: Icon(
+                                                    Icons.add_circle_outline,
+                                                    color: theme
+                                                        .colorScheme.primary,
+                                                  ),
+                                                  title:
+                                                      Text(l10n.moduleAddTerm),
+                                                  onTap: () {
+                                                    Navigator.of(sheetCtx)
+                                                        .pop();
+                                                    _showTermDialog(context);
+                                                  },
+                                                ),
+                                                const Divider(height: 1),
+                                                ListTile(
+                                                  leading: Icon(
+                                                    Icons.upload_file_rounded,
+                                                    color: theme
+                                                        .colorScheme.primary,
+                                                  ),
+                                                  title: Text(
+                                                    l10n.moduleSmartImport,
+                                                  ),
+                                                  onTap: () async {
+                                                    Navigator.of(sheetCtx)
+                                                        .pop();
+                                                    final imported =
+                                                        await Navigator.of(
+                                                      context,
+                                                    ).push<bool>(
+                                                      AppPageRoute(
+                                                        builder: (_) =>
+                                                            SmartImportPage(
+                                                          moduleId:
+                                                              widget.moduleId,
+                                                        ),
+                                                      ),
+                                                    );
+                                                    if (imported == true &&
+                                                        context.mounted) {
+                                                      context
+                                                          .read<
+                                                              ModuleDetailBloc>()
+                                                          .add(
+                                                            ModuleDetailRequested(
+                                                              widget.moduleId,
+                                                            ),
+                                                          );
+                                                    }
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.playlist_add_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    l10n.moduleWordsImportAction,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                            ],
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () async {
+                                  final finished =
+                                      await Navigator.of(context).push<bool>(
+                                    AppPageRoute(
+                                      builder: (_) => QuizletStudyPage(
+                                        moduleId: state.module.id,
+                                        mode: QuizletStudyMode.flashcards,
+                                        onlyFavorites: state.onlyFavorites,
+                                        showTermFirst: state.showTermFirst,
+                                        shuffle: state.shuffleTerms,
+                                      ),
+                                    ),
+                                  );
+                                  if (finished == true && context.mounted) {
+                                    context.read<ModuleDetailBloc>().add(
+                                          ModuleDetailRequested(
+                                            widget.moduleId,
+                                          ),
+                                        );
+                                  }
+                                },
+                                icon: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: 20,
+                                ),
+                                label: Text(
+                                  l10n.moduleStudyAction,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
           body: _buildBody(context, state, l10n, theme, colors, isOwner),
         );
       },
@@ -449,67 +635,6 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
           child: StaggeredColumn(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Primary Study CTA + compact secondary mode strip
-              PressableScale(
-                pressedScale: 0.96,
-                enableHaptics: true,
-                child: FilledButton.icon(
-                  onPressed: () => launchStudy(QuizletStudyMode.flashcards),
-                  icon: const Icon(Icons.style_rounded, size: 20),
-                  label: Text(l10n.modeFlashcards),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _CompactModeButton(
-                          icon: Icons.school_outlined,
-                          title: l10n.modeLearn,
-                          onTap: () => launchStudy(QuizletStudyMode.learn),
-                        ),
-                      ),
-                      VerticalDivider(
-                        width: 1,
-                        thickness: 1,
-                        indent: 10,
-                        endIndent: 10,
-                        color: colors.cardBorder.withValues(alpha: 0.5),
-                      ),
-                      Expanded(
-                        child: _CompactModeButton(
-                          icon: Icons.link_rounded,
-                          title: l10n.modeMatch,
-                          onTap: () => launchStudy(QuizletStudyMode.match),
-                        ),
-                      ),
-                      VerticalDivider(
-                        width: 1,
-                        thickness: 1,
-                        indent: 10,
-                        endIndent: 10,
-                        color: colors.cardBorder.withValues(alpha: 0.5),
-                      ),
-                      Expanded(
-                        child: _CompactModeButton(
-                          icon: Icons.fact_check_outlined,
-                          title: l10n.modeTest,
-                          onTap: () => launchStudy(QuizletStudyMode.test),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-
               // Mastery & Metadata Card
               Card(
                 child: Padding(
@@ -545,6 +670,48 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                   ),
                 ),
               ),
+              const SizedBox(height: 14),
+
+              // 2×2 Study Modes Grid
+              Row(
+                children: [
+                  Expanded(
+                    child: _StudyModeGridCard(
+                      icon: Icons.style_rounded,
+                      title: l10n.modeFlashcards,
+                      onTap: () => launchStudy(QuizletStudyMode.flashcards),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _StudyModeGridCard(
+                      icon: Icons.school_outlined,
+                      title: l10n.modeLearn,
+                      onTap: () => launchStudy(QuizletStudyMode.learn),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StudyModeGridCard(
+                      icon: Icons.link_rounded,
+                      title: l10n.modeMatch,
+                      onTap: () => launchStudy(QuizletStudyMode.match),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _StudyModeGridCard(
+                      icon: Icons.fact_check_outlined,
+                      title: l10n.modeTest,
+                      onTap: () => launchStudy(QuizletStudyMode.test),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
 
               // Filter & Display Controls
@@ -553,12 +720,11 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
                 options: [
                   QuizletPillTabOption(
                     value: false,
-                    label: l10n.studyAllTerms,
+                    label: l10n.moduleAllWordsCount(module.termsCount),
                   ),
                   QuizletPillTabOption(
                     value: true,
-                    label:
-                        '${l10n.studyOnlyFavorites} (${module.favoritesCount})',
+                    label: l10n.moduleFavoritesCount(module.favoritesCount),
                   ),
                 ],
                 onChanged: (v) => context
@@ -807,8 +973,8 @@ class _ModuleDetailViewState extends State<_ModuleDetailView> {
   }
 }
 
-class _CompactModeButton extends StatelessWidget {
-  const _CompactModeButton({
+class _StudyModeGridCard extends StatelessWidget {
+  const _StudyModeGridCard({
     required this.icon,
     required this.title,
     required this.onTap,
@@ -821,31 +987,39 @@ class _CompactModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fg = theme.colorScheme.onSurface.withValues(alpha: 0.82);
-
     return PressableScale(
-      pressedScale: 0.95,
+      pressedScale: 0.96,
       enableHaptics: true,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+      child: Card(
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            child: Row(
               children: [
-                Icon(icon, size: 19, color: fg),
-                const SizedBox(height: 5),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 21,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],

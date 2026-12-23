@@ -294,7 +294,6 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
         title: Text(l10n.navCourses),
         actions: [
           const NotificationsBellButton(),
-          const SettingsHeaderButton(),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: HeaderIconActionButton(

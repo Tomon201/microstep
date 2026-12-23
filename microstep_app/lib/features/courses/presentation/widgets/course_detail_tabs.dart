@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
 import '../../domain/entities/lesson_entities.dart';
 import '../../domain/entities/review_entities.dart';
 
-/// 3-tab selector: «О курсе», «Занятия», «Отзывы».
+/// 3-tab capsule selector: «Занятия», «О курсе», «Отзывы».
 class CourseDetailTabBar extends StatelessWidget {
   const CourseDetailTabBar({
     super.key,
@@ -25,70 +26,42 @@ class CourseDetailTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
 
-    final tabs = [
-      l10n.courseTabAbout,
-      '${l10n.courseTabLessons} ($lessonsCount)',
-      '${l10n.courseTabReviews} ($reviewsCount)',
-    ];
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.cardBorder)),
-      ),
-      child: Row(
-        children: List.generate(tabs.length, (idx) {
-          final isSelected = idx == selectedIndex;
-          return Expanded(
-            child: InkWell(
-              onTap: () => onSelected(idx),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isSelected
-                          ? theme.colorScheme.primary
-                          : Colors.transparent,
-                      width: 2.5,
-                    ),
-                  ),
-                ),
-                child: Text(
-                  tabs[idx],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.65),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
+    return MicrostepSegmentedBar<int>(
+      selectedValue: selectedIndex,
+      options: [
+        MicrostepSegmentOption(
+          value: 0,
+          label: '${l10n.courseTabLessons} ($lessonsCount)',
+        ),
+        MicrostepSegmentOption(
+          value: 1,
+          label: l10n.courseTabAbout,
+        ),
+        MicrostepSegmentOption(
+          value: 2,
+          label: '${l10n.courseTabReviews} ($reviewsCount)',
+        ),
+      ],
+      onChanged: onSelected,
     );
   }
 }
 
-/// Tab 0: «О курсе».
+/// Tab 1: «О курсе».
 class CourseAboutTab extends StatelessWidget {
   const CourseAboutTab({
     super.key,
     required this.course,
     required this.onToggleOffline,
     this.isDownloadingOffline = false,
+    this.isGuest = false,
   });
 
   final CourseDetailEntity course;
   final VoidCallback onToggleOffline;
   final bool isDownloadingOffline;
+  final bool isGuest;
 
   String _localizedDifficulty(AppLocalizations l10n, String raw) {
     switch (raw) {
@@ -180,42 +153,44 @@ class CourseAboutTab extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Divider(color: colors.cardBorder),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    course.isDownloadedOffline
-                        ? Icons.offline_pin_rounded
-                        : Icons.download_for_offline_outlined,
-                    color: course.isDownloadedOffline
-                        ? colors.success
-                        : theme.colorScheme.primary,
-                  ),
-                  title: Text(
-                    course.isDownloadedOffline
-                        ? l10n.coursesDownloadedOffline
-                        : l10n.coursesDownloadOffline,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                if (!isGuest) ...[
+                  const SizedBox(height: 12),
+                  Divider(color: colors.cardBorder),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      course.isDownloadedOffline
+                          ? Icons.offline_pin_rounded
+                          : Icons.download_for_offline_outlined,
+                      color: course.isDownloadedOffline
+                          ? colors.success
+                          : theme.colorScheme.primary,
                     ),
+                    title: Text(
+                      course.isDownloadedOffline
+                          ? l10n.coursesDownloadedOffline
+                          : l10n.coursesDownloadOffline,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    trailing: isDownloadingOffline
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            course.isDownloadedOffline
+                                ? Icons.check_circle_rounded
+                                : Icons.chevron_right_rounded,
+                            color: course.isDownloadedOffline
+                                ? colors.success
+                                : null,
+                          ),
+                    onTap: isDownloadingOffline ? null : onToggleOffline,
                   ),
-                  trailing: isDownloadingOffline
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          course.isDownloadedOffline
-                              ? Icons.check_circle_rounded
-                              : Icons.chevron_right_rounded,
-                          color: course.isDownloadedOffline
-                              ? colors.success
-                              : null,
-                        ),
-                  onTap: isDownloadingOffline ? null : onToggleOffline,
-                ),
+                ],
               ],
             ),
           ),
@@ -285,16 +260,18 @@ class _DetailPill extends StatelessWidget {
   }
 }
 
-/// Tab 1: «Занятия / Модули».
+/// Tab 0: «Занятия / Модули».
 class CourseLessonsTab extends StatelessWidget {
   const CourseLessonsTab({
     super.key,
     required this.course,
     required this.onLessonTap,
+    this.isGuest = false,
   });
 
   final CourseDetailEntity course;
   final ValueChanged<LessonSummaryEntity> onLessonTap;
+  final bool isGuest;
 
   @override
   Widget build(BuildContext context) {
@@ -319,6 +296,7 @@ class CourseLessonsTab extends StatelessWidget {
                 displayNumber: course.lessons[i].orderIndex > 0
                     ? course.lessons[i].orderIndex
                     : i + 1,
+                isGuest: isGuest,
                 onTap: () => onLessonTap(course.lessons[i]),
               ),
             ],
@@ -350,6 +328,7 @@ class CourseLessonsTab extends StatelessWidget {
                 '${sortedModules[mIdx].orderIndex}. ${sortedModules[mIdx].title}',
             lessons: byModule[sortedModules[mIdx].id] ?? const [],
             initiallyExpanded: mIdx == 0,
+            isGuest: isGuest,
             onLessonTap: onLessonTap,
           ),
         if (ungrouped.isNotEmpty)
@@ -357,6 +336,7 @@ class CourseLessonsTab extends StatelessWidget {
             title: l10n.courseOtherLessonsModule,
             lessons: ungrouped,
             initiallyExpanded: sortedModules.isEmpty,
+            isGuest: isGuest,
             onLessonTap: onLessonTap,
           ),
       ],
@@ -370,12 +350,14 @@ class _ModuleGroupCard extends StatelessWidget {
     required this.lessons,
     required this.initiallyExpanded,
     required this.onLessonTap,
+    this.isGuest = false,
   });
 
   final String title;
   final List<LessonSummaryEntity> lessons;
   final bool initiallyExpanded;
   final ValueChanged<LessonSummaryEntity> onLessonTap;
+  final bool isGuest;
 
   @override
   Widget build(BuildContext context) {
@@ -425,6 +407,7 @@ class _ModuleGroupCard extends StatelessWidget {
                     displayNumber: lessons[i].orderIndex > 0
                         ? lessons[i].orderIndex
                         : i + 1,
+                    isGuest: isGuest,
                     onTap: () => onLessonTap(lessons[i]),
                   ),
                 ],
@@ -441,11 +424,13 @@ class _LessonCardRow extends StatelessWidget {
     required this.lesson,
     required this.displayNumber,
     required this.onTap,
+    this.isGuest = false,
   });
 
   final LessonSummaryEntity lesson;
   final int displayNumber;
   final VoidCallback onTap;
+  final bool isGuest;
 
   IconData _lessonTypeIcon(String type) {
     switch (type) {
@@ -491,9 +476,15 @@ class _LessonCardRow extends StatelessWidget {
       subtitle: Text(
         '${_lessonTypeLabel(l10n, lesson.lessonType)} · ${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · +${lesson.rewardCoins} ${l10n.commonCoinsShort}',
       ),
-      trailing: lesson.isCompleted
-          ? Icon(Icons.check_circle_rounded, color: colors.success)
-          : const Icon(Icons.chevron_right_rounded),
+      trailing: isGuest
+          ? Icon(
+              Icons.lock_outline_rounded,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+              size: 20,
+            )
+          : (lesson.isCompleted
+              ? Icon(Icons.check_circle_rounded, color: colors.success)
+              : const Icon(Icons.chevron_right_rounded)),
       onTap: onTap,
     );
   }
@@ -508,6 +499,7 @@ class CourseReviewsTab extends StatelessWidget {
     required this.isSubmitting,
     required this.onWriteOrEditReview,
     required this.onDeleteMyReview,
+    this.isGuest = false,
   });
 
   final CourseReviewsListEntity reviews;
@@ -515,6 +507,7 @@ class CourseReviewsTab extends StatelessWidget {
   final bool isSubmitting;
   final ValueChanged<CourseReviewEntity?> onWriteOrEditReview;
   final VoidCallback onDeleteMyReview;
+  final bool isGuest;
 
   @override
   Widget build(BuildContext context) {
@@ -574,7 +567,12 @@ class CourseReviewsTab extends StatelessWidget {
                   onPressed: isSubmitting
                       ? null
                       : () => onWriteOrEditReview(myReview),
-                  icon: const Icon(Icons.rate_review_outlined),
+                  icon: Icon(
+                    isGuest
+                        ? Icons.lock_outline_rounded
+                        : Icons.rate_review_outlined,
+                    size: 18,
+                  ),
                   label: Text(
                     myReview == null
                         ? l10n.coursesWriteReview

@@ -108,3 +108,7 @@ final class AuthLogoutRequested extends AuthEvent {
 final class AuthSessionExpiredDetected extends AuthEvent {
   const AuthSessionExpiredDetected();
 }
+
+final class AuthErrorCleared extends AuthEvent {
+  const AuthErrorCleared();
+}

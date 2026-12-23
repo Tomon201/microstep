@@ -545,7 +545,7 @@ Future<void> showLogoutConfirmationDialog(BuildContext context) async {
   );
 
   if (confirmed == true && context.mounted) {
-    context.read<NavigationCubit>().selectTab(MainNavTab.home);
+    context.read<NavigationCubit>().selectTab(MainNavTab.courses);
     context.read<AuthBloc>().add(const AuthLogoutRequested());
     Navigator.of(context).popUntil((r) => r.isFirst);
   }

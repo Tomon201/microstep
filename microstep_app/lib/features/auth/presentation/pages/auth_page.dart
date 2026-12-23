@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
+import '../../../../core/widgets/design_components.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../../settings/presentation/bloc/settings_event.dart';
@@ -12,15 +13,25 @@ import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 
-/// Auth screen styled after the v11 `photo_9` mockups:
-/// - Strict MicroStep branding, soft organic corner accents.
-/// - Top bar with back button (in Register mode) and compact RU/KK/EN switcher.
-/// - Login mode: username/email, password with visibility toggle, Forgot Password,
-///   guest entry (`Войти как гость`), and switch to Register.
-/// - Register mode: display name, username regex check, optional email validation,
-///   password & confirm password, terms notice, and switch to Login.
+/// Auth screen redesigned in the clean cream/teal EdTech style:
+/// - No bottom navigation.
+/// - Centered MicroStep logo & tagline «Учитесь по 5 минут в день».
+/// - White rounded form card with top capsule toggle «Вход | Регистрация»,
+///   password visibility toggle, right-aligned «Забыли пароль?», full-width
+///   teal pill submit button.
+/// - Below card: «или» divider, outlined pill «Войти как гость» button, and
+///   compact guest hint caption.
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key});
+  const AuthPage({
+    super.key,
+    this.returnOnAuthSuccess = false,
+    this.initialRegisterMode = false,
+  });
+
+  /// When opened modally from guest mode, pops with `true` after successful
+  /// sign-in/registration so the caller returns to the previous screen.
+  final bool returnOnAuthSuccess;
+  final bool initialRegisterMode;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -36,9 +47,15 @@ class _AuthPageState extends State<AuthPage> {
   final _displayNameController = TextEditingController();
   final _emailController = TextEditingController();
 
-  bool _isRegisterMode = false;
+  late bool _isRegisterMode;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _isRegisterMode = widget.initialRegisterMode;
+  }
 
   @override
   void dispose() {
@@ -174,29 +191,29 @@ class _AuthPageState extends State<AuthPage> {
     final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
+    final body = Scaffold(
       body: Stack(
         children: [
           Positioned(
-            top: -50,
-            right: -40,
+            top: -60,
+            right: -50,
             child: Container(
-              width: 180,
-              height: 180,
+              width: 200,
+              height: 200,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.07),
+                color: theme.colorScheme.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
             ),
           ),
           Positioned(
-            bottom: -60,
-            left: -40,
+            bottom: -70,
+            left: -50,
             child: Container(
-              width: 190,
-              height: 190,
+              width: 210,
+              height: 210,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                color: colors.warningAmber.withValues(alpha: 0.07),
                 shape: BoxShape.circle,
               ),
             ),
@@ -205,7 +222,7 @@ class _AuthPageState extends State<AuthPage> {
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
+                  horizontal: 20,
                   vertical: 16,
                 ),
                 child: ConstrainedBox(
@@ -220,18 +237,21 @@ class _AuthPageState extends State<AuthPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Top Bar: Back button in Register mode + Language switcher
+                            // Top Bar: optional close/back button + language switcher
                             Row(
                               children: [
-                                if (_isRegisterMode)
-                                  IconButton.filledTonal(
-                                    onPressed: isBusy
-                                        ? null
-                                        : () => _toggleMode(false),
-                                    icon: const Icon(Icons.arrow_back_rounded),
+                                if (widget.returnOnAuthSuccess)
+                                  HeaderIconActionButton(
+                                    icon: Icons.close_rounded,
+                                    tooltip: l10n.commonCancel,
+                                    onPressed: () {
+                                      if (!isBusy) {
+                                        Navigator.of(context).pop(false);
+                                      }
+                                    },
                                   )
                                 else
-                                  const SizedBox(width: 40),
+                                  const SizedBox(width: 44),
                                 const Spacer(),
                                 BlocBuilder<SettingsBloc, SettingsState>(
                                   buildWhen: (p, c) =>
@@ -265,9 +285,12 @@ class _AuthPageState extends State<AuthPage> {
                                           vertical: 8,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: colors.surfaceMuted,
+                                          color: theme.colorScheme.surface,
                                           borderRadius:
-                                              BorderRadius.circular(18),
+                                              BorderRadius.circular(999),
+                                          border: Border.all(
+                                            color: colors.cardBorder,
+                                          ),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -293,333 +316,361 @@ class _AuthPageState extends State<AuthPage> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 10),
-                            AnimatedSize(
-                              duration: AppMotion.resolve(
-                                context,
-                                AppMotion.standard,
+                            const SizedBox(height: 8),
+                            // Centered branding
+                            Center(
+                              child: Container(
+                                width: 64,
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.14),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.menu_book_rounded,
+                                  size: 32,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
-                              curve: AppMotion.curve,
-                              alignment: Alignment.topCenter,
-                              child: !_isRegisterMode
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Center(
-                                          child: Container(
-                                            width: 64,
-                                            height: 64,
-                                            decoration: BoxDecoration(
-                                              color: theme.colorScheme.primary
-                                                  .withValues(alpha: 0.14),
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: Icon(
-                                              Icons.menu_book_rounded,
-                                              size: 32,
-                                              color: theme.colorScheme.primary,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          l10n.appTitle,
-                                          textAlign: TextAlign.center,
-                                          style: theme.textTheme.headlineMedium
-                                              ?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                            color: theme.colorScheme.primary,
-                                            letterSpacing: -0.5,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 22),
-                                      ],
-                                    )
-                                  : const SizedBox(height: 8),
                             ),
-                            AnimatedSwitcher(
-                              duration: AppMotion.resolve(
-                                context,
-                                AppMotion.standard,
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.appTitle,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: theme.colorScheme.primary,
+                                letterSpacing: -0.5,
                               ),
-                              switchInCurve: AppMotion.curve,
-                              child: Column(
-                                key: ValueKey<bool>(_isRegisterMode),
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    _isRegisterMode
-                                        ? l10n.authRegisterHeading
-                                        : l10n.authLoginHeading,
-                                    style:
-                                        theme.textTheme.headlineSmall?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    _isRegisterMode
-                                        ? l10n.authRegisterSubtitle
-                                        : l10n.authLoginSubtitle,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: 0.68),
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.authTagline,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.68),
                               ),
                             ),
                             const SizedBox(height: 20),
-                            AnimatedSize(
-                              duration: AppMotion.resolve(
-                                context,
-                                AppMotion.standard,
+                            // Rounded Form Card
+                            Card(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(22),
+                                side: BorderSide(color: colors.cardBorder),
                               ),
-                              curve: AppMotion.curve,
-                              alignment: Alignment.topCenter,
-                              child: state.errorMessage != null
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(bottom: 16),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(14),
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    MicrostepSegmentedBar<bool>(
+                                      selectedValue: _isRegisterMode,
+                                      options: [
+                                        MicrostepSegmentOption(
+                                          value: false,
+                                          label: l10n.authLoginTab,
+                                        ),
+                                        MicrostepSegmentOption(
+                                          value: true,
+                                          label: l10n.authRegisterTab,
+                                        ),
+                                      ],
+                                      onChanged: isBusy
+                                          ? (_) {}
+                                          : (mode) => _toggleMode(mode),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    AnimatedSize(
+                                      duration: AppMotion.resolve(
+                                        context,
+                                        AppMotion.standard,
+                                      ),
+                                      curve: AppMotion.curve,
+                                      alignment: Alignment.topCenter,
+                                      child: state.errorMessage != null
+                                          ? Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 14,
+                                              ),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.all(12),
+                                                decoration: BoxDecoration(
+                                                  color: theme.colorScheme.error
+                                                      .withValues(alpha: 0.10),
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                ),
+                                                child: Text(
+                                                  state.errorMessage!,
+                                                  style: theme
+                                                      .textTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color:
+                                                        theme.colorScheme.error,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                    if (state.infoMessage != null) ...[
+                                      Container(
+                                        padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
-                                          color: theme.colorScheme.error
+                                          color: colors.success
                                               .withValues(alpha: 0.10),
                                           borderRadius:
                                               BorderRadius.circular(14),
                                         ),
-                                        child: Text(
-                                          state.errorMessage!,
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                            color: theme.colorScheme.error,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              state.debugResetToken != null
+                                                  ? '${state.infoMessage!}\nToken: ${state.debugResetToken}'
+                                                  : state.infoMessage!,
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                color: colors.success,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            if (state.debugResetToken !=
+                                                null) ...[
+                                              const SizedBox(height: 6),
+                                              TextButton(
+                                                onPressed: () =>
+                                                    _showForgotPasswordDialog(
+                                                  prefillToken:
+                                                      state.debugResetToken,
+                                                ),
+                                                child: Text(
+                                                  l10n.authResetPasswordButton,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                    ],
+                                    AnimatedSize(
+                                      duration: AppMotion.resolve(
+                                        context,
+                                        AppMotion.standard,
+                                      ),
+                                      curve: AppMotion.curve,
+                                      alignment: Alignment.topCenter,
+                                      child: _isRegisterMode
+                                          ? Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 12,
+                                              ),
+                                              child: TextFormField(
+                                                controller:
+                                                    _displayNameController,
+                                                enabled: !isBusy,
+                                                textInputAction:
+                                                    TextInputAction.next,
+                                                decoration: InputDecoration(
+                                                  labelText: l10n
+                                                      .authDisplayNameLabel,
+                                                  prefixIcon: const Icon(
+                                                    Icons.badge_outlined,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                    TextFormField(
+                                      controller: _usernameController,
+                                      enabled: !isBusy,
+                                      keyboardType: _isRegisterMode
+                                          ? TextInputType.text
+                                          : TextInputType.emailAddress,
+                                      textInputAction: TextInputAction.next,
+                                      decoration: InputDecoration(
+                                        labelText: _isRegisterMode
+                                            ? l10n.authUsernameLabel
+                                            : l10n.authLoginOrEmailLabel,
+                                        prefixIcon: Icon(
+                                          _isRegisterMode
+                                              ? Icons.person_outline_rounded
+                                              : Icons.mail_outline_rounded,
+                                        ),
+                                      ),
+                                      validator: (val) {
+                                        final trimmed = val?.trim() ?? '';
+                                        if (trimmed.isEmpty) {
+                                          return l10n.authFieldRequired;
+                                        }
+                                        if (_isRegisterMode &&
+                                            !_usernamePattern
+                                                .hasMatch(trimmed)) {
+                                          return l10n.authUsernameInvalidFormat;
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    if (_isRegisterMode) ...[
+                                      const SizedBox(height: 12),
+                                      TextFormField(
+                                        controller: _emailController,
+                                        enabled: !isBusy,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText:
+                                              l10n.authEmailOptionalLabel,
+                                          prefixIcon:
+                                              const Icon(Icons.email_outlined),
+                                        ),
+                                        validator: (val) {
+                                          final trimmed = val?.trim() ?? '';
+                                          if (trimmed.isEmpty) return null;
+                                          if (!trimmed.contains('@') ||
+                                              !trimmed
+                                                  .split('@')
+                                                  .last
+                                                  .contains('.')) {
+                                            return l10n.authInvalidEmailFormat;
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ],
+                                    const SizedBox(height: 12),
+                                    TextFormField(
+                                      controller: _passwordController,
+                                      enabled: !isBusy,
+                                      obscureText: _obscurePassword,
+                                      textInputAction: _isRegisterMode
+                                          ? TextInputAction.next
+                                          : TextInputAction.done,
+                                      onFieldSubmitted: _isRegisterMode
+                                          ? null
+                                          : (_) => _submit(),
+                                      decoration: InputDecoration(
+                                        labelText: l10n.authPasswordLabel,
+                                        prefixIcon:
+                                            const Icon(Icons.lock_outline),
+                                        suffixIcon: IconButton(
+                                          onPressed: () => setState(
+                                            () => _obscurePassword =
+                                                !_obscurePassword,
+                                          ),
+                                          icon: Icon(
+                                            _obscurePassword
+                                                ? Icons.visibility_outlined
+                                                : Icons.visibility_off_outlined,
                                           ),
                                         ),
                                       ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                            if (state.infoMessage != null) ...[
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: colors.success.withValues(alpha: 0.10),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      state.debugResetToken != null
-                                          ? '${state.infoMessage!}\nToken: ${state.debugResetToken}'
-                                          : state.infoMessage!,
-                                      style:
-                                          theme.textTheme.bodyMedium?.copyWith(
-                                        color: colors.success,
-                                      ),
+                                      validator: (val) {
+                                        if (val == null || val.isEmpty) {
+                                          return l10n.authFieldRequired;
+                                        }
+                                        if (val.length < 6) {
+                                          return l10n.authPasswordTooShort;
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    if (state.debugResetToken != null) ...[
-                                      const SizedBox(height: 8),
-                                      TextButton(
-                                        onPressed: () =>
-                                            _showForgotPasswordDialog(
-                                          prefillToken: state.debugResetToken,
+                                    if (_isRegisterMode) ...[
+                                      const SizedBox(height: 12),
+                                      TextFormField(
+                                        controller: _confirmPasswordController,
+                                        enabled: !isBusy,
+                                        obscureText: _obscureConfirmPassword,
+                                        textInputAction: TextInputAction.done,
+                                        onFieldSubmitted: (_) => _submit(),
+                                        decoration: InputDecoration(
+                                          labelText:
+                                              l10n.authConfirmPasswordLabel,
+                                          prefixIcon: const Icon(
+                                            Icons.lock_reset_outlined,
+                                          ),
+                                          suffixIcon: IconButton(
+                                            onPressed: () => setState(
+                                              () => _obscureConfirmPassword =
+                                                  !_obscureConfirmPassword,
+                                            ),
+                                            icon: Icon(
+                                              _obscureConfirmPassword
+                                                  ? Icons.visibility_outlined
+                                                  : Icons
+                                                      .visibility_off_outlined,
+                                            ),
+                                          ),
                                         ),
-                                        child: Text(l10n.authResetPasswordButton),
+                                        validator: (val) {
+                                          if (val == null || val.isEmpty) {
+                                            return l10n.authFieldRequired;
+                                          }
+                                          if (val != _passwordController.text) {
+                                            return l10n.authPasswordsDoNotMatch;
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ],
+                                    if (!_isRegisterMode) ...[
+                                      const SizedBox(height: 4),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          onPressed: isBusy
+                                              ? null
+                                              : () =>
+                                                  _showForgotPasswordDialog(),
+                                          child: Text(l10n.authForgotPassword),
+                                        ),
+                                      ),
+                                    ] else
+                                      const SizedBox(height: 18),
+                                    FilledButton(
+                                      onPressed: isBusy ? null : _submit,
+                                      child: isBusy
+                                          ? SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color:
+                                                    theme.colorScheme.onPrimary,
+                                              ),
+                                            )
+                                          : Text(
+                                              _isRegisterMode
+                                                  ? l10n.authRegisterButton
+                                                  : l10n.authLoginButton,
+                                            ),
+                                    ),
+                                    if (_isRegisterMode) ...[
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        l10n.authTermsNotice,
+                                        textAlign: TextAlign.center,
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.6),
+                                        ),
                                       ),
                                     ],
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                            ],
-                            AnimatedSize(
-                              duration: AppMotion.resolve(
-                                context,
-                                AppMotion.standard,
-                              ),
-                              curve: AppMotion.curve,
-                              alignment: Alignment.topCenter,
-                              child: _isRegisterMode
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(bottom: 12),
-                                      child: TextFormField(
-                                        controller: _displayNameController,
-                                        enabled: !isBusy,
-                                        textInputAction: TextInputAction.next,
-                                        decoration: InputDecoration(
-                                          labelText: l10n.authDisplayNameLabel,
-                                          prefixIcon:
-                                              const Icon(Icons.badge_outlined),
-                                        ),
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
                             ),
-                            TextFormField(
-                              controller: _usernameController,
-                              enabled: !isBusy,
-                              keyboardType: _isRegisterMode
-                                  ? TextInputType.text
-                                  : TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                labelText: _isRegisterMode
-                                    ? l10n.authUsernameLabel
-                                    : l10n.authLoginOrEmailLabel,
-                                prefixIcon: Icon(
-                                  _isRegisterMode
-                                      ? Icons.person_outline_rounded
-                                      : Icons.mail_outline_rounded,
-                                ),
-                              ),
-                              validator: (val) {
-                                final trimmed = val?.trim() ?? '';
-                                if (trimmed.isEmpty) {
-                                  return l10n.authFieldRequired;
-                                }
-                                if (_isRegisterMode &&
-                                    !_usernamePattern.hasMatch(trimmed)) {
-                                  return l10n.authUsernameInvalidFormat;
-                                }
-                                return null;
-                              },
-                            ),
-                            if (_isRegisterMode) ...[
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                controller: _emailController,
-                                enabled: !isBusy,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  labelText: l10n.authEmailOptionalLabel,
-                                  prefixIcon:
-                                      const Icon(Icons.email_outlined),
-                                ),
-                                validator: (val) {
-                                  final trimmed = val?.trim() ?? '';
-                                  if (trimmed.isEmpty) return null;
-                                  if (!trimmed.contains('@') ||
-                                      !trimmed.split('@').last.contains('.')) {
-                                    return l10n.authInvalidEmailFormat;
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ],
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _passwordController,
-                              enabled: !isBusy,
-                              obscureText: _obscurePassword,
-                              textInputAction: _isRegisterMode
-                                  ? TextInputAction.next
-                                  : TextInputAction.done,
-                              onFieldSubmitted:
-                                  _isRegisterMode ? null : (_) => _submit(),
-                              decoration: InputDecoration(
-                                labelText: l10n.authPasswordLabel,
-                                prefixIcon: const Icon(Icons.lock_outline),
-                                suffixIcon: IconButton(
-                                  onPressed: () => setState(
-                                    () =>
-                                        _obscurePassword = !_obscurePassword,
-                                  ),
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                  ),
-                                ),
-                              ),
-                              validator: (val) {
-                                if (val == null || val.isEmpty) {
-                                  return l10n.authFieldRequired;
-                                }
-                                if (val.length < 6) {
-                                  return l10n.authPasswordTooShort;
-                                }
-                                return null;
-                              },
-                            ),
-                            if (_isRegisterMode) ...[
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                controller: _confirmPasswordController,
-                                enabled: !isBusy,
-                                obscureText: _obscureConfirmPassword,
-                                textInputAction: TextInputAction.done,
-                                onFieldSubmitted: (_) => _submit(),
-                                decoration: InputDecoration(
-                                  labelText: l10n.authConfirmPasswordLabel,
-                                  prefixIcon:
-                                      const Icon(Icons.lock_reset_outlined),
-                                  suffixIcon: IconButton(
-                                    onPressed: () => setState(
-                                      () => _obscureConfirmPassword =
-                                          !_obscureConfirmPassword,
-                                    ),
-                                    icon: Icon(
-                                      _obscureConfirmPassword
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                    ),
-                                  ),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.isEmpty) {
-                                    return l10n.authFieldRequired;
-                                  }
-                                  if (val != _passwordController.text) {
-                                    return l10n.authPasswordsDoNotMatch;
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ],
-                            if (!_isRegisterMode) ...[
-                              const SizedBox(height: 6),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: isBusy
-                                      ? null
-                                      : () => _showForgotPasswordDialog(),
-                                  child: Text(l10n.authForgotPassword),
-                                ),
-                              ),
-                            ] else
-                              const SizedBox(height: 20),
-                            FilledButton(
-                              onPressed: isBusy ? null : _submit,
-                              child: isBusy
-                                  ? SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: theme.colorScheme.onPrimary,
-                                      ),
-                                    )
-                                  : Text(
-                                      _isRegisterMode
-                                          ? l10n.authRegisterButton
-                                          : l10n.authLoginButton,
-                                    ),
-                            ),
-                            if (_isRegisterMode) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                l10n.authTermsNotice,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.62),
-                                ),
-                              ),
-                            ] else ...[
+                            if (!widget.returnOnAuthSuccess) ...[
                               const SizedBox(height: 18),
                               Row(
                                 children: [
@@ -644,8 +695,11 @@ class _AuthPageState extends State<AuthPage> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 14),
                               OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: theme.colorScheme.surface,
+                                ),
                                 onPressed: isBusy
                                     ? null
                                     : () => context
@@ -654,36 +708,17 @@ class _AuthPageState extends State<AuthPage> {
                                 icon: const Icon(Icons.person_outline_rounded),
                                 label: Text(l10n.authContinueAsGuest),
                               ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n.authGuestHint,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.58),
+                                  fontSize: 12,
+                                ),
+                              ),
                             ],
-                            const SizedBox(height: 16),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  _isRegisterMode
-                                      ? l10n.authHaveAccountPrompt
-                                      : l10n.authNoAccountPrompt,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.7),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: isBusy
-                                      ? null
-                                      : () => _toggleMode(!_isRegisterMode),
-                                  child: Text(
-                                    _isRegisterMode
-                                        ? l10n.authSwitchToLogin
-                                        : l10n.authSwitchToRegister,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ],
                         ),
                       );
@@ -695,6 +730,18 @@ class _AuthPageState extends State<AuthPage> {
           ),
         ],
       ),
+    );
+
+    if (!widget.returnOnAuthSuccess) return body;
+
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (prev, curr) => !prev.isRegisteredUser && curr.isRegisteredUser,
+      listener: (context, _) {
+        if (mounted) {
+          Navigator.of(context).pop(true);
+        }
+      },
+      child: body,
     );
   }
 }

@@ -1,25 +1,24 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Main shell tabs (4-tab navigation):
-/// - Mobile: `NavigationBar` with 4 destinations (`home`, `courses`, `cards`, `profile`).
-/// - Web/Desktop: `NavigationRail` with the same 4 destinations.
+/// Main shell tabs (3-tab navigation):
+/// - Mobile: Floating pill bottom bar with elevated centered `profile`.
+/// - Web/Desktop: `NavigationRail` with the same 3 destinations.
 enum MainNavTab {
-  home, // index 0: «Главная»
-  courses, // index 1: «Курсы»
-  cards, // index 2: «Карточки»
-  profile, // index 3: «Профиль»
+  courses, // index 0 (Left): «Курсы» (unified dashboard + catalog)
+  profile, // index 1 (Center): «Профиль»
+  cards, // index 2 (Right): «Карточки»
 }
 
 final class NavigationState extends Equatable {
   const NavigationState({
-    this.selectedTab = MainNavTab.home,
+    this.selectedTab = MainNavTab.courses,
     this.isShellNavigationVisible = true,
   });
 
   final MainNavTab selectedTab;
 
-  /// Hidden inside Lesson player, Quizlet study modes, Course/Module creation, and Auth.
+  /// Hidden inside nested routes (CourseDetail, LessonPlayer, Study, Builders, Auth, Settings, etc.).
   final bool isShellNavigationVisible;
 
   int get selectedIndex => selectedTab.index;

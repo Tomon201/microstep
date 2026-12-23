@@ -14,15 +14,15 @@ abstract final class AppColors {
   static const Color textPrimaryLight = Color(0xFF1C1917); // Soft dark graphite
   static const Color textSecondaryLight = Color(0xFF57534E);
 
-  // Dark Theme Tokens (v11 UI Mockups)
+  // Dark Theme Tokens (Warm Charcoal UI)
   static const Color primaryDark = Color(0xFF14B8A6); // Bright Teal on dark
-  static const Color backgroundDark = Color(0xFF0E1314); // Deep graphite-teal canvas
-  static const Color backgroundElevatedDark = Color(0xFF131A1C);
-  static const Color surfaceDark = Color(0xFF171E20); // Dark card surface
-  static const Color surfaceMutedDark = Color(0xFF1D2629); // Elevated subtle tonal well
-  static const Color borderDark = Color(0xFF243033);
+  static const Color backgroundDark = Color(0xFF1C1917); // Warm dark canvas
+  static const Color backgroundElevatedDark = Color(0xFF211E1C);
+  static const Color surfaceDark = Color(0xFF262320); // Dark card surface
+  static const Color surfaceMutedDark = Color(0xFF2F2B27); // Elevated subtle tonal well
+  static const Color borderDark = Color(0xFF3A3531);
   static const Color textPrimaryDark = Color(0xFFFAF9F6);
-  static const Color textSecondaryDark = Color(0xFF9CA8AA);
+  static const Color textSecondaryDark = Color(0xFFA8A29E);
 
   // Semantic Tokens (Quizzes, Flashcards & 3-Color Mastery)
   static const Color successGreen = Color(0xFF16A34A); // Correct / Mastered
@@ -40,7 +40,7 @@ abstract final class AppColors {
   ];
 
   static const List<Color> heatmapLevelsDark = [
-    Color(0xFF1F292B), // 0: no activity
+    Color(0xFF2F2B27), // 0: no activity
     Color(0xFF134E4A), // 1
     Color(0xFF0F766E), // 2
     Color(0xFF0D9488), // 3

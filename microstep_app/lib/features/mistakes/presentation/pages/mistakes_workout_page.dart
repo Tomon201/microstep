@@ -101,7 +101,15 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
             }
           },
           child: Scaffold(
-            appBar: AppBar(title: Text(l10n.mistakesWorkoutTitle)),
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: l10n.commonCancel,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () =>
+                    Navigator.of(context).pop(_completedRemainingCount),
+              ),
+              title: Text(l10n.mistakesWorkoutTitle),
+            ),
             body: _buildBody(context, state),
           ),
         );
@@ -519,6 +527,19 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
                       ],
                     ),
                     const SizedBox(height: 24),
+                    if (res.remainingUnresolved > 0) ...[
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          setState(_resetItemInputs);
+                          context
+                              .read<MistakesWorkoutBloc>()
+                              .add(const MistakesWorkoutRequested());
+                        },
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text(l10n.mistakesRepeatRemaining),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     FilledButton(
                       onPressed: () =>
                           Navigator.of(context).pop(res.remainingUnresolved),

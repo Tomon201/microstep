@@ -41,8 +41,8 @@ class QuizletPillTabBar<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: colors.surfaceMuted,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.cardBorder.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: colors.cardBorder),
       ),
       child: Stack(
         children: [
@@ -57,14 +57,7 @@ class QuizletPillTabBar<T> extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.25),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
@@ -75,7 +68,7 @@ class QuizletPillTabBar<T> extends StatelessWidget {
               final isSelected = opt.value == selectedValue;
               return Expanded(
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(999),
                   onTap: () => onChanged(opt.value),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

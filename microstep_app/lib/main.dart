@@ -83,7 +83,10 @@ class MicrostepApp extends StatelessWidget {
                       ),
                     );
                   }
-                  if (authState.isAuthenticated) {
+                  if (authState.isAuthenticated ||
+                      (authState.user != null &&
+                          (authState.status == AuthStatus.loading ||
+                              authState.status == AuthStatus.error))) {
                     return MainShellPage(key: ValueKey(authState.user!.id));
                   }
                   if (!settingsState.settings.onboardingCompleted) {

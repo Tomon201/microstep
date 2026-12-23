@@ -7,10 +7,15 @@ import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/design_components.dart';
+import '../../../../core/widgets/guest_auth_guard.dart';
 import '../../../../core/widgets/mastery_progress_bar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../mistakes/presentation/pages/mistakes_workout_page.dart';
+import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
+import '../../../profile/presentation/bloc/profile/profile_event.dart';
+import '../../../profile/presentation/bloc/profile/profile_state.dart';
 import '../../domain/entities/quizlet_entities.dart';
 import '../bloc/folders/folders_bloc.dart';
 import '../bloc/folders/folders_event.dart';
@@ -28,15 +33,19 @@ class FoldersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isGuest = context.read<AuthBloc>().state.isGuest;
     return BlocProvider<FoldersBloc>(
-      create: (_) => sl<FoldersBloc>()..add(const FoldersRequested(tab: 'my')),
-      child: const _FoldersView(),
+      create: (_) => sl<FoldersBloc>()
+        ..add(FoldersRequested(tab: isGuest ? 'public' : 'my')),
+      child: _FoldersView(initialTab: isGuest ? 'public' : 'my'),
     );
   }
 }
 
 class _FoldersView extends StatefulWidget {
-  const _FoldersView();
+  const _FoldersView({required this.initialTab});
+
+  final String initialTab;
 
   @override
   State<_FoldersView> createState() => _FoldersViewState();
@@ -44,7 +53,13 @@ class _FoldersView extends StatefulWidget {
 
 class _FoldersViewState extends State<_FoldersView> {
   final _searchCtrl = TextEditingController();
-  String _activeTab = 'my';
+  late String _activeTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeTab = widget.initialTab;
+  }
 
   @override
   void dispose() {
@@ -145,6 +160,10 @@ class _FoldersViewState extends State<_FoldersView> {
   }
 
   Future<void> _showFolderDialog({FolderEntity? existing}) async {
+    if (existing == null) {
+      final ok = await requireRegisteredUserOrPrompt(context);
+      if (!ok || !mounted) return;
+    }
     final l10n = AppLocalizations.of(context);
     final titleCtrl = TextEditingController(text: existing?.title ?? '');
     final descCtrl = TextEditingController(text: existing?.description ?? '');
@@ -352,6 +371,8 @@ class _FoldersViewState extends State<_FoldersView> {
   }
 
   Future<void> _openDeckBuilder({String? moduleId}) async {
+    final ok = await requireRegisteredUserOrPrompt(context);
+    if (!ok || !mounted) return;
     final saved = await Navigator.of(context).push<bool>(
       AppPageRoute(
         builder: (_) => ModuleEditorPage(moduleId: moduleId),
@@ -363,6 +384,8 @@ class _FoldersViewState extends State<_FoldersView> {
   }
 
   Future<void> _openSmartImportCreate() async {
+    final ok = await requireRegisteredUserOrPrompt(context);
+    if (!ok || !mounted) return;
     final created = await Navigator.of(context).push<bool>(
       AppPageRoute(builder: (_) => const SmartImportPage()),
     );
@@ -395,21 +418,34 @@ class _FoldersViewState extends State<_FoldersView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = context.microstepColors;
     final currentUserId = context.select<AuthBloc, String?>(
       (b) => b.state.user?.id,
     );
+    final isGuest = context.select<AuthBloc, bool>((b) => b.state.isGuest);
+    final isWide = AdaptiveBreakpoints.isWide(context);
+    final bottomPadding = isWide ? 24.0 : 104.0;
+    final pendingMistakes = context.select<ProfileBloc, int>((b) {
+      final s = b.state;
+      return s is ProfileLoaded ? s.dashboard.pendingMistakesCount : 0;
+    });
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navCards),
         actions: [
-          const NotificationsBellButton(),
-          const SettingsHeaderButton(),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: QuizletIconAddButton(
-              tooltip: l10n.quizletCreateSheetTitle,
-              onPressed: _showCreateSheet,
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: () => _showFolderDialog(),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(l10n.foldersCreateButtonShort),
             ),
           ),
         ],
@@ -472,14 +508,79 @@ class _FoldersViewState extends State<_FoldersView> {
                         ),
                         QuizletPillTabOption(
                           value: 'public',
-                          label: l10n.foldersTabPublic,
+                          label: l10n.foldersTabExplore,
                         ),
                       ],
-                      onChanged: (val) {
+                      onChanged: (val) async {
+                        if (val == 'my' && isGuest) {
+                          final ok = await requireRegisteredUserOrPrompt(context);
+                          if (!ok || !mounted) return;
+                        }
                         setState(() => _activeTab = val);
                         _reload();
                       },
                     ),
+                    if (!isGuest && pendingMistakes > 0) ...[
+                      const SizedBox(height: 12),
+                      Material(
+                        color: colors.warningAmber.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(16),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              AppPageRoute(
+                                builder: (_) => const MistakesWorkoutPage(),
+                              ),
+                            );
+                            if (context.mounted) {
+                              context.read<ProfileBloc>().add(
+                                    const ProfileDashboardRequested(
+                                      silent: true,
+                                    ),
+                                  );
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color:
+                                    colors.warningAmber.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.healing_rounded,
+                                  color: colors.warningAmber,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l10n.foldersMistakesBanner(pendingMistakes),
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.7),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 10),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -569,6 +670,7 @@ class _FoldersViewState extends State<_FoldersView> {
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         child: AdaptiveContentContainer(
+                          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
                           child: StaggeredColumn(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -608,14 +710,29 @@ class _FoldersViewState extends State<_FoldersView> {
                                                 : null,
                                             onToggleSave: !isOwner &&
                                                     folder.isPublic
-                                                ? () => context
-                                                    .read<FoldersBloc>()
-                                                    .add(
-                                                      FolderSaveToggled(
-                                                        folderId: folder.id,
-                                                        save: !folder.isSaved,
-                                                      ),
-                                                    )
+                                                ? () async {
+                                                    if (isGuest) {
+                                                      final ok =
+                                                          await requireRegisteredUserOrPrompt(
+                                                        context,
+                                                      );
+                                                      if (!ok || !mounted) {
+                                                        return;
+                                                      }
+                                                    }
+                                                    if (!context.mounted) {
+                                                      return;
+                                                    }
+                                                    context
+                                                        .read<FoldersBloc>()
+                                                        .add(
+                                                          FolderSaveToggled(
+                                                            folderId: folder.id,
+                                                            save:
+                                                                !folder.isSaved,
+                                                          ),
+                                                        );
+                                                  }
                                                 : null,
                                           ),
                                         );
@@ -673,8 +790,8 @@ class _FoldersViewState extends State<_FoldersView> {
                               const SizedBox(height: 18),
                               QuizletTintedActionButton(
                                 icon: Icons.add_rounded,
-                                label: l10n.quizletCreateDeckManual,
-                                onPressed: () => _openDeckBuilder(),
+                                label: l10n.quizletCreateSheetTitle,
+                                onPressed: _showCreateSheet,
                               ),
                             ],
                           ),

@@ -32,12 +32,12 @@ void main() {
       expect(AppConfig.sendTimeout, const Duration(seconds: 90));
     });
 
-    test('AppTheme.darkTheme matches #0E1314 background and #171E20 surface', () {
+    test('AppTheme.darkTheme matches #1C1917 background and #262320 surface', () {
       expect(
         AppTheme.darkTheme.scaffoldBackgroundColor,
-        const Color(0xFF0E1314),
+        const Color(0xFF1C1917),
       );
-      expect(AppTheme.darkTheme.cardTheme.color, const Color(0xFF171E20));
+      expect(AppTheme.darkTheme.cardTheme.color, const Color(0xFF262320));
       expect(
         AppTheme.darkTheme.colorScheme.primary,
         const Color(0xFF14B8A6),

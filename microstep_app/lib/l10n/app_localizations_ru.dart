@@ -2217,4 +2217,104 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeCoursesEmptySubtitle => 'Здесь появятся ваши курсы';
+
+  @override
+  String get authTagline => 'Учитесь по 5 минут в день';
+
+  @override
+  String get authGuestHint =>
+      'В гостевом режиме можно смотреть каталог, но нельзя проходить курсы';
+
+  @override
+  String get guestModeTitle => 'Гостевой режим';
+
+  @override
+  String get guestBannerHomeTitle => 'Войдите, чтобы начать обучение';
+
+  @override
+  String get guestBannerHomeSubtitle =>
+      'Сохраняйте прогресс, серию дней и получайте награды';
+
+  @override
+  String get guestCourseBlockedNotice =>
+      'В гостевом режиме нельзя проходить курсы';
+
+  @override
+  String get guestSignInToStart => 'Войти, чтобы начать';
+
+  @override
+  String get guestSignInToSaveProgress => 'Войдите, чтобы сохранять прогресс';
+
+  @override
+  String get guestProfileDescription =>
+      'Войдите в аккаунт, чтобы сохранять прогресс, серию дней, XP и монеты ₸';
+
+  @override
+  String get guestSettingsDescription =>
+      'Войдите в аккаунт, чтобы проходить курсы и сохранять прогресс в облаке';
+
+  @override
+  String get guestAvailableAfterLogin => 'Доступно после входа';
+
+  @override
+  String get guestAuthPromptTitle => 'Требуется вход в аккаунт';
+
+  @override
+  String get guestAuthPromptBody =>
+      'Войдите или зарегистрируйтесь, чтобы проходить курсы, сохранять прогресс и создавать материалы.';
+
+  @override
+  String get coursesCreateButtonShort => 'Создать';
+
+  @override
+  String get foldersCreateButtonShort => 'Папка';
+
+  @override
+  String get foldersTabExplore => 'Обзор';
+
+  @override
+  String foldersMistakesBanner(int count) {
+    return 'Работа над ошибками • $count терминов';
+  }
+
+  @override
+  String get moduleWordsImportAction => 'Слова / Импорт';
+
+  @override
+  String get moduleStudyAction => 'Учить модуль';
+
+  @override
+  String moduleAllWordsCount(int count) {
+    return 'Все слова ($count)';
+  }
+
+  @override
+  String moduleFavoritesCount(int count) {
+    return '★ Избранные ($count)';
+  }
+
+  @override
+  String get mistakesRepeatRemaining => 'Повторить оставшиеся';
+
+  @override
+  String get settingsLearningSection => 'Обучение';
+
+  @override
+  String get settingsThemeRowLabel => 'Тема';
+
+  @override
+  String get settingsThemeAutoShort => 'Авто';
+
+  @override
+  String get settingsLanguageRowLabel => 'Язык';
+
+  @override
+  String profileXpToNextLevel(int xp, int level) {
+    return 'Ещё $xp XP до уровня $level';
+  }
+
+  @override
+  String courseBuyAndStart(int coins) {
+    return 'Купить за $coins ₸';
+  }
 }

@@ -1088,5 +1088,59 @@
   "settingsAddReminder": "Добавить напоминание",
   "settingsReminderDuplicate": "Напоминание на это время уже есть",
   "homeCoursesEmptyTitle": "Курсов пока нет",
-  "homeCoursesEmptySubtitle": "Здесь появятся ваши курсы"
+  "homeCoursesEmptySubtitle": "Здесь появятся ваши курсы",
+  "authTagline": "Учитесь по 5 минут в день",
+  "authGuestHint": "В гостевом режиме можно смотреть каталог, но нельзя проходить курсы",
+  "guestModeTitle": "Гостевой режим",
+  "guestBannerHomeTitle": "Войдите, чтобы начать обучение",
+  "guestBannerHomeSubtitle": "Сохраняйте прогресс, серию дней и получайте награды",
+  "guestCourseBlockedNotice": "В гостевом режиме нельзя проходить курсы",
+  "guestSignInToStart": "Войти, чтобы начать",
+  "guestSignInToSaveProgress": "Войдите, чтобы сохранять прогресс",
+  "guestProfileDescription": "Войдите в аккаунт, чтобы сохранять прогресс, серию дней, XP и монеты ₸",
+  "guestSettingsDescription": "Войдите в аккаунт, чтобы проходить курсы и сохранять прогресс в облаке",
+  "guestAvailableAfterLogin": "Доступно после входа",
+  "guestAuthPromptTitle": "Требуется вход в аккаунт",
+  "guestAuthPromptBody": "Войдите или зарегистрируйтесь, чтобы проходить курсы, сохранять прогресс и создавать материалы.",
+  "coursesCreateButtonShort": "Создать",
+  "foldersCreateButtonShort": "Папка",
+  "foldersTabExplore": "Обзор",
+  "foldersMistakesBanner": "Работа над ошибками • {count} терминов",
+  "@foldersMistakesBanner": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleWordsImportAction": "Слова / Импорт",
+  "moduleStudyAction": "Учить модуль",
+  "moduleAllWordsCount": "Все слова ({count})",
+  "@moduleAllWordsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moduleFavoritesCount": "★ Избранные ({count})",
+  "@moduleFavoritesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mistakesRepeatRemaining": "Повторить оставшиеся",
+  "settingsLearningSection": "Обучение",
+  "settingsThemeRowLabel": "Тема",
+  "settingsThemeAutoShort": "Авто",
+  "settingsLanguageRowLabel": "Язык",
+  "profileXpToNextLevel": "Ещё {xp} XP до уровня {level}",
+  "@profileXpToNextLevel": {
+    "placeholders": {
+      "xp": { "type": "int" },
+      "level": { "type": "int" }
+    }
+  },
+  "courseBuyAndStart": "Купить за {coins} ₸",
+  "@courseBuyAndStart": {
+    "placeholders": {
+      "coins": { "type": "int" }
+    }
+  }
 }

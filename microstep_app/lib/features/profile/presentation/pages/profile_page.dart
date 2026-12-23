@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
 import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
+import '../../../../core/widgets/guest_auth_guard.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -90,6 +91,9 @@ class _ProfileViewState extends State<_ProfileView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isGuest = context.select<AuthBloc, bool>((b) => b.state.isGuest);
+    final isWide = AdaptiveBreakpoints.isWide(context);
+    final bottomPadding = isWide ? 24.0 : 104.0;
 
     return MultiBlocListener(
       listeners: [
@@ -98,18 +102,21 @@ class _ProfileViewState extends State<_ProfileView> {
               prev.selectedTab != curr.selectedTab &&
               curr.selectedTab == MainNavTab.profile,
           listener: (context, _) {
-            context.read<ProfileBloc>().add(
-                  const ProfileDashboardRequested(silent: true),
-                );
+            if (!context.read<AuthBloc>().state.isGuest) {
+              context.read<ProfileBloc>().add(
+                    const ProfileDashboardRequested(silent: true),
+                  );
+            }
           },
         ),
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (prev, curr) =>
+              prev.user?.id != curr.user?.id ||
               prev.user?.coinsBalance != curr.user?.coinsBalance ||
               prev.user?.isGuest != curr.user?.isGuest ||
               prev.user?.email != curr.user?.email,
           listener: (context, state) {
-            if (state.isAuthenticated) {
+            if (state.isAuthenticated && !state.isGuest) {
               context.read<ProfileBloc>().add(
                     const ProfileDashboardRequested(silent: true),
                   );
@@ -145,141 +152,200 @@ class _ProfileViewState extends State<_ProfileView> {
       ],
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.navProfile),
-          actions: [
-            _AppBarStreakChip(
-              onTap: () => _openActivity(context, initialTab: 0),
+          title: Text(
+            l10n.navProfile,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: SettingsHeaderButton(),
             ),
-            const NotificationsBellButton(),
-            const SettingsHeaderButton(),
-            const SizedBox(width: 4),
           ],
         ),
-        body: BlocBuilder<ProfileBloc, ProfileState>(
-          builder: (context, state) {
-            if (state is ProfileLoading) {
-              return const SingleChildScrollView(
+        body: isGuest
+            ? SingleChildScrollView(
                 child: AdaptiveContentContainer(
-                  maxWidth: 860,
-                  child: SkeletonListView(itemCount: 4),
-                ),
-              );
-            }
-            if (state is ProfileError) {
-              return ErrorStateView(
-                message: state.message,
-                onRetry: () => context
-                    .read<ProfileBloc>()
-                    .add(const ProfileDashboardRequested()),
-              );
-            }
-            if (state is! ProfileLoaded) return const SizedBox.shrink();
-
-            final d = state.dashboard;
-            final levelInfo = d.levelInfo;
-            final levelRatio =
-                (levelInfo.levelProgressPercent / 100.0).clamp(0.0, 1.0);
-            final bars = state.detailedStats?.bars ?? const <StatsBarEntity>[];
-
-            return RefreshIndicator(
-              onRefresh: () async => context
-                  .read<ProfileBloc>()
-                  .add(const ProfileDashboardRequested(silent: true)),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: AdaptiveContentContainer(
-                  maxWidth: 860,
-                  child: StaggeredColumn(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (d.isGuest) ...[
-                        _GuestUpgradeBanner(
-                          onTap: () => showBindOrUpgradeEmailDialog(
-                            context,
-                            isGuest: true,
-                            initialEmail: d.email,
-                            initialDisplayName: d.displayName,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      // Hero Profile Card (v11 Light & Dark)
-                      _ProfileHeroCard(
-                        dashboard: d,
-                        levelRatio: levelRatio,
-                        isUpdating: state.isUpdating,
-                        onEditTap: () => showEditProfileSheet(context, d),
-                        onWalletTap: () => _openWallet(context),
-                      ),
-                      const SizedBox(height: 18),
-                      // Chart-First Learning Statistics Section (tap opens detailed view)
-                      SectionHeaderRow(
-                        title: l10n.profileLearningStatsTitle,
-                        actionLabel: l10n.profileDetailedStatsAction,
-                        onActionTap: () =>
-                            _openActivity(context, initialTab: 1),
-                      ),
-                      const SizedBox(height: 10),
-                      _LearningOverviewCard(
-                        dashboard: d,
-                        bars: bars,
-                        onOpenStats: () =>
-                            _openActivity(context, initialTab: 1),
-                      ),
-                      const SizedBox(height: 14),
-                      ActivityHeatmapWidget(days: d.heatmap),
-                      if (d.achievements.isNotEmpty) ...[
-                        const SizedBox(height: 18),
-                        AchievementsStripWidget(
-                          achievements: d.achievements,
-                          onSeeAllTap: () => showAllAchievementsSheet(
-                            context,
-                            d.achievements,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 18),
-                      // Course Progress Section (Enrolled courses)
-                      _ProfileCoursesSection(
-                        title: l10n.profileCourseProgressTitle,
-                        courses: d.enrolledCourses,
-                        showAll: _showAllEnrolled,
-                        onToggleShowAll: d.enrolledCourses.length > 3
-                            ? () => setState(
-                                  () => _showAllEnrolled = !_showAllEnrolled,
-                                )
-                            : null,
-                      ),
-                      if (d.createdCourses.isNotEmpty) ...[
-                        const SizedBox(height: 18),
-                        _ProfileCoursesSection(
-                          title: l10n.profileCreatedCoursesTitle,
-                          courses: d.createdCourses,
-                          showAll: _showAllCreated,
-                          onToggleShowAll: d.createdCourses.length > 3
-                              ? () => setState(
-                                    () => _showAllCreated = !_showAllCreated,
-                                  )
-                              : null,
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                    ],
+                  maxWidth: 640,
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding),
+                  child: _GuestProfileCard(
+                    onLoginTap: () async {
+                      final ok = await openAuthForGuest(context);
+                      if (ok && context.mounted) {
+                        context
+                            .read<ProfileBloc>()
+                            .add(const ProfileDashboardRequested(silent: true));
+                      }
+                    },
+                    onRegisterTap: () async {
+                      final ok = await openAuthForGuest(
+                        context,
+                        initialRegisterMode: true,
+                      );
+                      if (ok && context.mounted) {
+                        context
+                            .read<ProfileBloc>()
+                            .add(const ProfileDashboardRequested(silent: true));
+                      }
+                    },
                   ),
                 ),
+              )
+            : BlocBuilder<ProfileBloc, ProfileState>(
+                builder: (context, state) {
+                  if (state is ProfileLoading) {
+                    return const SingleChildScrollView(
+                      child: AdaptiveContentContainer(
+                        maxWidth: 860,
+                        child: SkeletonListView(itemCount: 4),
+                      ),
+                    );
+                  }
+                  if (state is ProfileError) {
+                    return ErrorStateView(
+                      message: state.message,
+                      onRetry: () => context
+                          .read<ProfileBloc>()
+                          .add(const ProfileDashboardRequested()),
+                    );
+                  }
+                  if (state is! ProfileLoaded) return const SizedBox.shrink();
+
+                  final d = state.dashboard;
+                  final levelInfo = d.levelInfo;
+                  final levelRatio =
+                      (levelInfo.levelProgressPercent / 100.0).clamp(0.0, 1.0);
+                  final bars =
+                      state.detailedStats?.bars ?? const <StatsBarEntity>[];
+
+                  return RefreshIndicator(
+                    onRefresh: () async => context
+                        .read<ProfileBloc>()
+                        .add(const ProfileDashboardRequested(silent: true)),
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: AdaptiveContentContainer(
+                        maxWidth: 860,
+                        padding: EdgeInsets.fromLTRB(16, 14, 16, bottomPadding),
+                        child: StaggeredColumn(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Hero Profile Card (avatar, bio, amber rank pill, XP bar)
+                            _ProfileHeroCard(
+                              dashboard: d,
+                              levelRatio: levelRatio,
+                              isUpdating: state.isUpdating,
+                              onEditTap: () => showEditProfileSheet(context, d),
+                              onWalletTap: () => _openWallet(context),
+                            ),
+                            const SizedBox(height: 12),
+                            // Two metric cards in a row: Streak | Balance ₸ (+)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _MetricQuickCard(
+                                    icon: Icons.local_fire_department_rounded,
+                                    accentColor:
+                                        context.microstepColors.warningAmber,
+                                    label: l10n.activityCurrentStreakLabel,
+                                    value: l10n.profileStreakDays(
+                                      d.currentStreak,
+                                    ),
+                                    onTap: () =>
+                                        _openActivity(context, initialTab: 0),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _MetricQuickCard(
+                                    icon: Icons.monetization_on_rounded,
+                                    accentColor:
+                                        context.microstepColors.warningAmber,
+                                    label: l10n.profileBalanceTitle,
+                                    value: '${d.coinsBalance} ₸',
+                                    showPlusButton: true,
+                                    onTap: () => _openWallet(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            // Activity heatmap + 7-day overview
+                            SectionHeaderRow(
+                              title: l10n.profileLearningStatsTitle,
+                              actionLabel: l10n.profileDetailedStatsAction,
+                              onActionTap: () =>
+                                  _openActivity(context, initialTab: 1),
+                            ),
+                            const SizedBox(height: 10),
+                            ActivityHeatmapWidget(days: d.heatmap),
+                            const SizedBox(height: 14),
+                            _LearningOverviewCard(
+                              dashboard: d,
+                              bars: bars,
+                              onOpenStats: () =>
+                                  _openActivity(context, initialTab: 1),
+                            ),
+                            if (d.achievements.isNotEmpty) ...[
+                              const SizedBox(height: 18),
+                              AchievementsStripWidget(
+                                achievements: d.achievements,
+                                onSeeAllTap: () => showAllAchievementsSheet(
+                                  context,
+                                  d.achievements,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 18),
+                            // Course Progress Section (Enrolled courses)
+                            _ProfileCoursesSection(
+                              title: l10n.profileCourseProgressTitle,
+                              courses: d.enrolledCourses,
+                              showAll: _showAllEnrolled,
+                              onToggleShowAll: d.enrolledCourses.length > 3
+                                  ? () => setState(
+                                        () => _showAllEnrolled =
+                                            !_showAllEnrolled,
+                                      )
+                                  : null,
+                            ),
+                            if (d.createdCourses.isNotEmpty) ...[
+                              const SizedBox(height: 18),
+                              _ProfileCoursesSection(
+                                title: l10n.profileCreatedCoursesTitle,
+                                courses: d.createdCourses,
+                                showAll: _showAllCreated,
+                                onToggleShowAll: d.createdCourses.length > 3
+                                    ? () => setState(
+                                          () => _showAllCreated =
+                                              !_showAllCreated,
+                                        )
+                                    : null,
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }
 }
 
-class _GuestUpgradeBanner extends StatelessWidget {
-  const _GuestUpgradeBanner({required this.onTap});
+class _GuestProfileCard extends StatelessWidget {
+  const _GuestProfileCard({
+    required this.onLoginTap,
+    required this.onRegisterTap,
+  });
 
-  final VoidCallback onTap;
+  final VoidCallback onLoginTap;
+  final VoidCallback onRegisterTap;
 
   @override
   Widget build(BuildContext context) {
@@ -287,52 +353,157 @@ class _GuestUpgradeBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.microstepColors;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colors.warningAmber.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.warningAmber.withValues(alpha: 0.32),
-        ),
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: colors.cardBorder),
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.person_pin_outlined,
-            color: colors.warningAmber,
-            size: 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: colors.surfaceMuted,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.person_outline_rounded,
+                  size: 38,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.52),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              l10n.guestModeTitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.guestProfileDescription,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
               children: [
-                Text(
-                  l10n.profileGuestBannerTitle,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                Expanded(
+                  child: FilledButton(
+                    onPressed: onLoginTap,
+                    child: Text(l10n.authLoginButton),
                   ),
                 ),
-                Text(
-                  l10n.profileGuestBannerSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onRegisterTap,
+                    child: Text(l10n.authRegisterTab),
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 38),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MetricQuickCard extends StatelessWidget {
+  const _MetricQuickCard({
+    required this.icon,
+    required this.accentColor,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.showPlusButton = false,
+  });
+
+  final IconData icon;
+  final Color accentColor;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final bool showPlusButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return PressableScale(
+      pressedScale: 0.96,
+      enableHaptics: true,
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 20, color: accentColor),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.62),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (showPlusButton)
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 16,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                  ),
+              ],
             ),
-            onPressed: onTap,
-            child: Text(l10n.profileGuestUpgradeAction),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -505,21 +676,33 @@ class _ProfileHeroCard extends StatelessWidget {
                     const Icon(Icons.chevron_right_rounded),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  Text(
-                    l10n.profileLevelFull(levelInfo.level),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.warningAmber.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${l10n.profileLevelFull(levelInfo.level)} • ${levelInfo.rankTitle}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.warningAmber,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                   const Spacer(),
                   Text(
                     '${levelInfo.currentLevelXp} / ${levelInfo.nextLevelXp} XP',
-                    style: theme.textTheme.labelMedium?.copyWith(
+                    style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
@@ -528,7 +711,18 @@ class _ProfileHeroCard extends StatelessWidget {
               AnimatedProgressBar(
                 value: levelRatio,
                 height: 8,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.profileXpToNextLevel(
+                  (levelInfo.nextLevelXp - levelInfo.currentLevelXp)
+                      .clamp(0, levelInfo.nextLevelXp),
+                  levelInfo.level + 1,
+                ),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
+                ),
               ),
               const SizedBox(height: 12),
               Divider(
@@ -880,79 +1074,6 @@ class _ProfileCoursesSection extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _AppBarStreakChip extends StatelessWidget {
-  const _AppBarStreakChip({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = context.microstepColors;
-    final authStreak = context.select<AuthBloc, int>(
-      (b) => b.state.user?.currentStreak ?? 0,
-    );
-
-    return BlocBuilder<ProfileBloc, ProfileState>(
-      builder: (context, state) {
-        final streak =
-            state is ProfileLoaded ? state.dashboard.currentStreak : authStreak;
-
-        return PressableScale(
-          pressedScale: 0.92,
-          enableHaptics: true,
-          child: Semantics(
-            button: true,
-            label: l10n.profileStreakDays(streak),
-            child: Tooltip(
-              message: l10n.profileStreakDays(streak),
-              child: Padding(
-                padding: const EdgeInsets.only(right: 2),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: onTap,
-                    child: Container(
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.local_fire_department_rounded,
-                            size: 16,
-                            color: colors.warningAmber,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '$streak',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

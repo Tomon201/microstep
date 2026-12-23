@@ -5,7 +5,7 @@ import '../../../../core/widgets/app_motion.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/course_entities.dart';
 
-/// Pinned «Продолжить обучение» hero card with progress bar & 1-click entry.
+/// Pinned «Продолжить обучение» hero card in Deep Teal with progress bar & white pill CTA.
 class ContinueLearningCard extends StatelessWidget {
   const ContinueLearningCard({
     super.key,
@@ -21,106 +21,115 @@ class ContinueLearningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.microstepColors;
     final l10n = AppLocalizations.of(context);
     final ratio = (item.progressPercent / 100.0).clamp(0.0, 1.0);
+    final onPrimary = theme.colorScheme.onPrimary;
 
     return PressableScale(
-      pressedScale: 0.96,
+      pressedScale: 0.97,
       enableHaptics: true,
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.primary.withValues(alpha: 0.09),
-          borderRadius: BorderRadius.circular(20),
-        ),
+      child: Material(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onContinuePressed,
           child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      streakDays != null && streakDays! > 0
-                          ? '${l10n.continueLearningFull} · ${l10n.profileStreakDays(streakDays!)}'
-                          : l10n.continueLearningFull,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: onPrimary.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        streakDays != null && streakDays! > 0
+                            ? '${l10n.continueLearning} · ${l10n.profileStreakDays(streakDays!)}'
+                            : l10n.continueLearningFull,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: onPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const Spacer(),
                     Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      '${item.progressPercent.round()}%',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: onPrimary,
                         fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ),
-                    if (item.subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        item.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.72),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AnimatedProgressBar(
-                            value: ratio,
-                            height: 8,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        AnimatedStatValue(
-                          value: item.progressPercent.roundToDouble(),
-                          builder: (context, animatedPct) => Text(
-                            '${animatedPct.round()}%',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: theme.colorScheme.primary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(14),
+                const SizedBox(height: 12),
+                Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: onPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
                 ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: theme.colorScheme.onPrimary,
-                  size: 26,
+                if (item.subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    item.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: onPrimary.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 7,
+                    backgroundColor: onPrimary.withValues(alpha: 0.24),
+                    valueColor: AlwaysStoppedAnimation<Color>(onPrimary),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primaryLight,
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: onContinuePressed,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.continueLearning),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.arrow_forward_rounded, size: 17),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }
@@ -535,31 +544,34 @@ class CourseCardWidget extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              PressableScale(
-                pressedScale: 0.9,
-                enableHaptics: true,
-                child: IconButton(
-                  tooltip: course.isBookmarked
-                      ? l10n.coursesBookmarkRemove
-                      : l10n.coursesBookmarkAdd,
-                  onPressed: onBookmarkTap,
-                  icon: AnimatedSwitcher(
-                    duration: AppMotion.resolve(context, AppMotion.fast),
-                    transitionBuilder: (child, anim) =>
-                        ScaleTransition(scale: anim, child: child),
-                    child: Icon(
-                      course.isBookmarked
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      key: ValueKey<bool>(course.isBookmarked),
-                      color: course.isBookmarked
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.55),
+              if (onBookmarkTap != null) ...[
+                const SizedBox(width: 4),
+                PressableScale(
+                  pressedScale: 0.9,
+                  enableHaptics: true,
+                  child: IconButton(
+                    tooltip: course.isBookmarked
+                        ? l10n.coursesBookmarkRemove
+                        : l10n.coursesBookmarkAdd,
+                    onPressed: onBookmarkTap,
+                    icon: AnimatedSwitcher(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      transitionBuilder: (child, anim) =>
+                          ScaleTransition(scale: anim, child: child),
+                      child: Icon(
+                        course.isBookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        key: ValueKey<bool>(course.isBookmarked),
+                        color: course.isBookmarked
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface
+                                .withValues(alpha: 0.55),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

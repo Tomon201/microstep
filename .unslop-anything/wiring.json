@@ -606,6 +606,408 @@
     },
     {
       "kind": "file",
+      "value": "microstep_app/lib/features/battles/data/datasources/battles_remote_data_source.dart",
+      "file": "microstep_app/lib/features/battles/data/datasources/battles_remote_data_source.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/data/datasources/battle_ws_data_source.dart",
+      "file": "microstep_app/lib/features/battles/data/datasources/battle_ws_data_source.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/data/models/battle_models.dart",
+      "file": "microstep_app/lib/features/battles/data/models/battle_models.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/data/repositories/battles_repository_impl.dart",
+      "file": "microstep_app/lib/features/battles/data/repositories/battles_repository_impl.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/domain/entities/battle_entities.dart",
+      "file": "microstep_app/lib/features/battles/domain/entities/battle_entities.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/domain/entities/battle_ws_entities.dart",
+      "file": "microstep_app/lib/features/battles/domain/entities/battle_ws_entities.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/domain/repositories/battles_repository.dart",
+      "file": "microstep_app/lib/features/battles/domain/repositories/battles_repository.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/domain/usecases/battles_usecases.dart",
+      "file": "microstep_app/lib/features/battles/domain/usecases/battles_usecases.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battlefield_detail/battlefield_detail_bloc.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battlefield_detail/battlefield_detail_bloc.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battlefield_detail/battlefield_detail_event.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battlefield_detail/battlefield_detail_event.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battlefield_detail/battlefield_detail_state.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battlefield_detail/battlefield_detail_state.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battlefield_editor/battlefield_editor_bloc.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battlefield_editor/battlefield_editor_bloc.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battlefield_editor/battlefield_editor_event.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battlefield_editor/battlefield_editor_event.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battlefield_editor/battlefield_editor_state.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battlefield_editor/battlefield_editor_state.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battles_hub/battles_hub_bloc.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battles_hub/battles_hub_bloc.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battles_hub/battles_hub_event.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battles_hub/battles_hub_event.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battles_hub/battles_hub_state.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battles_hub/battles_hub_state.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battle_room/battle_room_bloc.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battle_room/battle_room_bloc.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battle_room/battle_room_event.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battle_room/battle_room_event.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/bloc/battle_room/battle_room_state.dart",
+      "file": "microstep_app/lib/features/battles/presentation/bloc/battle_room/battle_room_state.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/pages/battlefield_detail_page.dart",
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_detail_page.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed Navigator.of",
+      "line": 77,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_detail_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed Navigator.of",
+      "line": 81,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_detail_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onChanged state.isCreatingRoom",
+      "line": 282,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_detail_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed state.isCreatingRoom",
+      "line": 289,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_detail_page.dart"
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart",
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed state.isSaving",
+      "line": 442,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed state.isSaving",
+      "line": 620,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed _questions.length",
+      "line": 667,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onRemoveQuestion",
+      "line": 775,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onCorrectIndexChanged",
+      "line": 827,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onRemoveOption",
+      "line": 866,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onAddOption",
+      "line": 876,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battlefield_editor_page.dart"
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart",
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed _refreshActiveTab",
+      "line": 154,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed _openCreateBattlefield",
+      "line": 175,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed _showJoinByCodeSheet",
+      "line": 188,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onRefresh context.read",
+      "line": 200,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onRefresh context.read",
+      "line": 218,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap _openBattlefieldDetail",
+      "line": 223,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onRefresh context.read",
+      "line": 233,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap _openBattlefieldDetail",
+      "line": 238,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onRefresh onRefresh",
+      "line": 283,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onRoomTap",
+      "line": 313,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onRefresh onRefresh",
+      "line": 426,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onTap",
+      "line": 460,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmitted _submit",
+      "line": 638,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed canSubmit",
+      "line": 642,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battles_hub_page.dart"
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart",
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed Navigator.of",
+      "line": 153,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed Navigator.of",
+      "line": 157,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onCopyCode",
+      "line": 377,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed state.canStart",
+      "line": 490,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onSelectAnswer",
+      "line": 756,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap isLocked",
+      "line": 843,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onPickCard",
+      "line": 917,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap isLocked",
+      "line": 976,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onRematch",
+      "line": 1125,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onExit",
+      "line": 1130,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onExit",
+      "line": 1145,
+      "file": "microstep_app/lib/features/battles/presentation/pages/battle_room_page.dart"
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/widgets/battle_ai_sheet.dart",
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_ai_sheet.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed context",
+      "line": 224,
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_ai_sheet.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onChanged isBusy",
+      "line": 276,
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_ai_sheet.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed canSubmit",
+      "line": 355,
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_ai_sheet.dart"
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/widgets/battle_error_localizer.dart",
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_error_localizer.dart",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "microstep_app/lib/features/battles/presentation/widgets/battle_offline_view.dart",
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_offline_view.dart",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onRetry",
+      "line": 60,
+      "file": "microstep_app/lib/features/battles/presentation/widgets/battle_offline_view.dart"
+    },
+    {
+      "kind": "file",
       "value": "microstep_app/lib/features/courses/data/datasources/courses_local_data_source.dart",
       "file": "microstep_app/lib/features/courses/data/datasources/courses_local_data_source.dart",
       "line": 1
@@ -1063,37 +1465,49 @@
     {
       "kind": "handler",
       "value": "onRefresh _reloadAll",
-      "line": 179,
+      "line": 187,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openDetailedStats",
-      "line": 200,
+      "line": 208,
+      "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap _openBattles",
+      "line": 212,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 250,
+      "line": 262,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap _openCourseDetail",
-      "line": 284,
-      "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
-    },
-    {
-      "kind": "handler",
-      "value": "onPressed onOpenCoursesTab",
-      "line": 355,
+      "line": 296,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {
       "kind": "handler",
       "value": "onTap onTap",
-      "line": 389,
+      "line": 346,
+      "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressed onOpenCoursesTab",
+      "line": 411,
+      "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
+    },
+    {
+      "kind": "handler",
+      "value": "onTap onTap",
+      "line": 445,
       "file": "microstep_app/lib/features/courses/presentation/pages/home_dashboard_page.dart"
     },
     {

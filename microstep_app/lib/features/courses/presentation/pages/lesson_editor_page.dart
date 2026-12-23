@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/adaptive_scaffold.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/controller_dialog.dart';
 import '../../../../core/widgets/image_upload_field.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -200,7 +201,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
     LessonTaskKind kind = LessonTaskKind.quiz,
   }) async {
     final result = await Navigator.of(context).push<QuizQuestionEntity>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => LessonTaskEditorPage(
           initial: index == null ? null : _quizzes[index],
           initialKind: kind,

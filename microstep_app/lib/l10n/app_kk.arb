@@ -897,5 +897,333 @@
     "placeholders": {
       "coins": { "type": "int" }
     }
+  },
+
+  "battlesTitle": "Шайқастар",
+  "homeBattlesSubtitle": "Нақты ойыншылармен онлайн-викториналар",
+  "battleJoinByCodeButton": "Кодпен кіру",
+  "battleJoinByCodeTitle": "Бөлме коды арқылы кіру",
+  "battleJoinRoomAction": "Бөлмеге кіру",
+  "battleRoomCodeLabel": "Бөлме коды",
+  "battleRoomCodeHint": "4 сан",
+  "battleRefreshTooltip": "Тізімді жаңарту",
+  "battleTabOpenRooms": "Ашық бөлмелер",
+  "battleTabPublic": "Ашық макеттер",
+  "battleTabMine": "Менікі",
+  "battleCreateBattlefieldAction": "Алаң құру",
+  "battleOpenRoomsEmptyTitle": "Ашық бөлмелер әзірге жоқ",
+  "battleOpenRoomsEmptySubtitle": "Тізімді кейінірек жаңартыңыз немесе макеттен өз бөлмеңізді ашыңыз",
+  "battlePublicEmptyTitle": "Ашық шайқас алаңдары әзірге жоқ",
+  "battlePublicEmptySubtitle": "Алғашқы шайқас алаңын жасап, басқа ойыншыларға ашыңыз",
+  "battleMineEmptyTitle": "Сізде әзірге шайқас алаңдары жоқ",
+  "battleMineEmptySubtitle": "Сұрақтар жинағын қолмен немесе ЖИ көмегімен жасаңыз",
+  "battleHostLabel": "Жүргізуші: {host}",
+  "@battleHostLabel": {
+    "placeholders": {
+      "host": { "type": "String" }
+    }
+  },
+  "battleAuthorLabel": "Автор: {author}",
+  "@battleAuthorLabel": {
+    "placeholders": {
+      "author": { "type": "String" }
+    }
+  },
+  "battleOpenRoomMeta": "{current} / {max} · {seconds} с · {scoring}",
+  "@battleOpenRoomMeta": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" },
+      "seconds": { "type": "int" },
+      "scoring": { "type": "String" }
+    }
+  },
+  "battleQuestionsCount": "{count} сұрақ",
+  "@battleQuestionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleSecondsShort": "{seconds} с",
+  "@battleSecondsShort": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "battleScoringSpeed": "Жылдамдық",
+  "battleScoringFixed": "Тұрақты",
+  "battleVisibilityPublic": "Ашық",
+  "battleVisibilityCode": "Кодпен",
+  "battleDifficultyMixed": "Аралас",
+  "battleDifficultyEasy": "Жеңіл",
+  "battleDifficultyMedium": "Орташа",
+  "battleDifficultyHard": "Қиын",
+
+  "battleOfflineTitle": "Интернет байланысы қажет",
+  "battleOfflineSubtitle": "Онлайн-шайқастар тек нақты ойыншылармен нақты уақытта өтеді.",
+
+  "battlefieldDetailTitle": "Шайқас алаңы",
+  "battlePublicRoomToggle": "Ашық бөлме",
+  "battlePublicRoomHintOn": "Бөлме ашық бөлмелер тізімінде көрінеді",
+  "battlePublicRoomHintOff": "Кіру тек 4 таңбалы код арқылы",
+  "battleCreateRoomButton": "Бөлме құру",
+  "battleDetailMetaLine": "{questions} сұрақ · жауап {answerSec} с · таңдау {pickSec} с · {scoring}",
+  "@battleDetailMetaLine": {
+    "placeholders": {
+      "questions": { "type": "int" },
+      "answerSec": { "type": "int" },
+      "pickSec": { "type": "int" },
+      "scoring": { "type": "String" }
+    }
+  },
+  "battleDetailMaxQuestions": "{maxQuestions} раундқа дейін",
+  "@battleDetailMaxQuestions": {
+    "placeholders": {
+      "maxQuestions": { "type": "int" }
+    }
+  },
+  "battleDeleteConfirmTitle": "Шайқас алаңын жою керек пе?",
+  "battleDeleteConfirmMessage": "Макет және оның сұрақтары қайтарымсыз жойылады.",
+  "battleDeletedSuccess": "Шайқас алаңы жойылды",
+  "battleMoreActionsTooltip": "Әрекеттер",
+
+  "battleEditorCreateTitle": "Жаңа шайқас алаңы",
+  "battleEditorEditTitle": "Алаңды өңдеу",
+  "battleEditorTitleLabel": "Шайқас алаңының атауы",
+  "battleEditorTitleHint": "Мысалы: SQL негіздері",
+  "battleEditorDescriptionLabel": "Сипаттама (міндетті емес)",
+  "battleEditorSettingsTitle": "Матч баптаулары",
+  "battleEditorAnswerTimeLabel": "Жауап беру уақыты",
+  "battleEditorPickTimeLabel": "Сұрақ таңдау уақыты",
+  "battleEditorScoringLabel": "Ұпай есептеу",
+  "battleEditorVisibilityLabel": "Макеттің көрінуі",
+  "battleEditorMaxQuestionsLabel": "Матчтағы макс. сұрақ (міндетті емес)",
+  "battleEditorMaxQuestionsHint": "Барлық сұрақ үшін бос қалдырыңыз (3..100)",
+  "battleEditorQuestionsHeader": "Сұрақтар ({count})",
+  "@battleEditorQuestionsHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleEditorQuestionNumber": "Сұрақ {number}",
+  "@battleEditorQuestionNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleEditorQuestionTextLabel": "Сұрақ мәтіні",
+  "battleEditorPickerLabel": "Карточка белгісі (міндетті емес)",
+  "battleEditorPickerLabelHint": "Спойлерсіз қысқа тақырып белгісі",
+  "battleEditorOptionLabel": "Нұсқа {number}",
+  "@battleEditorOptionLabel": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleEditorMarkCorrectTooltip": "Дұрыс жауап ретінде белгілеу",
+  "battleEditorRemoveOptionTooltip": "Нұсқаны жою",
+  "battleEditorRemoveQuestionTooltip": "Сұрақты жою",
+  "battleEditorAddOption": "Нұсқа қосу",
+  "battleEditorAddQuestion": "Сұрақ қосу",
+  "battleEditorCreateSubmit": "Алаңды құру",
+  "battleEditorSaveSubmit": "Өзгерістерді сақтау",
+  "battleEditorSavedSuccess": "Шайқас алаңы сақталды",
+  "battleCounterCharsWords": "{chars}/{maxChars} таңба · {words}/{maxWords} сөз",
+  "@battleCounterCharsWords": {
+    "placeholders": {
+      "chars": { "type": "int" },
+      "maxChars": { "type": "int" },
+      "words": { "type": "int" },
+      "maxWords": { "type": "int" }
+    }
+  },
+
+  "battleAiGenerateButton": "ЖИ арқылы жасау",
+  "battleAiSheetTitle": "ЖИ сұрақ генерациясы",
+  "battleAiBalanceLabel": "Баланс: {balance}",
+  "@battleAiBalanceLabel": {
+    "placeholders": {
+      "balance": { "type": "int" }
+    }
+  },
+  "battleAiTopicLabel": "Сұрақтар тақырыбы",
+  "battleAiTopicHint": "Кемінде 3 таңба",
+  "battleAiDescLabel": "Нақтылау (міндетті емес)",
+  "battleAiQuestionCountLabel": "Сұрақтар саны: {count}",
+  "@battleAiQuestionCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleAiOptionsCountLabel": "Сұраққа нұсқалар саны",
+  "battleAiDifficultyLabel": "Күрделілік",
+  "battleAiConfirmButton": "Жасау · {cost}",
+  "@battleAiConfirmButton": {
+    "placeholders": {
+      "cost": { "type": "int" }
+    }
+  },
+  "battleAiGeneratingLabel": "Жасалуда...",
+  "battleAiQuestionsAdded": "Қосылған сұрақтар: {count}",
+  "@battleAiQuestionsAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "battleConnectingLabel": "Бөлмеге қосылуда...",
+  "battleTapToCopyCode": "Кодты көшіру үшін басыңыз",
+  "battleCodeCopied": "Бөлме коды көшірілді",
+  "battleTtlRemaining": "{minutes} мин қалды",
+  "@battleTtlRemaining": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "battleParticipantsHeader": "Қатысушылар ({current} / {max})",
+  "@battleParticipantsHeader": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "battleYouLabel": "Сіз",
+  "battleHostBadge": "Жүргізуші",
+  "battleStartMatchButton": "Ойынды бастау",
+  "battleNeedTwoPlayersHint": "Бастау үшін кемінде 2 ойыншы қажет",
+  "battleWaitingForHost": "Жүргізушінің бастауын күтуде",
+  "battleGetReadyLabel": "Дайындалыңыз",
+  "battleTotalRoundsLabel": "Раундтар: {total}",
+  "@battleTotalRoundsLabel": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "battleRoundProgress": "Сұрақ {current} / {total}",
+  "@battleRoundProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleAnsweredProgress": "Жауап берді {answered}/{total}",
+  "@battleAnsweredProgress": {
+    "placeholders": {
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleScoreCompact": "{score} ұпай",
+  "@battleScoreCompact": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "battleRoundPointsEarned": "Дұрыс! +{points} ұпай",
+  "@battleRoundPointsEarned": {
+    "placeholders": {
+      "points": { "type": "int" }
+    }
+  },
+  "battleRoundWrongAnswer": "Қате жауап",
+  "battleRoundNoAnswer": "Уақыт аяқталды",
+  "battlePickNextTitle": "Келесі сұрақты таңдаңыз",
+  "battleCardNumber": "Сұрақ #{number}",
+  "@battleCardNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleOtherPlayerPicking": "{name} ойыншысы келесі сұрақты таңдап жатыр",
+  "@battleOtherPlayerPicking": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "battleMatchFinishedTitle": "Шайқас қорытындысы",
+  "battleWinnerLabel": "Жеңімпаз: {names}",
+  "@battleWinnerLabel": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
+  "battleCorrectCount": "Дұрыс: {correct} / {total}",
+  "@battleCorrectCount": {
+    "placeholders": {
+      "correct": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleRematchButton": "Реванш",
+  "battleExitButton": "Шығу",
+  "battleWaitingForRematchHint": "Жүргізуші реванш бастай алады",
+  "battleLeaveMatchTitle": "Матчтан шығу керек пе?",
+  "battleLeaveMatchMessage": "Қазір шықсаңыз, матч барлық қатысушылар үшін тоқтайды.",
+  "battleLeaveConfirmButton": "Матчтан шығу",
+  "battleMatchCancelledPlayerLeft": "Матч тоқтатылды: {name} ойыншысы бөлмеден шықты",
+  "@battleMatchCancelledPlayerLeft": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "battleMatchCancelledGeneric": "Матч тоқтатылды",
+  "battleConnectionLostMatch": "Бөлмемен байланыс үзілді. Матч тоқтатылды.",
+
+  "battleErrInsufficientBalance": "Генерация үшін монета жеткіліксіз",
+  "battleErrAiRateLimited": "Келесі сұраныс алдында бірнеше секунд күтіңіз",
+  "battleErrAiBusy": "Генерация орындалуда, нәтижені күтіңіз",
+  "battleErrAiGenerationFailed": "Сұрақтарды жасау мүмкін болмады. Монеталар қайтарылды.",
+  "battleErrAiUnavailable": "ЖИ-генерация қазір қолжетімсіз",
+  "battleErrAiTopicTooShort": "Тақырып кемінде 3 таңбадан тұруы керек",
+  "battleErrAiTopicTooLong": "Тақырып 150 таңбадан аспауы керек",
+  "battleErrRoomNotFound": "Мұндай кодпен бөлме табылмады",
+  "battleErrRoomExpired": "Бөлменің уақыты аяқталды",
+  "battleErrMatchStarted": "Бұл бөлмеде матч басталып кетті",
+  "battleErrRoomFull": "Бөлмеде бос орын қалмады",
+  "battleErrBattlefieldNotFound": "Шайқас алаңы табылмады",
+  "battleErrForbidden": "Бұл әрекетке құқығыңыз жоқ",
+  "battleErrUnauthorized": "Жалғастыру үшін аккаунтқа кіріңіз",
+  "battleErrNotEnoughQuestions": "Шайқас алаңында кемінде 3 сұрақ болуы керек",
+  "battleErrNotEnoughPlayers": "Бастау үшін кемінде 2 ойыншы қажет",
+  "battleErrNotHost": "Бұл әрекет тек жүргізушіге қолжетімді",
+  "battleErrAlreadyAnswered": "Бұл сұраққа жауап жіберіліп қойған",
+  "battleErrGeneric": "Сұранысты орындау мүмкін болмады. Қайталап көріңіз.",
+  "battleValTitleRequired": "Шайқас алаңының атауын енгізіңіз",
+  "battleValMaxQuestionsRange": "Сұрақтар шегі 3 пен 100 аралығында болуы керек",
+  "battleValQuestionTextEmpty": "Сұрақ {number}: сұрақ мәтінін енгізіңіз",
+  "@battleValQuestionTextEmpty": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValQuestionTextLimit": "Сұрақ {number}: шектен асты (350 таңба / 50 сөз)",
+  "@battleValQuestionTextLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValPickerLabelLimit": "Сұрақ {number}: белгі 25 таңбадан немесе 3 сөзден асты",
+  "@battleValPickerLabelLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionEmpty": "Сұрақ {number}: барлық жауап нұсқаларын толтырыңыз",
+  "@battleValOptionEmpty": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionLimit": "Сұрақ {number}: нұсқа 400 таңба / 50 сөзден асты",
+  "@battleValOptionLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionsDuplicate": "Сұрақ {number}: жауап нұсқалары қайталанбауы керек",
+  "@battleValOptionsDuplicate": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
   }
 }

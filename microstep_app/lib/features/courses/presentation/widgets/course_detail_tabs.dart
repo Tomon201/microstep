@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_motion.dart';
 import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -158,36 +159,52 @@ class CourseAboutTab extends StatelessWidget {
                   Divider(color: colors.cardBorder),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      course.isDownloadedOffline
-                          ? Icons.offline_pin_rounded
-                          : Icons.download_for_offline_outlined,
-                      color: course.isDownloadedOffline
-                          ? colors.success
-                          : theme.colorScheme.primary,
-                    ),
-                    title: Text(
-                      course.isDownloadedOffline
-                          ? l10n.coursesDownloadedOffline
-                          : l10n.coursesDownloadOffline,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    leading: AppAnimatedSwitch(
+                      duration: AppMotion.fast,
+                      scaleBegin: 0.85,
+                      child: Icon(
+                        course.isDownloadedOffline
+                            ? Icons.offline_pin_rounded
+                            : Icons.download_for_offline_outlined,
+                        key: ValueKey<bool>(course.isDownloadedOffline),
+                        color: course.isDownloadedOffline
+                            ? colors.success
+                            : theme.colorScheme.primary,
                       ),
                     ),
-                    trailing: isDownloadingOffline
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(
-                            course.isDownloadedOffline
-                                ? Icons.check_circle_rounded
-                                : Icons.chevron_right_rounded,
-                            color: course.isDownloadedOffline
-                                ? colors.success
-                                : null,
-                          ),
+                    title: AppAnimatedSwitch(
+                      duration: AppMotion.fast,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        course.isDownloadedOffline
+                            ? l10n.coursesDownloadedOffline
+                            : l10n.coursesDownloadOffline,
+                        key: ValueKey<bool>(course.isDownloadedOffline),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    trailing: AppAnimatedSwitch(
+                      duration: AppMotion.fast,
+                      scaleBegin: 0.82,
+                      child: isDownloadingOffline
+                          ? const SizedBox(
+                              key: ValueKey<String>('dl_busy'),
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              course.isDownloadedOffline
+                                  ? Icons.check_circle_rounded
+                                  : Icons.chevron_right_rounded,
+                              key: ValueKey<bool>(course.isDownloadedOffline),
+                              color: course.isDownloadedOffline
+                                  ? colors.success
+                                  : null,
+                            ),
+                    ),
                     onTap: isDownloadingOffline ? null : onToggleOffline,
                   ),
                 ],
@@ -344,7 +361,7 @@ class CourseLessonsTab extends StatelessWidget {
   }
 }
 
-class _ModuleGroupCard extends StatelessWidget {
+class _ModuleGroupCard extends StatefulWidget {
   const _ModuleGroupCard({
     required this.title,
     required this.lessons,
@@ -360,59 +377,112 @@ class _ModuleGroupCard extends StatelessWidget {
   final bool isGuest;
 
   @override
+  State<_ModuleGroupCard> createState() => _ModuleGroupCardState();
+}
+
+class _ModuleGroupCardState extends State<_ModuleGroupCard> {
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.initiallyExpanded;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final lessons = widget.lessons;
+    final onLessonTap = widget.onLessonTap;
     final totalMin = lessons.fold<int>(0, (s, l) => s + l.estimatedMinutes);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         clipBehavior: Clip.antiAlias,
-        child: Theme(
-          data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            initiallyExpanded: initiallyExpanded,
-            leading: Icon(
-              Icons.folder_outlined,
-              color: theme.colorScheme.primary,
-            ),
-            title: Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.folder_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.title,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${l10n.commonLessonsCount(lessons.length)} · ~${totalMin > 0 ? totalMin : lessons.length * 5} ${l10n.commonMinutesShort}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0.0,
+                      duration: AppMotion.resolve(context, AppMotion.standard),
+                      curve: AppMotion.curve,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.68),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            subtitle: Text(
-              '${l10n.commonLessonsCount(lessons.length)} · ~${totalMin > 0 ? totalMin : lessons.length * 5} ${l10n.commonMinutesShort}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-              ),
-            ),
-            childrenPadding: EdgeInsets.zero,
-            children: [
-              if (lessons.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                  child: Text(
-                    l10n.coursesNoLessonsYet,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                )
-              else
-                for (var i = 0; i < lessons.length; i++) ...[
-                  const Divider(height: 1),
-                  _LessonCardRow(
-                    lesson: lessons[i],
-                    displayNumber: lessons[i].orderIndex > 0
-                        ? lessons[i].orderIndex
-                        : i + 1,
-                    isGuest: isGuest,
-                    onTap: () => onLessonTap(lessons[i]),
-                  ),
+            AppCollapsibleSection(
+              expanded: _expanded,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (lessons.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                      child: Text(
+                        l10n.coursesNoLessonsYet,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    )
+                  else
+                    for (var i = 0; i < lessons.length; i++) ...[
+                      const Divider(height: 1),
+                      _LessonCardRow(
+                        lesson: lessons[i],
+                        displayNumber: lessons[i].orderIndex > 0
+                            ? lessons[i].orderIndex
+                            : i + 1,
+                        isGuest: widget.isGuest,
+                        onTap: () => onLessonTap(lessons[i]),
+                      ),
+                    ],
                 ],
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );

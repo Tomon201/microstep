@@ -179,22 +179,24 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
           }
         },
         builder: (context, state) {
+          final Widget body;
           if (state is QuizletStudyLoading) {
-            return const AdaptiveContentContainer(
+            body = const AdaptiveContentContainer(
+              key: ValueKey<String>('study_loading'),
               maxWidth: 700,
               child: SkeletonListView(itemCount: 2, itemHeight: 160),
             );
-          }
-          if (state is QuizletStudyEmpty) {
-            return EmptyStateView(
+          } else if (state is QuizletStudyEmpty) {
+            body = EmptyStateView(
+              key: const ValueKey<String>('study_empty'),
               icon: Icons.style_outlined,
               title: state.onlyFavorites
                   ? l10n.favoritesEmptyTitle
                   : l10n.moduleNoTermsYet,
             );
-          }
-          if (state is QuizletStudyError) {
-            return ErrorStateView(
+          } else if (state is QuizletStudyError) {
+            body = ErrorStateView(
+              key: const ValueKey<String>('study_error'),
               message: state.message,
               onRetry: () => context.read<QuizletStudyBloc>().add(
                     QuizletStudyStarted(
@@ -206,22 +208,27 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                     ),
                   ),
             );
+          } else if (state is QuizletStudyFinished) {
+            body = KeyedSubtree(
+              key: const ValueKey<String>('study_finished'),
+              child: _buildFinishedView(context, state),
+            );
+          } else if (state is! QuizletStudyActive) {
+            body = const SizedBox.shrink(key: ValueKey<String>('study_idle'));
+          } else {
+            body = KeyedSubtree(
+              key: ValueKey<String>('study_active_${state.mode.name}'),
+              child: switch (state.mode) {
+                QuizletStudyMode.flashcards =>
+                  _buildFlashcardsMode(context, state),
+                QuizletStudyMode.learn => _buildLearnMode(context, state),
+                QuizletStudyMode.match => _buildMatchMode(context, state),
+                QuizletStudyMode.test => _buildTestMode(context, state),
+              },
+            );
           }
-          if (state is QuizletStudyFinished) {
-            return _buildFinishedView(context, state);
-          }
-          if (state is! QuizletStudyActive) return const SizedBox.shrink();
 
-          switch (state.mode) {
-            case QuizletStudyMode.flashcards:
-              return _buildFlashcardsMode(context, state);
-            case QuizletStudyMode.learn:
-              return _buildLearnMode(context, state);
-            case QuizletStudyMode.match:
-              return _buildMatchMode(context, state);
-            case QuizletStudyMode.test:
-              return _buildTestMode(context, state);
-          }
+          return AppAnimatedSwitch(alignment: Alignment.topCenter, child: body);
         },
       ),
     );
@@ -410,35 +417,40 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
               total: state.deck.length,
             ),
             const SizedBox(height: 18),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    if (card?.imageUrl != null &&
-                        card!.imageUrl!.trim().isNotEmpty) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 140),
-                          child: Image.network(
-                            card.imageUrl!,
-                            fit: BoxFit.contain,
-                            errorBuilder: (ctx, err, stack) =>
-                                const SizedBox.shrink(),
+            AppAnimatedSwitch(
+              alignment: Alignment.topCenter,
+              slideBegin: const Offset(0.03, 0),
+              child: Card(
+                key: ValueKey<String>(card?.id ?? state.promptText),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      if (card?.imageUrl != null &&
+                          card!.imageUrl!.trim().isNotEmpty) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 140),
+                            child: Image.network(
+                              card.imageUrl!,
+                              fit: BoxFit.contain,
+                              errorBuilder: (ctx, err, stack) =>
+                                  const SizedBox.shrink(),
+                            ),
                           ),
                         ),
+                        const SizedBox(height: 14),
+                      ],
+                      Text(
+                        state.promptText,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      const SizedBox(height: 14),
                     ],
-                    Text(
-                      state.promptText,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -476,8 +488,10 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                     state.selectedLearnOption?.trim().toLowerCase() ==
                     opt.trim().toLowerCase();
                 final checked = state.isLearnAnswerChecked;
-                Color? border;
+                final isDimmed = checked && !isCorrectOpt && !isSelectedOpt;
+                Color border = Colors.transparent;
                 Color bg = colors.surfaceMuted;
+                Color textColor = theme.colorScheme.onSurface;
                 IconData icon = Icons.radio_button_unchecked;
                 Color iconColor =
                     theme.colorScheme.onSurface.withValues(alpha: 0.45);
@@ -485,49 +499,76 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                 if (checked && isCorrectOpt) {
                   border = colors.success;
                   bg = colors.success.withValues(alpha: 0.12);
+                  textColor = colors.success;
                   icon = Icons.check_circle_rounded;
                   iconColor = colors.success;
                 } else if (checked && isSelectedOpt && !isCorrectOpt) {
                   border = theme.colorScheme.error;
                   bg = theme.colorScheme.error.withValues(alpha: 0.12);
+                  textColor = theme.colorScheme.error;
                   icon = Icons.cancel_rounded;
                   iconColor = theme.colorScheme.error;
                 }
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: checked
-                        ? null
-                        : () => context
-                            .read<QuizletStudyBloc>()
-                            .add(LearnAnswerSubmitted(opt)),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        color: bg,
-                        borderRadius: BorderRadius.circular(16),
-                        border: border != null
-                            ? Border.all(color: border, width: 1.6)
-                            : null,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(icon, color: iconColor),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              opt,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                fontWeight: FontWeight.w600,
+                  child: AnimatedOpacity(
+                    opacity: isDimmed ? 0.52 : 1.0,
+                    duration: AppMotion.resolve(context, AppMotion.standard),
+                    curve: AppMotion.curve,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: checked
+                          ? null
+                          : () => context
+                              .read<QuizletStudyBloc>()
+                              .add(LearnAnswerSubmitted(opt)),
+                      child: AnimatedContainer(
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        curve: AppMotion.curve,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: bg,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: border,
+                            width: border == Colors.transparent ? 1.0 : 1.6,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            AppAnimatedSwitch(
+                              duration: AppMotion.quick,
+                              scaleBegin: 0.8,
+                              child: Icon(
+                                icon,
+                                key: ValueKey<IconData>(icon),
+                                color: iconColor,
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: AnimatedDefaultTextStyle(
+                                duration:
+                                    AppMotion.resolve(context, AppMotion.fast),
+                                curve: AppMotion.curve,
+                                style: (theme.textTheme.bodyLarge ??
+                                        const TextStyle())
+                                    .copyWith(
+                                  fontWeight: (checked &&
+                                          (isCorrectOpt || isSelectedOpt))
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                                  color: textColor,
+                                ),
+                                child: Text(opt),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -554,38 +595,50 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
                   child: Text(l10n.commonCheck),
                 ),
             ],
-            if (state.isLearnAnswerChecked) ...[
-              const SizedBox(height: 14),
-              QuizletFeedbackBanner(
-                isSuccess: state.isLastLearnCorrect == true,
-                message: state.isLastLearnCorrect == true
-                    ? l10n.lessonCorrectFeedback
-                    : l10n.lessonWrongFeedback(state.answerText),
-                actionLabel: l10n.commonNext,
-                onActionPressed: state.isSubmittingSession
-                    ? null
-                    : () {
-                        _typedAnswerCtrl.clear();
-                        context
-                            .read<QuizletStudyBloc>()
-                            .add(const LearnNextCardPressed());
-                      },
-                secondaryActionLabel: state.isLastLearnCorrect == false &&
-                        !hasOptions
-                    ? l10n.studyOverrideCorrectAction
-                    : null,
-                onSecondaryActionPressed: state.isLastLearnCorrect == false &&
-                        !hasOptions &&
-                        !state.isSubmittingSession
-                    ? () {
-                        _typedAnswerCtrl.clear();
-                        context
-                            .read<QuizletStudyBloc>()
-                            .add(const LearnOverrideCorrectPressed());
-                      }
-                    : null,
+            AnimatedSize(
+              duration: AppMotion.resolve(context, AppMotion.standard),
+              curve: AppMotion.curve,
+              alignment: Alignment.topCenter,
+              child: AppAnimatedSwitch(
+                alignment: Alignment.topCenter,
+                child: state.isLearnAnswerChecked
+                    ? Padding(
+                        key: const ValueKey<bool>(true),
+                        padding: const EdgeInsets.only(top: 14),
+                        child: QuizletFeedbackBanner(
+                          isSuccess: state.isLastLearnCorrect == true,
+                          message: state.isLastLearnCorrect == true
+                              ? l10n.lessonCorrectFeedback
+                              : l10n.lessonWrongFeedback(state.answerText),
+                          actionLabel: l10n.commonNext,
+                          onActionPressed: state.isSubmittingSession
+                              ? null
+                              : () {
+                                  _typedAnswerCtrl.clear();
+                                  context
+                                      .read<QuizletStudyBloc>()
+                                      .add(const LearnNextCardPressed());
+                                },
+                          secondaryActionLabel:
+                              state.isLastLearnCorrect == false && !hasOptions
+                                  ? l10n.studyOverrideCorrectAction
+                                  : null,
+                          onSecondaryActionPressed:
+                              state.isLastLearnCorrect == false &&
+                                      !hasOptions &&
+                                      !state.isSubmittingSession
+                                  ? () {
+                                      _typedAnswerCtrl.clear();
+                                      context.read<QuizletStudyBloc>().add(
+                                            const LearnOverrideCorrectPressed(),
+                                          );
+                                    }
+                                  : null,
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey<bool>(false)),
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -641,19 +694,35 @@ class _QuizletStudyViewState extends State<_QuizletStudyView> {
               ),
             ),
           ),
-          if (state.mismatchedTileIds.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            QuizletFeedbackBanner(
-              isSuccess: false,
-              message: l10n.studyMatchMismatchFeedback,
+          AnimatedSize(
+            duration: AppMotion.resolve(context, AppMotion.standard),
+            curve: AppMotion.curve,
+            alignment: Alignment.topCenter,
+            child: AppAnimatedSwitch(
+              alignment: Alignment.topCenter,
+              child: state.mismatchedTileIds.isNotEmpty
+                  ? Padding(
+                      key: const ValueKey<String>('mismatch'),
+                      padding: const EdgeInsets.only(top: 12),
+                      child: QuizletFeedbackBanner(
+                        isSuccess: false,
+                        message: l10n.studyMatchMismatchFeedback,
+                      ),
+                    )
+                  : (state.matchedPairsCount > 0
+                      ? Padding(
+                          key: const ValueKey<String>('matched'),
+                          padding: const EdgeInsets.only(top: 12),
+                          child: QuizletFeedbackBanner(
+                            isSuccess: true,
+                            message: l10n.studyMatchMatchedFeedback,
+                          ),
+                        )
+                      : const SizedBox.shrink(
+                          key: ValueKey<String>('idle'),
+                        )),
             ),
-          ] else if (state.matchedPairsCount > 0) ...[
-            const SizedBox(height: 12),
-            QuizletFeedbackBanner(
-              isSuccess: true,
-              message: l10n.studyMatchMatchedFeedback,
-            ),
-          ],
+          ),
         ],
       ),
     );
@@ -1444,13 +1513,17 @@ class _CounterChip extends StatelessWidget {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        '$label: $count',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+      child: AppAnimatedSwitch(
+        duration: AppMotion.quick,
+        child: Text(
+          '$label: $count',
+          key: ValueKey<int>(count),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+        ),
       ),
     );
   }
@@ -1475,35 +1548,49 @@ class _TestOptionButton extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: AppMotion.resolve(context, AppMotion.fast),
+        curve: AppMotion.curve,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: selected
               ? theme.colorScheme.primary.withValues(alpha: 0.14)
               : colors.surfaceMuted,
           borderRadius: BorderRadius.circular(14),
-          border: selected
-              ? Border.all(color: theme.colorScheme.primary, width: 1.6)
-              : null,
+          border: Border.all(
+            color: selected ? theme.colorScheme.primary : Colors.transparent,
+            width: selected ? 1.6 : 1.0,
+          ),
         ),
         child: Row(
           children: [
-            Icon(
-              selected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_unchecked,
-              size: 20,
-              color: selected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurface.withValues(alpha: 0.45),
+            AppAnimatedSwitch(
+              duration: AppMotion.quick,
+              scaleBegin: 0.8,
+              child: Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked,
+                key: ValueKey<bool>(selected),
+                size: 20,
+                color: selected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.45),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(
+              child: AnimatedDefaultTextStyle(
+                duration: AppMotion.resolve(context, AppMotion.fast),
+                curve: AppMotion.curve,
+                style: (theme.textTheme.bodyMedium ?? const TextStyle())
+                    .copyWith(
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface,
                 ),
+                child: Text(label),
               ),
             ),
           ],

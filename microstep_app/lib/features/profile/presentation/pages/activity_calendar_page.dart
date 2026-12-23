@@ -115,74 +115,82 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
       ),
       body: BlocBuilder<ProfileBloc, ProfileState>(
         builder: (context, state) {
+          final Widget body;
           if (state is ProfileLoading) {
-            return const SingleChildScrollView(
+            body = const SingleChildScrollView(
+              key: ValueKey<String>('activity_loading'),
               child: AdaptiveContentContainer(
                 maxWidth: 820,
                 child: SkeletonListView(itemCount: 4),
               ),
             );
-          }
-          if (state is ProfileError) {
-            return ErrorStateView(
+          } else if (state is ProfileError) {
+            body = ErrorStateView(
+              key: const ValueKey<String>('activity_error'),
               message: state.message,
               onRetry: () => context
                   .read<ProfileBloc>()
                   .add(const ProfileDashboardRequested()),
             );
-          }
-          if (state is! ProfileLoaded) return const SizedBox.shrink();
+          } else if (state is! ProfileLoaded) {
+            body = const SizedBox.shrink(
+              key: ValueKey<String>('activity_idle'),
+            );
+          } else {
+            final dashboard = state.dashboard;
 
-          final dashboard = state.dashboard;
-
-          return SingleChildScrollView(
-            child: AdaptiveContentContainer(
-              maxWidth: 820,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Top pill switcher: Calendar | Statistics
-                  MicrostepSegmentedBar<int>(
-                    selectedValue: _selectedTab,
-                    options: [
-                      MicrostepSegmentOption(
-                        value: 0,
-                        label: l10n.activityTabCalendar,
-                      ),
-                      MicrostepSegmentOption(
-                        value: 1,
-                        label: l10n.activityTabStats,
-                      ),
-                    ],
-                    onChanged: (tab) {
-                      setState(() => _selectedTab = tab);
-                      if (tab == 1 &&
-                          state.detailedStats == null &&
-                          !state.isLoadingStats) {
-                        context.read<ProfileBloc>().add(
-                              ProfileDetailedStatsRequested(
-                                state.selectedPeriod,
-                              ),
-                            );
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  AnimatedSwitcher(
-                    duration: AppMotion.resolve(context, AppMotion.standard),
-                    switchInCurve: AppMotion.curve,
-                    switchOutCurve: AppMotion.standardCurve,
-                    child: KeyedSubtree(
-                      key: ValueKey<int>(_selectedTab),
-                      child: _selectedTab == 0
-                          ? _buildCalendarTab(context, dashboard)
-                          : _buildStatsTab(context, state),
+            body = SingleChildScrollView(
+              key: const ValueKey<String>('activity_loaded'),
+              child: AdaptiveContentContainer(
+                maxWidth: 820,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Top pill switcher: Calendar | Statistics
+                    MicrostepSegmentedBar<int>(
+                      selectedValue: _selectedTab,
+                      options: [
+                        MicrostepSegmentOption(
+                          value: 0,
+                          label: l10n.activityTabCalendar,
+                        ),
+                        MicrostepSegmentOption(
+                          value: 1,
+                          label: l10n.activityTabStats,
+                        ),
+                      ],
+                      onChanged: (tab) {
+                        setState(() => _selectedTab = tab);
+                        if (tab == 1 &&
+                            state.detailedStats == null &&
+                            !state.isLoadingStats) {
+                          context.read<ProfileBloc>().add(
+                                ProfileDetailedStatsRequested(
+                                  state.selectedPeriod,
+                                ),
+                              );
+                        }
+                      },
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    AppAnimatedSwitch(
+                      duration: AppMotion.standard,
+                      alignment: Alignment.topCenter,
+                      slideBegin: const Offset(0.03, 0),
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(_selectedTab),
+                        child: _selectedTab == 0
+                            ? _buildCalendarTab(context, dashboard)
+                            : _buildStatsTab(context, state),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          );
+            );
+          }
+
+          return AppAnimatedSwitch(alignment: Alignment.topCenter, child: body);
         },
       ),
     );
@@ -393,19 +401,23 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                                     .withValues(alpha: 0.22),
                               ),
                             ),
-                            child: Text(
-                              selectedDayData != null
-                                  ? l10n.activityDaySummary(
-                                      selectedDayData.studyDate,
-                                      selectedDayData.lessonsCompleted,
-                                      selectedDayData.cardsReviewed,
-                                      selectedDayData.minutesSpent,
-                                      selectedDayData.xpEarned,
-                                    )
-                                  : '${_formatDateKey(_selectedDate!)} · ${l10n.activityNoActivityOnDay}',
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
+                            child: AppAnimatedSwitch(
+                              duration: AppMotion.fast,
+                              child: Text(
+                                selectedDayData != null
+                                    ? l10n.activityDaySummary(
+                                        selectedDayData.studyDate,
+                                        selectedDayData.lessonsCompleted,
+                                        selectedDayData.cardsReviewed,
+                                        selectedDayData.minutesSpent,
+                                        selectedDayData.xpEarned,
+                                      )
+                                    : '${_formatDateKey(_selectedDate!)} · ${l10n.activityNoActivityOnDay}',
+                                key: ValueKey<String>(selectedKey ?? 'none'),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -433,10 +445,15 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.profileStreakDays(dashboard.currentStreak),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                      AppAnimatedIntCounter(
+                        value: dashboard.currentStreak,
+                        duration: AppMotion.count,
+                        builder: (_, animatedStreak) => Text(
+                          l10n.profileStreakDays(animatedStreak),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                       Text(
@@ -461,11 +478,16 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                       color: theme.colorScheme.primary.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: Text(
-                    l10n.profileLongestStreak(dashboard.longestStreak),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
+                  child: AppAnimatedIntCounter(
+                    value: dashboard.longestStreak,
+                    duration: AppMotion.count,
+                    builder: (_, animatedLongest) => Text(
+                      l10n.profileLongestStreak(animatedLongest),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
@@ -505,9 +527,9 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  LinearProgressIndicator(
+                  AnimatedProgressBar(
                     value: achievementRatio,
-                    minHeight: 7,
+                    height: 7,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   const SizedBox(height: 14),
@@ -638,12 +660,18 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                         ),
                       ),
                     ),
-                    if (state.isLoadingStats)
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
+                    AppAnimatedSwitch(
+                      duration: AppMotion.fast,
+                      scaleBegin: 0.8,
+                      child: state.isLoadingStats
+                          ? const SizedBox(
+                              key: ValueKey<bool>(true),
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const SizedBox.shrink(key: ValueKey<bool>(false)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -652,32 +680,48 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                   selectedIndex: _selectedBarIndex,
                   onBarTap: (idx) => setState(() => _selectedBarIndex = idx),
                 ),
-                if (selectedBar != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      l10n.activityDaySummary(
-                        selectedBar.label,
-                        selectedBar.lessonsCompleted,
-                        selectedBar.cardsReviewed,
-                        selectedBar.minutesSpent,
-                        selectedBar.xpEarned,
-                      ),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                AnimatedSize(
+                  duration: AppMotion.resolve(context, AppMotion.fast),
+                  curve: AppMotion.curve,
+                  alignment: Alignment.topCenter,
+                  child: AppAnimatedSwitch(
+                    duration: AppMotion.fast,
+                    alignment: Alignment.topCenter,
+                    child: selectedBar != null
+                        ? Padding(
+                            key: ValueKey<int?>(_selectedBarIndex),
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary
+                                    .withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                l10n.activityDaySummary(
+                                  selectedBar.label,
+                                  selectedBar.lessonsCompleted,
+                                  selectedBar.cardsReviewed,
+                                  selectedBar.minutesSpent,
+                                  selectedBar.xpEarned,
+                                ),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(
+                            key: ValueKey<int?>(null),
+                          ),
                   ),
-                ],
+                ),
               ],
             ),
           ),
@@ -700,6 +744,7 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                 icon: Icons.check_circle_outline_rounded,
                 accentColor: colors.success,
                 value: '$totalLessons',
+                numericValue: totalLessons,
                 label: l10n.profileLessonsCompletedLabel,
               ),
             ),
@@ -713,6 +758,7 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                 icon: Icons.style_outlined,
                 accentColor: colors.warningAmber,
                 value: '$masteredWords',
+                numericValue: masteredWords,
                 label: l10n.profileMasteredWordsLabel,
               ),
             ),
@@ -722,6 +768,8 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                 icon: Icons.bar_chart_rounded,
                 accentColor: theme.colorScheme.primary,
                 value: '${avgScore.round()}%',
+                numericValue: avgScore.round(),
+                formatter: (v) => '$v%',
                 label: l10n.profileStatAvgScore,
               ),
             ),
@@ -737,11 +785,15 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                   color: theme.colorScheme.primary,
                 ),
                 title: Text(l10n.profileCompletedCoursesLabel),
-                trailing: Text(
-                  '$completedCourses',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                trailing: AppAnimatedIntCounter(
+                  value: completedCourses,
+                  duration: AppMotion.count,
+                  builder: (_, val) => Text(
+                    '$val',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -752,11 +804,15 @@ class _ActivityCalendarViewState extends State<_ActivityCalendarView> {
                   color: colors.success,
                 ),
                 title: Text(l10n.profileStatMistakesFixed),
-                trailing: Text(
-                  '${d.stats.totalMistakesFixed}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                trailing: AppAnimatedIntCounter(
+                  value: d.stats.totalMistakesFixed,
+                  duration: AppMotion.count,
+                  builder: (_, val) => Text(
+                    '$val',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
@@ -774,16 +830,24 @@ class _StatDetailTile extends StatelessWidget {
     required this.accentColor,
     required this.value,
     required this.label,
+    this.numericValue,
+    this.formatter,
   });
 
   final IconData icon;
   final Color accentColor;
   final String value;
   final String label;
+  final int? numericValue;
+  final String Function(int value)? formatter;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final valueStyle = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w800,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -795,15 +859,24 @@ class _StatDetailTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  if (numericValue != null)
+                    AppAnimatedIntCounter(
+                      value: numericValue!,
+                      duration: AppMotion.count,
+                      builder: (_, animated) => Text(
+                        formatter != null ? formatter!(animated) : '$animated',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: valueStyle,
+                      ),
+                    )
+                  else
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: valueStyle,
                     ),
-                  ),
                   Text(
                     label,
                     maxLines: 1,

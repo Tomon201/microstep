@@ -30,28 +30,42 @@ class LessonStepProgressBar extends StatelessWidget {
       children: [
         Expanded(
           child: safeTotal <= 12
-              ? Row(
-                  children: [
-                    for (var i = 0; i < safeTotal; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      Expanded(
-                        child: AnimatedContainer(
-                          duration: AppMotion.resolve(
-                            context,
-                            AppMotion.standard,
+              ? TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: 0.0,
+                    end: safeCurrent / safeTotal,
+                  ),
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  curve: AppMotion.curve,
+                  builder: (context, animatedRatio, _) {
+                    return Row(
+                      children: [
+                        for (var i = 0; i < safeTotal; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: SizedBox(
+                                height: 7,
+                                child: ColoredBox(
+                                  color: colors.cardBorder,
+                                  child: FractionallySizedBox(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    widthFactor: ((animatedRatio * safeTotal) -
+                                            i)
+                                        .clamp(0.0, 1.0),
+                                    child: ColoredBox(
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          curve: AppMotion.curve,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: i < safeCurrent
-                                ? theme.colorScheme.primary
-                                : colors.cardBorder,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                        ],
+                      ],
+                    );
+                  },
                 )
               : AnimatedProgressBar(
                   value: safeCurrent / safeTotal,
@@ -60,12 +74,16 @@ class LessonStepProgressBar extends StatelessWidget {
                 ),
         ),
         const SizedBox(width: 12),
-        Text(
-          '$safeCurrent / $safeTotal',
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-            fontFeatures: const [FontFeature.tabularFigures()],
+        AppAnimatedSwitch(
+          duration: AppMotion.fast,
+          child: Text(
+            '$safeCurrent / $safeTotal',
+            key: ValueKey<int>(safeCurrent),
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],

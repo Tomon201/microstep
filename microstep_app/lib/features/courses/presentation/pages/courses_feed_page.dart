@@ -418,169 +418,210 @@ class _CoursesFeedViewState extends State<_CoursesFeedView> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    if (state is CoursesFeedLoading)
-                      const SkeletonListView(itemCount: 4)
-                    else if (state is CoursesFeedError)
-                      ErrorStateView(
-                        message: state.message,
-                        onRetry: _reload,
-                      )
-                    else if (state is CoursesFeedEmpty)
-                      EmptyStateView(
-                        icon: Icons.menu_book_outlined,
-                        title: l10n.coursesEmptyTitle,
-                        ctaLabel: _hasActiveFilters
-                            ? l10n.coursesResetFilters
-                            : l10n.coursesEmptyCta,
-                        onCtaPressed: _hasActiveFilters
-                            ? _resetFilters
-                            : _openCreateManual,
-                      )
-                    else if (state is CoursesFeedLoaded) ...[
-                      AnimatedSize(
-                        duration: AppMotion.resolve(context, AppMotion.standard),
-                        curve: AppMotion.curve,
-                        alignment: Alignment.topCenter,
-                        child: AnimatedOpacity(
-                          duration: AppMotion.resolve(context, AppMotion.fast),
-                          opacity: showTopStrip ? 1.0 : 0.0,
-                          child: showTopStrip
-                              ? Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    SectionHeaderRow(title: l10n.topCoursesTitle),
-                                    const SizedBox(height: 10),
-                                    SizedBox(
-                                      height: 166,
-                                      child: ListView.separated(
-                                        scrollDirection: Axis.horizontal,
-                                        itemCount:
-                                            state.feed.topCourses.length,
-                                        separatorBuilder: (_, _) =>
-                                            const SizedBox(width: 12),
-                                        itemBuilder: (_, i) {
-                                          final c = state.feed.topCourses[i];
-                                          final heroTag =
-                                              'feed_top_course_${c.id}';
-                                          return SizedBox(
-                                            width: 248,
-                                            child: FeaturedCourseCard(
-                                              course: c,
-                                              heroTag: heroTag,
-                                              onTap: () => _openCourseDetail(
-                                                c.id,
-                                                heroTag: heroTag,
-                                              ),
-                                              onBookmarkTap: () => context
-                                                  .read<CoursesFeedBloc>()
-                                                  .add(
-                                                    CoursesFeedBookmarkToggled(
-                                                      courseId: c.id,
-                                                      bookmark: !c.isBookmarked,
-                                                    ),
-                                                  ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(height: 20),
-                                  ],
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                      ),
-                      SectionHeaderRow(title: l10n.coursesAllTitle),
-                      const SizedBox(height: 10),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final cols = AdaptiveBreakpoints.gridColumnsForWidth(
-                            constraints.maxWidth,
-                          );
-                          if (cols == 1) {
-                            return ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: state.feed.items.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 10),
-                              itemBuilder: (_, i) {
-                                final c = state.feed.items[i];
-                                final heroTag = 'feed_course_${c.id}';
-                                return CourseCardWidget(
-                                  course: c,
-                                  heroTag: heroTag,
-                                  onTap: () => _openCourseDetail(
-                                    c.id,
-                                    heroTag: heroTag,
-                                  ),
-                                  onBookmarkTap: () => context
-                                      .read<CoursesFeedBloc>()
-                                      .add(
-                                        CoursesFeedBookmarkToggled(
-                                          courseId: c.id,
-                                          bookmark: !c.isBookmarked,
-                                        ),
-                                      ),
-                                );
-                              },
-                            );
-                          }
-                          return GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: state.feed.items.length,
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: cols,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              mainAxisExtent: 112,
+                    AppAnimatedSwitch(
+                      alignment: Alignment.topCenter,
+                      child: switch (state) {
+                        CoursesFeedLoading() => const SkeletonListView(
+                            key: ValueKey<String>('courses_loading'),
+                            itemCount: 4,
+                          ),
+                        CoursesFeedError(:final message) => ErrorStateView(
+                            key: const ValueKey<String>('courses_error'),
+                            message: message,
+                            onRetry: _reload,
+                          ),
+                        CoursesFeedEmpty() => EmptyStateView(
+                            key: ValueKey<String>(
+                              'courses_empty_$_hasActiveFilters',
                             ),
-                            itemBuilder: (_, i) {
-                              final c = state.feed.items[i];
-                              final heroTag = 'feed_course_${c.id}';
-                              return CourseCardWidget(
-                                course: c,
-                                heroTag: heroTag,
-                                onTap: () => _openCourseDetail(
-                                  c.id,
-                                  heroTag: heroTag,
+                            icon: Icons.menu_book_outlined,
+                            title: l10n.coursesEmptyTitle,
+                            ctaLabel: _hasActiveFilters
+                                ? l10n.coursesResetFilters
+                                : l10n.coursesEmptyCta,
+                            onCtaPressed: _hasActiveFilters
+                                ? _resetFilters
+                                : _openCreateManual,
+                          ),
+                        CoursesFeedLoaded() => Column(
+                            key: ValueKey<String>(
+                              'courses_loaded_${_segmentIndex}_${_selectedCategory ?? 'all'}_${_sort}_${_searchCtrl.text.trim()}',
+                            ),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AnimatedSize(
+                                duration: AppMotion.resolve(
+                                  context,
+                                  AppMotion.standard,
                                 ),
-                                onBookmarkTap: () => context
-                                    .read<CoursesFeedBloc>()
-                                    .add(
-                                      CoursesFeedBookmarkToggled(
-                                        courseId: c.id,
-                                        bookmark: !c.isBookmarked,
-                                      ),
-                                    ),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                      if (state.hasMore) ...[
-                        const SizedBox(height: 14),
-                        OutlinedButton(
-                          onPressed: state.isLoadingMore
-                              ? null
-                              : () => context
-                                  .read<CoursesFeedBloc>()
-                                  .add(const CoursesFeedNextPageRequested()),
-                          child: state.isLoadingMore
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
+                                curve: AppMotion.curve,
+                                alignment: Alignment.topCenter,
+                                child: AnimatedOpacity(
+                                  duration: AppMotion.resolve(
+                                    context,
+                                    AppMotion.fast,
                                   ),
-                                )
-                              : Text(l10n.coursesLoadMore),
-                        ),
-                      ],
-                    ],
+                                  opacity: showTopStrip ? 1.0 : 0.0,
+                                  child: showTopStrip
+                                      ? Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            SectionHeaderRow(
+                                              title: l10n.topCoursesTitle,
+                                            ),
+                                            const SizedBox(height: 10),
+                                            SizedBox(
+                                              height: 166,
+                                              child: ListView.separated(
+                                                scrollDirection:
+                                                    Axis.horizontal,
+                                                itemCount: state
+                                                    .feed.topCourses.length,
+                                                separatorBuilder: (_, _) =>
+                                                    const SizedBox(width: 12),
+                                                itemBuilder: (_, i) {
+                                                  final c =
+                                                      state.feed.topCourses[i];
+                                                  final heroTag =
+                                                      'feed_top_course_${c.id}';
+                                                  return SizedBox(
+                                                    width: 248,
+                                                    child: FeaturedCourseCard(
+                                                      course: c,
+                                                      heroTag: heroTag,
+                                                      onTap: () =>
+                                                          _openCourseDetail(
+                                                        c.id,
+                                                        heroTag: heroTag,
+                                                      ),
+                                                      onBookmarkTap: () => context
+                                                          .read<
+                                                              CoursesFeedBloc>()
+                                                          .add(
+                                                            CoursesFeedBookmarkToggled(
+                                                              courseId: c.id,
+                                                              bookmark: !c
+                                                                  .isBookmarked,
+                                                            ),
+                                                          ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                            const SizedBox(height: 20),
+                                          ],
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ),
+                              SectionHeaderRow(title: l10n.coursesAllTitle),
+                              const SizedBox(height: 10),
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final cols =
+                                      AdaptiveBreakpoints.gridColumnsForWidth(
+                                    constraints.maxWidth,
+                                  );
+                                  if (cols == 1) {
+                                    return ListView.separated(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: state.feed.items.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(height: 10),
+                                      itemBuilder: (_, i) {
+                                        final c = state.feed.items[i];
+                                        final heroTag = 'feed_course_${c.id}';
+                                        return CourseCardWidget(
+                                          course: c,
+                                          heroTag: heroTag,
+                                          onTap: () => _openCourseDetail(
+                                            c.id,
+                                            heroTag: heroTag,
+                                          ),
+                                          onBookmarkTap: () => context
+                                              .read<CoursesFeedBloc>()
+                                              .add(
+                                                CoursesFeedBookmarkToggled(
+                                                  courseId: c.id,
+                                                  bookmark: !c.isBookmarked,
+                                                ),
+                                              ),
+                                        );
+                                      },
+                                    );
+                                  }
+                                  return GridView.builder(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: state.feed.items.length,
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: cols,
+                                      crossAxisSpacing: 12,
+                                      mainAxisSpacing: 12,
+                                      mainAxisExtent: 112,
+                                    ),
+                                    itemBuilder: (_, i) {
+                                      final c = state.feed.items[i];
+                                      final heroTag = 'feed_course_${c.id}';
+                                      return CourseCardWidget(
+                                        course: c,
+                                        heroTag: heroTag,
+                                        onTap: () => _openCourseDetail(
+                                          c.id,
+                                          heroTag: heroTag,
+                                        ),
+                                        onBookmarkTap: () => context
+                                            .read<CoursesFeedBloc>()
+                                            .add(
+                                              CoursesFeedBookmarkToggled(
+                                                courseId: c.id,
+                                                bookmark: !c.isBookmarked,
+                                              ),
+                                            ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                              if (state.hasMore) ...[
+                                const SizedBox(height: 14),
+                                OutlinedButton(
+                                  onPressed: state.isLoadingMore
+                                      ? null
+                                      : () => context
+                                          .read<CoursesFeedBloc>()
+                                          .add(
+                                            const CoursesFeedNextPageRequested(),
+                                          ),
+                                  child: AppAnimatedSwitch(
+                                    duration: AppMotion.fast,
+                                    scaleBegin: 0.9,
+                                    child: state.isLoadingMore
+                                        ? const SizedBox(
+                                            key: ValueKey<bool>(true),
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : Text(
+                                            l10n.coursesLoadMore,
+                                            key: const ValueKey<bool>(false),
+                                          ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -623,31 +664,52 @@ class _CompactFilterButton extends StatelessWidget {
     return PressableScale(
       pressedScale: 0.96,
       enableHaptics: true,
-      child: Material(
-        color: colors.surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
+      child: AnimatedContainer(
+        duration: AppMotion.resolve(context, AppMotion.fast),
+        curve: AppMotion.curve,
+        decoration: BoxDecoration(
+          color: active
+              ? theme.colorScheme.primary.withValues(alpha: 0.12)
+              : colors.surfaceMuted,
           borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, size: 17, color: fg),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: fg,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+          border: Border.all(
+            color: active
+                ? theme.colorScheme.primary.withValues(alpha: 0.35)
+                : Colors.transparent,
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(icon, size: 17, color: fg),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: AnimatedDefaultTextStyle(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      curve: AppMotion.curve,
+                      style: (theme.textTheme.labelMedium ?? const TextStyle())
+                          .copyWith(
+                        color: fg,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                      ),
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ),
-                Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
-              ],
+                  Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
+                ],
+              ),
             ),
           ),
         ),

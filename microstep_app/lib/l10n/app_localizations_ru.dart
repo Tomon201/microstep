@@ -2317,4 +2317,527 @@ class AppLocalizationsRu extends AppLocalizations {
   String courseBuyAndStart(int coins) {
     return 'Купить за $coins ₸';
   }
+
+  @override
+  String get battlesTitle => 'Битвы';
+
+  @override
+  String get homeBattlesSubtitle => 'Онлайн-викторины с живыми игроками';
+
+  @override
+  String get battleJoinByCodeButton => 'Войти по коду';
+
+  @override
+  String get battleJoinByCodeTitle => 'Вход по коду комнаты';
+
+  @override
+  String get battleJoinRoomAction => 'Войти в комнату';
+
+  @override
+  String get battleRoomCodeLabel => 'Код комнаты';
+
+  @override
+  String get battleRoomCodeHint => '4 цифры';
+
+  @override
+  String get battleRefreshTooltip => 'Обновить список';
+
+  @override
+  String get battleTabOpenRooms => 'Открытые комнаты';
+
+  @override
+  String get battleTabPublic => 'Публичные';
+
+  @override
+  String get battleTabMine => 'Мои';
+
+  @override
+  String get battleCreateBattlefieldAction => 'Создать поле';
+
+  @override
+  String get battleOpenRoomsEmptyTitle => 'Открытых комнат пока нет';
+
+  @override
+  String get battleOpenRoomsEmptySubtitle =>
+      'Обновите список позже или создайте свою комнату из макета';
+
+  @override
+  String get battlePublicEmptyTitle => 'Публичных полей битвы пока нет';
+
+  @override
+  String get battlePublicEmptySubtitle =>
+      'Создайте первое поле битвы и откройте его другим игрокам';
+
+  @override
+  String get battleMineEmptyTitle => 'У вас пока нет полей битвы';
+
+  @override
+  String get battleMineEmptySubtitle =>
+      'Создайте макет с вопросами вручную или с помощью ИИ';
+
+  @override
+  String battleHostLabel(String host) {
+    return 'Хост: $host';
+  }
+
+  @override
+  String battleAuthorLabel(String author) {
+    return 'Автор: $author';
+  }
+
+  @override
+  String battleOpenRoomMeta(int current, int max, int seconds, String scoring) {
+    return '$current / $max · $seconds с · $scoring';
+  }
+
+  @override
+  String battleQuestionsCount(int count) {
+    return '$count вопр.';
+  }
+
+  @override
+  String battleSecondsShort(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get battleScoringSpeed => 'Скорость';
+
+  @override
+  String get battleScoringFixed => 'Фикс';
+
+  @override
+  String get battleVisibilityPublic => 'Публичная';
+
+  @override
+  String get battleVisibilityCode => 'По коду';
+
+  @override
+  String get battleDifficultyMixed => 'Смешанная';
+
+  @override
+  String get battleDifficultyEasy => 'Лёгкий';
+
+  @override
+  String get battleDifficultyMedium => 'Средний';
+
+  @override
+  String get battleDifficultyHard => 'Сложный';
+
+  @override
+  String get battleOfflineTitle => 'Требуется подключение к интернету';
+
+  @override
+  String get battleOfflineSubtitle =>
+      'Онлайн-битвы проходят только с живыми игроками в реальном времени.';
+
+  @override
+  String get battlefieldDetailTitle => 'Поле битвы';
+
+  @override
+  String get battlePublicRoomToggle => 'Публичная комната';
+
+  @override
+  String get battlePublicRoomHintOn =>
+      'Комната появится в списке открытых комнат';
+
+  @override
+  String get battlePublicRoomHintOff => 'Вход только по 4-значному коду';
+
+  @override
+  String get battleCreateRoomButton => 'Создать комнату';
+
+  @override
+  String battleDetailMetaLine(
+    int questions,
+    int answerSec,
+    int pickSec,
+    String scoring,
+  ) {
+    return '$questions вопр. · ответ $answerSec с · выбор $pickSec с · $scoring';
+  }
+
+  @override
+  String battleDetailMaxQuestions(int maxQuestions) {
+    return 'раундов до $maxQuestions';
+  }
+
+  @override
+  String get battleDeleteConfirmTitle => 'Удалить поле битвы?';
+
+  @override
+  String get battleDeleteConfirmMessage =>
+      'Макет и его вопросы будут удалены без возможности восстановления.';
+
+  @override
+  String get battleDeletedSuccess => 'Поле битвы удалено';
+
+  @override
+  String get battleMoreActionsTooltip => 'Действия';
+
+  @override
+  String get battleEditorCreateTitle => 'Новое поле битвы';
+
+  @override
+  String get battleEditorEditTitle => 'Редактировать поле';
+
+  @override
+  String get battleEditorTitleLabel => 'Название поля битвы';
+
+  @override
+  String get battleEditorTitleHint => 'Например: Основы SQL';
+
+  @override
+  String get battleEditorDescriptionLabel => 'Описание (необязательно)';
+
+  @override
+  String get battleEditorSettingsTitle => 'Настройки матча';
+
+  @override
+  String get battleEditorAnswerTimeLabel => 'Время на ответ';
+
+  @override
+  String get battleEditorPickTimeLabel => 'Время на выбор вопроса';
+
+  @override
+  String get battleEditorScoringLabel => 'Подсчёт очков';
+
+  @override
+  String get battleEditorVisibilityLabel => 'Видимость макета';
+
+  @override
+  String get battleEditorMaxQuestionsLabel =>
+      'Макс. вопросов в матче (необязательно)';
+
+  @override
+  String get battleEditorMaxQuestionsHint =>
+      'Оставьте пустым для всех вопросов (3..100)';
+
+  @override
+  String battleEditorQuestionsHeader(int count) {
+    return 'Вопросы ($count)';
+  }
+
+  @override
+  String battleEditorQuestionNumber(int number) {
+    return 'Вопрос $number';
+  }
+
+  @override
+  String get battleEditorQuestionTextLabel => 'Текст вопроса';
+
+  @override
+  String get battleEditorPickerLabel => 'Метка карточки (необязательно)';
+
+  @override
+  String get battleEditorPickerLabelHint =>
+      'Короткая подсказка темы без спойлера';
+
+  @override
+  String battleEditorOptionLabel(int number) {
+    return 'Вариант $number';
+  }
+
+  @override
+  String get battleEditorMarkCorrectTooltip => 'Отметить как верный ответ';
+
+  @override
+  String get battleEditorRemoveOptionTooltip => 'Удалить вариант';
+
+  @override
+  String get battleEditorRemoveQuestionTooltip => 'Удалить вопрос';
+
+  @override
+  String get battleEditorAddOption => 'Добавить вариант';
+
+  @override
+  String get battleEditorAddQuestion => 'Добавить вопрос';
+
+  @override
+  String get battleEditorCreateSubmit => 'Создать поле';
+
+  @override
+  String get battleEditorSaveSubmit => 'Сохранить изменения';
+
+  @override
+  String get battleEditorSavedSuccess => 'Поле битвы сохранено';
+
+  @override
+  String battleCounterCharsWords(
+    int chars,
+    int maxChars,
+    int words,
+    int maxWords,
+  ) {
+    return '$chars/$maxChars симв. · $words/$maxWords слов';
+  }
+
+  @override
+  String get battleAiGenerateButton => 'Сгенерировать с ИИ';
+
+  @override
+  String get battleAiSheetTitle => 'ИИ-генерация вопросов';
+
+  @override
+  String battleAiBalanceLabel(int balance) {
+    return 'Баланс: $balance';
+  }
+
+  @override
+  String get battleAiTopicLabel => 'Тема вопросов';
+
+  @override
+  String get battleAiTopicHint => 'Минимум 3 символа';
+
+  @override
+  String get battleAiDescLabel => 'Уточнение (необязательно)';
+
+  @override
+  String battleAiQuestionCountLabel(int count) {
+    return 'Количество вопросов: $count';
+  }
+
+  @override
+  String get battleAiOptionsCountLabel => 'Вариантов на вопрос';
+
+  @override
+  String get battleAiDifficultyLabel => 'Сложность';
+
+  @override
+  String battleAiConfirmButton(int cost) {
+    return 'Сгенерировать · $cost';
+  }
+
+  @override
+  String get battleAiGeneratingLabel => 'Генерация...';
+
+  @override
+  String battleAiQuestionsAdded(int count) {
+    return 'Добавлено вопросов: $count';
+  }
+
+  @override
+  String get battleConnectingLabel => 'Подключение к комнате...';
+
+  @override
+  String get battleTapToCopyCode => 'Нажмите, чтобы скопировать код';
+
+  @override
+  String get battleCodeCopied => 'Код комнаты скопирован';
+
+  @override
+  String battleTtlRemaining(int minutes) {
+    return 'осталось $minutes мин';
+  }
+
+  @override
+  String battleParticipantsHeader(int current, int max) {
+    return 'Участники ($current / $max)';
+  }
+
+  @override
+  String get battleYouLabel => 'Вы';
+
+  @override
+  String get battleHostBadge => 'Хост';
+
+  @override
+  String get battleStartMatchButton => 'Начать игру';
+
+  @override
+  String get battleNeedTwoPlayersHint => 'Для старта нужно минимум 2 игрока';
+
+  @override
+  String get battleWaitingForHost => 'Ожидание старта от хоста';
+
+  @override
+  String get battleGetReadyLabel => 'Приготовьтесь';
+
+  @override
+  String battleTotalRoundsLabel(int total) {
+    return 'Раундов: $total';
+  }
+
+  @override
+  String battleRoundProgress(int current, int total) {
+    return 'Вопрос $current из $total';
+  }
+
+  @override
+  String battleAnsweredProgress(int answered, int total) {
+    return 'Ответили $answered/$total';
+  }
+
+  @override
+  String battleScoreCompact(int score) {
+    return '$score очк.';
+  }
+
+  @override
+  String battleRoundPointsEarned(int points) {
+    return 'Верно! +$points очк.';
+  }
+
+  @override
+  String get battleRoundWrongAnswer => 'Неверный ответ';
+
+  @override
+  String get battleRoundNoAnswer => 'Время вышло';
+
+  @override
+  String get battlePickNextTitle => 'Выберите следующий вопрос';
+
+  @override
+  String battleCardNumber(int number) {
+    return 'Вопрос #$number';
+  }
+
+  @override
+  String battleOtherPlayerPicking(String name) {
+    return 'Игрок $name выбирает следующий вопрос';
+  }
+
+  @override
+  String get battleMatchFinishedTitle => 'Итоги битвы';
+
+  @override
+  String battleWinnerLabel(String names) {
+    return 'Победитель: $names';
+  }
+
+  @override
+  String battleCorrectCount(int correct, int total) {
+    return 'Верно: $correct из $total';
+  }
+
+  @override
+  String get battleRematchButton => 'Реванш';
+
+  @override
+  String get battleExitButton => 'Выйти';
+
+  @override
+  String get battleWaitingForRematchHint => 'Хост может запустить реванш';
+
+  @override
+  String get battleLeaveMatchTitle => 'Покинуть матч?';
+
+  @override
+  String get battleLeaveMatchMessage =>
+      'Если выйти сейчас, матч завершится для всех участников.';
+
+  @override
+  String get battleLeaveConfirmButton => 'Выйти из матча';
+
+  @override
+  String battleMatchCancelledPlayerLeft(String name) {
+    return 'Матч отменён: игрок $name покинул комнату';
+  }
+
+  @override
+  String get battleMatchCancelledGeneric => 'Матч был отменён';
+
+  @override
+  String get battleConnectionLostMatch =>
+      'Соединение с комнатой прервано. Матч остановлен.';
+
+  @override
+  String get battleErrInsufficientBalance => 'Недостаточно монет для генерации';
+
+  @override
+  String get battleErrAiRateLimited =>
+      'Подождите несколько секунд перед следующим запросом';
+
+  @override
+  String get battleErrAiBusy =>
+      'Генерация уже выполняется, дождитесь результата';
+
+  @override
+  String get battleErrAiGenerationFailed =>
+      'Не удалось сгенерировать вопросы. Монеты возвращены.';
+
+  @override
+  String get battleErrAiUnavailable => 'ИИ-генерация сейчас недоступна';
+
+  @override
+  String get battleErrAiTopicTooShort =>
+      'Тема должна содержать минимум 3 символа';
+
+  @override
+  String get battleErrAiTopicTooLong => 'Тема не должна превышать 150 символов';
+
+  @override
+  String get battleErrRoomNotFound => 'Комната с таким кодом не найдена';
+
+  @override
+  String get battleErrRoomExpired => 'Время жизни комнаты истекло';
+
+  @override
+  String get battleErrMatchStarted => 'Матч в этой комнате уже начался';
+
+  @override
+  String get battleErrRoomFull => 'В комнате больше нет свободных мест';
+
+  @override
+  String get battleErrBattlefieldNotFound => 'Поле битвы не найдено';
+
+  @override
+  String get battleErrForbidden => 'Недостаточно прав для этого действия';
+
+  @override
+  String get battleErrUnauthorized => 'Войдите в аккаунт, чтобы продолжить';
+
+  @override
+  String get battleErrNotEnoughQuestions =>
+      'В поле битвы должно быть минимум 3 вопроса';
+
+  @override
+  String get battleErrNotEnoughPlayers => 'Нужно минимум 2 игрока для старта';
+
+  @override
+  String get battleErrNotHost => 'Это действие доступно только хосту';
+
+  @override
+  String get battleErrAlreadyAnswered => 'Ответ на этот вопрос уже отправлен';
+
+  @override
+  String get battleErrGeneric =>
+      'Не удалось выполнить запрос. Попробуйте снова.';
+
+  @override
+  String get battleValTitleRequired => 'Введите название поля битвы';
+
+  @override
+  String get battleValMaxQuestionsRange =>
+      'Лимит вопросов должен быть от 3 до 100';
+
+  @override
+  String battleValQuestionTextEmpty(int number) {
+    return 'Вопрос $number: введите текст вопроса';
+  }
+
+  @override
+  String battleValQuestionTextLimit(int number) {
+    return 'Вопрос $number: превышен лимит (350 симв. / 50 слов)';
+  }
+
+  @override
+  String battleValPickerLabelLimit(int number) {
+    return 'Вопрос $number: метка длиннее 25 симв. или 3 слов';
+  }
+
+  @override
+  String battleValOptionEmpty(int number) {
+    return 'Вопрос $number: заполните все варианты ответа';
+  }
+
+  @override
+  String battleValOptionLimit(int number) {
+    return 'Вопрос $number: вариант превышает 400 симв. / 50 слов';
+  }
+
+  @override
+  String battleValOptionsDuplicate(int number) {
+    return 'Вопрос $number: варианты ответа не должны повторяться';
+  }
 }

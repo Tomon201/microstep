@@ -56,6 +56,7 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
   final _descCtrl = TextEditingController();
   final Set<String> _expandedImages = {};
   bool _hydrated = false;
+  bool _settingsExpanded = false;
 
   @override
   void dispose() {
@@ -73,6 +74,7 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
         _expandedImages.add(c.localKey);
       }
     }
+    _settingsExpanded = state.folderId != null || state.isPublic;
     _hydrated = true;
   }
 
@@ -168,352 +170,507 @@ class _ModuleEditorViewState extends State<_ModuleEditorView> {
             }
           },
           builder: (context, state) {
+            final Widget body;
             if (state.status == ModuleEditorStatus.loading) {
-              return const AdaptiveContentContainer(
+              body = const AdaptiveContentContainer(
+                key: ValueKey<String>('mod_ed_loading'),
                 maxWidth: 820,
                 child: SkeletonListView(itemCount: 4),
               );
-            }
-            if (state.status == ModuleEditorStatus.error &&
+            } else if (state.status == ModuleEditorStatus.error &&
                 state.cards.isEmpty) {
-              return ErrorStateView(
+              body = ErrorStateView(
+                key: const ValueKey<String>('mod_ed_error'),
                 message: state.errorMessage ?? l10n.errorServerColdStart,
                 onRetry: () => context.read<ModuleEditorBloc>().add(
                       ModuleEditorStarted(moduleId: widget.moduleId),
                     ),
               );
-            }
+            } else {
+              final isSaving = state.status == ModuleEditorStatus.saving;
+              final bloc = context.read<ModuleEditorBloc>();
 
-            final isSaving = state.status == ModuleEditorStatus.saving;
-            final bloc = context.read<ModuleEditorBloc>();
-
-            return SingleChildScrollView(
-              child: AdaptiveContentContainer(
-                maxWidth: 820,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      controller: _titleCtrl,
-                      enabled: !isSaving,
-                      onChanged: (v) => bloc.add(
-                        ModuleEditorMetadataChanged(title: v),
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.moduleTitleLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _descCtrl,
-                      enabled: !isSaving,
-                      maxLines: 2,
-                      onChanged: (v) => bloc.add(
-                        ModuleEditorMetadataChanged(description: v),
-                      ),
-                      decoration: InputDecoration(
-                        labelText: l10n.moduleDescriptionLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Theme(
-                      data: theme.copyWith(dividerColor: Colors.transparent),
-                      child: ExpansionTile(
-                        tilePadding: EdgeInsets.zero,
-                        initiallyExpanded:
-                            state.folderId != null || state.isPublic,
-                        title: Text(
-                          l10n.smartImportDeckSettingsTitle,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.8),
+              body = SingleChildScrollView(
+                key: const ValueKey<String>('mod_ed_form'),
+                child: AdaptiveContentContainer(
+                  maxWidth: 820,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AnimatedContainer(
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        curve: AppMotion.curve,
+                        padding: state.validationError ==
+                                ModuleEditorValidationError.titleRequired
+                            ? const EdgeInsets.all(3)
+                            : EdgeInsets.zero,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: state.validationError ==
+                                    ModuleEditorValidationError.titleRequired
+                                ? theme.colorScheme.error
+                                : Colors.transparent,
+                            width: 1.4,
                           ),
                         ),
-                        children: [
-                          if (state.availableFolders.isNotEmpty) ...[
-                            DropdownButtonFormField<String?>(
-                              initialValue: state.availableFolders
-                                      .any((f) => f.id == state.folderId)
-                                  ? state.folderId
-                                  : null,
-                              decoration: InputDecoration(
-                                labelText: l10n.deckBuilderFolderLabel,
-                                prefixIcon: const Icon(Icons.folder_outlined),
+                        child: TextField(
+                          controller: _titleCtrl,
+                          enabled: !isSaving,
+                          onChanged: (v) => bloc.add(
+                            ModuleEditorMetadataChanged(title: v),
+                          ),
+                          decoration: InputDecoration(
+                            labelText: l10n.moduleTitleLabel,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _descCtrl,
+                        enabled: !isSaving,
+                        maxLines: 2,
+                        onChanged: (v) => bloc.add(
+                          ModuleEditorMetadataChanged(description: v),
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.moduleDescriptionLabel,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            InkWell(
+                              onTap: () => setState(
+                                () => _settingsExpanded = !_settingsExpanded,
                               ),
-                              items: [
-                                DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text(l10n.deckBuilderNoFolder),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
                                 ),
-                                ...state.availableFolders.map(
-                                  (f) => DropdownMenuItem<String?>(
-                                    value: f.id,
-                                    child: Text(f.title),
-                                  ),
-                                ),
-                              ],
-                              onChanged: isSaving
-                                  ? null
-                                  : (val) => bloc.add(
-                                        ModuleEditorMetadataChanged(
-                                          folderId: val,
-                                          clearFolderId: val == null,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        l10n.smartImportDeckSettingsTitle,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.8),
                                         ),
                                       ),
-                            ),
-                            const SizedBox(height: 6),
-                          ],
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              l10n.commonPublic,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: Text(
-                              l10n.deckBuilderVisibilityHint,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.65),
+                                    ),
+                                    AnimatedRotation(
+                                      turns: _settingsExpanded ? 0.5 : 0.0,
+                                      duration: AppMotion.resolve(
+                                        context,
+                                        AppMotion.standard,
+                                      ),
+                                      curve: AppMotion.curve,
+                                      child: Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.68),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            value: state.isPublic,
-                            onChanged: isSaving
-                                ? null
-                                : (v) => bloc.add(
-                                      ModuleEditorMetadataChanged(isPublic: v),
+                            AppCollapsibleSection(
+                              expanded: _settingsExpanded,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  0,
+                                  14,
+                                  10,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (state.availableFolders.isNotEmpty) ...[
+                                      DropdownButtonFormField<String?>(
+                                        initialValue: state.availableFolders
+                                                .any(
+                                                  (f) => f.id == state.folderId,
+                                                )
+                                            ? state.folderId
+                                            : null,
+                                        decoration: InputDecoration(
+                                          labelText:
+                                              l10n.deckBuilderFolderLabel,
+                                          prefixIcon: const Icon(
+                                            Icons.folder_outlined,
+                                          ),
+                                        ),
+                                        items: [
+                                          DropdownMenuItem<String?>(
+                                            value: null,
+                                            child: Text(
+                                              l10n.deckBuilderNoFolder,
+                                            ),
+                                          ),
+                                          ...state.availableFolders.map(
+                                            (f) => DropdownMenuItem<String?>(
+                                              value: f.id,
+                                              child: Text(f.title),
+                                            ),
+                                          ),
+                                        ],
+                                        onChanged: isSaving
+                                            ? null
+                                            : (val) => bloc.add(
+                                                  ModuleEditorMetadataChanged(
+                                                    folderId: val,
+                                                    clearFolderId: val == null,
+                                                  ),
+                                                ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                    ],
+                                    SwitchListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(
+                                        l10n.commonPublic,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        l10n.deckBuilderVisibilityHint,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.65),
+                                        ),
+                                      ),
+                                      value: state.isPublic,
+                                      onChanged: isSaving
+                                          ? null
+                                          : (v) => bloc.add(
+                                                ModuleEditorMetadataChanged(
+                                                  isPublic: v,
+                                                ),
+                                              ),
                                     ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: AppAnimatedSwitch(
+                              duration: AppMotion.fast,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                l10n.deckBuilderCardsSection(
+                                  state.cards.length,
+                                ),
+                                key: ValueKey<int>(state.cards.length),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                          AnimatedOpacity(
+                            opacity: isSaving ? 0.55 : 1.0,
+                            duration: AppMotion.resolve(
+                              context,
+                              AppMotion.fast,
+                            ),
+                            curve: AppMotion.curve,
+                            child: TextButton.icon(
+                              onPressed: isSaving
+                                  ? null
+                                  : () => _openSmartImport(context),
+                              icon: const Icon(
+                                Icons.file_upload_outlined,
+                                size: 18,
+                              ),
+                              label: Text(l10n.moduleSmartImport),
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.deckBuilderCardsSection(state.cards.length),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed:
-                              isSaving ? null : () => _openSmartImport(context),
-                          icon: const Icon(
-                            Icons.file_upload_outlined,
-                            size: 18,
-                          ),
-                          label: Text(l10n.moduleSmartImport),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    ...List.generate(state.cards.length, (idx) {
-                      final card = state.cards[idx];
-                      final showImageField =
-                          _expandedImages.contains(card.localKey) ||
-                              (card.imageUrl != null &&
-                                  card.imageUrl!.isNotEmpty);
+                      const SizedBox(height: 10),
+                      AnimatedSize(
+                        duration:
+                            AppMotion.resolve(context, AppMotion.standard),
+                        curve: AppMotion.curve,
+                        alignment: Alignment.topCenter,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: List.generate(state.cards.length, (idx) {
+                            final card = state.cards[idx];
+                            final showImageField =
+                                _expandedImages.contains(card.localKey) ||
+                                    (card.imageUrl != null &&
+                                        card.imageUrl!.isNotEmpty);
 
-                      return Padding(
-                        key: ValueKey(card.localKey),
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      l10n.deckBuilderCardNumber(idx + 1),
-                                      style:
-                                          theme.textTheme.labelMedium?.copyWith(
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.62),
-                                        fontWeight: FontWeight.w700,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    PopupMenuButton<String>(
-                                      enabled: !isSaving,
-                                      icon: Icon(
-                                        Icons.more_horiz_rounded,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.65),
-                                      ),
-                                      onSelected: (action) {
-                                        if (action == 'image') {
-                                          setState(() {
-                                            if (_expandedImages
-                                                .contains(card.localKey)) {
-                                              _expandedImages
-                                                  .remove(card.localKey);
-                                            } else {
-                                              _expandedImages
-                                                  .add(card.localKey);
-                                            }
-                                          });
-                                        } else if (action == 'swap') {
-                                          bloc.add(
-                                            ModuleEditorCardSwapped(idx),
-                                          );
-                                        } else if (action == 'delete') {
-                                          bloc.add(
-                                            ModuleEditorCardRemoved(idx),
-                                          );
-                                        }
-                                      },
-                                      itemBuilder: (_) => [
-                                        PopupMenuItem(
-                                          value: 'image',
-                                          child: Row(
-                                            children: [
-                                              const Icon(
-                                                Icons.image_outlined,
-                                                size: 18,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Text(l10n.moduleTermImageLabel),
-                                            ],
+                            return Padding(
+                              key: ValueKey(card.localKey),
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Card(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            l10n.deckBuilderCardNumber(idx + 1),
+                                            style: theme.textTheme.labelMedium
+                                                ?.copyWith(
+                                              color: theme
+                                                  .colorScheme.onSurface
+                                                  .withValues(alpha: 0.62),
+                                              fontWeight: FontWeight.w700,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        PopupMenuItem(
-                                          value: 'swap',
-                                          child: Row(
-                                            children: [
-                                              const Icon(
-                                                Icons.swap_horiz_rounded,
-                                                size: 18,
+                                          const Spacer(),
+                                          PopupMenuButton<String>(
+                                            enabled: !isSaving,
+                                            icon: Icon(
+                                              Icons.more_horiz_rounded,
+                                              color: theme
+                                                  .colorScheme.onSurface
+                                                  .withValues(alpha: 0.65),
+                                            ),
+                                            onSelected: (action) {
+                                              if (action == 'image') {
+                                                setState(() {
+                                                  if (_expandedImages
+                                                      .contains(card.localKey)) {
+                                                    _expandedImages
+                                                        .remove(card.localKey);
+                                                  } else {
+                                                    _expandedImages
+                                                        .add(card.localKey);
+                                                  }
+                                                });
+                                              } else if (action == 'swap') {
+                                                bloc.add(
+                                                  ModuleEditorCardSwapped(idx),
+                                                );
+                                              } else if (action == 'delete') {
+                                                bloc.add(
+                                                  ModuleEditorCardRemoved(idx),
+                                                );
+                                              }
+                                            },
+                                            itemBuilder: (_) => [
+                                              PopupMenuItem(
+                                                value: 'image',
+                                                child: Row(
+                                                  children: [
+                                                    const Icon(
+                                                      Icons.image_outlined,
+                                                      size: 18,
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    Text(
+                                                      l10n.moduleTermImageLabel,
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                              const SizedBox(width: 10),
-                                              Text(l10n.deckBuilderSwapSides),
-                                            ],
-                                          ),
-                                        ),
-                                        PopupMenuItem(
-                                          value: 'delete',
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.delete_outline_rounded,
-                                                size: 18,
-                                                color: theme.colorScheme.error,
+                                              PopupMenuItem(
+                                                value: 'swap',
+                                                child: Row(
+                                                  children: [
+                                                    const Icon(
+                                                      Icons.swap_horiz_rounded,
+                                                      size: 18,
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    Text(
+                                                      l10n.deckBuilderSwapSides,
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                              const SizedBox(width: 10),
-                                              Text(
-                                                l10n.commonDelete,
-                                                style: TextStyle(
-                                                  color:
-                                                      theme.colorScheme.error,
+                                              PopupMenuItem(
+                                                value: 'delete',
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons
+                                                          .delete_outline_rounded,
+                                                      size: 18,
+                                                      color: theme
+                                                          .colorScheme.error,
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    Text(
+                                                      l10n.commonDelete,
+                                                      style: TextStyle(
+                                                        color: theme
+                                                            .colorScheme.error,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ],
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              const SizedBox(height: 10),
-                              _SyncedTextField(
-                                initialValue: card.term,
-                                enabled: !isSaving,
-                                labelText: l10n.lessonTermLabel,
-                                onChanged: (v) => bloc.add(
-                                  ModuleEditorCardUpdated(
-                                    index: idx,
-                                    term: v,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              _SyncedTextField(
-                                initialValue: card.definition,
-                                enabled: !isSaving,
-                                labelText: l10n.lessonDefinitionLabel,
-                                maxLines: 2,
-                                onChanged: (v) => bloc.add(
-                                  ModuleEditorCardUpdated(
-                                    index: idx,
-                                    definition: v,
-                                  ),
-                                ),
-                              ),
-                              AnimatedSize(
-                                duration: AppMotion.resolve(
-                                  context,
-                                  AppMotion.standard,
-                                ),
-                                curve: AppMotion.curve,
-                                alignment: Alignment.topCenter,
-                                child: showImageField
-                                    ? Padding(
-                                        padding: const EdgeInsets.only(top: 10),
-                                        child: ImageUploadField(
-                                          imageUrl: card.imageUrl,
-                                          folder: MediaUploadFolder.flashcards,
-                                          compact: true,
-                                          label: l10n.moduleTermImageLabel,
-                                          onChanged: (url) => bloc.add(
-                                            ModuleEditorCardUpdated(
-                                              index: idx,
-                                              imageUrl: url,
-                                              clearImage: url == null,
-                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 10),
+                                      _SyncedTextField(
+                                        initialValue: card.term,
+                                        enabled: !isSaving,
+                                        labelText: l10n.lessonTermLabel,
+                                        onChanged: (v) => bloc.add(
+                                          ModuleEditorCardUpdated(
+                                            index: idx,
+                                            term: v,
                                           ),
                                         ),
-                                      )
-                                    : const SizedBox.shrink(),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      _SyncedTextField(
+                                        initialValue: card.definition,
+                                        enabled: !isSaving,
+                                        labelText: l10n.lessonDefinitionLabel,
+                                        maxLines: 2,
+                                        onChanged: (v) => bloc.add(
+                                          ModuleEditorCardUpdated(
+                                            index: idx,
+                                            definition: v,
+                                          ),
+                                        ),
+                                      ),
+                                      AnimatedSize(
+                                        duration: AppMotion.resolve(
+                                          context,
+                                          AppMotion.standard,
+                                        ),
+                                        curve: AppMotion.curve,
+                                        alignment: Alignment.topCenter,
+                                        child: showImageField
+                                            ? Padding(
+                                                padding: const EdgeInsets.only(
+                                                  top: 10,
+                                                ),
+                                                child: ImageUploadField(
+                                                  imageUrl: card.imageUrl,
+                                                  folder: MediaUploadFolder
+                                                      .flashcards,
+                                                  compact: true,
+                                                  label:
+                                                      l10n.moduleTermImageLabel,
+                                                  onChanged: (url) => bloc.add(
+                                                    ModuleEditorCardUpdated(
+                                                      index: idx,
+                                                      imageUrl: url,
+                                                      clearImage: url == null,
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ],
+                            );
+                          }),
+                        ),
+                      ),
+                      AnimatedOpacity(
+                        opacity: isSaving ? 0.55 : 1.0,
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        curve: AppMotion.curve,
+                        child: QuizletTintedActionButton(
+                          icon: Icons.add_rounded,
+                          label: l10n.deckBuilderAddCard,
+                          onPressed: isSaving
+                              ? null
+                              : () => bloc.add(const ModuleEditorCardAdded()),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      AnimatedOpacity(
+                        opacity: isSaving ? 0.55 : 1.0,
+                        duration: AppMotion.resolve(context, AppMotion.fast),
+                        curve: AppMotion.curve,
+                        child: AnimatedContainer(
+                          duration: AppMotion.resolve(context, AppMotion.fast),
+                          curve: AppMotion.curve,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isSaving
+                                  ? Colors.transparent
+                                  : theme.colorScheme.primary
+                                      .withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 52),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: isSaving
+                                ? null
+                                : () => bloc.add(const ModuleEditorSubmitted()),
+                            icon: AppAnimatedSwitch(
+                              duration: AppMotion.fast,
+                              scaleBegin: 0.85,
+                              child: isSaving
+                                  ? const SizedBox(
+                                      key: ValueKey<bool>(true),
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.check_rounded,
+                                      key: ValueKey<bool>(false),
+                                    ),
+                            ),
+                            label: Text(
+                              state.isEditingExisting
+                                  ? l10n.deckBuilderSaveUpdate
+                                  : l10n.deckBuilderSaveCreate,
+                            ),
                           ),
                         ),
                       ),
-                    );
-                    }),
-                    QuizletTintedActionButton(
-                      icon: Icons.add_rounded,
-                      label: l10n.deckBuilderAddCard,
-                      onPressed: isSaving
-                          ? null
-                          : () => bloc.add(const ModuleEditorCardAdded()),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      onPressed: isSaving
-                          ? null
-                          : () => bloc.add(const ModuleEditorSubmitted()),
-                      icon: isSaving
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.check_rounded),
-                      label: Text(
-                        state.isEditingExisting
-                            ? l10n.deckBuilderSaveUpdate
-                            : l10n.deckBuilderSaveCreate,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
-              ),
+              );
+            }
+
+            return AppAnimatedSwitch(
+              alignment: Alignment.topCenter,
+              child: body,
             );
           },
         ),

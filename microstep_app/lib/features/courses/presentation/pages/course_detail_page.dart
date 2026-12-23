@@ -186,12 +186,22 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                   final star = index + 1;
                   return IconButton(
                     onPressed: () => setDialogState(() => rating = star),
-                    icon: Icon(
-                      star <= rating
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      color: colors.warningAmber,
-                      size: 32,
+                    icon: AnimatedScale(
+                      scale: star <= rating ? 1.12 : 0.92,
+                      duration: AppMotion.resolve(context, AppMotion.quick),
+                      curve: AppMotion.curve,
+                      child: AppAnimatedSwitch(
+                        duration: AppMotion.quick,
+                        scaleBegin: 0.78,
+                        child: Icon(
+                          star <= rating
+                              ? Icons.star_rounded
+                              : Icons.star_border_rounded,
+                          key: ValueKey<bool>(star <= rating),
+                          color: colors.warningAmber,
+                          size: 32,
+                        ),
+                      ),
                     ),
                   );
                 }),
@@ -471,39 +481,69 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                                   enabled: !loadedState.isEnrolling,
                                   pressedScale: 0.96,
                                   enableHaptics: true,
-                                  child: FilledButton.icon(
-                                    onPressed: loadedState.isEnrolling
-                                        ? null
-                                        : () => _handlePrimaryAction(
-                                              loadedState,
-                                              loadedCourse,
-                                            ),
-                                    icon: loadedState.isEnrolling
-                                        ? const SizedBox(
-                                            width: 18,
-                                            height: 18,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : Icon(
-                                            loadedCourse.isEnrolled
-                                                ? Icons.play_arrow_rounded
-                                                : (loadedCourse.priceCoins > 0
-                                                    ? Icons.lock_open_rounded
-                                                    : Icons.school_outlined),
+                                  child: AnimatedOpacity(
+                                    opacity:
+                                        loadedState.isEnrolling ? 0.72 : 1.0,
+                                    duration: AppMotion.resolve(
+                                      context,
+                                      AppMotion.fast,
+                                    ),
+                                    curve: AppMotion.curve,
+                                    child: FilledButton.icon(
+                                      onPressed: loadedState.isEnrolling
+                                          ? null
+                                          : () => _handlePrimaryAction(
+                                                loadedState,
+                                                loadedCourse,
+                                              ),
+                                      icon: AppAnimatedSwitch(
+                                        duration: AppMotion.fast,
+                                        scaleBegin: 0.85,
+                                        child: loadedState.isEnrolling
+                                            ? const SizedBox(
+                                                key: ValueKey<String>(
+                                                  'cta_busy',
+                                                ),
+                                                width: 18,
+                                                height: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                ),
+                                              )
+                                            : Icon(
+                                                loadedCourse.isEnrolled
+                                                    ? Icons.play_arrow_rounded
+                                                    : (loadedCourse.priceCoins >
+                                                            0
+                                                        ? Icons
+                                                            .lock_open_rounded
+                                                        : Icons
+                                                            .school_outlined),
+                                                key: ValueKey<String>(
+                                                  '${loadedCourse.isEnrolled}_${loadedCourse.priceCoins > 0}',
+                                                ),
+                                              ),
+                                      ),
+                                      label: AppAnimatedSwitch(
+                                        duration: AppMotion.fast,
+                                        child: Text(
+                                          !loadedCourse.isEnrolled &&
+                                                  loadedCourse.priceCoins > 0
+                                              ? l10n.courseBuyAndStart(
+                                                  loadedCourse.priceCoins,
+                                                )
+                                              : (loadedCourse.isEnrolled &&
+                                                      loadedCourse
+                                                              .progressPercent >
+                                                          0
+                                                  ? l10n.courseContinueButton
+                                                  : l10n.courseStartButton),
+                                          key: ValueKey<String>(
+                                            '${loadedCourse.isEnrolled}_${loadedCourse.priceCoins}_${loadedCourse.progressPercent > 0}',
                                           ),
-                                    label: Text(
-                                      !loadedCourse.isEnrolled &&
-                                              loadedCourse.priceCoins > 0
-                                          ? l10n.courseBuyAndStart(
-                                              loadedCourse.priceCoins,
-                                            )
-                                          : (loadedCourse.isEnrolled &&
-                                                  loadedCourse.progressPercent >
-                                                      0
-                                              ? l10n.courseContinueButton
-                                              : l10n.courseStartButton),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -514,143 +554,148 @@ class _CourseDetailViewState extends State<_CourseDetailView> {
                 ),
           body: Builder(
             builder: (context) {
+              final Widget body;
               if (state is CourseDetailLoading) {
-                return const AdaptiveContentContainer(
+                body = const AdaptiveContentContainer(
+                  key: ValueKey<String>('course_loading'),
                   maxWidth: 840,
                   child: SkeletonListView(itemCount: 4),
                 );
-              }
-              if (state is CourseDetailError) {
-                return ErrorStateView(
+              } else if (state is CourseDetailError) {
+                body = ErrorStateView(
+                  key: const ValueKey<String>('course_error'),
                   message: state.message,
                   onRetry: () => context
                       .read<CourseDetailBloc>()
                       .add(CourseDetailRequested(widget.courseId)),
                 );
-              }
-              if (state is! CourseDetailLoaded) return const SizedBox.shrink();
+              } else if (state is! CourseDetailLoaded) {
+                body = const SizedBox.shrink(
+                  key: ValueKey<String>('course_idle'),
+                );
+              } else {
+                final course = state.course;
+                final reviews = state.reviews;
 
-              final course = state.course;
-              final reviews = state.reviews;
-
-              return SingleChildScrollView(
-                child: AdaptiveContentContainer(
-                  maxWidth: 840,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CourseDetailHeroCard(
-                        course: course,
-                        heroTag: widget.heroTag,
-                      ),
-                      const SizedBox(height: 14),
-                      CourseMetaBar(course: course),
-                      if (!isGuest) ...[
+                body = SingleChildScrollView(
+                  key: const ValueKey<String>('course_loaded'),
+                  child: AdaptiveContentContainer(
+                    maxWidth: 840,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CourseDetailHeroCard(
+                          course: course,
+                          heroTag: widget.heroTag,
+                        ),
                         const SizedBox(height: 14),
-                        CourseProgressCard(course: course),
-                      ],
-                      const SizedBox(height: 18),
-                      CourseDetailTabBar(
-                        selectedIndex: _selectedTab,
-                        lessonsCount: course.lessons.length,
-                        reviewsCount: reviews.reviewsCount,
-                        onSelected: (idx) =>
-                            setState(() => _selectedTab = idx),
-                      ),
-                      const SizedBox(height: 16),
-                      AnimatedSwitcher(
-                        duration: AppMotion.resolve(context, AppMotion.standard),
-                        switchInCurve: AppMotion.curve,
-                        switchOutCurve: AppMotion.standardCurve,
-                        transitionBuilder: (child, anim) => FadeTransition(
-                          opacity: anim,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0.05, 0),
-                              end: Offset.zero,
-                            ).animate(anim),
-                            child: child,
+                        CourseMetaBar(course: course),
+                        if (!isGuest) ...[
+                          const SizedBox(height: 14),
+                          CourseProgressCard(course: course),
+                        ],
+                        const SizedBox(height: 18),
+                        CourseDetailTabBar(
+                          selectedIndex: _selectedTab,
+                          lessonsCount: course.lessons.length,
+                          reviewsCount: reviews.reviewsCount,
+                          onSelected: (idx) =>
+                              setState(() => _selectedTab = idx),
+                        ),
+                        const SizedBox(height: 16),
+                        AppAnimatedSwitch(
+                          duration: AppMotion.standard,
+                          alignment: Alignment.topCenter,
+                          slideBegin: const Offset(0.03, 0),
+                          child: KeyedSubtree(
+                            key: ValueKey<int>(_selectedTab),
+                            child: _selectedTab == 0
+                                ? CourseLessonsTab(
+                                    course: course,
+                                    isGuest: isGuest,
+                                    onLessonTap: (lesson) async {
+                                      if (isGuest) {
+                                        final ok =
+                                            await requireRegisteredUserOrPrompt(
+                                          context,
+                                          reason:
+                                              l10n.guestCourseBlockedNotice,
+                                        );
+                                        if (ok && context.mounted) {
+                                          context
+                                              .read<CourseDetailBloc>()
+                                              .add(
+                                                CourseDetailRequested(
+                                                  widget.courseId,
+                                                ),
+                                              );
+                                        }
+                                        return;
+                                      }
+                                      await _openLesson(
+                                        course.id,
+                                        lesson.id,
+                                        course: course,
+                                      );
+                                    },
+                                  )
+                                : _selectedTab == 1
+                                    ? CourseAboutTab(
+                                        course: course,
+                                        isGuest: isGuest,
+                                        isDownloadingOffline:
+                                            state.isDownloadingOffline,
+                                        onToggleOffline: () => context
+                                            .read<CourseDetailBloc>()
+                                            .add(
+                                              const CourseOfflineDownloadToggled(),
+                                            ),
+                                      )
+                                    : CourseReviewsTab(
+                                        reviews: reviews,
+                                        currentUserId: currentUserId,
+                                        isGuest: isGuest,
+                                        isSubmitting: state.isSubmittingReview,
+                                        onWriteOrEditReview:
+                                            (existing) async {
+                                          if (isGuest) {
+                                            final ok =
+                                                await requireRegisteredUserOrPrompt(
+                                              context,
+                                              reason: l10n
+                                                  .guestCourseBlockedNotice,
+                                            );
+                                            if (ok && context.mounted) {
+                                              context
+                                                  .read<CourseDetailBloc>()
+                                                  .add(
+                                                    CourseDetailRequested(
+                                                      widget.courseId,
+                                                    ),
+                                                  );
+                                            }
+                                            return;
+                                          }
+                                          await _showReviewDialog(
+                                            context,
+                                            existing: existing,
+                                          );
+                                        },
+                                        onDeleteMyReview: () => context
+                                            .read<CourseDetailBloc>()
+                                            .add(const CourseMyReviewDeleted()),
+                                      ),
                           ),
                         ),
-                        child: KeyedSubtree(
-                          key: ValueKey<int>(_selectedTab),
-                          child: _selectedTab == 0
-                              ? CourseLessonsTab(
-                                  course: course,
-                                  isGuest: isGuest,
-                                  onLessonTap: (lesson) async {
-                                    if (isGuest) {
-                                      final ok =
-                                          await requireRegisteredUserOrPrompt(
-                                        context,
-                                        reason: l10n.guestCourseBlockedNotice,
-                                      );
-                                      if (ok && context.mounted) {
-                                        context.read<CourseDetailBloc>().add(
-                                              CourseDetailRequested(
-                                                widget.courseId,
-                                              ),
-                                            );
-                                      }
-                                      return;
-                                    }
-                                    await _openLesson(
-                                      course.id,
-                                      lesson.id,
-                                      course: course,
-                                    );
-                                  },
-                                )
-                              : _selectedTab == 1
-                                  ? CourseAboutTab(
-                                      course: course,
-                                      isGuest: isGuest,
-                                      isDownloadingOffline:
-                                          state.isDownloadingOffline,
-                                      onToggleOffline: () => context
-                                          .read<CourseDetailBloc>()
-                                          .add(
-                                            const CourseOfflineDownloadToggled(),
-                                          ),
-                                    )
-                                  : CourseReviewsTab(
-                                      reviews: reviews,
-                                      currentUserId: currentUserId,
-                                      isGuest: isGuest,
-                                      isSubmitting: state.isSubmittingReview,
-                                      onWriteOrEditReview: (existing) async {
-                                        if (isGuest) {
-                                          final ok =
-                                              await requireRegisteredUserOrPrompt(
-                                            context,
-                                            reason:
-                                                l10n.guestCourseBlockedNotice,
-                                          );
-                                          if (ok && context.mounted) {
-                                            context
-                                                .read<CourseDetailBloc>()
-                                                .add(
-                                                  CourseDetailRequested(
-                                                    widget.courseId,
-                                                  ),
-                                                );
-                                          }
-                                          return;
-                                        }
-                                        await _showReviewDialog(
-                                          context,
-                                          existing: existing,
-                                        );
-                                      },
-                                      onDeleteMyReview: () => context
-                                          .read<CourseDetailBloc>()
-                                          .add(const CourseMyReviewDeleted()),
-                                    ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                );
+              }
+
+              return AppAnimatedSwitch(
+                alignment: Alignment.topCenter,
+                child: body,
               );
             },
           ),

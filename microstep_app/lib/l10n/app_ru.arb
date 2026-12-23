@@ -1142,5 +1142,333 @@
     "placeholders": {
       "coins": { "type": "int" }
     }
+  },
+
+  "battlesTitle": "Битвы",
+  "homeBattlesSubtitle": "Онлайн-викторины с живыми игроками",
+  "battleJoinByCodeButton": "Войти по коду",
+  "battleJoinByCodeTitle": "Вход по коду комнаты",
+  "battleJoinRoomAction": "Войти в комнату",
+  "battleRoomCodeLabel": "Код комнаты",
+  "battleRoomCodeHint": "4 цифры",
+  "battleRefreshTooltip": "Обновить список",
+  "battleTabOpenRooms": "Открытые комнаты",
+  "battleTabPublic": "Публичные",
+  "battleTabMine": "Мои",
+  "battleCreateBattlefieldAction": "Создать поле",
+  "battleOpenRoomsEmptyTitle": "Открытых комнат пока нет",
+  "battleOpenRoomsEmptySubtitle": "Обновите список позже или создайте свою комнату из макета",
+  "battlePublicEmptyTitle": "Публичных полей битвы пока нет",
+  "battlePublicEmptySubtitle": "Создайте первое поле битвы и откройте его другим игрокам",
+  "battleMineEmptyTitle": "У вас пока нет полей битвы",
+  "battleMineEmptySubtitle": "Создайте макет с вопросами вручную или с помощью ИИ",
+  "battleHostLabel": "Хост: {host}",
+  "@battleHostLabel": {
+    "placeholders": {
+      "host": { "type": "String" }
+    }
+  },
+  "battleAuthorLabel": "Автор: {author}",
+  "@battleAuthorLabel": {
+    "placeholders": {
+      "author": { "type": "String" }
+    }
+  },
+  "battleOpenRoomMeta": "{current} / {max} · {seconds} с · {scoring}",
+  "@battleOpenRoomMeta": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" },
+      "seconds": { "type": "int" },
+      "scoring": { "type": "String" }
+    }
+  },
+  "battleQuestionsCount": "{count} вопр.",
+  "@battleQuestionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleSecondsShort": "{seconds} с",
+  "@battleSecondsShort": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "battleScoringSpeed": "Скорость",
+  "battleScoringFixed": "Фикс",
+  "battleVisibilityPublic": "Публичная",
+  "battleVisibilityCode": "По коду",
+  "battleDifficultyMixed": "Смешанная",
+  "battleDifficultyEasy": "Лёгкий",
+  "battleDifficultyMedium": "Средний",
+  "battleDifficultyHard": "Сложный",
+
+  "battleOfflineTitle": "Требуется подключение к интернету",
+  "battleOfflineSubtitle": "Онлайн-битвы проходят только с живыми игроками в реальном времени.",
+
+  "battlefieldDetailTitle": "Поле битвы",
+  "battlePublicRoomToggle": "Публичная комната",
+  "battlePublicRoomHintOn": "Комната появится в списке открытых комнат",
+  "battlePublicRoomHintOff": "Вход только по 4-значному коду",
+  "battleCreateRoomButton": "Создать комнату",
+  "battleDetailMetaLine": "{questions} вопр. · ответ {answerSec} с · выбор {pickSec} с · {scoring}",
+  "@battleDetailMetaLine": {
+    "placeholders": {
+      "questions": { "type": "int" },
+      "answerSec": { "type": "int" },
+      "pickSec": { "type": "int" },
+      "scoring": { "type": "String" }
+    }
+  },
+  "battleDetailMaxQuestions": "раундов до {maxQuestions}",
+  "@battleDetailMaxQuestions": {
+    "placeholders": {
+      "maxQuestions": { "type": "int" }
+    }
+  },
+  "battleDeleteConfirmTitle": "Удалить поле битвы?",
+  "battleDeleteConfirmMessage": "Макет и его вопросы будут удалены без возможности восстановления.",
+  "battleDeletedSuccess": "Поле битвы удалено",
+  "battleMoreActionsTooltip": "Действия",
+
+  "battleEditorCreateTitle": "Новое поле битвы",
+  "battleEditorEditTitle": "Редактировать поле",
+  "battleEditorTitleLabel": "Название поля битвы",
+  "battleEditorTitleHint": "Например: Основы SQL",
+  "battleEditorDescriptionLabel": "Описание (необязательно)",
+  "battleEditorSettingsTitle": "Настройки матча",
+  "battleEditorAnswerTimeLabel": "Время на ответ",
+  "battleEditorPickTimeLabel": "Время на выбор вопроса",
+  "battleEditorScoringLabel": "Подсчёт очков",
+  "battleEditorVisibilityLabel": "Видимость макета",
+  "battleEditorMaxQuestionsLabel": "Макс. вопросов в матче (необязательно)",
+  "battleEditorMaxQuestionsHint": "Оставьте пустым для всех вопросов (3..100)",
+  "battleEditorQuestionsHeader": "Вопросы ({count})",
+  "@battleEditorQuestionsHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleEditorQuestionNumber": "Вопрос {number}",
+  "@battleEditorQuestionNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleEditorQuestionTextLabel": "Текст вопроса",
+  "battleEditorPickerLabel": "Метка карточки (необязательно)",
+  "battleEditorPickerLabelHint": "Короткая подсказка темы без спойлера",
+  "battleEditorOptionLabel": "Вариант {number}",
+  "@battleEditorOptionLabel": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleEditorMarkCorrectTooltip": "Отметить как верный ответ",
+  "battleEditorRemoveOptionTooltip": "Удалить вариант",
+  "battleEditorRemoveQuestionTooltip": "Удалить вопрос",
+  "battleEditorAddOption": "Добавить вариант",
+  "battleEditorAddQuestion": "Добавить вопрос",
+  "battleEditorCreateSubmit": "Создать поле",
+  "battleEditorSaveSubmit": "Сохранить изменения",
+  "battleEditorSavedSuccess": "Поле битвы сохранено",
+  "battleCounterCharsWords": "{chars}/{maxChars} симв. · {words}/{maxWords} слов",
+  "@battleCounterCharsWords": {
+    "placeholders": {
+      "chars": { "type": "int" },
+      "maxChars": { "type": "int" },
+      "words": { "type": "int" },
+      "maxWords": { "type": "int" }
+    }
+  },
+
+  "battleAiGenerateButton": "Сгенерировать с ИИ",
+  "battleAiSheetTitle": "ИИ-генерация вопросов",
+  "battleAiBalanceLabel": "Баланс: {balance}",
+  "@battleAiBalanceLabel": {
+    "placeholders": {
+      "balance": { "type": "int" }
+    }
+  },
+  "battleAiTopicLabel": "Тема вопросов",
+  "battleAiTopicHint": "Минимум 3 символа",
+  "battleAiDescLabel": "Уточнение (необязательно)",
+  "battleAiQuestionCountLabel": "Количество вопросов: {count}",
+  "@battleAiQuestionCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "battleAiOptionsCountLabel": "Вариантов на вопрос",
+  "battleAiDifficultyLabel": "Сложность",
+  "battleAiConfirmButton": "Сгенерировать · {cost}",
+  "@battleAiConfirmButton": {
+    "placeholders": {
+      "cost": { "type": "int" }
+    }
+  },
+  "battleAiGeneratingLabel": "Генерация...",
+  "battleAiQuestionsAdded": "Добавлено вопросов: {count}",
+  "@battleAiQuestionsAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "battleConnectingLabel": "Подключение к комнате...",
+  "battleTapToCopyCode": "Нажмите, чтобы скопировать код",
+  "battleCodeCopied": "Код комнаты скопирован",
+  "battleTtlRemaining": "осталось {minutes} мин",
+  "@battleTtlRemaining": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "battleParticipantsHeader": "Участники ({current} / {max})",
+  "@battleParticipantsHeader": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "battleYouLabel": "Вы",
+  "battleHostBadge": "Хост",
+  "battleStartMatchButton": "Начать игру",
+  "battleNeedTwoPlayersHint": "Для старта нужно минимум 2 игрока",
+  "battleWaitingForHost": "Ожидание старта от хоста",
+  "battleGetReadyLabel": "Приготовьтесь",
+  "battleTotalRoundsLabel": "Раундов: {total}",
+  "@battleTotalRoundsLabel": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "battleRoundProgress": "Вопрос {current} из {total}",
+  "@battleRoundProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleAnsweredProgress": "Ответили {answered}/{total}",
+  "@battleAnsweredProgress": {
+    "placeholders": {
+      "answered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleScoreCompact": "{score} очк.",
+  "@battleScoreCompact": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "battleRoundPointsEarned": "Верно! +{points} очк.",
+  "@battleRoundPointsEarned": {
+    "placeholders": {
+      "points": { "type": "int" }
+    }
+  },
+  "battleRoundWrongAnswer": "Неверный ответ",
+  "battleRoundNoAnswer": "Время вышло",
+  "battlePickNextTitle": "Выберите следующий вопрос",
+  "battleCardNumber": "Вопрос #{number}",
+  "@battleCardNumber": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleOtherPlayerPicking": "Игрок {name} выбирает следующий вопрос",
+  "@battleOtherPlayerPicking": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "battleMatchFinishedTitle": "Итоги битвы",
+  "battleWinnerLabel": "Победитель: {names}",
+  "@battleWinnerLabel": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  },
+  "battleCorrectCount": "Верно: {correct} из {total}",
+  "@battleCorrectCount": {
+    "placeholders": {
+      "correct": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "battleRematchButton": "Реванш",
+  "battleExitButton": "Выйти",
+  "battleWaitingForRematchHint": "Хост может запустить реванш",
+  "battleLeaveMatchTitle": "Покинуть матч?",
+  "battleLeaveMatchMessage": "Если выйти сейчас, матч завершится для всех участников.",
+  "battleLeaveConfirmButton": "Выйти из матча",
+  "battleMatchCancelledPlayerLeft": "Матч отменён: игрок {name} покинул комнату",
+  "@battleMatchCancelledPlayerLeft": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "battleMatchCancelledGeneric": "Матч был отменён",
+  "battleConnectionLostMatch": "Соединение с комнатой прервано. Матч остановлен.",
+
+  "battleErrInsufficientBalance": "Недостаточно монет для генерации",
+  "battleErrAiRateLimited": "Подождите несколько секунд перед следующим запросом",
+  "battleErrAiBusy": "Генерация уже выполняется, дождитесь результата",
+  "battleErrAiGenerationFailed": "Не удалось сгенерировать вопросы. Монеты возвращены.",
+  "battleErrAiUnavailable": "ИИ-генерация сейчас недоступна",
+  "battleErrAiTopicTooShort": "Тема должна содержать минимум 3 символа",
+  "battleErrAiTopicTooLong": "Тема не должна превышать 150 символов",
+  "battleErrRoomNotFound": "Комната с таким кодом не найдена",
+  "battleErrRoomExpired": "Время жизни комнаты истекло",
+  "battleErrMatchStarted": "Матч в этой комнате уже начался",
+  "battleErrRoomFull": "В комнате больше нет свободных мест",
+  "battleErrBattlefieldNotFound": "Поле битвы не найдено",
+  "battleErrForbidden": "Недостаточно прав для этого действия",
+  "battleErrUnauthorized": "Войдите в аккаунт, чтобы продолжить",
+  "battleErrNotEnoughQuestions": "В поле битвы должно быть минимум 3 вопроса",
+  "battleErrNotEnoughPlayers": "Нужно минимум 2 игрока для старта",
+  "battleErrNotHost": "Это действие доступно только хосту",
+  "battleErrAlreadyAnswered": "Ответ на этот вопрос уже отправлен",
+  "battleErrGeneric": "Не удалось выполнить запрос. Попробуйте снова.",
+  "battleValTitleRequired": "Введите название поля битвы",
+  "battleValMaxQuestionsRange": "Лимит вопросов должен быть от 3 до 100",
+  "battleValQuestionTextEmpty": "Вопрос {number}: введите текст вопроса",
+  "@battleValQuestionTextEmpty": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValQuestionTextLimit": "Вопрос {number}: превышен лимит (350 симв. / 50 слов)",
+  "@battleValQuestionTextLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValPickerLabelLimit": "Вопрос {number}: метка длиннее 25 симв. или 3 слов",
+  "@battleValPickerLabelLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionEmpty": "Вопрос {number}: заполните все варианты ответа",
+  "@battleValOptionEmpty": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionLimit": "Вопрос {number}: вариант превышает 400 симв. / 50 слов",
+  "@battleValOptionLimit": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
+  "battleValOptionsDuplicate": "Вопрос {number}: варианты ответа не должны повторяться",
+  "@battleValOptionsDuplicate": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
   }
 }

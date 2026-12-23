@@ -484,18 +484,24 @@ class _FoldersViewState extends State<_FoldersView> {
                       decoration: InputDecoration(
                         hintText: l10n.quizletSearchHint,
                         prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _searchCtrl.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear_rounded),
-                                onPressed: () {
-                                  _searchCtrl.clear();
-                                  _reload();
-                                },
-                              )
-                            : IconButton(
-                                icon: const Icon(Icons.arrow_forward_rounded),
-                                onPressed: _reload,
-                              ),
+                        suffixIcon: AppAnimatedSwitch(
+                          duration: AppMotion.fast,
+                          scaleBegin: 0.85,
+                          child: _searchCtrl.text.isNotEmpty
+                              ? IconButton(
+                                  key: const ValueKey<bool>(true),
+                                  icon: const Icon(Icons.clear_rounded),
+                                  onPressed: () {
+                                    _searchCtrl.clear();
+                                    _reload();
+                                  },
+                                )
+                              : IconButton(
+                                  key: const ValueKey<bool>(false),
+                                  icon: const Icon(Icons.arrow_forward_rounded),
+                                  onPressed: _reload,
+                                ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -624,179 +630,214 @@ class _FoldersViewState extends State<_FoldersView> {
               Expanded(
                 child: Builder(
                   builder: (context) {
+                    final Widget body;
                     if (state is FoldersLoading) {
-                      return const SingleChildScrollView(
+                      body = const SingleChildScrollView(
+                        key: ValueKey<String>('folders_loading'),
                         child: AdaptiveContentContainer(
                           child: SkeletonListView(itemCount: 4),
                         ),
                       );
-                    }
-                    if (state is FoldersError) {
-                      return ErrorStateView(
+                    } else if (state is FoldersError) {
+                      body = ErrorStateView(
+                        key: const ValueKey<String>('folders_error'),
                         message: state.message,
                         onRetry: _reload,
                       );
-                    }
-                    if (state is FoldersEmpty) {
-                      return EmptyStateView(
+                    } else if (state is FoldersEmpty) {
+                      body = EmptyStateView(
+                        key: const ValueKey<String>('folders_empty'),
                         icon: Icons.folder_open_outlined,
                         title: l10n.quizletEmptyTitle,
                         subtitle: l10n.quizletEmptySubtitle,
                         ctaLabel: l10n.quizletCreateDeckManual,
                         onCtaPressed: () => _openDeckBuilder(),
                       );
-                    }
-                    if (state is! FoldersLoaded) return const SizedBox.shrink();
-
-                    final showFolders =
-                        state.contentFilter != QuizletHubFilter.decks &&
-                            state.folders.isNotEmpty;
-                    final showDecks =
-                        state.contentFilter != QuizletHubFilter.folders &&
-                            state.modules.isNotEmpty;
-
-                    if (!showFolders && !showDecks) {
-                      return EmptyStateView(
-                        icon: Icons.style_outlined,
-                        title: l10n.quizletEmptyTitle,
-                        subtitle: l10n.quizletEmptySubtitle,
-                        ctaLabel: l10n.quizletCreateDeckManual,
-                        onCtaPressed: () => _openDeckBuilder(),
+                    } else if (state is! FoldersLoaded) {
+                      body = const SizedBox.shrink(
+                        key: ValueKey<String>('folders_idle'),
                       );
+                    } else {
+                      final showFolders =
+                          state.contentFilter != QuizletHubFilter.decks &&
+                              state.folders.isNotEmpty;
+                      final showDecks =
+                          state.contentFilter != QuizletHubFilter.folders &&
+                              state.modules.isNotEmpty;
+
+                      if (!showFolders && !showDecks) {
+                        body = EmptyStateView(
+                          key: ValueKey<String>(
+                            'folders_filtered_empty_${state.contentFilter.name}',
+                          ),
+                          icon: Icons.style_outlined,
+                          title: l10n.quizletEmptyTitle,
+                          subtitle: l10n.quizletEmptySubtitle,
+                          ctaLabel: l10n.quizletCreateDeckManual,
+                          onCtaPressed: () => _openDeckBuilder(),
+                        );
+                      } else {
+                        body = RefreshIndicator(
+                          key: ValueKey<String>(
+                            'folders_loaded_${_activeTab}_${state.contentFilter.name}',
+                          ),
+                          onRefresh: () async => _reload(),
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: AdaptiveContentContainer(
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                8,
+                                16,
+                                bottomPadding,
+                              ),
+                              child: StaggeredColumn(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (showFolders) ...[
+                                    LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final isTwoCol =
+                                            constraints.maxWidth >= 680;
+                                        final cardWidth = isTwoCol
+                                            ? (constraints.maxWidth - 12) / 2
+                                            : constraints.maxWidth;
+                                        return Wrap(
+                                          spacing: 12,
+                                          runSpacing: 12,
+                                          children:
+                                              state.folders.map((folder) {
+                                            final isOwner =
+                                                currentUserId != null &&
+                                                    folder.ownerId ==
+                                                        currentUserId;
+                                            return SizedBox(
+                                              width: cardWidth,
+                                              child: _FolderCard(
+                                                folder: folder,
+                                                heroTag:
+                                                    'hub_folder_${folder.id}',
+                                                isOwner: isOwner,
+                                                isPublicTab:
+                                                    _activeTab == 'public',
+                                                onTap: () => _openFolderDetail(
+                                                  folder,
+                                                  heroTag:
+                                                      'hub_folder_${folder.id}',
+                                                ),
+                                                onEdit: isOwner
+                                                    ? () => _showFolderDialog(
+                                                          existing: folder,
+                                                        )
+                                                    : null,
+                                                onDelete: isOwner
+                                                    ? () =>
+                                                        _confirmDeleteFolder(
+                                                          folder,
+                                                        )
+                                                    : null,
+                                                onToggleSave: !isOwner &&
+                                                        folder.isPublic
+                                                    ? () async {
+                                                        if (isGuest) {
+                                                          final ok =
+                                                              await requireRegisteredUserOrPrompt(
+                                                            context,
+                                                          );
+                                                          if (!ok || !mounted) {
+                                                            return;
+                                                          }
+                                                        }
+                                                        if (!context.mounted) {
+                                                          return;
+                                                        }
+                                                        context
+                                                            .read<FoldersBloc>()
+                                                            .add(
+                                                              FolderSaveToggled(
+                                                                folderId:
+                                                                    folder.id,
+                                                                save: !folder
+                                                                    .isSaved,
+                                                              ),
+                                                            );
+                                                      }
+                                                    : null,
+                                              ),
+                                            );
+                                          }).toList(),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                  if (showFolders && showDecks)
+                                    const SizedBox(height: 22),
+                                  if (showDecks) ...[
+                                    SectionHeaderRow(
+                                      title:
+                                          '${l10n.quizletDecksSection} (${state.modules.length})',
+                                    ),
+                                    const SizedBox(height: 10),
+                                    LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final isTwoCol =
+                                            constraints.maxWidth >= 680;
+                                        final cardWidth = isTwoCol
+                                            ? (constraints.maxWidth - 12) / 2
+                                            : constraints.maxWidth;
+                                        return Wrap(
+                                          spacing: 12,
+                                          runSpacing: 10,
+                                          children: state.modules.map((mod) {
+                                            final isOwner =
+                                                currentUserId != null &&
+                                                    mod.ownerId ==
+                                                        currentUserId;
+                                            return SizedBox(
+                                              width: cardWidth,
+                                              child: _DeckSummaryCard(
+                                                module: mod,
+                                                heroTag: 'hub_deck_${mod.id}',
+                                                isOwner: isOwner,
+                                                onTap: () => _openModuleDetail(
+                                                  mod.id,
+                                                  heroTag: 'hub_deck_${mod.id}',
+                                                ),
+                                                onEdit: isOwner
+                                                    ? () => _openDeckBuilder(
+                                                          moduleId: mod.id,
+                                                        )
+                                                    : null,
+                                                onDelete: isOwner
+                                                    ? () =>
+                                                        _confirmDeleteModule(
+                                                          mod,
+                                                        )
+                                                    : null,
+                                              ),
+                                            );
+                                          }).toList(),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                  const SizedBox(height: 18),
+                                  QuizletTintedActionButton(
+                                    icon: Icons.add_rounded,
+                                    label: l10n.quizletCreateSheetTitle,
+                                    onPressed: _showCreateSheet,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }
                     }
 
-                    return RefreshIndicator(
-                      onRefresh: () async => _reload(),
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: AdaptiveContentContainer(
-                          padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
-                          child: StaggeredColumn(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (showFolders) ...[
-                                LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final isTwoCol = constraints.maxWidth >= 680;
-                                    final cardWidth = isTwoCol
-                                        ? (constraints.maxWidth - 12) / 2
-                                        : constraints.maxWidth;
-                                    return Wrap(
-                                      spacing: 12,
-                                      runSpacing: 12,
-                                      children: state.folders.map((folder) {
-                                        final isOwner = currentUserId != null &&
-                                            folder.ownerId == currentUserId;
-                                        return SizedBox(
-                                          width: cardWidth,
-                                          child: _FolderCard(
-                                            folder: folder,
-                                            heroTag: 'hub_folder_${folder.id}',
-                                            isOwner: isOwner,
-                                            isPublicTab: _activeTab == 'public',
-                                            onTap: () => _openFolderDetail(
-                                              folder,
-                                              heroTag:
-                                                  'hub_folder_${folder.id}',
-                                            ),
-                                            onEdit: isOwner
-                                                ? () => _showFolderDialog(
-                                                      existing: folder,
-                                                    )
-                                                : null,
-                                            onDelete: isOwner
-                                                ? () =>
-                                                    _confirmDeleteFolder(folder)
-                                                : null,
-                                            onToggleSave: !isOwner &&
-                                                    folder.isPublic
-                                                ? () async {
-                                                    if (isGuest) {
-                                                      final ok =
-                                                          await requireRegisteredUserOrPrompt(
-                                                        context,
-                                                      );
-                                                      if (!ok || !mounted) {
-                                                        return;
-                                                      }
-                                                    }
-                                                    if (!context.mounted) {
-                                                      return;
-                                                    }
-                                                    context
-                                                        .read<FoldersBloc>()
-                                                        .add(
-                                                          FolderSaveToggled(
-                                                            folderId: folder.id,
-                                                            save:
-                                                                !folder.isSaved,
-                                                          ),
-                                                        );
-                                                  }
-                                                : null,
-                                          ),
-                                        );
-                                      }).toList(),
-                                    );
-                                  },
-                                ),
-                              ],
-                              if (showFolders && showDecks)
-                                const SizedBox(height: 22),
-                              if (showDecks) ...[
-                                SectionHeaderRow(
-                                  title:
-                                      '${l10n.quizletDecksSection} (${state.modules.length})',
-                                ),
-                                const SizedBox(height: 10),
-                                LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final isTwoCol = constraints.maxWidth >= 680;
-                                    final cardWidth = isTwoCol
-                                        ? (constraints.maxWidth - 12) / 2
-                                        : constraints.maxWidth;
-                                    return Wrap(
-                                      spacing: 12,
-                                      runSpacing: 10,
-                                      children: state.modules.map((mod) {
-                                        final isOwner = currentUserId != null &&
-                                            mod.ownerId == currentUserId;
-                                        return SizedBox(
-                                          width: cardWidth,
-                                          child: _DeckSummaryCard(
-                                            module: mod,
-                                            heroTag: 'hub_deck_${mod.id}',
-                                            isOwner: isOwner,
-                                            onTap: () => _openModuleDetail(
-                                              mod.id,
-                                              heroTag: 'hub_deck_${mod.id}',
-                                            ),
-                                            onEdit: isOwner
-                                                ? () => _openDeckBuilder(
-                                                      moduleId: mod.id,
-                                                    )
-                                                : null,
-                                            onDelete: isOwner
-                                                ? () =>
-                                                    _confirmDeleteModule(mod)
-                                                : null,
-                                          ),
-                                        );
-                                      }).toList(),
-                                    );
-                                  },
-                                ),
-                              ],
-                              const SizedBox(height: 18),
-                              QuizletTintedActionButton(
-                                icon: Icons.add_rounded,
-                                label: l10n.quizletCreateSheetTitle,
-                                onPressed: _showCreateSheet,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    return AppAnimatedSwitch(
+                      alignment: Alignment.topCenter,
+                      child: body,
                     );
                   },
                 ),

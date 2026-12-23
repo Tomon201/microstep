@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/app_motion.dart';
 import 'app_colors.dart';
 
 /// Light and Dark `ThemeData` definitions for Microstep v11:
@@ -24,6 +25,7 @@ abstract final class AppTheme {
       brightness: Brightness.light,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.backgroundLight,
+      pageTransitionsTheme: AppMotion.pageTransitionsTheme,
       extensions: const [MicrostepColorsExtension.light],
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.backgroundLight,
@@ -206,6 +208,7 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.backgroundDark,
+      pageTransitionsTheme: AppMotion.pageTransitionsTheme,
       extensions: const [MicrostepColorsExtension.dark],
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.backgroundDark,

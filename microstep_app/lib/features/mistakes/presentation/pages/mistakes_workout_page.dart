@@ -260,17 +260,29 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
             final isSelected = _selectedOption == opt;
             final isCorrectOption = item.checkAnswer(opt);
 
+            final isDimmed = isChecked && !isCorrectOption && !isSelected;
             Color bg = colors.surfaceMuted;
             Color? border;
+            Color textColor = theme.colorScheme.onSurface;
             Widget? trailing;
             if (isChecked && isCorrectOption) {
               bg = colors.success.withValues(alpha: 0.12);
               border = colors.success;
-              trailing = Icon(Icons.check_circle, color: colors.success);
+              textColor = colors.success;
+              trailing = Icon(
+                Icons.check_circle,
+                key: const ValueKey<String>('mk_correct'),
+                color: colors.success,
+              );
             } else if (isChecked && isSelected && !isCorrectOption) {
               bg = theme.colorScheme.error.withValues(alpha: 0.12);
               border = theme.colorScheme.error;
-              trailing = Icon(Icons.cancel, color: theme.colorScheme.error);
+              textColor = theme.colorScheme.error;
+              trailing = Icon(
+                Icons.cancel,
+                key: const ValueKey<String>('mk_wrong'),
+                color: theme.colorScheme.error,
+              );
             } else if (isSelected) {
               bg = theme.colorScheme.primary.withValues(alpha: 0.10);
               border = theme.colorScheme.primary;
@@ -281,55 +293,81 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
               child: PressableScale(
                 enabled: !isChecked,
                 enableHaptics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: isChecked
-                      ? null
-                      : () {
-                          setState(() => _selectedOption = opt);
-                          context
-                              .read<MistakesWorkoutBloc>()
-                              .add(MistakeAnswerSubmitted(opt));
-                        },
-                  child: AnimatedContainer(
-                    duration: AppMotion.resolve(context, AppMotion.fast),
-                    curve: AppMotion.curve,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(16),
-                      border: border != null
-                          ? Border.all(color: border, width: 1.6)
-                          : null,
-                    ),
-                    child: Row(
-                    children: [
-                      Icon(
-                        isSelected
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        color: isSelected
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface
-                                .withValues(alpha: 0.45),
+                child: AnimatedOpacity(
+                  opacity: isDimmed ? 0.55 : 1.0,
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  curve: AppMotion.curve,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: isChecked
+                        ? null
+                        : () {
+                            setState(() => _selectedOption = opt);
+                            context
+                                .read<MistakesWorkoutBloc>()
+                                .add(MistakeAnswerSubmitted(opt));
+                          },
+                    child: AnimatedContainer(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      curve: AppMotion.curve,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          opt,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: border != null
+                            ? Border.all(color: border, width: 1.6)
+                            : null,
+                      ),
+                      child: Row(
+                        children: [
+                          AppAnimatedSwitch(
+                            duration: AppMotion.quick,
+                            scaleBegin: 0.8,
+                            child: Icon(
+                              isSelected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              key: ValueKey<bool>(isSelected),
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.45),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AnimatedDefaultTextStyle(
+                              duration:
+                                  AppMotion.resolve(context, AppMotion.fast),
+                              curve: AppMotion.curve,
+                              style: (theme.textTheme.bodyLarge ??
+                                      const TextStyle())
+                                  .copyWith(
+                                color: textColor,
+                                fontWeight: (isSelected ||
+                                        (isChecked && isCorrectOption))
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                              ),
+                              child: Text(opt),
+                            ),
+                          ),
+                          AppAnimatedSwitch(
+                            duration: AppMotion.quick,
+                            scaleBegin: 0.8,
+                            child: trailing ??
+                                const SizedBox.shrink(
+                                  key: ValueKey<String>('mk_none'),
+                                ),
+                          ),
+                        ],
                       ),
-                      ?trailing,
-                    ],
+                    ),
                   ),
                 ),
-              ),
               ),
             );
           }),
@@ -344,108 +382,145 @@ class _MistakesWorkoutViewState extends State<_MistakesWorkoutView> {
             ),
           ),
           const SizedBox(height: 12),
-          if (!state.isAnswerChecked && !_isReferenceRevealed)
-            FilledButton(
-              onPressed: () {
-                final typed = _answerCtrl.text.trim();
-                if (typed.isNotEmpty && item.checkAnswer(typed)) {
-                  context
-                      .read<MistakesWorkoutBloc>()
-                      .add(MistakeAnswerSubmitted(typed));
-                } else {
-                  setState(() => _isReferenceRevealed = true);
-                }
-              },
-              child: Text(l10n.commonCheck),
-            )
-          else if (!state.isAnswerChecked && _isReferenceRevealed) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.lessonReferenceAnswerLabel,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  SelectableText(
-                    item.correctAnswer,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.colorScheme.error,
-                      side: BorderSide(color: theme.colorScheme.error),
-                    ),
-                    onPressed: () => context.read<MistakesWorkoutBloc>().add(
-                          MistakeSelfEvaluated(
-                            isCorrect: false,
-                            userAnswer: _answerCtrl.text.trim(),
+          AnimatedSize(
+            duration: AppMotion.resolve(context, AppMotion.standard),
+            curve: AppMotion.curve,
+            alignment: Alignment.topCenter,
+            child: AppAnimatedSwitch(
+              alignment: Alignment.topCenter,
+              child: (!state.isAnswerChecked && !_isReferenceRevealed)
+                  ? FilledButton(
+                      key: ValueKey<String>(
+                        '${state.isAnswerChecked}_$_isReferenceRevealed',
+                      ),
+                      onPressed: () {
+                        final typed = _answerCtrl.text.trim();
+                        if (typed.isNotEmpty && item.checkAnswer(typed)) {
+                          context
+                              .read<MistakesWorkoutBloc>()
+                              .add(MistakeAnswerSubmitted(typed));
+                        } else {
+                          setState(() => _isReferenceRevealed = true);
+                        }
+                      },
+                      child: Text(l10n.commonCheck),
+                    )
+                  : (!state.isAnswerChecked && _isReferenceRevealed)
+                      ? Column(
+                          key: ValueKey<String>(
+                            '${state.isAnswerChecked}_$_isReferenceRevealed',
                           ),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary
+                                    .withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.lessonReferenceAnswerLabel,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  SelectableText(
+                                    item.correctAnswer,
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: theme.colorScheme.error,
+                                      side: BorderSide(
+                                        color: theme.colorScheme.error,
+                                      ),
+                                    ),
+                                    onPressed: () => context.read<MistakesWorkoutBloc>().add(
+                                          MistakeSelfEvaluated(
+                                            isCorrect: false,
+                                            userAnswer: _answerCtrl.text.trim(),
+                                          ),
+                                        ),
+                                    icon: const Icon(Icons.close_rounded),
+                                    label: Text(l10n.lessonSelfCheckWrongBtn),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: colors.success,
+                                      foregroundColor:
+                                          theme.colorScheme.onPrimary,
+                                    ),
+                                    onPressed: () => context.read<MistakesWorkoutBloc>().add(
+                                          MistakeSelfEvaluated(
+                                            isCorrect: true,
+                                            userAnswer: _answerCtrl.text.trim(),
+                                          ),
+                                        ),
+                                    icon: const Icon(Icons.check_rounded),
+                                    label: Text(l10n.lessonSelfCheckCorrectBtn),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        )
+                      : const SizedBox.shrink(
+                          key: ValueKey<String>('mk_free_checked'),
                         ),
-                    icon: const Icon(Icons.close_rounded),
-                    label: Text(l10n.lessonSelfCheckWrongBtn),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.success,
-                      foregroundColor: theme.colorScheme.onPrimary,
-                    ),
-                    onPressed: () => context.read<MistakesWorkoutBloc>().add(
-                          MistakeSelfEvaluated(
-                            isCorrect: true,
-                            userAnswer: _answerCtrl.text.trim(),
-                          ),
-                        ),
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(l10n.lessonSelfCheckCorrectBtn),
-                  ),
-                ),
-              ],
             ),
-          ],
-        ],
-        if (state.isAnswerChecked) ...[
-          const SizedBox(height: 14),
-          LessonFeedbackBanner(
-            isCorrect: state.isLastCorrect == true,
-            feedbackTitle: state.isLastCorrect == true
-                ? l10n.lessonCorrectFeedback
-                : l10n.lessonWrongFeedback(item.correctAnswer),
-            explanation: item.explanation,
-            isLastQuestion: state.isLastItem,
-            isSubmitting: state.isSubmitting,
-            onNextPressed: () {
-              setState(_resetItemInputs);
-              context
-                  .read<MistakesWorkoutBloc>()
-                  .add(const MistakeNextItemPressed());
-            },
           ),
         ],
+        AnimatedSize(
+          duration: AppMotion.resolve(context, AppMotion.standard),
+          curve: AppMotion.curve,
+          alignment: Alignment.topCenter,
+          child: AppAnimatedSwitch(
+            alignment: Alignment.topCenter,
+            child: state.isAnswerChecked
+                ? Padding(
+                    key: const ValueKey<bool>(true),
+                    padding: const EdgeInsets.only(top: 14),
+                    child: LessonFeedbackBanner(
+                      isCorrect: state.isLastCorrect == true,
+                      feedbackTitle: state.isLastCorrect == true
+                          ? l10n.lessonCorrectFeedback
+                          : l10n.lessonWrongFeedback(item.correctAnswer),
+                      explanation: item.explanation,
+                      isLastQuestion: state.isLastItem,
+                      isSubmitting: state.isSubmitting,
+                      onNextPressed: () {
+                        setState(_resetItemInputs);
+                        context
+                            .read<MistakesWorkoutBloc>()
+                            .add(const MistakeNextItemPressed());
+                      },
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey<bool>(false)),
+          ),
+        ),
       ],
     );
   }

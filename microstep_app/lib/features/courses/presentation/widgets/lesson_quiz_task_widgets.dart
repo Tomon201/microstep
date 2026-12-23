@@ -163,39 +163,57 @@ class LessonChoiceTaskView extends StatelessWidget {
           ...List.generate(question.options.length, (i) {
             final checked = selectedMultiIndices.contains(i);
             final isCorrectOpt = question.correctOptionIndices.contains(i);
+            final isDimmed = isChecked && !isCorrectOpt && !checked;
             Color bg = colors.surfaceMuted;
             Color? border;
+            Color textColor = theme.colorScheme.onSurface;
             if (isChecked && isCorrectOpt) {
               bg = colors.success.withValues(alpha: 0.12);
               border = colors.success;
+              textColor = colors.success;
             } else if (isChecked && checked && !isCorrectOpt) {
               bg = theme.colorScheme.error.withValues(alpha: 0.12);
               border = theme.colorScheme.error;
+              textColor = theme.colorScheme.error;
             } else if (checked) {
               bg = theme.colorScheme.primary.withValues(alpha: 0.10);
               border = theme.colorScheme.primary;
             }
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: AnimatedContainer(
-                duration: AppMotion.resolve(context, AppMotion.fast),
+              child: AnimatedOpacity(
+                opacity: isDimmed ? 0.55 : 1.0,
+                duration: AppMotion.resolve(context, AppMotion.standard),
                 curve: AppMotion.curve,
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(16),
-                  border: border != null
-                      ? Border.all(color: border, width: 1.6)
-                      : null,
-                ),
-                child: CheckboxListTile(
-                  value: checked,
-                  title: Text(
-                    question.options[i],
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                child: AnimatedContainer(
+                  duration: AppMotion.resolve(context, AppMotion.fast),
+                  curve: AppMotion.curve,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: border != null
+                        ? Border.all(color: border, width: 1.6)
+                        : null,
                   ),
-                  onChanged: isChecked
-                      ? null
-                      : (v) => onMultiToggled(i, v ?? false),
+                  child: CheckboxListTile(
+                    value: checked,
+                    title: AnimatedDefaultTextStyle(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      curve: AppMotion.curve,
+                      style:
+                          (theme.textTheme.bodyLarge ?? const TextStyle())
+                              .copyWith(
+                        fontWeight: (checked || (isChecked && isCorrectOpt))
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: textColor,
+                      ),
+                      child: Text(question.options[i]),
+                    ),
+                    onChanged: isChecked
+                        ? null
+                        : (v) => onMultiToggled(i, v ?? false),
+                  ),
                 ),
               ),
             );
@@ -204,18 +222,30 @@ class LessonChoiceTaskView extends StatelessWidget {
           ...List.generate(question.options.length, (i) {
             final selected = selectedSingleIndex == i;
             final isCorrectOption = question.correctOptionIndex == i;
+            final isDimmed = isChecked && !isCorrectOption && !selected;
 
             Color bg = colors.surfaceMuted;
             Color? border;
+            Color textColor = theme.colorScheme.onSurface;
             Widget? trailing;
             if (isChecked && isCorrectOption) {
               bg = colors.success.withValues(alpha: 0.12);
               border = colors.success;
-              trailing = Icon(Icons.check_circle, color: colors.success);
+              textColor = colors.success;
+              trailing = Icon(
+                Icons.check_circle,
+                key: const ValueKey<String>('opt_correct'),
+                color: colors.success,
+              );
             } else if (isChecked && selected && !isCorrectOption) {
               bg = theme.colorScheme.error.withValues(alpha: 0.12);
               border = theme.colorScheme.error;
-              trailing = Icon(Icons.cancel, color: theme.colorScheme.error);
+              textColor = theme.colorScheme.error;
+              trailing = Icon(
+                Icons.cancel,
+                key: const ValueKey<String>('opt_wrong'),
+                color: theme.colorScheme.error,
+              );
             } else if (selected) {
               bg = theme.colorScheme.primary.withValues(alpha: 0.10);
               border = theme.colorScheme.primary;
@@ -226,45 +256,71 @@ class LessonChoiceTaskView extends StatelessWidget {
               child: PressableScale(
                 enabled: !isChecked,
                 enableHaptics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: isChecked ? null : () => onSingleSelected(i),
-                  child: AnimatedContainer(
-                    duration: AppMotion.resolve(context, AppMotion.fast),
-                    curve: AppMotion.curve,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(16),
-                      border: border != null
-                          ? Border.all(color: border, width: 1.6)
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          selected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                          color: selected
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.45),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            question.options[i],
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                child: AnimatedOpacity(
+                  opacity: isDimmed ? 0.55 : 1.0,
+                  duration: AppMotion.resolve(context, AppMotion.standard),
+                  curve: AppMotion.curve,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: isChecked ? null : () => onSingleSelected(i),
+                    child: AnimatedContainer(
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      curve: AppMotion.curve,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: border != null
+                            ? Border.all(color: border, width: 1.6)
+                            : null,
+                      ),
+                      child: Row(
+                        children: [
+                          AppAnimatedSwitch(
+                            duration: AppMotion.quick,
+                            scaleBegin: 0.8,
+                            child: Icon(
+                              selected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              key: ValueKey<bool>(selected),
+                              color: selected
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.45),
                             ),
                           ),
-                        ),
-                        ?trailing,
-                      ],
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AnimatedDefaultTextStyle(
+                              duration:
+                                  AppMotion.resolve(context, AppMotion.fast),
+                              curve: AppMotion.curve,
+                              style: (theme.textTheme.bodyLarge ??
+                                      const TextStyle())
+                                  .copyWith(
+                                color: textColor,
+                                fontWeight:
+                                    (selected || (isChecked && isCorrectOption))
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
+                              ),
+                              child: Text(question.options[i]),
+                            ),
+                          ),
+                          AppAnimatedSwitch(
+                            duration: AppMotion.quick,
+                            scaleBegin: 0.8,
+                            child: trailing ??
+                                const SizedBox.shrink(
+                                  key: ValueKey<String>('opt_none'),
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -272,32 +328,43 @@ class LessonChoiceTaskView extends StatelessWidget {
             );
           }),
         const SizedBox(height: 16),
-        if (!isChecked)
-          FilledButton(
-            onPressed: isSubmitting ? null : onCheckPressed,
-            child: Text(l10n.commonCheck),
-          )
-        else
-          LessonFeedbackBanner(
-            isCorrect: isLastAnswerCorrect == true,
-            feedbackTitle: isLastAnswerCorrect == true
-                ? l10n.lessonCorrectFeedback
-                : l10n.lessonWrongFeedback(question.readableCorrectAnswer()),
-            explanation: question.explanation,
-            isLastQuestion: isLastQuestion,
-            isSubmitting: isSubmitting,
-            onNextPressed: onNextPressed,
-            overrideActionLabel:
-                question.questionType == QuizQuestionType.textInput &&
-                        isLastAnswerCorrect == false
-                    ? l10n.studyOverrideCorrectAction
-                    : null,
-            onOverridePressed:
-                question.questionType == QuizQuestionType.textInput &&
-                        isLastAnswerCorrect == false
-                    ? onOverrideCorrectPressed
-                    : null,
+        AnimatedSize(
+          duration: AppMotion.resolve(context, AppMotion.standard),
+          curve: AppMotion.curve,
+          alignment: Alignment.topCenter,
+          child: AppAnimatedSwitch(
+            alignment: Alignment.topCenter,
+            child: !isChecked
+                ? FilledButton(
+                    key: const ValueKey<bool>(false),
+                    onPressed: isSubmitting ? null : onCheckPressed,
+                    child: Text(l10n.commonCheck),
+                  )
+                : LessonFeedbackBanner(
+                    key: const ValueKey<bool>(true),
+                    isCorrect: isLastAnswerCorrect == true,
+                    feedbackTitle: isLastAnswerCorrect == true
+                        ? l10n.lessonCorrectFeedback
+                        : l10n.lessonWrongFeedback(
+                            question.readableCorrectAnswer(),
+                          ),
+                    explanation: question.explanation,
+                    isLastQuestion: isLastQuestion,
+                    isSubmitting: isSubmitting,
+                    onNextPressed: onNextPressed,
+                    overrideActionLabel:
+                        question.questionType == QuizQuestionType.textInput &&
+                                isLastAnswerCorrect == false
+                            ? l10n.studyOverrideCorrectAction
+                            : null,
+                    onOverridePressed:
+                        question.questionType == QuizQuestionType.textInput &&
+                                isLastAnswerCorrect == false
+                            ? onOverrideCorrectPressed
+                            : null,
+                  ),
           ),
+        ),
       ],
     );
   }
@@ -353,111 +420,136 @@ class LessonSelfCheckTaskView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (!isReferenceRevealed && !isChecked)
-          FilledButton.icon(
-            onPressed: isSubmitting ? null : onRevealReference,
-            icon: const Icon(Icons.visibility_outlined),
-            label: Text(l10n.lessonShowReferenceAnswer),
-          )
-        else ...[
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: theme.colorScheme.primary.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.lightbulb_outline_rounded,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.lessonReferenceAnswerLabel,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w800,
+        AnimatedSize(
+          duration: AppMotion.resolve(context, AppMotion.standard),
+          curve: AppMotion.curve,
+          alignment: Alignment.topCenter,
+          child: AppAnimatedSwitch(
+            alignment: Alignment.topCenter,
+            child: (!isReferenceRevealed && !isChecked)
+                ? FilledButton.icon(
+                    key: ValueKey<String>('${isReferenceRevealed}_$isChecked'),
+                    onPressed: isSubmitting ? null : onRevealReference,
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: Text(l10n.lessonShowReferenceAnswer),
+                  )
+                : Column(
+                    key: ValueKey<String>('${isReferenceRevealed}_$isChecked'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.lightbulb_outline_rounded,
+                                  size: 18,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  l10n.lessonReferenceAnswerLabel,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            SelectableText(
+                              question.effectiveReferenceAnswer,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                height: 1.45,
+                              ),
+                            ),
+                            if (question.explanation.trim().isNotEmpty &&
+                                !isChecked) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                question.explanation,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.72),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SelectableText(
-                  question.effectiveReferenceAnswer,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.45,
+                      const SizedBox(height: 16),
+                      if (!isChecked) ...[
+                        Text(
+                          l10n.lessonSelfCheckPrompt,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: theme.colorScheme.error,
+                                  side: BorderSide(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                                onPressed: isSubmitting
+                                    ? null
+                                    : () => onSelfGrade(false),
+                                icon: const Icon(Icons.close_rounded),
+                                label: Text(l10n.lessonSelfCheckWrongBtn),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: colors.success,
+                                  foregroundColor: theme.colorScheme.onPrimary,
+                                ),
+                                onPressed: isSubmitting
+                                    ? null
+                                    : () => onSelfGrade(true),
+                                icon: const Icon(Icons.check_rounded),
+                                label: Text(l10n.lessonSelfCheckCorrectBtn),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ] else
+                        LessonFeedbackBanner(
+                          isCorrect: isLastAnswerCorrect == true,
+                          feedbackTitle: isLastAnswerCorrect == true
+                              ? l10n.lessonCorrectFeedback
+                              : l10n.lessonWrongFeedback(
+                                  question.effectiveReferenceAnswer,
+                                ),
+                          explanation: question.explanation,
+                          isLastQuestion: isLastQuestion,
+                          isSubmitting: isSubmitting,
+                          onNextPressed: onNextPressed,
+                        ),
+                    ],
                   ),
-                ),
-                if (question.explanation.trim().isNotEmpty && !isChecked) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    question.explanation,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                    ),
-                  ),
-                ],
-              ],
-            ),
           ),
-          const SizedBox(height: 16),
-          if (!isChecked) ...[
-            Text(
-              l10n.lessonSelfCheckPrompt,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.colorScheme.error,
-                      side: BorderSide(color: theme.colorScheme.error),
-                    ),
-                    onPressed: isSubmitting ? null : () => onSelfGrade(false),
-                    icon: const Icon(Icons.close_rounded),
-                    label: Text(l10n.lessonSelfCheckWrongBtn),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.success,
-                      foregroundColor: theme.colorScheme.onPrimary,
-                    ),
-                    onPressed: isSubmitting ? null : () => onSelfGrade(true),
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(l10n.lessonSelfCheckCorrectBtn),
-                  ),
-                ),
-              ],
-            ),
-          ] else
-            LessonFeedbackBanner(
-              isCorrect: isLastAnswerCorrect == true,
-              feedbackTitle: isLastAnswerCorrect == true
-                  ? l10n.lessonCorrectFeedback
-                  : l10n.lessonWrongFeedback(question.effectiveReferenceAnswer),
-              explanation: question.explanation,
-              isLastQuestion: isLastQuestion,
-              isSubmitting: isSubmitting,
-              onNextPressed: onNextPressed,
-            ),
-        ],
+        ),
       ],
     );
   }

@@ -215,14 +215,16 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
   Widget _buildBody(BuildContext context, LessonPlayerState state) {
     final l10n = AppLocalizations.of(context);
 
+    final Widget body;
     if (state is LessonPlayerLoading) {
-      return const AdaptiveContentContainer(
+      body = const AdaptiveContentContainer(
+        key: ValueKey<String>('lesson_loading'),
         maxWidth: 760,
         child: SkeletonListView(itemCount: 3),
       );
-    }
-    if (state is LessonPlayerError) {
-      return ErrorStateView(
+    } else if (state is LessonPlayerError) {
+      body = ErrorStateView(
+        key: const ValueKey<String>('lesson_error'),
         message: state.message,
         onRetry: () => context.read<LessonPlayerBloc>().add(
               LessonPlayerStarted(
@@ -234,9 +236,9 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
               ),
             ),
       );
-    }
-    if (state is LessonPlayerEmpty) {
-      return EmptyStateView(
+    } else if (state is LessonPlayerEmpty) {
+      body = EmptyStateView(
+        key: const ValueKey<String>('lesson_empty'),
         icon: Icons.menu_book_outlined,
         title: l10n.lessonEmptyContentTitle,
         ctaLabel: state.nextLesson != null
@@ -257,17 +259,19 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
           }
         },
       );
-    }
-    if (state is LessonPlayerInProgress) {
-      return _buildInProgressPhase(context, state);
-    }
-    if (state is LessonPlayerCompleted) {
-      return LessonCompletionView(
+    } else if (state is LessonPlayerInProgress) {
+      body = KeyedSubtree(
+        key: const ValueKey<String>('lesson_in_progress'),
+        child: _buildInProgressPhase(context, state),
+      );
+    } else if (state is LessonPlayerCompleted) {
+      body = LessonCompletionView(
+        key: const ValueKey<String>('lesson_completed'),
         state: state,
         onExportTerms: () => _showExportTermsDialog(context, state.lesson),
         onOpenMistakesWorkout: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const MistakesWorkoutPage()),
+            AppPageRoute(builder: (_) => const MistakesWorkoutPage()),
           );
         },
         onNextLesson: (nextLesson) {
@@ -283,8 +287,11 @@ class _LessonPlayerViewState extends State<_LessonPlayerView> {
         },
         onBackToCourse: () => Navigator.of(context).pop(true),
       );
+    } else {
+      body = const SizedBox.shrink(key: ValueKey<String>('lesson_idle'));
     }
-    return const SizedBox.shrink();
+
+    return AppAnimatedSwitch(alignment: Alignment.topCenter, child: body);
   }
 
   Widget _buildInProgressPhase(

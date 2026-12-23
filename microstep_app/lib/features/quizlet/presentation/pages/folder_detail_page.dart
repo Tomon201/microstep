@@ -150,26 +150,40 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                       onTap: saving
                           ? null
                           : () => setDialogState(() => colorHex = hex),
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: c,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selected
-                                ? Theme.of(ctx).colorScheme.onSurface
-                                : Colors.transparent,
-                            width: 2.5,
+                      child: AnimatedScale(
+                        scale: selected ? 1.12 : 1.0,
+                        duration: AppMotion.resolve(ctx, AppMotion.quick),
+                        curve: AppMotion.curve,
+                        child: AnimatedContainer(
+                          duration: AppMotion.resolve(ctx, AppMotion.fast),
+                          curve: AppMotion.curve,
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: c,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selected
+                                  ? Theme.of(ctx).colorScheme.onSurface
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                          ),
+                          child: AppAnimatedSwitch(
+                            duration: AppMotion.quick,
+                            scaleBegin: 0.65,
+                            child: selected
+                                ? const Icon(
+                                    Icons.check,
+                                    key: ValueKey<bool>(true),
+                                    size: 16,
+                                    color: Colors.white,
+                                  )
+                                : const SizedBox.shrink(
+                                    key: ValueKey<bool>(false),
+                                  ),
                           ),
                         ),
-                        child: selected
-                            ? const Icon(
-                                Icons.check,
-                                size: 16,
-                                color: Colors.white,
-                              )
-                            : null,
                       ),
                     );
                   }).toList(),
@@ -244,7 +258,24 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
                         onSuccess: (_) => Navigator.of(dialogCtx).pop(true),
                       );
                     },
-              child: Text(l10n.commonSave),
+              child: AppAnimatedSwitch(
+                duration: AppMotion.fast,
+                scaleBegin: 0.9,
+                child: saving
+                    ? SizedBox(
+                        key: const ValueKey<bool>(true),
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(ctx).colorScheme.onPrimary,
+                        ),
+                      )
+                    : Text(
+                        l10n.commonSave,
+                        key: const ValueKey<bool>(false),
+                      ),
+              ),
             ),
           ],
         ),
@@ -304,7 +335,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
 
   Future<void> _openCreateDeck(FolderDetailEntity detail) async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => ModuleEditorPage(initialFolderId: detail.id),
       ),
     );
@@ -315,7 +346,7 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
 
   Future<void> _openSmartImport(FolderDetailEntity detail) async {
     final imported = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => SmartImportPage(initialFolderId: detail.id),
       ),
     );
@@ -380,15 +411,24 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
           if (detail != null && !isOwner && detail.isPublic)
             TextButton.icon(
               onPressed: () => _toggleSave(detail),
-              icon: Icon(
-                detail.isSaved
-                    ? Icons.bookmark_added_rounded
-                    : Icons.bookmark_add_outlined,
+              icon: AppAnimatedSwitch(
+                duration: AppMotion.fast,
+                scaleBegin: 0.8,
+                child: Icon(
+                  detail.isSaved
+                      ? Icons.bookmark_added_rounded
+                      : Icons.bookmark_add_outlined,
+                  key: ValueKey<bool>(detail.isSaved),
+                ),
               ),
-              label: Text(
-                detail.isSaved
-                    ? l10n.foldersSavedLabel
-                    : l10n.foldersSaveAction,
+              label: AppAnimatedSwitch(
+                duration: AppMotion.fast,
+                child: Text(
+                  detail.isSaved
+                      ? l10n.foldersSavedLabel
+                      : l10n.foldersSaveAction,
+                  key: ValueKey<bool>(detail.isSaved),
+                ),
               ),
             ),
           if (detail != null && isOwner)
@@ -427,77 +467,101 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
     MicrostepColorsExtension colors,
     bool isOwner,
   ) {
+    final Widget body;
     if (_loading) {
-      return const AdaptiveContentContainer(
+      body = const AdaptiveContentContainer(
+        key: ValueKey<String>('folder_loading'),
         maxWidth: 820,
         child: SkeletonListView(itemCount: 4),
       );
-    }
-    if (_error != null && _detail == null) {
-      return ErrorStateView(message: _error!, onRetry: _load);
-    }
-    final detail = _detail;
-    if (detail == null) return const SizedBox.shrink();
+    } else if (_error != null && _detail == null) {
+      body = ErrorStateView(
+        key: const ValueKey<String>('folder_error'),
+        message: _error!,
+        onRetry: _load,
+      );
+    } else {
+      final detail = _detail;
+      if (detail == null) {
+        body = const SizedBox.shrink(key: ValueKey<String>('folder_empty'));
+      } else {
+        final totalTerms = detail.modules.fold<int>(
+          0,
+          (sum, m) => sum + m.termsCount,
+        );
 
-    final totalTerms = detail.modules.fold<int>(
-      0,
-      (sum, m) => sum + m.termsCount,
-    );
-
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: AdaptiveContentContainer(
-          maxWidth: 820,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              QuizletPillTabBar<int>(
-                selectedValue: _selectedTab,
-                options: [
-                  QuizletPillTabOption(
-                    value: 0,
-                    label: l10n.folderTabModules(detail.modules.length),
+        body = RefreshIndicator(
+          key: const ValueKey<String>('folder_loaded'),
+          onRefresh: _load,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: AdaptiveContentContainer(
+              maxWidth: 820,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  QuizletPillTabBar<int>(
+                    selectedValue: _selectedTab,
+                    options: [
+                      QuizletPillTabOption(
+                        value: 0,
+                        label: l10n.folderTabModules(detail.modules.length),
+                      ),
+                      QuizletPillTabOption(
+                        value: 1,
+                        label: l10n.folderTabTerms(totalTerms),
+                      ),
+                    ],
+                    onChanged: (tab) {
+                      setState(() => _selectedTab = tab);
+                      if (tab == 1 && _aggregatedTerms == null) {
+                        _loadAggregatedTerms(detail);
+                      }
+                    },
                   ),
-                  QuizletPillTabOption(
-                    value: 1,
-                    label: l10n.folderTabTerms(totalTerms),
+                  if (detail.description.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      detail.description,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  AppAnimatedSwitch(
+                    duration: AppMotion.standard,
+                    alignment: Alignment.topCenter,
+                    slideBegin: const Offset(0.03, 0),
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(_selectedTab),
+                      child: _selectedTab == 0
+                          ? _buildModulesTab(
+                              context,
+                              l10n,
+                              theme,
+                              detail,
+                              isOwner,
+                            )
+                          : _buildTermsTab(
+                              context,
+                              l10n,
+                              theme,
+                              colors,
+                              detail,
+                            ),
+                    ),
                   ),
                 ],
-                onChanged: (tab) {
-                  setState(() => _selectedTab = tab);
-                  if (tab == 1 && _aggregatedTerms == null) {
-                    _loadAggregatedTerms(detail);
-                  }
-                },
               ),
-              if (detail.description.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(
-                  detail.description,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-              AnimatedSwitcher(
-                duration: AppMotion.resolve(context, AppMotion.standard),
-                switchInCurve: AppMotion.curve,
-                switchOutCurve: AppMotion.standardCurve,
-                child: KeyedSubtree(
-                  key: ValueKey<int>(_selectedTab),
-                  child: _selectedTab == 0
-                      ? _buildModulesTab(context, l10n, theme, detail, isOwner)
-                      : _buildTermsTab(context, l10n, theme, colors, detail),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
+        );
+      }
+    }
+
+    return AppAnimatedSwitch(alignment: Alignment.topCenter, child: body);
   }
 
   Widget _buildModulesTab(
@@ -622,102 +686,112 @@ class _FolderDetailPageState extends State<FolderDetailPage> {
     MicrostepColorsExtension colors,
     FolderDetailEntity detail,
   ) {
+    final Widget content;
     if (_loadingTerms) {
-      return const SkeletonListView(itemCount: 5);
-    }
-    final items = _aggregatedTerms ?? const [];
-    if (items.isEmpty) {
-      return EmptyStateView(
-        icon: Icons.style_outlined,
-        title: l10n.moduleNoTermsYet,
+      content = const SkeletonListView(
+        key: ValueKey<String>('folder_terms_loading'),
+        itemCount: 5,
       );
-    }
-      return Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              Builder(
-                builder: (context) {
-                  final entry = items[i];
-                  final t = entry.term;
-                  final mod = entry.module;
-                  return InkWell(
-                    onTap: () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ModuleDetailPage(moduleId: mod.id),
+    } else {
+      final items = _aggregatedTerms ?? const [];
+      if (items.isEmpty) {
+        content = EmptyStateView(
+          key: const ValueKey<String>('folder_terms_empty'),
+          icon: Icons.style_outlined,
+          title: l10n.moduleNoTermsYet,
+        );
+      } else {
+        content = Card(
+          key: const ValueKey<String>('folder_terms_list'),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                Builder(
+                  builder: (context) {
+                    final entry = items[i];
+                    final t = entry.term;
+                    final mod = entry.module;
+                    return InkWell(
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          AppPageRoute(
+                            builder: (_) => ModuleDetailPage(moduleId: mod.id),
+                          ),
+                        );
+                        if (mounted) await _load();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
                         ),
-                      );
-                      if (mounted) await _load();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 5,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: _masteryColor(context, t.masteryStatus),
-                              borderRadius: BorderRadius.circular(4),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 5,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: _masteryColor(context, t.masteryStatus),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  t.term,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.term,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  t.definition,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.78),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    t.definition,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.78),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  mod.title,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w600,
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    mod.title,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          if (t.isFavorite)
+                            if (t.isFavorite)
+                              Icon(
+                                Icons.star_rounded,
+                                size: 18,
+                                color: colors.warningAmber,
+                              ),
+                            const SizedBox(width: 4),
                             Icon(
-                              Icons.star_rounded,
-                              size: 18,
-                              color: colors.warningAmber,
+                              Icons.chevron_right_rounded,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.45),
                             ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.45),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+              ],
             ],
-          ],
-        ),
-      );
+          ),
+        );
+      }
+    }
+
+    return AppAnimatedSwitch(alignment: Alignment.topCenter, child: content);
   }
 }

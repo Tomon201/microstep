@@ -36,6 +36,8 @@ class Settings(BaseModel):
     lesson_completion_reward_coins: int = int(os.getenv("LESSON_COMPLETION_REWARD_COINS", "10"))
     daily_streak_bonus_coins: int = int(os.getenv("DAILY_STREAK_BONUS_COINS", "15"))
     ai_course_generation_cost_coins: int = int(os.getenv("AI_COURSE_GENERATION_COST_COINS", "50"))
+    battle_ai_gen_cost: int = int(os.getenv("BATTLE_AI_GEN_COST", "20"))
+    battle_ai_cooldown_sec: int = int(os.getenv("BATTLE_AI_COOLDOWN_SEC", "8"))
     lesson_completion_xp: int = int(os.getenv("LESSON_COMPLETION_XP", "25"))
     quizlet_session_xp: int = int(os.getenv("QUIZLET_SESSION_XP", "15"))
     mistakes_workout_xp: int = int(os.getenv("MISTAKES_WORKOUT_XP", "20"))

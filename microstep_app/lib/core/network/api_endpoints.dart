@@ -1,3 +1,5 @@
+import '../config/app_config.dart';
+
 /// Centralized REST API paths matching `docs/api_contract.md` (v11).
 /// All paths are relative to `AppConfig.apiBaseUrl` (`/api/v1`).
 abstract final class ApiEndpoints {
@@ -85,4 +87,37 @@ abstract final class ApiEndpoints {
   // 9. Media (Cloudinary) & Hive Offline Sync
   static const String mediaUpload = '/media/upload';
   static const String offlineSync = '/sync/offline';
+
+  // 10. Online Battles («Поля битвы»)
+  static const String battlefields = '/battles/battlefields';
+  static String battlefieldById(String id) => '/battles/battlefields/$id';
+  static const String battlesAiConfig = '/battles/ai/config';
+  static const String battlesAiGenerateQuestions =
+      '/battles/ai/generate-questions';
+  static const String battleRooms = '/battles/rooms';
+  static const String battleRoomsPublic = '/battles/rooms/public';
+  static String battleRoomByCode(String roomCode) =>
+      '/battles/rooms/${Uri.encodeComponent(roomCode.trim())}';
+
+  /// Builds the WebSocket URI from `AppConfig.apiBaseUrl` (`http` -> `ws`, `https` -> `wss`).
+  static Uri battleRoomWsUri({
+    required String roomCode,
+    required String playerId,
+    required String displayName,
+    String baseUrl = AppConfig.apiBaseUrl,
+  }) {
+    final httpUri = Uri.parse(baseUrl.trim());
+    final wsScheme = httpUri.scheme == 'https' ? 'wss' : 'ws';
+    final cleanPath = httpUri.path.endsWith('/')
+        ? httpUri.path.substring(0, httpUri.path.length - 1)
+        : httpUri.path;
+    return httpUri.replace(
+      scheme: wsScheme,
+      path: '$cleanPath/battles/ws/${Uri.encodeComponent(roomCode.trim())}',
+      queryParameters: {
+        'player_id': playerId.trim(),
+        'display_name': displayName.trim(),
+      },
+    );
+  }
 }

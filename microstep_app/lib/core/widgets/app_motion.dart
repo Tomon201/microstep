@@ -11,22 +11,40 @@ import '../theme/app_colors.dart';
 /// transitions, 280-420 ms for staggered entrances) with natural deceleration
 /// curves and zero bouncy/cartoonish easing.
 abstract final class AppMotion {
+  static const Duration quick = Duration(milliseconds: 140);
   static const Duration fast = Duration(milliseconds: 160);
+  static const Duration stateSwitch = Duration(milliseconds: 220);
   static const Duration standard = Duration(milliseconds: 260);
   static const Duration pageTransition = Duration(milliseconds: 300);
   static const Duration pageReverse = Duration(milliseconds: 240);
+  static const Duration count = Duration(milliseconds: 420);
   static const Duration staggerTotal = Duration(milliseconds: 580);
   static const Duration progress = Duration(milliseconds: 620);
   static const Duration flip = Duration(milliseconds: 400);
   static const Duration shake = Duration(milliseconds: 360);
 
   static const Curve curve = Curves.easeOutCubic;
+  static const Curve emphasizedDecel = Curves.easeOutQuart;
   static const Curve standardCurve = Curves.fastOutSlowIn;
   static const Curve inOutCurve = Curves.easeInOutCubic;
 
+  static const PageTransitionsTheme pageTransitionsTheme = PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      TargetPlatform.android: AppPageTransitionsBuilder(),
+      TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
+      TargetPlatform.iOS: AppPageTransitionsBuilder(),
+      TargetPlatform.linux: AppPageTransitionsBuilder(),
+      TargetPlatform.macOS: AppPageTransitionsBuilder(),
+      TargetPlatform.windows: AppPageTransitionsBuilder(),
+    },
+  );
+
   /// Returns true when the OS or platform requests reduced motion.
+  ///
+  /// Delegates to Flutter's `disableAnimationsOf` inherited-model aspect and
+  /// safely returns `false` if no `MediaQuery` ancestor exists.
   static bool reduceMotion(BuildContext context) {
-    return MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   /// Resolves [duration] to [Duration.zero] when reduced motion is enabled.
@@ -424,6 +442,179 @@ class AnimatedStatValue extends StatelessWidget {
   }
 }
 
+/// Finite, reduced-motion-aware wrapper around [AnimatedSwitcher].
+///
+/// Uses [StackFit.loose] inside [layoutBuilder] so it works safely inside both
+/// bounded (`Expanded`) and scrollable (`Column`/`SingleChildScrollView`)
+/// parents. Always pass a unique [ValueKey] on [child].
+class AppAnimatedSwitch extends StatelessWidget {
+  const AppAnimatedSwitch({
+    super.key,
+    required this.child,
+    this.duration = AppMotion.stateSwitch,
+    this.reverseDuration,
+    this.switchInCurve = AppMotion.curve,
+    this.switchOutCurve = Curves.easeInCubic,
+    this.slideBegin = Offset.zero,
+    this.scaleBegin = 1.0,
+    this.alignment = Alignment.center,
+  });
+
+  final Widget child;
+  final Duration duration;
+  final Duration? reverseDuration;
+  final Curve switchInCurve;
+  final Curve switchOutCurve;
+  final Offset slideBegin;
+  final double scaleBegin;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = AppMotion.reduceMotion(context);
+    return AnimatedSwitcher(
+      duration: AppMotion.resolve(context, duration),
+      reverseDuration:
+          AppMotion.resolve(context, reverseDuration ?? AppMotion.quick),
+      switchInCurve: switchInCurve,
+      switchOutCurve: switchOutCurve,
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: alignment,
+        children: [
+          ...previousChildren,
+          ?currentChild,
+        ],
+      ),
+      transitionBuilder: (child, animation) {
+        if (reduce) {
+          return FadeTransition(opacity: animation, child: child);
+        }
+        Widget result = child;
+        if (scaleBegin != 1.0) {
+          result = ScaleTransition(
+            scale: Tween<double>(begin: scaleBegin, end: 1.0).animate(animation),
+            child: result,
+          );
+        }
+        if (slideBegin != Offset.zero) {
+          result = SlideTransition(
+            position: Tween<Offset>(
+              begin: slideBegin,
+              end: Offset.zero,
+            ).animate(animation),
+            child: result,
+          );
+        }
+        return FadeTransition(opacity: animation, child: result);
+      },
+      child: child,
+    );
+  }
+}
+
+/// Finite, reduced-motion-aware integer counter using [TweenAnimationBuilder]
+/// with [IntTween] (safe integer interpolation).
+class AppAnimatedIntCounter extends StatelessWidget {
+  const AppAnimatedIntCounter({
+    super.key,
+    required this.value,
+    required this.builder,
+    this.begin,
+    this.duration = AppMotion.count,
+    this.curve = AppMotion.curve,
+  });
+
+  final int value;
+  final Widget Function(BuildContext context, int animatedValue) builder;
+  final int? begin;
+  final Duration duration;
+  final Curve curve;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<int>(
+      tween: IntTween(begin: begin ?? 0, end: value),
+      duration: AppMotion.resolve(context, duration),
+      curve: curve,
+      builder: (context, animatedValue, _) => builder(context, animatedValue),
+    );
+  }
+}
+
+/// Strictly implicit collapsible section combining [AnimatedSize] and
+/// [AnimatedCrossFade]. Safe inside scrollable parents and respects
+/// `MediaQuery.disableAnimationsOf(context)`.
+class AppCollapsibleSection extends StatelessWidget {
+  const AppCollapsibleSection({
+    super.key,
+    required this.expanded,
+    required this.child,
+    this.duration = AppMotion.standard,
+  });
+
+  final bool expanded;
+  final Widget child;
+  final Duration duration;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: AppMotion.resolve(context, duration),
+      curve: AppMotion.curve,
+      alignment: Alignment.topCenter,
+      child: AnimatedCrossFade(
+        duration: AppMotion.resolve(context, AppMotion.stateSwitch),
+        firstCurve: AppMotion.curve,
+        secondCurve: Curves.easeInCubic,
+        sizeCurve: AppMotion.curve,
+        crossFadeState:
+            expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+        firstChild: const SizedBox(width: double.infinity, height: 0),
+        secondChild: child,
+      ),
+    );
+  }
+}
+
+/// Shared [PageTransitionsBuilder] used by [AppTheme] so `MaterialPageRoute`
+/// and [AppPageRoute] share the same calm fade + gentle slide + subtle scale.
+class AppPageTransitionsBuilder extends PageTransitionsBuilder {
+  const AppPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (AppMotion.reduceMotion(context)) {
+      return child;
+    }
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: AppMotion.curve,
+      reverseCurve: AppMotion.standardCurve,
+    );
+    final slide = Tween<Offset>(
+      begin: const Offset(0, 0.03),
+      end: Offset.zero,
+    ).animate(curved);
+    final scale = Tween<double>(
+      begin: 0.985,
+      end: 1.0,
+    ).animate(curved);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: slide,
+        child: ScaleTransition(scale: scale, child: child),
+      ),
+    );
+  }
+}
+
 /// Short, crisp horizontal shake feedback for wrong answers or invalid inputs.
 ///
 /// Increment [trigger] each time a shake should play. Runs once and stops cleanly.
@@ -514,11 +705,11 @@ class AppPageRoute<T> extends PageRouteBuilder<T> {
               reverseCurve: AppMotion.standardCurve,
             );
             final slide = Tween<Offset>(
-              begin: const Offset(0, 0.045),
+              begin: const Offset(0, 0.03),
               end: Offset.zero,
             ).animate(curved);
             final scale = Tween<double>(
-              begin: 0.97,
+              begin: 0.985,
               end: 1.0,
             ).animate(curved);
             return FadeTransition(

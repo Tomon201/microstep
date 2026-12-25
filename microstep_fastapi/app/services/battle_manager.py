@@ -8,16 +8,17 @@ import time
 from typing import Any, Generator
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import SessionLocal, get_db
+from app.core.deps import get_user_from_access_token
 from app.models.battle import (
     Battlefield,
     BattleRoom,
     BattleRoomParticipant,
 )
-from app.models.user import User, utcnow
+from app.models.user import utcnow
 
 ROOM_TTL_MINUTES = 40
 IN_PROGRESS_GRACE_MINUTES = 15
@@ -26,6 +27,7 @@ BASE_CORRECT_POINTS = 100
 MAX_SPEED_BONUS_POINTS = 50
 MIN_PLAYERS_TO_START = 2
 MIN_QUESTIONS_TO_START = 3
+WS_CLOSE_UNAUTHORIZED = 4401
 
 
 def as_utc(dt: datetime) -> datetime:
@@ -169,6 +171,34 @@ class RuntimeBattleRoom:
             ],
         }
 
+    def build_finished_state_payload(
+        self,
+        *,
+        left_player_id: str,
+        left_display_name: str,
+    ) -> dict[str, Any]:
+        can_rematch = (utcnow() < as_utc(self.expires_at)) and (
+            len(self.participants) >= MIN_PLAYERS_TO_START
+        )
+        return {
+            "type": "finished_state",
+            "room_code": self.room_code,
+            "host_id": self.host_id,
+            "can_rematch": can_rematch,
+            "expires_at": as_utc(self.expires_at).isoformat(),
+            "left_player_id": left_player_id,
+            "left_display_name": left_display_name,
+            "participants": [
+                {
+                    "player_id": p.player_id,
+                    "display_name": p.display_name,
+                    "joined_at": as_utc(p.joined_at).isoformat(),
+                    "is_host": p.player_id == self.host_id,
+                }
+                for p in self.participants.values()
+            ],
+        }
+
     def build_leaderboard(self) -> list[dict[str, Any]]:
         ordered = sorted(
             self.participants.values(),
@@ -262,17 +292,11 @@ class BattleManager:
 
     async def on_startup(self, app: FastAPI | None = None) -> None:
         self._app = app
-        # Clean up stale in_progress rooms and expired rooms left over from previous process runs
+        # Purge all ephemeral battle rooms left over from previous process runs;
+        # in-memory WebSocket connections are lost on restart. Battlefields stay intact.
         with open_db_session(app) as db:
-            now = utcnow()
-            db.execute(
-                delete(BattleRoom).where(
-                    or_(
-                        BattleRoom.status == "in_progress",
-                        BattleRoom.expires_at <= now,
-                    )
-                )
-            )
+            db.execute(delete(BattleRoomParticipant))
+            db.execute(delete(BattleRoom))
             db.commit()
         self.rooms.clear()
         if self._cleanup_task is None or self._cleanup_task.done():
@@ -316,24 +340,41 @@ class BattleManager:
         *,
         error_code: str | None = None,
         close_code: int = 4002,
-    ) -> None:
-        room = self.rooms.pop(room_code, None)
+        only_if_expired: bool = False,
+        db_expires_at: datetime | None = None,
+    ) -> bool:
+        room = self.rooms.get(room_code)
         if room is None:
-            return
-        task = room.match_task
-        room.match_task = None
+            return False
+
         current_task = asyncio.current_task()
-        if task is not None and task is not current_task and not task.done():
-            task.cancel()
+        async with room.lock:
+            if self.rooms.get(room_code) is not room or room.phase in {"cancelled", "closed"}:
+                return False
+            if db_expires_at is not None:
+                room.expires_at = as_utc(db_expires_at)
+            if only_if_expired and not is_room_expired(room.db_status, room.expires_at):
+                return False
+
+            self.rooms.pop(room_code, None)
+            task = room.match_task
+            room.match_task = None
+            if task is not None and task is not current_task and not task.done():
+                task.cancel()
+
+            sockets = [p.websocket for p in room.participants.values()]
+            room.participants.clear()
+            room.phase = "cancelled"
+
+        if task is not None and task is not current_task:
             with suppress(asyncio.CancelledError):
                 await task
 
-        sockets = [p.websocket for p in room.participants.values()]
-        room.phase = "cancelled"
         if error_code:
             targets = [(ws, {"type": "error", "code": error_code}) for ws in sockets]
             await _send_batch(targets)
         await _close_batch(sockets, code=close_code)
+        return True
 
     async def cleanup_rooms_for_battlefield(self, battlefield_id: str) -> None:
         matching_codes = [
@@ -343,15 +384,30 @@ class BattleManager:
             await self.evict_room(code, error_code="error_room_not_found", close_code=4004)
 
     async def cleanup_expired_rooms(self, db: Session) -> int:
-        now = utcnow()
-        db_rooms = list(db.scalars(select(BattleRoom)))
+        now = as_utc(utcnow())
+        candidates = list(
+            db.scalars(
+                select(BattleRoom)
+                .where(BattleRoom.expires_at <= now)
+                .execution_options(populate_existing=True)
+            )
+        )
         expired_codes: set[str] = set()
         expired_db_ids: list[str] = []
 
-        for room_row in db_rooms:
-            runtime = self.rooms.get(room_row.room_code)
-            effective_status = runtime.db_status if runtime is not None else room_row.status
-            if is_room_expired(effective_status, room_row.expires_at, now):
+        for room_row in candidates:
+            if self.rooms.get(room_row.room_code) is not None:
+                evicted = await self.evict_room(
+                    room_row.room_code,
+                    error_code="error_room_expired",
+                    close_code=4002,
+                    only_if_expired=True,
+                    db_expires_at=room_row.expires_at,
+                )
+                if evicted:
+                    expired_codes.add(room_row.room_code)
+                    expired_db_ids.append(room_row.id)
+            elif is_room_expired(room_row.status, room_row.expires_at, now):
                 expired_codes.add(room_row.room_code)
                 expired_db_ids.append(room_row.id)
 
@@ -359,10 +415,31 @@ class BattleManager:
             if code in expired_codes:
                 continue
             if is_room_expired(runtime.db_status, runtime.expires_at, now):
-                expired_codes.add(code)
-
-        for code in expired_codes:
-            await self.evict_room(code, error_code="error_room_expired", close_code=4002)
+                db_row = db.scalar(
+                    select(BattleRoom)
+                    .where(BattleRoom.room_code == code)
+                    .execution_options(populate_existing=True)
+                )
+                if db_row is not None:
+                    evicted = await self.evict_room(
+                        code,
+                        error_code="error_room_expired",
+                        close_code=4002,
+                        only_if_expired=True,
+                        db_expires_at=db_row.expires_at,
+                    )
+                    if evicted:
+                        expired_codes.add(code)
+                        expired_db_ids.append(db_row.id)
+                else:
+                    evicted = await self.evict_room(
+                        code,
+                        error_code="error_room_expired",
+                        close_code=4002,
+                        only_if_expired=True,
+                    )
+                    if evicted:
+                        expired_codes.add(code)
 
         if expired_db_ids:
             db.execute(delete(BattleRoom).where(BattleRoom.id.in_(expired_db_ids)))
@@ -371,12 +448,20 @@ class BattleManager:
         return len(expired_codes)
 
     async def check_and_expire_single_room(self, db: Session, room_row: BattleRoom) -> bool:
-        runtime = self.rooms.get(room_row.room_code)
-        effective_status = runtime.db_status if runtime is not None else room_row.status
-        if not is_room_expired(effective_status, room_row.expires_at):
+        if self.rooms.get(room_row.room_code) is not None:
+            evicted = await self.evict_room(
+                room_row.room_code,
+                error_code="error_room_expired",
+                close_code=4002,
+                only_if_expired=True,
+                db_expires_at=room_row.expires_at,
+            )
+            if not evicted:
+                return False
+        elif not is_room_expired(room_row.status, room_row.expires_at):
             return False
-        await self.evict_room(room_row.room_code, error_code="error_room_expired", close_code=4002)
-        db.delete(room_row)
+
+        db.execute(delete(BattleRoom).where(BattleRoom.id == room_row.id))
         db.commit()
         return True
 
@@ -422,6 +507,9 @@ class BattleManager:
             if expected_ws is not None and participant.websocket is not expected_ws:
                 # A newer connection superseded this socket; do not treat as exit
                 return
+            if room.phase in {"closed", "cancelled"}:
+                room.participants.pop(player_id, None)
+                return
 
             if room.phase in ACTIVE_MATCH_PHASES:
                 left_name = participant.display_name
@@ -432,7 +520,8 @@ class BattleManager:
                     p.websocket for pid, p in room.participants.items() if pid != player_id
                 ]
                 room.participants.clear()
-                self.rooms.pop(room.room_code, None)
+                if self.rooms.get(room.room_code) is room:
+                    self.rooms.pop(room.room_code, None)
                 should_delete_room_db = True
 
                 cancel_payload = {
@@ -447,46 +536,66 @@ class BattleManager:
                 room.participants.pop(player_id, None)
                 should_remove_participant_db = True
                 if len(room.participants) == 0:
-                    self.rooms.pop(room.room_code, None)
+                    room.phase = "closed"
+                    if self.rooms.get(room.room_code) is room:
+                        self.rooms.pop(room.room_code, None)
                     should_delete_room_db = True
                 else:
-                    if room.host_id == player_id:
+                    if room.host_id == player_id or room.host_id not in room.participants:
                         room.host_id = next(iter(room.participants.keys()))
                         new_host_id_for_db = room.host_id
                     lobby_payload = room.build_lobby_payload()
                     send_targets = [(p.websocket, lobby_payload) for p in room.participants.values()]
-            else:
-                # finished / cancelled
+            elif room.phase == "finished":
+                left_name = participant.display_name
                 room.participants.pop(player_id, None)
                 should_remove_participant_db = True
                 if len(room.participants) == 0:
-                    self.rooms.pop(room.room_code, None)
+                    room.phase = "closed"
+                    if self.rooms.get(room.room_code) is room:
+                        self.rooms.pop(room.room_code, None)
                     should_delete_room_db = True
-                elif room.host_id == player_id:
-                    room.host_id = next(iter(room.participants.keys()))
-                    new_host_id_for_db = room.host_id
+                else:
+                    if room.host_id == player_id or room.host_id not in room.participants:
+                        room.host_id = next(iter(room.participants.keys()))
+                        new_host_id_for_db = room.host_id
+                    finished_state = room.build_finished_state_payload(
+                        left_player_id=player_id,
+                        left_display_name=left_name,
+                    )
+                    send_targets = [(p.websocket, finished_state) for p in room.participants.values()]
+
+        if should_delete_room_db:
+            await self._delete_room_in_db(app, room.room_id)
 
         if cancel_task is not None and not cancel_task.done():
             cancel_task.cancel()
             with suppress(asyncio.CancelledError):
                 await cancel_task
 
-        if should_delete_room_db:
-            await self._delete_room_in_db(app, room.room_id)
-        elif should_remove_participant_db or new_host_id_for_db is not None:
-            with open_db_session(app) as db:
-                if should_remove_participant_db:
-                    db.execute(
-                        delete(BattleRoomParticipant).where(
-                            BattleRoomParticipant.room_id == room.room_id,
-                            BattleRoomParticipant.player_id == player_id,
+        if not should_delete_room_db and (should_remove_participant_db or new_host_id_for_db is not None):
+            still_absent = should_remove_participant_db and (player_id not in room.participants)
+            current_host_for_db = (
+                room.host_id
+                if new_host_id_for_db is not None
+                and room.phase not in {"closed", "cancelled"}
+                and bool(room.participants)
+                else None
+            )
+            if still_absent or current_host_for_db is not None:
+                with open_db_session(app) as db:
+                    if still_absent:
+                        db.execute(
+                            delete(BattleRoomParticipant).where(
+                                BattleRoomParticipant.room_id == room.room_id,
+                                BattleRoomParticipant.player_id == player_id,
+                            )
                         )
-                    )
-                if new_host_id_for_db is not None:
-                    db_room = db.get(BattleRoom, room.room_id)
-                    if db_room is not None and db.get(User, new_host_id_for_db) is not None:
-                        db_room.host_id = new_host_id_for_db
-                db.commit()
+                    if current_host_for_db is not None:
+                        db_room = db.get(BattleRoom, room.room_id)
+                        if db_room is not None:
+                            db_room.host_id = current_host_for_db
+                    db.commit()
 
         await _send_batch(send_targets)
         await _close_batch(close_targets, code=1000)
@@ -509,6 +618,7 @@ class BattleManager:
                     "type": "countdown",
                     "duration_sec": max(1, int(math.ceil(self.countdown_sec))),
                     "total_rounds": total_rounds,
+                    "total_players": len(room.participants),
                     "scoring_mode": room.scoring_mode,
                     "answer_time_sec": room.answer_time_sec,
                     "pick_time_sec": room.pick_time_sec,
@@ -529,8 +639,14 @@ class BattleManager:
 
             for round_num in range(1, total_rounds + 1):
                 if is_room_expired("in_progress", room.expires_at):
-                    await self.evict_room(room.room_code, error_code="error_room_expired", close_code=4002)
-                    await self._delete_room_in_db(app, room.room_id)
+                    evicted = await self.evict_room(
+                        room.room_code,
+                        error_code="error_room_expired",
+                        close_code=4002,
+                        only_if_expired=True,
+                    )
+                    if evicted:
+                        await self._delete_room_in_db(app, room.room_id)
                     return
 
                 async with room.lock:
@@ -550,6 +666,7 @@ class BattleManager:
                         "type": "round_question",
                         "round_number": round_num,
                         "total_rounds": total_rounds,
+                        "total_players": len(room.participants),
                         "duration_sec": room.answer_time_sec,
                         "picked_by_player_id": picked_by_player_id,
                         "was_auto_picked": was_auto_picked,
@@ -775,21 +892,41 @@ class BattleManager:
         websocket: WebSocket,
         *,
         room_code: str,
-        player_id: str,
-        display_name: str,
+        token: str | None,
     ) -> None:
         await websocket.accept()
         app: FastAPI | None = websocket.scope.get("app")
         code = room_code.strip()
-        pid = player_id.strip()
-        dname = display_name.strip()[:100]
 
-        if not code or not pid or len(pid) > 64 or not dname:
+        if not token or not token.strip():
+            await _safe_send_json(websocket, {"type": "error", "code": "error_unauthorized"})
+            await _safe_close_ws(websocket, code=WS_CLOSE_UNAUTHORIZED)
+            return
+
+        # Short DB session #1: authenticate JWT and resolve authoritative User identity
+        with open_db_session(app) as db:
+            user = get_user_from_access_token(db, token)
+            if user is not None:
+                pid = user.id
+                dname = (user.display_name or user.username or "Player").strip()[:100]
+            else:
+                pid = ""
+                dname = ""
+
+        if not pid:
+            await _safe_send_json(websocket, {"type": "error", "code": "error_unauthorized"})
+            await _safe_close_ws(websocket, code=WS_CLOSE_UNAUTHORIZED)
+            return
+
+        if not code:
             await _safe_send_json(websocket, {"type": "error", "code": "error_invalid_params"})
             await _safe_close_ws(websocket, code=4000)
             return
 
-        # Load and validate room from DB
+        # Short DB session #2: load room metadata without holding Session across await/lock
+        room: RuntimeBattleRoom | None = None
+        early_error: tuple[str, int] | None = None
+        db_expires_at: datetime | None = None
         with open_db_session(app) as db:
             room_row = db.scalar(
                 select(BattleRoom)
@@ -797,68 +934,118 @@ class BattleManager:
                 .where(BattleRoom.room_code == code)
             )
             if room_row is None:
-                await _safe_send_json(websocket, {"type": "error", "code": "error_room_not_found"})
-                await _safe_close_ws(websocket, code=4004)
-                return
-
-            if await self.check_and_expire_single_room(db, room_row):
-                await _safe_send_json(websocket, {"type": "error", "code": "error_room_expired"})
-                await _safe_close_ws(websocket, code=4002)
-                return
-
-            room = self.rooms.get(code)
-            if room is None:
-                room = self.register_room(room_row)
-
-            async with room.lock:
-                if room.phase != "lobby":
-                    await _safe_send_json(websocket, {"type": "error", "code": "error_match_started"})
-                    await _safe_close_ws(websocket, code=4003)
-                    return
-
-                is_existing = pid in room.participants
-                if not is_existing and len(room.participants) >= room.max_players:
-                    await _safe_send_json(websocket, {"type": "error", "code": "error_room_full"})
-                    await _safe_close_ws(websocket, code=4005)
-                    return
-
-                superseded_ws: WebSocket | None = None
-                now = utcnow()
-                if is_existing:
-                    existing_p = room.participants[pid]
-                    superseded_ws = existing_p.websocket
-                    existing_p.display_name = dname
-                    existing_p.websocket = websocket
+                early_error = ("error_room_not_found", 4004)
+            else:
+                db_expires_at = as_utc(room_row.expires_at)
+                runtime = self.rooms.get(code)
+                if runtime is None:
+                    if is_room_expired(room_row.status, room_row.expires_at):
+                        db.execute(delete(BattleRoom).where(BattleRoom.id == room_row.id))
+                        db.commit()
+                        early_error = ("error_room_expired", 4002)
+                    elif room_row.status != "lobby":
+                        early_error = ("error_match_started", 4003)
+                    else:
+                        room = self.register_room(room_row)
                 else:
-                    # Keep DB host as the room host when joining; if lobby had 0 players, leave host_id unchanged
-                    room.participants[pid] = RuntimeParticipant(
-                        player_id=pid,
-                        display_name=dname,
-                        joined_at=now,
-                        websocket=websocket,
-                    )
+                    room = runtime
 
-                existing_db_p = db.scalar(
-                    select(BattleRoomParticipant).where(
-                        BattleRoomParticipant.room_id == room.room_id,
-                        BattleRoomParticipant.player_id == pid,
-                    )
-                )
-                if existing_db_p is None:
-                    db.add(
-                        BattleRoomParticipant(
-                            room_id=room.room_id,
+        if early_error is not None or room is None:
+            err_code, close_code = early_error or ("error_room_not_found", 4004)
+            await _safe_send_json(websocket, {"type": "error", "code": err_code})
+            await _safe_close_ws(websocket, code=close_code)
+            return
+
+        join_error: tuple[str, int] | None = None
+        should_evict_expired = False
+        superseded_ws: WebSocket | None = None
+        host_reassigned_id: str | None = None
+        joined_at = utcnow()
+        targets: list[tuple[WebSocket | None, dict[str, Any]]] = []
+
+        async with room.lock:
+            if self.rooms.get(code) is not room or room.phase in {"closed", "cancelled"}:
+                join_error = ("error_room_not_found", 4004)
+            else:
+                if db_expires_at is not None:
+                    room.expires_at = db_expires_at
+                if is_room_expired(room.db_status, room.expires_at):
+                    join_error = ("error_room_expired", 4002)
+                    should_evict_expired = True
+                elif room.phase != "lobby":
+                    join_error = ("error_match_started", 4003)
+                elif pid not in room.participants and len(room.participants) >= room.max_players:
+                    join_error = ("error_room_full", 4005)
+                else:
+                    is_existing = pid in room.participants
+                    if is_existing:
+                        existing_p = room.participants[pid]
+                        superseded_ws = existing_p.websocket
+                        existing_p.display_name = dname
+                        existing_p.websocket = websocket
+                        joined_at = existing_p.joined_at
+                    else:
+                        joined_at = utcnow()
+                        room.participants[pid] = RuntimeParticipant(
                             player_id=pid,
                             display_name=dname,
-                            joined_at=now,
+                            joined_at=joined_at,
+                            websocket=websocket,
+                        )
+
+                    if room.host_id not in room.participants:
+                        room.host_id = next(iter(room.participants.keys()))
+                        host_reassigned_id = room.host_id
+
+                    lobby_payload = room.build_lobby_payload()
+                    targets = [(p.websocket, lobby_payload) for p in room.participants.values()]
+
+        if join_error is not None:
+            if should_evict_expired:
+                evicted = await self.evict_room(
+                    code,
+                    error_code="error_room_expired",
+                    close_code=4002,
+                    only_if_expired=True,
+                    db_expires_at=db_expires_at,
+                )
+                if evicted:
+                    await self._delete_room_in_db(app, room.room_id)
+            err_code, close_code = join_error
+            await _safe_send_json(websocket, {"type": "error", "code": err_code})
+            await _safe_close_ws(websocket, code=close_code)
+            return
+
+        # Short DB session #3: persist participant only if this socket is still active in RAM
+        if (
+            self.rooms.get(code) is room
+            and room.phase not in {"closed", "cancelled"}
+            and room.participants.get(pid) is not None
+            and room.participants[pid].websocket is websocket
+        ):
+            with open_db_session(app) as db:
+                db_room = db.get(BattleRoom, room.room_id)
+                if db_room is not None:
+                    existing_db_p = db.scalar(
+                        select(BattleRoomParticipant).where(
+                            BattleRoomParticipant.room_id == room.room_id,
+                            BattleRoomParticipant.player_id == pid,
                         )
                     )
-                else:
-                    existing_db_p.display_name = dname
-                db.commit()
-
-                lobby_payload = room.build_lobby_payload()
-                targets = [(p.websocket, lobby_payload) for p in room.participants.values()]
+                    if existing_db_p is None:
+                        db.add(
+                            BattleRoomParticipant(
+                                room_id=room.room_id,
+                                player_id=pid,
+                                display_name=dname,
+                                joined_at=joined_at,
+                            )
+                        )
+                    else:
+                        existing_db_p.display_name = dname
+                    if host_reassigned_id is not None and room.host_id == host_reassigned_id:
+                        db_room.host_id = host_reassigned_id
+                    db.commit()
 
         if superseded_ws is not None and superseded_ws is not websocket:
             await _safe_close_ws(superseded_ws, code=4009)
@@ -899,64 +1086,80 @@ class BattleManager:
         websocket: WebSocket,
         app: FastAPI | None,
     ) -> None:
-        if is_room_expired(room.db_status, room.expires_at):
-            await self.evict_room(room.room_code, error_code="error_room_expired", close_code=4002)
-            await self._delete_room_in_db(app, room.room_id)
-            return
+        error_code: str | None = None
+        should_evict_expired = False
+        db_expires_at: datetime | None = None
 
         async with room.lock:
-            if room.phase != "lobby":
-                await _safe_send_json(websocket, {"type": "error", "code": "error_match_started"})
-                return
-            if player_id != room.host_id:
-                await _safe_send_json(websocket, {"type": "error", "code": "error_not_host"})
-                return
-            if len(room.participants) < MIN_PLAYERS_TO_START:
-                await _safe_send_json(websocket, {"type": "error", "code": "error_not_enough_players"})
-                return
+            if self.rooms.get(room.room_code) is not room or room.phase in {"closed", "cancelled"}:
+                error_code = "error_room_not_found"
+            elif is_room_expired(room.db_status, room.expires_at):
+                should_evict_expired = True
+            elif room.phase != "lobby":
+                error_code = "error_match_started"
+            elif player_id != room.host_id:
+                error_code = "error_not_host"
+            elif len(room.participants) < MIN_PLAYERS_TO_START:
+                error_code = "error_not_enough_players"
+            else:
+                with open_db_session(app) as db:
+                    db_room = db.get(BattleRoom, room.room_id)
+                    if db_room is None:
+                        error_code = "error_room_not_found"
+                    else:
+                        db_expires_at = as_utc(db_room.expires_at)
+                        room.expires_at = db_expires_at
+                        if is_room_expired(room.db_status, room.expires_at):
+                            should_evict_expired = True
+                        else:
+                            bf = db.scalar(
+                                select(Battlefield)
+                                .options(joinedload(Battlefield.questions))
+                                .where(Battlefield.id == room.battlefield_id)
+                            )
+                            if bf is None or len(bf.questions) < MIN_QUESTIONS_TO_START:
+                                error_code = "error_not_enough_questions"
+                            else:
+                                room.battlefield_title = bf.title
+                                room.battlefield_description = bf.description
+                                room.answer_time_sec = bf.answer_time_sec
+                                room.pick_time_sec = bf.pick_time_sec
+                                room.scoring_mode = bf.scoring_mode
+                                room.max_questions = bf.max_questions
+                                room.source_questions = [
+                                    QuestionSnapshot(
+                                        question_id=q.id,
+                                        text=q.text,
+                                        options=tuple(q.options_json),
+                                        correct_index=q.correct_index,
+                                        picker_label=q.picker_label,
+                                        difficulty=q.difficulty,
+                                    )
+                                    for q in bf.questions
+                                ]
+                                db_room.status = "in_progress"
+                                db.commit()
 
-            with open_db_session(app) as db:
-                bf = db.scalar(
-                    select(Battlefield)
-                    .options(joinedload(Battlefield.questions))
-                    .where(Battlefield.id == room.battlefield_id)
-                )
-                if bf is None or len(bf.questions) < MIN_QUESTIONS_TO_START:
-                    await _safe_send_json(websocket, {"type": "error", "code": "error_not_enough_questions"})
-                    return
+                if error_code is None and not should_evict_expired:
+                    for p in room.participants.values():
+                        p.total_score = 0
+                        p.correct_count = 0
+                        p.total_time_ms = 0
+                    room.phase = "countdown"
+                    room.match_task = asyncio.create_task(self._run_match(room, app))
 
-                room.battlefield_title = bf.title
-                room.battlefield_description = bf.description
-                room.answer_time_sec = bf.answer_time_sec
-                room.pick_time_sec = bf.pick_time_sec
-                room.scoring_mode = bf.scoring_mode
-                room.max_questions = bf.max_questions
-                room.source_questions = [
-                    QuestionSnapshot(
-                        question_id=q.id,
-                        text=q.text,
-                        options=tuple(q.options_json),
-                        correct_index=q.correct_index,
-                        picker_label=q.picker_label,
-                        difficulty=q.difficulty,
-                    )
-                    for q in bf.questions
-                ]
-
-                db_room = db.get(BattleRoom, room.room_id)
-                if db_room is None:
-                    await _safe_send_json(websocket, {"type": "error", "code": "error_room_not_found"})
-                    return
-                db_room.status = "in_progress"
-                db.commit()
-
-            for p in room.participants.values():
-                p.total_score = 0
-                p.correct_count = 0
-                p.total_time_ms = 0
-
-            room.phase = "countdown"
-            room.match_task = asyncio.create_task(self._run_match(room, app))
+        if should_evict_expired:
+            if await self.evict_room(
+                room.room_code,
+                error_code="error_room_expired",
+                close_code=4002,
+                only_if_expired=True,
+                db_expires_at=db_expires_at,
+            ):
+                await self._delete_room_in_db(app, room.room_id)
+            return
+        if error_code is not None:
+            await _safe_send_json(websocket, {"type": "error", "code": error_code})
 
     async def _handle_submit_answer(
         self,
@@ -1046,33 +1249,57 @@ class BattleManager:
         websocket: WebSocket,
         app: FastAPI | None,
     ) -> None:
-        if utcnow() >= as_utc(room.expires_at):
-            await self.evict_room(room.room_code, error_code="error_room_expired", close_code=4002)
-            await self._delete_room_in_db(app, room.room_id)
-            return
+        error_code: str | None = None
+        should_evict_expired = False
+        db_expires_at: datetime | None = None
 
         async with room.lock:
-            if room.phase != "finished":
-                await _safe_send_json(websocket, {"type": "error", "code": "error_invalid_phase"})
-                return
-            if player_id != room.host_id:
-                await _safe_send_json(websocket, {"type": "error", "code": "error_not_host"})
-                return
-            if len(room.participants) < MIN_PLAYERS_TO_START:
-                await _safe_send_json(websocket, {"type": "error", "code": "error_not_enough_players"})
-                return
-            if len(room.source_questions) < MIN_QUESTIONS_TO_START:
-                await _safe_send_json(websocket, {"type": "error", "code": "error_not_enough_questions"})
-                return
+            if self.rooms.get(room.room_code) is not room or room.phase in {"closed", "cancelled"}:
+                error_code = "error_room_not_found"
+            elif utcnow() >= as_utc(room.expires_at):
+                should_evict_expired = True
+            elif room.phase != "finished":
+                error_code = "error_invalid_phase"
+            elif player_id != room.host_id:
+                error_code = "error_not_host"
+            elif len(room.participants) < MIN_PLAYERS_TO_START:
+                error_code = "error_not_enough_players"
+            elif len(room.source_questions) < MIN_QUESTIONS_TO_START:
+                error_code = "error_not_enough_questions"
+            else:
+                with open_db_session(app) as db:
+                    db_room = db.get(BattleRoom, room.room_id)
+                    if db_room is None:
+                        error_code = "error_room_not_found"
+                    else:
+                        db_expires_at = as_utc(db_room.expires_at)
+                        room.expires_at = db_expires_at
+                        if utcnow() >= room.expires_at:
+                            should_evict_expired = True
+                        else:
+                            db_room.status = "in_progress"
+                            db.commit()
 
-            for p in room.participants.values():
-                p.total_score = 0
-                p.correct_count = 0
-                p.total_time_ms = 0
+                if error_code is None and not should_evict_expired:
+                    for p in room.participants.values():
+                        p.total_score = 0
+                        p.correct_count = 0
+                        p.total_time_ms = 0
+                    room.phase = "countdown"
+                    room.match_task = asyncio.create_task(self._run_match(room, app))
 
-            await self._set_room_status_in_db(app, room.room_id, "in_progress")
-            room.phase = "countdown"
-            room.match_task = asyncio.create_task(self._run_match(room, app))
+        if should_evict_expired:
+            if await self.evict_room(
+                room.room_code,
+                error_code="error_room_expired",
+                close_code=4002,
+                only_if_expired=True,
+                db_expires_at=db_expires_at,
+            ):
+                await self._delete_room_in_db(app, room.room_id)
+            return
+        if error_code is not None:
+            await _safe_send_json(websocket, {"type": "error", "code": error_code})
 
 
 battle_manager = BattleManager()

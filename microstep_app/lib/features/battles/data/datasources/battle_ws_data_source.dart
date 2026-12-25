@@ -6,38 +6,48 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/storage/secure_token_storage.dart';
 import '../../domain/entities/battle_ws_entities.dart';
 import '../models/battle_models.dart';
 
 abstract interface class BattleWsDataSource {
   Future<BattleRoomConnection> connect({
     required String roomCode,
-    required String playerId,
-    required String displayName,
+    String? accessToken,
   });
 }
 
 final class BattleWsDataSourceImpl implements BattleWsDataSource {
-  const BattleWsDataSourceImpl({this.baseUrl = AppConfig.apiBaseUrl});
+  const BattleWsDataSourceImpl({
+    required TokenStorage tokenStorage,
+    this.baseUrl = AppConfig.apiBaseUrl,
+    this.connectTimeout = AppConfig.connectTimeout,
+  }) : _tokenStorage = tokenStorage;
 
+  final TokenStorage _tokenStorage;
   final String baseUrl;
+  final Duration connectTimeout;
 
   @override
   Future<BattleRoomConnection> connect({
     required String roomCode,
-    required String playerId,
-    required String displayName,
+    String? accessToken,
   }) async {
+    final token =
+        (accessToken ?? await _tokenStorage.readAccessToken())?.trim() ?? '';
+    if (token.isEmpty) {
+      throw const UnauthorizedException('error_unauthorized');
+    }
+
     final uri = ApiEndpoints.battleRoomWsUri(
       roomCode: roomCode,
-      playerId: playerId,
-      displayName: displayName,
+      accessToken: token,
       baseUrl: baseUrl,
     );
 
     final channel = WebSocketChannel.connect(uri);
     try {
-      await channel.ready;
+      await channel.ready.timeout(connectTimeout);
     } catch (_) {
       try {
         await channel.sink.close();
@@ -63,6 +73,7 @@ final class _BattleRoomChannelConnection implements BattleRoomConnection {
       StreamController<BattleServerEvent>.broadcast();
   StreamSubscription<dynamic>? _subscription;
   bool _isClosed = false;
+  bool _hasTerminalServerEvent = false;
 
   @override
   Stream<BattleServerEvent> get events => _eventsController.stream;
@@ -76,6 +87,10 @@ final class _BattleRoomChannelConnection implements BattleRoomConnection {
         Map<String, dynamic>.from(decoded),
       );
       if (event != null && !_eventsController.isClosed) {
+        if (event is BattleServerErrorEvent ||
+            event is BattleMatchCancelledEvent) {
+          _hasTerminalServerEvent = true;
+        }
         _eventsController.add(event);
       }
     } catch (_) {
@@ -88,8 +103,23 @@ final class _BattleRoomChannelConnection implements BattleRoomConnection {
     _eventsController.addError(error, stackTrace);
   }
 
+  String? _errorCodeFromCloseCode(int? closeCode) => switch (closeCode) {
+        4401 => 'error_unauthorized',
+        4000 => 'error_invalid_params',
+        4002 => 'error_room_expired',
+        4003 => 'error_match_started',
+        4004 => 'error_room_not_found',
+        4005 => 'error_room_full',
+        _ => null,
+      };
+
   void _onDone() {
     if (_isClosed || _eventsController.isClosed) return;
+    final closeError = _errorCodeFromCloseCode(_channel.closeCode);
+    if (!_hasTerminalServerEvent && closeError != null) {
+      _hasTerminalServerEvent = true;
+      _eventsController.add(BattleServerErrorEvent(code: closeError));
+    }
     _eventsController.close();
   }
 

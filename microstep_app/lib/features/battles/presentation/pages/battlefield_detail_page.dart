@@ -127,11 +127,16 @@ class _BattlefieldDetailViewState extends State<_BattlefieldDetailView> {
             return;
           }
           if (state.createdRoom != null) {
+            final roomCode = state.createdRoom!.roomCode;
+            final initialTitle = state.detail?.title;
+            context
+                .read<BattlefieldDetailBloc>()
+                .add(const BattlefieldCreatedRoomCleared());
             Navigator.of(context).push(
               AppPageRoute(
                 builder: (_) => BattleRoomPage(
-                  roomCode: state.createdRoom!.roomCode,
-                  initialTitle: state.detail?.title,
+                  roomCode: roomCode,
+                  initialTitle: initialTitle,
                 ),
               ),
             );
@@ -155,7 +160,11 @@ class _BattlefieldDetailViewState extends State<_BattlefieldDetailView> {
           final detail = state.detail;
           return Scaffold(
             appBar: AppBar(
-              title: Text(l10n.battlefieldDetailTitle),
+              title: Text(
+                l10n.battlefieldDetailTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               actions: [
                 if (detail != null && detail.isOwner)
                   PopupMenuButton<String>(

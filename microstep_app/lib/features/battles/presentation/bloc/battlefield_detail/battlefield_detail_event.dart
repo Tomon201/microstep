@@ -39,3 +39,7 @@ final class BattlefieldDeleteRequested extends BattlefieldDetailEvent {
   @override
   List<Object?> get props => [battlefieldId];
 }
+
+final class BattlefieldCreatedRoomCleared extends BattlefieldDetailEvent {
+  const BattlefieldCreatedRoomCleared();
+}

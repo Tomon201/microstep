@@ -1,3 +1,4 @@
+import asyncio
 import json
 import threading
 import time
@@ -15,6 +16,7 @@ from app.schemas.battles import (
     BattleQuestionInput,
     GenerateBattleQuestionsRequest,
     GenerateBattleQuestionsResponse,
+    MIN_BATTLEFIELD_QUESTIONS,
     OPTION_MAX_CHARS,
     OPTION_MAX_COUNT,
     OPTION_MAX_WORDS,
@@ -262,28 +264,28 @@ def _build_local_fallback_battle_questions(req: GenerateBattleQuestionsRequest) 
     return results
 
 
-def _refund_coins(db: Session, user_id: str, cost: int, topic: str) -> None:
+def _refund_coins(bind: Any, user_id: str, cost: int, topic: str) -> None:
     if cost <= 0:
         return
-    try:
-        db.rollback()
-        db.execute(
-            update(User)
-            .where(User.id == user_id)
-            .values(coins_balance=User.coins_balance + cost)
-        )
-        db.add(
-            CoinTransaction(
-                user_id=user_id,
-                amount=cost,
-                tx_type="battle_ai_refund",
-                description=f"Battle AI refund: {topic[:80]}",
+    with Session(bind=bind, autocommit=False, autoflush=False) as refund_db:
+        try:
+            refund_db.execute(
+                update(User)
+                .where(User.id == user_id)
+                .values(coins_balance=User.coins_balance + cost)
             )
-        )
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
+            refund_db.add(
+                CoinTransaction(
+                    user_id=user_id,
+                    amount=cost,
+                    tx_type="battle_ai_refund",
+                    description=f"Battle AI refund: {topic[:80]}",
+                )
+            )
+            refund_db.commit()
+        except Exception:
+            refund_db.rollback()
+            raise
 
 
 async def _call_llm_single_shot(req: GenerateBattleQuestionsRequest) -> list[BattleQuestionInput]:
@@ -354,7 +356,9 @@ async def generate_battle_questions_with_billing(
         _active_users.add(user_id)
 
     charged = False
+    refunded = False
     cost = max(0, settings.battle_ai_gen_cost)
+    db_bind = db.get_bind()
     try:
         if cost > 0:
             res = db.execute(
@@ -387,17 +391,21 @@ async def generate_battle_questions_with_billing(
                 valid_questions = _build_local_fallback_battle_questions(req)
             else:
                 valid_questions = await _call_llm_single_shot(req)
-        except (httpx.HTTPError, json.JSONDecodeError, KeyError, IndexError, TypeError, ValueError) as exc:
-            if charged:
-                _refund_coins(db, user_id, cost, req.topic)
+        except BaseException as exc:
+            if charged and not refunded:
+                refunded = True
+                _refund_coins(db_bind, user_id, cost, req.topic)
+            if isinstance(exc, (asyncio.CancelledError, KeyboardInterrupt, SystemExit)):
+                raise
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="error_ai_generation_failed",
             ) from exc
 
-        if len(valid_questions) < 1:
-            if charged:
-                _refund_coins(db, user_id, cost, req.topic)
+        if len(valid_questions) < MIN_BATTLEFIELD_QUESTIONS:
+            if charged and not refunded:
+                refunded = True
+                _refund_coins(db_bind, user_id, cost, req.topic)
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="error_ai_generation_failed",

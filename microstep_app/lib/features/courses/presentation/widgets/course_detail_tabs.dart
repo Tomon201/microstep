@@ -544,7 +544,12 @@ class _LessonCardRow extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       subtitle: Text(
-        '${_lessonTypeLabel(l10n, lesson.lessonType)} · ${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · +${lesson.rewardCoins} ${l10n.commonCoinsShort}',
+        [
+          _lessonTypeLabel(l10n, lesson.lessonType),
+          if (lesson.hasVideo) l10n.lessonVideoBadge,
+          '${lesson.estimatedMinutes} ${l10n.commonMinutesShort}',
+          '+${lesson.rewardCoins} ${l10n.commonCoinsShort}',
+        ].join(' · '),
       ),
       trailing: isGuest
           ? Icon(

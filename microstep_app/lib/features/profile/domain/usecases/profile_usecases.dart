@@ -29,18 +29,32 @@ class GetProfileDetailedStatsUseCase
 final class UpdateProfileParams extends Equatable {
   const UpdateProfileParams({
     this.displayName,
+    this.username,
+    this.email,
+    this.clearEmail = false,
     this.bio,
     this.avatarUrl,
     this.clearAvatar = false,
   });
 
   final String? displayName;
+  final String? username;
+  final String? email;
+  final bool clearEmail;
   final String? bio;
   final String? avatarUrl;
   final bool clearAvatar;
 
   @override
-  List<Object?> get props => [displayName, bio, avatarUrl, clearAvatar];
+  List<Object?> get props => [
+        displayName,
+        username,
+        email,
+        clearEmail,
+        bio,
+        avatarUrl,
+        clearAvatar,
+      ];
 }
 
 class UpdateProfileUseCase implements UseCase<UserEntity, UpdateProfileParams> {
@@ -51,6 +65,9 @@ class UpdateProfileUseCase implements UseCase<UserEntity, UpdateProfileParams> {
   Future<Result<UserEntity>> call(UpdateProfileParams params) =>
       _repository.updateProfile(
         displayName: params.displayName,
+        username: params.username,
+        email: params.email,
+        clearEmail: params.clearEmail,
         bio: params.bio,
         avatarUrl: params.avatarUrl,
         clearAvatar: params.clearAvatar,

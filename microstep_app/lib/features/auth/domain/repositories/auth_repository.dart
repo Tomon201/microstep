@@ -37,5 +37,10 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
+  Future<Result<String>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+
   Future<Result<void>> logout();
 }

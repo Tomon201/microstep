@@ -16,6 +16,7 @@ import '../../../sync_and_media/presentation/bloc/offline_sync_state.dart';
 import '../bloc/settings_bloc.dart';
 import '../bloc/settings_event.dart';
 import '../bloc/settings_state.dart';
+import 'account_settings_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -311,18 +312,27 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (prev, curr) =>
+              prev.actionCounter != curr.actionCounter ||
               (curr.infoMessage != null &&
                   curr.infoMessage != prev.infoMessage) ||
               (curr.errorMessage != null &&
                   curr.errorMessage != prev.errorMessage),
           listener: (context, authState) {
+            if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
             if (authState.errorMessage != null) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(authState.errorMessage!)),
               );
-            } else if (authState.infoMessage != null) {
+            } else if (authState.infoCode != null ||
+                authState.infoMessage != null) {
+              final text = switch (authState.infoCode) {
+                'email_bound' => l10n.settingsEmailBoundSuccess,
+                'account_updated' => l10n.profileUpdatedSuccess,
+                'password_changed' => l10n.accountPasswordChangedSuccess,
+                _ => authState.infoMessage ?? l10n.settingsEmailBoundSuccess,
+              };
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.settingsEmailBoundSuccess)),
+                SnackBar(content: Text(text)),
               );
             }
           },
@@ -475,11 +485,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                     : '@${user.username}',
                               ),
                               trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: () => showBindOrUpgradeEmailDialog(
-                                context,
-                                isGuest: false,
-                                initialEmail: user.email,
-                                initialDisplayName: user.displayName,
+                              onTap: () => Navigator.of(context).push(
+                                AppPageRoute(
+                                  builder: (_) => const AccountSettingsPage(),
+                                ),
                               ),
                             ),
                           ),
@@ -1000,26 +1009,6 @@ class _SettingsPageState extends State<SettingsPage> {
                         Card(
                           child: Column(
                             children: [
-                              if (!isGuest) ...[
-                                ListTile(
-                                  leading: const Icon(Icons.email_outlined),
-                                  title: Text(
-                                    user?.email != null &&
-                                            user!.email!.isNotEmpty
-                                        ? l10n.settingsEmailBound(user.email!)
-                                        : l10n.settingsBindEmailButton,
-                                  ),
-                                  trailing:
-                                      const Icon(Icons.chevron_right_rounded),
-                                  onTap: () => showBindOrUpgradeEmailDialog(
-                                    context,
-                                    isGuest: false,
-                                    initialEmail: user?.email,
-                                    initialDisplayName: user?.displayName,
-                                  ),
-                                ),
-                                const Divider(height: 1),
-                              ],
                               ListTile(
                                 leading: const Icon(Icons.info_outline_rounded),
                                 title: Text(l10n.settingsAboutTitle),

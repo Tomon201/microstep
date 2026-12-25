@@ -131,7 +131,9 @@ Future<void> initDependencies() async {
     ..registerLazySingleton<BattlesRemoteDataSource>(
       () => BattlesRemoteDataSourceImpl(sl<DioClient>()),
     )
-    ..registerLazySingleton<BattleWsDataSource>(BattleWsDataSourceImpl.new);
+    ..registerLazySingleton<BattleWsDataSource>(
+      () => BattleWsDataSourceImpl(tokenStorage: sl<TokenStorage>()),
+    );
 
   // --- 3. Repositories ---
   sl
@@ -203,6 +205,7 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => BindEmailUseCase(sl()))
     ..registerLazySingleton(() => ForgotPasswordUseCase(sl()))
     ..registerLazySingleton(() => ResetPasswordUseCase(sl()))
+    ..registerLazySingleton(() => ChangePasswordUseCase(sl()))
     ..registerLazySingleton(() => LogoutUseCase(sl()))
     // Courses & Reviews
     ..registerLazySingleton(() => GetCoursesFeedUseCase(sl()))
@@ -287,6 +290,8 @@ Future<void> initDependencies() async {
         forgotPasswordUseCase: sl(),
         resetPasswordUseCase: sl(),
         logoutUseCase: sl(),
+        updateProfileUseCase: sl<UpdateProfileUseCase>(),
+        changePasswordUseCase: sl<ChangePasswordUseCase>(),
       ),
     )
     ..registerFactory<CoursesFeedBloc>(

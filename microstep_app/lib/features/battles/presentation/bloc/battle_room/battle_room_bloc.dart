@@ -27,8 +27,10 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
   BattleRoomConnection? _connection;
   StreamSubscription<BattleServerEvent>? _subscription;
   bool _isLeaving = false;
+  int _connectSeq = 0;
 
   static const Set<String> _fatalErrorCodes = {
+    'error_unauthorized',
     'error_room_not_found',
     'error_room_expired',
     'error_match_started',
@@ -40,8 +42,10 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
     BattleRoomConnectRequested event,
     Emitter<BattleRoomState> emit,
   ) async {
+    final seq = ++_connectSeq;
     _isLeaving = false;
     await _disposeSocket();
+    if (isClosed || _isLeaving || seq != _connectSeq) return;
 
     emit(
       BattleRoomState(
@@ -53,11 +57,9 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
 
     final res = await _repository.connectToRoom(
       roomCode: event.roomCode,
-      playerId: event.playerId,
-      displayName: event.displayName,
     );
 
-    if (isClosed || _isLeaving) {
+    if (isClosed || _isLeaving || seq != _connectSeq) {
       await res.dataOrNull?.close();
       return;
     }
@@ -69,6 +71,13 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
             state.copyWith(
               phase: BattleRoomPhase.offline,
               errorCode: failure.message,
+            ),
+          );
+        } else if (failure is AuthFailure) {
+          emit(
+            state.copyWith(
+              phase: BattleRoomPhase.error,
+              errorCode: 'error_unauthorized',
             ),
           );
         } else {
@@ -84,17 +93,26 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
         _connection = connection;
         _subscription = connection.events.listen(
           (serverEvent) {
-            if (!isClosed && !_isLeaving) {
+            if (!isClosed &&
+                !_isLeaving &&
+                seq == _connectSeq &&
+                identical(_connection, connection)) {
               add(BattleRoomServerEventReceived(serverEvent));
             }
           },
           onError: (_, _) {
-            if (!isClosed && !_isLeaving) {
+            if (!isClosed &&
+                !_isLeaving &&
+                seq == _connectSeq &&
+                identical(_connection, connection)) {
               add(const BattleRoomConnectionLost());
             }
           },
           onDone: () {
-            if (!isClosed && !_isLeaving) {
+            if (!isClosed &&
+                !_isLeaving &&
+                seq == _connectSeq &&
+                identical(_connection, connection)) {
               add(const BattleRoomConnectionLost());
             }
           },
@@ -103,10 +121,10 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
     );
   }
 
-  void _onServerEventReceived(
+  Future<void> _onServerEventReceived(
     BattleRoomServerEventReceived wrapper,
     Emitter<BattleRoomState> emit,
-  ) {
+  ) async {
     final event = wrapper.event;
     switch (event) {
       case BattleLobbyStateEvent():
@@ -124,6 +142,7 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
             scoringMode: event.scoringMode,
             expiresAt: event.expiresAt,
             canStart: event.canStart,
+            canRematch: false,
             participants: event.participants,
             totalPlayers: event.participants.length,
             clearErrorCode: true,
@@ -144,9 +163,14 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
             phaseDurationSec: event.durationSec,
             phaseRevision: state.phaseRevision + 1,
             totalRounds: event.totalRounds,
+            answeredCount: 0,
+            totalPlayers: event.totalPlayers > 0
+                ? event.totalPlayers
+                : state.totalPlayers,
             scoringMode: event.scoringMode,
             answerTimeSec: event.answerTimeSec,
             pickTimeSec: event.pickTimeSec,
+            canRematch: false,
             roundNumber: 0,
             myScore: 0,
             clearCurrentQuestion: true,
@@ -169,8 +193,8 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
             phaseRevision: state.phaseRevision + 1,
             currentQuestion: event.question,
             answeredCount: 0,
-            totalPlayers: state.participants.isNotEmpty
-                ? state.participants.length
+            totalPlayers: event.totalPlayers > 0
+                ? event.totalPlayers
                 : state.totalPlayers,
             clearSelectedAnswer: true,
             hasSubmittedAnswer: false,
@@ -234,9 +258,33 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
             phaseRevision: state.phaseRevision + 1,
             totalRounds: event.totalRounds,
             scoringMode: event.scoringMode,
+            canRematch: event.canRematch,
             finishedResult: event,
             expiresAt: event.expiresAt,
             clearPickingNext: true,
+          ),
+        );
+
+      case BattleFinishedStateEvent():
+        final updatedFinished = state.finishedResult?.copyWith(
+          canRematch: event.canRematch,
+          expiresAt: event.expiresAt,
+          leaderboard: state.finishedResult!.leaderboard
+              .map((row) => row.copyWith(isHost: row.playerId == event.hostId))
+              .toList(),
+        );
+        emit(
+          state.copyWith(
+            roomCode: event.roomCode.isNotEmpty
+                ? event.roomCode
+                : state.roomCode,
+            hostId: event.hostId,
+            canRematch: event.canRematch,
+            expiresAt: event.expiresAt,
+            leftDisplayName: event.leftDisplayName,
+            participants: event.participants,
+            totalPlayers: event.participants.length,
+            finishedResult: updatedFinished,
           ),
         );
 
@@ -250,6 +298,7 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
             leftDisplayName: event.leftDisplayName,
           ),
         );
+        await _disposeSocket();
 
       case BattleServerErrorEvent():
         final isFatal = _fatalErrorCodes.contains(event.code) ||
@@ -262,6 +311,7 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
               errorCode: event.code,
             ),
           );
+          await _disposeSocket();
         } else {
           emit(
             state.copyWith(
@@ -353,6 +403,7 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
     if (!state.isHost ||
         state.phase != BattleRoomPhase.finished ||
         finished == null ||
+        !state.canRematch ||
         !finished.canRematch) {
       return;
     }
@@ -364,16 +415,18 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
     Emitter<BattleRoomState> emit,
   ) async {
     _isLeaving = true;
+    ++_connectSeq;
     await _disposeSocket(sendLeave: true);
   }
 
   Future<void> _disposeSocket({bool sendLeave = false}) async {
     final sub = _subscription;
     _subscription = null;
-    await sub?.cancel();
-
     final conn = _connection;
     _connection = null;
+
+    await sub?.cancel();
+
     if (conn != null) {
       if (sendLeave) {
         conn.sendLeave();
@@ -385,6 +438,7 @@ class BattleRoomBloc extends Bloc<BattleRoomEvent, BattleRoomState> {
   @override
   Future<void> close() async {
     _isLeaving = true;
+    ++_connectSeq;
     await _disposeSocket(sendLeave: true);
     return super.close();
   }

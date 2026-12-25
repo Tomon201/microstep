@@ -31,6 +31,7 @@ final class BattleRoomState extends Equatable {
     this.scoringMode = 'speed_bonus',
     this.expiresAt,
     this.canStart = false,
+    this.canRematch = false,
     this.participants = const [],
     this.roundNumber = 0,
     this.totalRounds = 0,
@@ -68,6 +69,7 @@ final class BattleRoomState extends Equatable {
   final String scoringMode;
   final DateTime? expiresAt;
   final bool canStart;
+  final bool canRematch;
   final List<BattleParticipantEntity> participants;
 
   final int roundNumber;
@@ -126,6 +128,7 @@ final class BattleRoomState extends Equatable {
     String? scoringMode,
     DateTime? expiresAt,
     bool? canStart,
+    bool? canRematch,
     List<BattleParticipantEntity>? participants,
     int? roundNumber,
     int? totalRounds,
@@ -172,6 +175,7 @@ final class BattleRoomState extends Equatable {
       scoringMode: scoringMode ?? this.scoringMode,
       expiresAt: expiresAt ?? this.expiresAt,
       canStart: canStart ?? this.canStart,
+      canRematch: canRematch ?? this.canRematch,
       participants: participants ?? this.participants,
       roundNumber: roundNumber ?? this.roundNumber,
       totalRounds: totalRounds ?? this.totalRounds,
@@ -225,6 +229,7 @@ final class BattleRoomState extends Equatable {
         scoringMode,
         expiresAt,
         canStart,
+        canRematch,
         participants,
         roundNumber,
         totalRounds,

@@ -33,6 +33,9 @@ final class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<Result<UserEntity>> updateProfile({
     String? displayName,
+    String? username,
+    String? email,
+    bool clearEmail = false,
     String? bio,
     String? avatarUrl,
     bool clearAvatar = false,
@@ -40,6 +43,9 @@ final class ProfileRepositoryImpl implements ProfileRepository {
     try {
       final updated = await _remote.updateProfile(
         displayName: displayName,
+        username: username,
+        email: email,
+        clearEmail: clearEmail,
         bio: bio,
         avatarUrl: avatarUrl,
         clearAvatar: clearAvatar,

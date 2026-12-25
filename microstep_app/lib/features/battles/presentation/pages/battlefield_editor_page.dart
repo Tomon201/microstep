@@ -113,12 +113,18 @@ class _BattlefieldEditorViewState extends State<_BattlefieldEditorView> {
   final List<_QuestionDraft> _questions = [];
   bool _hydrated = false;
   bool _settingsExpanded = false;
+  int _lastAppliedAiRevision = 0;
+  int _lastHandledAiErrorRevision = 0;
+  bool _isAiSheetOpen = false;
 
   bool get _isEditMode => widget.battlefieldId != null;
 
   @override
   void initState() {
     super.initState();
+    final initialAiRev = context.read<BattlefieldEditorBloc>().state.aiRevision;
+    _lastAppliedAiRevision = initialAiRev;
+    _lastHandledAiErrorRevision = initialAiRev;
     if (!_isEditMode) {
       _questions.addAll([
         _QuestionDraft(),
@@ -197,17 +203,14 @@ class _BattlefieldEditorViewState extends State<_BattlefieldEditorView> {
     } catch (_) {}
   }
 
-  Future<void> _openAiGenerator() async {
-    final l10n = AppLocalizations.of(context);
-    final editorBloc = context.read<BattlefieldEditorBloc>();
-    final result = await showBattleAiGeneratorSheet(
-      context: context,
-      editorBloc: editorBloc,
-      initialTopic: _titleCtrl.text,
-      initialDescription: _descriptionCtrl.text,
-    );
-    if (result == null || !mounted) return;
+  void _applyAiResult(
+    GenerateBattleQuestionsResultEntity result,
+    int revision,
+  ) {
+    if (_lastAppliedAiRevision == revision || !mounted) return;
+    _lastAppliedAiRevision = revision;
 
+    final l10n = AppLocalizations.of(context);
     _syncWalletBalances(result.balanceAfter);
 
     setState(() {
@@ -255,6 +258,25 @@ class _BattlefieldEditorViewState extends State<_BattlefieldEditorView> {
         content: Text(l10n.battleAiQuestionsAdded(result.questions.length)),
       ),
     );
+  }
+
+  Future<void> _openAiGenerator() async {
+    final editorBloc = context.read<BattlefieldEditorBloc>();
+    _isAiSheetOpen = true;
+    GenerateBattleQuestionsResultEntity? result;
+    try {
+      result = await showBattleAiGeneratorSheet(
+        context: context,
+        editorBloc: editorBloc,
+        initialTopic: _titleCtrl.text,
+        initialDescription: _descriptionCtrl.text,
+      );
+    } finally {
+      _isAiSheetOpen = false;
+    }
+    if (result != null && mounted) {
+      _applyAiResult(result, editorBloc.state.aiRevision);
+    }
   }
 
   void _addQuestion() {
@@ -395,10 +417,31 @@ class _BattlefieldEditorViewState extends State<_BattlefieldEditorView> {
     return BlocConsumer<BattlefieldEditorBloc, BattlefieldEditorState>(
       listenWhen: (prev, curr) =>
           prev.initialDetail != curr.initialDetail ||
-          prev.saveRevision != curr.saveRevision,
+          prev.saveRevision != curr.saveRevision ||
+          prev.aiRevision != curr.aiRevision,
       listener: (context, state) {
         if (state.initialDetail != null && !_hydrated) {
           setState(() => _hydrateFromDetail(state.initialDetail!));
+        }
+        if (state.aiRevision != _lastAppliedAiRevision &&
+            state.lastAiResult != null &&
+            state.aiError == null) {
+          _applyAiResult(state.lastAiResult!, state.aiRevision);
+        } else if (!_isAiSheetOpen &&
+            state.aiRevision != _lastHandledAiErrorRevision &&
+            state.aiError != null) {
+          _lastHandledAiErrorRevision = state.aiRevision;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                localizeBattleError(
+                  l10n,
+                  state.aiError,
+                  isNetwork: state.aiErrorOffline,
+                ),
+              ),
+            ),
+          );
         }
         if (state.savedDetail != null) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -429,6 +472,8 @@ class _BattlefieldEditorViewState extends State<_BattlefieldEditorView> {
               _isEditMode
                   ? l10n.battleEditorEditTitle
                   : l10n.battleEditorCreateTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           bottomNavigationBar: isLoading || loadFailed
@@ -716,28 +761,36 @@ class _BattlefieldEditorViewState extends State<_BattlefieldEditorView> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Expanded(
-                        child: AppAnimatedSwitch(
-                          duration: AppMotion.fast,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            l10n.battleEditorQuestionsHeader(_questions.length),
-                            key: ValueKey<int>(_questions.length),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                      AppAnimatedSwitch(
+                        duration: AppMotion.fast,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          l10n.battleEditorQuestionsHeader(_questions.length),
+                          key: ValueKey<int>(_questions.length),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
                           ),
                         ),
                       ),
                       OutlinedButton.icon(
                         onPressed: state.isSaving ? null : _openAiGenerator,
                         icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                        label: Text(l10n.battleAiGenerateButton),
+                        label: Text(
+                          l10n.battleAiGenerateButton,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),

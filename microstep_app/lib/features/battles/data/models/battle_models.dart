@@ -407,6 +407,7 @@ abstract final class BattleServerEventParser {
         return BattleCountdownEvent(
           durationSec: (json['duration_sec'] as num?)?.toInt() ?? 3,
           totalRounds: (json['total_rounds'] as num?)?.toInt() ?? 0,
+          totalPlayers: (json['total_players'] as num?)?.toInt() ?? 0,
           scoringMode: (json['scoring_mode'] ?? 'speed_bonus').toString(),
           answerTimeSec: (json['answer_time_sec'] as num?)?.toInt() ?? 15,
           pickTimeSec: (json['pick_time_sec'] as num?)?.toInt() ?? 7,
@@ -419,6 +420,7 @@ abstract final class BattleServerEventParser {
         return BattleRoundQuestionEvent(
           roundNumber: (json['round_number'] as num?)?.toInt() ?? 1,
           totalRounds: (json['total_rounds'] as num?)?.toInt() ?? 1,
+          totalPlayers: (json['total_players'] as num?)?.toInt() ?? 0,
           durationSec: (json['duration_sec'] as num?)?.toInt() ?? 15,
           pickedByPlayerId: json['picked_by_player_id'] as String?,
           wasAutoPicked: json['was_auto_picked'] == true,
@@ -485,6 +487,24 @@ abstract final class BattleServerEventParser {
           leaderboard: _parseLeaderboard(json['leaderboard']),
           canRematch: json['can_rematch'] == true,
           expiresAt: _parseDateTime(json['expires_at']),
+        );
+
+      case 'finished_state':
+        final rawParticipants = json['participants'];
+        final participants = rawParticipants is List
+            ? rawParticipants
+                .whereType<Map>()
+                .map((e) => _parseParticipant(Map<String, dynamic>.from(e)))
+                .toList()
+            : const <BattleParticipantEntity>[];
+        return BattleFinishedStateEvent(
+          roomCode: (json['room_code'] ?? '').toString(),
+          hostId: (json['host_id'] ?? '').toString(),
+          canRematch: json['can_rematch'] == true,
+          expiresAt: _parseDateTime(json['expires_at']),
+          leftPlayerId: json['left_player_id'] as String?,
+          leftDisplayName: json['left_display_name'] as String?,
+          participants: participants,
         );
 
       case 'match_cancelled':

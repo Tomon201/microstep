@@ -2,7 +2,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:microstep_app/core/di/injection_container.dart';
 import 'package:microstep_app/core/errors/failures.dart';
+import 'package:microstep_app/core/media/device_media_picker.dart';
 import 'package:microstep_app/core/navigation/navigation_cubit.dart';
 import 'package:microstep_app/core/theme/app_theme.dart';
 import 'package:microstep_app/features/auth/domain/entities/user_entity.dart';
@@ -14,6 +16,7 @@ import 'package:microstep_app/features/settings/domain/entities/app_settings_ent
 import 'package:microstep_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:microstep_app/features/settings/domain/usecases/settings_usecases.dart';
 import 'package:microstep_app/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:microstep_app/features/settings/presentation/pages/account_settings_page.dart';
 import 'package:microstep_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:microstep_app/features/sync_and_media/domain/repositories/sync_media_repository.dart';
 import 'package:microstep_app/features/sync_and_media/domain/usecases/sync_media_usecases.dart';
@@ -31,6 +34,8 @@ import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/l
 import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_event.dart';
 import 'package:microstep_app/features/courses/presentation/bloc/lesson_player/lesson_player_state.dart';
 import 'package:microstep_app/features/courses/presentation/widgets/courses_quick_actions.dart';
+import 'package:microstep_app/features/courses/presentation/widgets/lesson_step_progress_bar.dart';
+import 'package:microstep_app/features/courses/presentation/widgets/lesson_video_card.dart';
 import 'package:microstep_app/features/mistakes/domain/entities/mistake_entities.dart';
 import 'package:microstep_app/features/mistakes/domain/repositories/mistakes_repository.dart';
 import 'package:microstep_app/features/mistakes/domain/usecases/mistakes_usecases.dart';
@@ -647,5 +652,220 @@ void main() {
         expect(find.text('Доступно после входа'), findsOneWidget);
       },
     );
+  });
+
+  group('SettingsPage Registered Account Flow', () {
+    testWidgets(
+      'hides bind email row and opens AccountSettingsPage with profile and password fields',
+      (tester) async {
+        if (!sl.isRegistered<DeviceMediaPicker>()) {
+          sl.registerLazySingleton<DeviceMediaPicker>(DeviceMediaPicker.new);
+        }
+        final authRepo = _MockAuthRepository();
+        final settingsRepo = _MockSettingsRepository();
+        final syncRepo = _MockSyncMediaRepository();
+
+        when(() => authRepo.onSessionExpired)
+            .thenAnswer((_) => const Stream<void>.empty());
+        when(() => settingsRepo.readLocalSettings()).thenReturn(
+          const AppSettingsEntity(
+            themeMode: ThemeMode.dark,
+            localeCode: 'ru',
+            reminderEnabled: true,
+            reminderTime: '20:00',
+            onboardingCompleted: true,
+            offlineDownloadsEnabled: true,
+          ),
+        );
+        when(() => syncRepo.pendingSyncCount).thenReturn(0);
+        when(() => syncRepo.hasPendingSyncItems).thenReturn(false);
+        when(() => syncRepo.cachedCoursesCount).thenReturn(0);
+        when(() => syncRepo.cachedModulesCount).thenReturn(1);
+
+        final user = UserEntity(
+          id: 'u-201',
+          username: 'tomon201',
+          displayName: 'tomon201',
+          bio: 'Bio text',
+          coinsBalance: 150,
+          currentStreak: 3,
+          longestStreak: 5,
+          preferredLang: 'ru',
+          reminderEnabled: true,
+          reminderTime: '20:00',
+          createdAt: DateTime.utc(2026, 12, 22),
+        );
+
+        final authBloc = AuthBloc(
+          repository: authRepo,
+          loginUseCase: LoginUseCase(authRepo),
+          registerUseCase: RegisterUseCase(authRepo),
+          guestLoginUseCase: GuestLoginUseCase(authRepo),
+          getCurrentUserUseCase: GetCurrentUserUseCase(authRepo),
+          bindEmailUseCase: BindEmailUseCase(authRepo),
+          forgotPasswordUseCase: ForgotPasswordUseCase(authRepo),
+          resetPasswordUseCase: ResetPasswordUseCase(authRepo),
+          logoutUseCase: LogoutUseCase(authRepo),
+        )..add(AuthUserSnapshotUpdated(user: user));
+
+        final settingsBloc = SettingsBloc(
+          repository: settingsRepo,
+          updateThemeMode: UpdateThemeModeUseCase(settingsRepo),
+          updateLocale: UpdateLocaleUseCase(settingsRepo),
+          updateReminderSettings: UpdateReminderSettingsUseCase(settingsRepo),
+        );
+
+        final syncBloc = OfflineSyncBloc(
+          repository: syncRepo,
+          syncOfflineProgress: SyncOfflineProgressUseCase(syncRepo),
+          uploadImageMedia: UploadImageMediaUseCase(syncRepo),
+        );
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<SettingsBloc>.value(value: settingsBloc),
+              BlocProvider<OfflineSyncBloc>.value(value: syncBloc),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ru'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: AppTheme.darkTheme,
+              home: const SettingsPage(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(find.text('tomon201'), findsOneWidget);
+        expect(find.text('@tomon201'), findsOneWidget);
+        expect(find.text('Привязать почту'), findsNothing);
+
+        await tester.tap(find.text('@tomon201'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(find.byType(AccountSettingsPage), findsOneWidget);
+        expect(find.text('Данные аккаунта'), findsOneWidget);
+        expect(find.text('Отображаемое имя'), findsOneWidget);
+        expect(find.text('Логин'), findsOneWidget);
+        expect(find.text('Электронная почта (необязательно)'), findsOneWidget);
+        expect(find.text('О себе'), findsOneWidget);
+        expect(find.text('Сохранить данные'), findsOneWidget);
+        expect(find.text('Текущий пароль'), findsOneWidget);
+        expect(find.text('Новый пароль'), findsOneWidget);
+        expect(find.text('Повторите пароль'), findsOneWidget);
+        expect(find.text('Изменить пароль'), findsOneWidget);
+      },
+    );
+  });
+
+  group('Lesson Video Link Support', () {
+    test('extractYouTubeId and isValidVideoUrl handle supported formats', () {
+      expect(
+        LessonVideoCard.extractYouTubeId(
+          'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        ),
+        'dQw4w9WgXcQ',
+      );
+      expect(
+        LessonVideoCard.extractYouTubeId('https://youtu.be/dQw4w9WgXcQ'),
+        'dQw4w9WgXcQ',
+      );
+      expect(
+        LessonVideoCard.extractYouTubeId(
+          'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+        ),
+        'dQw4w9WgXcQ',
+      );
+      expect(
+        LessonVideoCard.extractYouTubeId(
+          'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        ),
+        'dQw4w9WgXcQ',
+      );
+      expect(
+        LessonVideoCard.extractYouTubeId('https://vimeo.com/123456'),
+        isNull,
+      );
+
+      expect(LessonVideoCard.isValidVideoUrl('https://vimeo.com/123456'), true);
+      expect(LessonVideoCard.isValidVideoUrl('http://example.com/v'), true);
+      expect(LessonVideoCard.isValidVideoUrl('ftp://example.com/v.mp4'), false);
+      expect(LessonVideoCard.isValidVideoUrl('not-a-url'), false);
+      expect(LessonVideoCard.isValidVideoUrl(''), false);
+    });
+
+    test('LessonModel and LessonSummaryModel parse and serialize video_url / has_video', () {
+      final summary = LessonSummaryModel.fromJson({
+        'id': 'l-1',
+        'order_index': 1,
+        'title': 'Intro',
+        'estimated_minutes': 5,
+        'reward_coins': 10,
+        'quizzes_count': 0,
+        'has_video': true,
+      });
+      expect(summary.hasVideo, true);
+      expect(summary.toJson()['has_video'], true);
+
+      final lesson = LessonModel.fromJson({
+        'id': 'l-1',
+        'course_id': 'c-1',
+        'order_index': 1,
+        'title': 'Video Only',
+        'estimated_minutes': 5,
+        'theory_markdown': '',
+        'video_url': 'https://vimeo.com/123456',
+      });
+      expect(lesson.hasVideo, true);
+      expect(lesson.hasTheoryContent, true);
+      expect(lesson.toJson()['video_url'], 'https://vimeo.com/123456');
+
+      final clearedDraft = LessonDraftInput.fromLesson(lesson).copyWith(
+        clearVideoUrl: true,
+      );
+      expect(clearedDraft.videoUrl, isNull);
+      expect(LessonModel.draftToJson(clearedDraft)['video_url'], '');
+    });
+
+    testWidgets('LessonTheoryStepView renders LessonVideoCard when videoUrl is set', (tester) async {
+      final lesson = LessonEntity(
+        id: 'l-v1',
+        courseId: 'c-1',
+        orderIndex: 1,
+        title: 'Видео-урок',
+        estimatedMinutes: 5,
+        theoryMarkdown: '',
+        videoUrl: 'https://vimeo.com/123456',
+        createdAt: DateTime.utc(2026, 12, 23),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: LessonTheoryStepView(
+                lesson: lesson,
+                hasQuizzes: false,
+                onContinue: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(LessonVideoCard), findsOneWidget);
+      expect(find.text('Смотреть видео'), findsOneWidget);
+      expect(find.text('vimeo.com'), findsWidgets);
+    });
   });
 }

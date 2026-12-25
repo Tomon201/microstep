@@ -15,6 +15,7 @@ abstract final class ApiEndpoints {
   static const String bindEmail = '/auth/bind-email';
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
+  static const String changePassword = '/auth/change-password';
 
   // 3. Profile, XP / Ranks, GitHub Heatmap, Detailed Stats & Simulated Wallet
   static const String profileMe = '/profile/me';
@@ -102,8 +103,7 @@ abstract final class ApiEndpoints {
   /// Builds the WebSocket URI from `AppConfig.apiBaseUrl` (`http` -> `ws`, `https` -> `wss`).
   static Uri battleRoomWsUri({
     required String roomCode,
-    required String playerId,
-    required String displayName,
+    required String accessToken,
     String baseUrl = AppConfig.apiBaseUrl,
   }) {
     final httpUri = Uri.parse(baseUrl.trim());
@@ -111,12 +111,12 @@ abstract final class ApiEndpoints {
     final cleanPath = httpUri.path.endsWith('/')
         ? httpUri.path.substring(0, httpUri.path.length - 1)
         : httpUri.path;
+    final trimmedToken = accessToken.trim();
     return httpUri.replace(
       scheme: wsScheme,
       path: '$cleanPath/battles/ws/${Uri.encodeComponent(roomCode.trim())}',
       queryParameters: {
-        'player_id': playerId.trim(),
-        'display_name': displayName.trim(),
+        if (trimmedToken.isNotEmpty) 'token': trimmedToken,
       },
     );
   }

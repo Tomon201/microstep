@@ -5096,6 +5096,12 @@ abstract class AppLocalizations {
   /// **'Войдите в аккаунт, чтобы продолжить'**
   String get battleErrUnauthorized;
 
+  /// No description provided for @battleErrAuthExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия истекла или недействительна. Войдите в аккаунт снова.'**
+  String get battleErrAuthExpired;
+
   /// No description provided for @battleErrNotEnoughQuestions.
   ///
   /// In ru, this message translates to:
@@ -5173,6 +5179,132 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вопрос {number}: варианты ответа не должны повторяться'**
   String battleValOptionsDuplicate(int number);
+
+  /// No description provided for @accountSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные аккаунта'**
+  String get accountSettingsTitle;
+
+  /// No description provided for @accountPersonalInfoSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные данные'**
+  String get accountPersonalInfoSection;
+
+  /// No description provided for @accountSecuritySection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасность и пароль'**
+  String get accountSecuritySection;
+
+  /// No description provided for @accountPasswordSectionSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите текущий пароль и задайте новый для защиты аккаунта'**
+  String get accountPasswordSectionSubtitle;
+
+  /// No description provided for @accountEmailOptionalLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Электронная почта (необязательно)'**
+  String get accountEmailOptionalLabel;
+
+  /// No description provided for @accountCurrentPasswordLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий пароль'**
+  String get accountCurrentPasswordLabel;
+
+  /// No description provided for @accountSaveProfileButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить данные'**
+  String get accountSaveProfileButton;
+
+  /// No description provided for @accountChangePasswordButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить пароль'**
+  String get accountChangePasswordButton;
+
+  /// No description provided for @accountPasswordChangedSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль успешно изменён'**
+  String get accountPasswordChangedSuccess;
+
+  /// No description provided for @accountPasswordSameAsCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пароль должен отличаться от текущего'**
+  String get accountPasswordSameAsCurrent;
+
+  /// No description provided for @accountUsernameTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 3 символа'**
+  String get accountUsernameTooShort;
+
+  /// No description provided for @lessonEditorVideoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видео к уроку'**
+  String get lessonEditorVideoTitle;
+
+  /// No description provided for @lessonVideoUrlLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка на видео (необязательно)'**
+  String get lessonVideoUrlLabel;
+
+  /// No description provided for @lessonVideoUrlHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'https://youtube.com/watch?v=...'**
+  String get lessonVideoUrlHint;
+
+  /// No description provided for @lessonVideoInvalidUrl.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите корректную ссылку (http:// или https://)'**
+  String get lessonVideoInvalidUrl;
+
+  /// No description provided for @lessonWatchVideoButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть видео'**
+  String get lessonWatchVideoButton;
+
+  /// No description provided for @lessonVideoCopyLinkTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать ссылку'**
+  String get lessonVideoCopyLinkTooltip;
+
+  /// No description provided for @lessonVideoLinkCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка на видео скопирована'**
+  String get lessonVideoLinkCopied;
+
+  /// No description provided for @lessonVideoOpenError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть ссылку на видео'**
+  String get lessonVideoOpenError;
+
+  /// No description provided for @lessonVideoBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видео'**
+  String get lessonVideoBadge;
+
+  /// No description provided for @lessonContentOrVideoRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте текст теории или ссылку на видео'**
+  String get lessonContentOrVideoRequired;
 }
 
 class _AppLocalizationsDelegate

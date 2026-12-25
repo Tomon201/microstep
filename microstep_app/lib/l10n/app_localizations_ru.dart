@@ -2788,6 +2788,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get battleErrUnauthorized => 'Войдите в аккаунт, чтобы продолжить';
 
   @override
+  String get battleErrAuthExpired =>
+      'Сессия истекла или недействительна. Войдите в аккаунт снова.';
+
+  @override
   String get battleErrNotEnoughQuestions =>
       'В поле битвы должно быть минимум 3 вопроса';
 
@@ -2840,4 +2844,71 @@ class AppLocalizationsRu extends AppLocalizations {
   String battleValOptionsDuplicate(int number) {
     return 'Вопрос $number: варианты ответа не должны повторяться';
   }
+
+  @override
+  String get accountSettingsTitle => 'Данные аккаунта';
+
+  @override
+  String get accountPersonalInfoSection => 'Личные данные';
+
+  @override
+  String get accountSecuritySection => 'Безопасность и пароль';
+
+  @override
+  String get accountPasswordSectionSubtitle =>
+      'Введите текущий пароль и задайте новый для защиты аккаунта';
+
+  @override
+  String get accountEmailOptionalLabel => 'Электронная почта (необязательно)';
+
+  @override
+  String get accountCurrentPasswordLabel => 'Текущий пароль';
+
+  @override
+  String get accountSaveProfileButton => 'Сохранить данные';
+
+  @override
+  String get accountChangePasswordButton => 'Изменить пароль';
+
+  @override
+  String get accountPasswordChangedSuccess => 'Пароль успешно изменён';
+
+  @override
+  String get accountPasswordSameAsCurrent =>
+      'Новый пароль должен отличаться от текущего';
+
+  @override
+  String get accountUsernameTooShort => 'Минимум 3 символа';
+
+  @override
+  String get lessonEditorVideoTitle => 'Видео к уроку';
+
+  @override
+  String get lessonVideoUrlLabel => 'Ссылка на видео (необязательно)';
+
+  @override
+  String get lessonVideoUrlHint => 'https://youtube.com/watch?v=...';
+
+  @override
+  String get lessonVideoInvalidUrl =>
+      'Введите корректную ссылку (http:// или https://)';
+
+  @override
+  String get lessonWatchVideoButton => 'Смотреть видео';
+
+  @override
+  String get lessonVideoCopyLinkTooltip => 'Скопировать ссылку';
+
+  @override
+  String get lessonVideoLinkCopied => 'Ссылка на видео скопирована';
+
+  @override
+  String get lessonVideoOpenError => 'Не удалось открыть ссылку на видео';
+
+  @override
+  String get lessonVideoBadge => 'Видео';
+
+  @override
+  String get lessonContentOrVideoRequired =>
+      'Добавьте текст теории или ссылку на видео';
 }

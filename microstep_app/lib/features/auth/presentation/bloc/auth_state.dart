@@ -16,16 +16,20 @@ final class AuthState extends Equatable {
     this.user,
     this.errorMessage,
     this.infoMessage,
+    this.infoCode,
     this.debugResetToken,
     this.isActionInProgress = false,
+    this.actionCounter = 0,
   });
 
   final AuthStatus status;
   final UserEntity? user;
   final String? errorMessage;
   final String? infoMessage;
+  final String? infoCode;
   final String? debugResetToken;
   final bool isActionInProgress;
+  final int actionCounter;
 
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
@@ -41,17 +45,21 @@ final class AuthState extends Equatable {
     String? errorMessage,
     bool clearError = false,
     String? infoMessage,
+    String? infoCode,
     bool clearInfo = false,
     String? debugResetToken,
     bool? isActionInProgress,
+    int? actionCounter,
   }) {
     return AuthState(
       status: status ?? this.status,
       user: clearUser ? null : (user ?? this.user),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       infoMessage: clearInfo ? null : (infoMessage ?? this.infoMessage),
+      infoCode: clearInfo ? null : (infoCode ?? this.infoCode),
       debugResetToken: debugResetToken ?? this.debugResetToken,
       isActionInProgress: isActionInProgress ?? this.isActionInProgress,
+      actionCounter: actionCounter ?? this.actionCounter,
     );
   }
 
@@ -61,7 +69,9 @@ final class AuthState extends Equatable {
         user,
         errorMessage,
         infoMessage,
+        infoCode,
         debugResetToken,
         isActionInProgress,
+        actionCounter,
       ];
 }

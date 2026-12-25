@@ -1,8 +1,19 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from urllib.parse import urlparse
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.profile import AchievementItem
+
+
+def _validate_optional_video_url(value: str | None) -> str | None:
+    if value is None or not value.strip():
+        return None
+    cleaned = value.strip()
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("Video URL must be a valid http(s) link.")
+    return cleaned
 
 
 QuizQuestionType = Literal[
@@ -83,12 +94,24 @@ class LessonCreateRequest(BaseModel):
     order_index: int | None = Field(default=None, ge=1)
     lesson_type: Literal["theory", "practice", "quiz"] = "theory"
     estimated_minutes: int = Field(default=5, ge=1, le=30)
-    theory_markdown: str = Field(min_length=1)
+    theory_markdown: str = Field(default="")
+    video_url: str | None = Field(default=None, max_length=512)
     image_urls: list[str] = Field(default_factory=list)
     examples: list[LessonExampleSchema] = Field(default_factory=list)
     quizzes: list[QuizQuestionSchema] = Field(default_factory=list)
     key_terms: list[LessonKeyTermSchema] = Field(default_factory=list)
     reward_coins: int = Field(default=10, ge=0, le=100)
+
+    @field_validator("video_url")
+    @classmethod
+    def validate_video_url(cls, value: str | None) -> str | None:
+        return _validate_optional_video_url(value)
+
+    @model_validator(mode="after")
+    def validate_content_or_video(self) -> "LessonCreateRequest":
+        if not self.theory_markdown.strip() and not self.video_url:
+            raise ValueError("Lesson requires theory_markdown or video_url.")
+        return self
 
 
 class LessonUpdateRequest(BaseModel):
@@ -98,11 +121,17 @@ class LessonUpdateRequest(BaseModel):
     lesson_type: Literal["theory", "practice", "quiz"] | None = None
     estimated_minutes: int | None = Field(default=None, ge=1, le=30)
     theory_markdown: str | None = None
+    video_url: str | None = Field(default=None, max_length=512)
     image_urls: list[str] | None = None
     examples: list[LessonExampleSchema] | None = None
     quizzes: list[QuizQuestionSchema] | None = None
     key_terms: list[LessonKeyTermSchema] | None = None
     reward_coins: int | None = Field(default=None, ge=0, le=100)
+
+    @field_validator("video_url")
+    @classmethod
+    def validate_video_url(cls, value: str | None) -> str | None:
+        return _validate_optional_video_url(value)
 
 
 class LessonResponse(BaseModel):
@@ -116,6 +145,7 @@ class LessonResponse(BaseModel):
     lesson_type: str = "theory"
     estimated_minutes: int
     theory_markdown: str
+    video_url: str | None = None
     image_urls: list[str]
     examples: list[LessonExampleSchema] = Field(default_factory=list)
     quizzes: list[QuizQuestionSchema]
@@ -135,6 +165,7 @@ class LessonSummaryItem(BaseModel):
     reward_coins: int
     quizzes_count: int
     key_terms_count: int = 0
+    has_video: bool = False
     is_completed: bool = False
 
 

@@ -10,6 +10,7 @@ from app.core.database import Base, engine
 from app.core.migrations import run_safe_schema_migrations
 import app.models  # noqa: F401 - register all SQLAlchemy models
 from app.routers import ai, auth, battles, courses, media_and_sync, mistakes, profile, quizlet, reviews
+from app.seed import seed_demo_data
 from app.services.battle_manager import battle_manager
 
 
@@ -17,6 +18,8 @@ from app.services.battle_manager import battle_manager
 async def lifespan(app_instance: FastAPI):
     Base.metadata.create_all(bind=engine)
     run_safe_schema_migrations(engine)
+    if settings.seed_demo_data:
+        seed_demo_data()
     settings.local_uploads_dir.mkdir(parents=True, exist_ok=True)
     await battle_manager.on_startup(app_instance)
     try:

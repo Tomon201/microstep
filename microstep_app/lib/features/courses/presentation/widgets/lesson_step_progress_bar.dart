@@ -7,6 +7,7 @@ import '../../../../core/widgets/design_components.dart';
 import '../../../../core/widgets/markdown_lite_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lesson_entities.dart';
+import 'lesson_video_card.dart';
 
 /// Top segmented step progress bar (Mockup 1 right phone + Mockup 2 lesson screen).
 class LessonStepProgressBar extends StatelessWidget {
@@ -283,6 +284,10 @@ class LessonTheoryStepView extends StatelessWidget {
             ),
           ],
         ),
+        if (lesson.hasVideo) ...[
+          const SizedBox(height: 16),
+          LessonVideoCard(videoUrl: lesson.videoUrl!),
+        ],
         if (segments.isNotEmpty) ...[
           const SizedBox(height: 16),
           Card(

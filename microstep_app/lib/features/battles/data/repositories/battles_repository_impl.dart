@@ -107,14 +107,6 @@ final class BattlesRepositoryImpl implements BattlesRepository {
   @override
   Future<Result<BattleRoomConnection>> connectToRoom({
     required String roomCode,
-    required String playerId,
-    required String displayName,
   }) =>
-      _guardOnline(
-        () => _ws.connect(
-          roomCode: roomCode,
-          playerId: playerId,
-          displayName: displayName,
-        ),
-      );
+      _guardOnline(() => _ws.connect(roomCode: roomCode));
 }

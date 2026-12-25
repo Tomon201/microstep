@@ -156,6 +156,22 @@ final class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Result<String>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final message = await _remote.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return Success(message);
+    } catch (e) {
+      return Err(Failure.fromException(e));
+    }
+  }
+
+  @override
   Future<Result<void>> logout() async {
     try {
       await _tokenStorage.clearTokens();

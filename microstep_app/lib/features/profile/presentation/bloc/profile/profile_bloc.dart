@@ -137,6 +137,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         current.copyWith(
           isUpdating: false,
           dashboard: current.dashboard.copyWith(
+            username: updatedUser.username,
             displayName: updatedUser.displayName,
             bio: updatedUser.bio,
             avatarUrl: updatedUser.avatarUrl,
@@ -144,6 +145,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
                 event.clearAvatar || (updatedUser.avatarUrl?.isEmpty ?? true),
             coinsBalance: updatedUser.coinsBalance,
             email: updatedUser.email,
+            clearEmail: updatedUser.email?.isEmpty ?? true,
             isGuest: updatedUser.isGuest,
           ),
           lastUpdatedUser: updatedUser,

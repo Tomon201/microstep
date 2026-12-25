@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/usecases/usecase.dart';
+import '../../../profile/domain/usecases/profile_usecases.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import 'auth_event.dart';
@@ -20,6 +21,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required ForgotPasswordUseCase forgotPasswordUseCase,
     required ResetPasswordUseCase resetPasswordUseCase,
     required LogoutUseCase logoutUseCase,
+    UpdateProfileUseCase? updateProfileUseCase,
+    ChangePasswordUseCase? changePasswordUseCase,
   })  : _repository = repository,
         _login = loginUseCase,
         _register = registerUseCase,
@@ -29,6 +32,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         _forgotPassword = forgotPasswordUseCase,
         _resetPassword = resetPasswordUseCase,
         _logout = logoutUseCase,
+        _updateProfile = updateProfileUseCase,
+        _changePassword =
+            changePasswordUseCase ?? ChangePasswordUseCase(repository),
         super(const AuthState()) {
     on<AuthCheckRequested>(_onCheckRequested);
     on<AuthLoginSubmitted>(_onLoginSubmitted);
@@ -37,6 +43,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthBindEmailSubmitted>(_onBindEmailSubmitted);
     on<AuthForgotPasswordSubmitted>(_onForgotPasswordSubmitted);
     on<AuthResetPasswordSubmitted>(_onResetPasswordSubmitted);
+    on<AuthAccountUpdateSubmitted>(_onAccountUpdateSubmitted);
+    on<AuthChangePasswordSubmitted>(_onChangePasswordSubmitted);
     on<AuthUserSnapshotUpdated>(_onUserSnapshotUpdated);
     on<AuthLogoutRequested>(_onLogoutRequested);
     on<AuthSessionExpiredDetected>(_onSessionExpired);
@@ -56,6 +64,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final ForgotPasswordUseCase _forgotPassword;
   final ResetPasswordUseCase _resetPassword;
   final LogoutUseCase _logout;
+  final UpdateProfileUseCase? _updateProfile;
+  final ChangePasswordUseCase _changePassword;
   StreamSubscription<void>? _sessionSubscription;
 
   Future<void> _onCheckRequested(
@@ -231,6 +241,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           isActionInProgress: false,
           user: updatedUser,
           infoMessage: 'Почта успешно привязана.',
+          infoCode: 'email_bound',
+          actionCounter: state.actionCounter + 1,
           clearError: true,
         ),
       ),
@@ -295,6 +307,89 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         state.copyWith(
           isActionInProgress: false,
           infoMessage: message,
+          clearError: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onAccountUpdateSubmitted(
+    AuthAccountUpdateSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    final updateProfile = _updateProfile;
+    if (updateProfile == null) return;
+
+    emit(
+      state.copyWith(
+        isActionInProgress: true,
+        clearError: true,
+        clearInfo: true,
+      ),
+    );
+    final result = await updateProfile(
+      UpdateProfileParams(
+        displayName: event.displayName,
+        username: event.username,
+        email: event.email,
+        clearEmail: event.clearEmail,
+        bio: event.bio,
+        avatarUrl: event.avatarUrl,
+        clearAvatar: event.clearAvatar,
+      ),
+    );
+    result.fold(
+      onFailure: (failure) => emit(
+        state.copyWith(
+          isActionInProgress: false,
+          errorMessage: failure.message,
+          actionCounter: state.actionCounter + 1,
+        ),
+      ),
+      onSuccess: (updatedUser) => emit(
+        state.copyWith(
+          isActionInProgress: false,
+          user: updatedUser,
+          infoCode: 'account_updated',
+          infoMessage: 'account_updated',
+          actionCounter: state.actionCounter + 1,
+          clearError: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onChangePasswordSubmitted(
+    AuthChangePasswordSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isActionInProgress: true,
+        clearError: true,
+        clearInfo: true,
+      ),
+    );
+    final result = await _changePassword(
+      ChangePasswordParams(
+        currentPassword: event.currentPassword,
+        newPassword: event.newPassword,
+      ),
+    );
+    result.fold(
+      onFailure: (failure) => emit(
+        state.copyWith(
+          isActionInProgress: false,
+          errorMessage: failure.message,
+          actionCounter: state.actionCounter + 1,
+        ),
+      ),
+      onSuccess: (message) => emit(
+        state.copyWith(
+          isActionInProgress: false,
+          infoCode: 'password_changed',
+          infoMessage: message,
+          actionCounter: state.actionCounter + 1,
           clearError: true,
         ),
       ),

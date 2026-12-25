@@ -43,6 +43,7 @@ class UserEntity extends Equatable {
   final DateTime createdAt;
 
   UserEntity copyWith({
+    String? username,
     String? displayName,
     String? email,
     String? bio,
@@ -61,7 +62,7 @@ class UserEntity extends Equatable {
   }) {
     return UserEntity(
       id: id,
-      username: username,
+      username: username ?? this.username,
       displayName: displayName ?? this.displayName,
       email: email ?? this.email,
       bio: bio ?? this.bio,

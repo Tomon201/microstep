@@ -227,6 +227,11 @@ def get_battlefield(
 
     if current_user is not None and bf.owner_id == current_user.id:
         return _build_owner_detail(bf, current_user)
+    if bf.visibility != "public":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="error_forbidden",
+        )
     return _build_public_detail(bf, current_user)
 
 
@@ -425,17 +430,27 @@ async def list_public_battle_rooms(
     )
 
     result: list[PublicBattleRoomResponse] = []
+    hosts_to_persist = False
     for room in rooms:
         runtime = battle_manager.rooms.get(room.room_code)
-        if runtime is not None and runtime.phase != "lobby":
+        if runtime is None or runtime.phase != "lobby":
             continue
-        p_count = battle_manager.get_active_participant_count(room.room_code, len(room.participants))
-        if p_count >= room.max_players:
-            continue
-        bf = room.battlefield
-        host_name = room.host.display_name if room.host else "Host"
-        if runtime is not None and runtime.host_id in runtime.participants:
+        async with runtime.lock:
+            if (
+                battle_manager.rooms.get(room.room_code) is not runtime
+                or runtime.phase != "lobby"
+            ):
+                continue
+            runtime.expires_at = as_utc(room.expires_at)
+            p_count = len(runtime.participants)
+            if not (1 <= p_count < room.max_players):
+                continue
+            if runtime.host_id not in runtime.participants:
+                runtime.host_id = next(iter(runtime.participants.keys()))
+                room.host_id = runtime.host_id
+                hosts_to_persist = True
             host_name = runtime.participants[runtime.host_id].display_name
+        bf = room.battlefield
         result.append(
             PublicBattleRoomResponse(
                 room_code=room.room_code,
@@ -450,6 +465,8 @@ async def list_public_battle_rooms(
                 expires_at=as_utc(room.expires_at),
             )
         )
+    if hosts_to_persist:
+        db.commit()
     return result
 
 
@@ -525,12 +542,15 @@ async def get_battle_room_status(
 async def battle_room_websocket(
     websocket: WebSocket,
     room_code: str,
-    player_id: str = Query(default=""),
-    display_name: str = Query(default=""),
+    token: str | None = Query(default=None),
 ) -> None:
+    auth_header = websocket.headers.get("authorization", "").strip()
+    bearer_token: str | None = None
+    if auth_header.lower().startswith("bearer "):
+        bearer_token = auth_header[7:].strip() or None
+    resolved_token = bearer_token or (token.strip() if token else None)
     await battle_manager.handle_websocket(
         websocket,
         room_code=room_code,
-        player_id=player_id,
-        display_name=display_name,
+        token=resolved_token,
     )

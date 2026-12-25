@@ -133,6 +133,7 @@ class LessonSummaryModel extends LessonSummaryEntity {
     required super.rewardCoins,
     required super.quizzesCount,
     super.keyTermsCount,
+    super.hasVideo,
     super.isCompleted,
   });
 
@@ -147,6 +148,7 @@ class LessonSummaryModel extends LessonSummaryEntity {
       rewardCoins: (json['reward_coins'] as num?)?.toInt() ?? 10,
       quizzesCount: (json['quizzes_count'] as num?)?.toInt() ?? 0,
       keyTermsCount: (json['key_terms_count'] as num?)?.toInt() ?? 0,
+      hasVideo: (json['has_video'] as bool?) ?? false,
       isCompleted: (json['is_completed'] as bool?) ?? false,
     );
   }
@@ -161,6 +163,7 @@ class LessonSummaryModel extends LessonSummaryEntity {
         'reward_coins': rewardCoins,
         'quizzes_count': quizzesCount,
         'key_terms_count': keyTermsCount,
+        'has_video': hasVideo,
         'is_completed': isCompleted,
       };
 }
@@ -175,6 +178,7 @@ class LessonModel extends LessonEntity {
     super.lessonType,
     required super.estimatedMinutes,
     required super.theoryMarkdown,
+    super.videoUrl,
     super.imageUrls,
     super.examples,
     super.quizzes,
@@ -185,6 +189,7 @@ class LessonModel extends LessonEntity {
   });
 
   factory LessonModel.fromJson(Map<String, dynamic> json) {
+    final rawVideoUrl = (json['video_url'] as String?)?.trim();
     return LessonModel(
       id: json['id'] as String,
       courseId: json['course_id'] as String,
@@ -194,6 +199,9 @@ class LessonModel extends LessonEntity {
       lessonType: (json['lesson_type'] as String?) ?? 'theory',
       estimatedMinutes: (json['estimated_minutes'] as num?)?.toInt() ?? 5,
       theoryMarkdown: (json['theory_markdown'] as String?) ?? '',
+      videoUrl: (rawVideoUrl != null && rawVideoUrl.isNotEmpty)
+          ? rawVideoUrl
+          : null,
       imageUrls: (json['image_urls'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(),
@@ -225,6 +233,7 @@ class LessonModel extends LessonEntity {
         'lesson_type': lessonType,
         'estimated_minutes': estimatedMinutes,
         'theory_markdown': theoryMarkdown,
+        'video_url': videoUrl,
         'image_urls': imageUrls,
         'examples': examples.map(LessonExampleModel.entityToJson).toList(),
         'quizzes': quizzes.map(QuizQuestionModel.entityToJson).toList(),
@@ -241,6 +250,7 @@ class LessonModel extends LessonEntity {
       'lesson_type': draft.lessonType,
       'estimated_minutes': draft.estimatedMinutes,
       'theory_markdown': draft.theoryMarkdown,
+      'video_url': draft.videoUrl?.trim() ?? '',
       'image_urls': draft.imageUrls,
       'examples': draft.examples.map(LessonExampleModel.entityToJson).toList(),
       'quizzes': draft.quizzes.map(QuizQuestionModel.entityToJson).toList(),

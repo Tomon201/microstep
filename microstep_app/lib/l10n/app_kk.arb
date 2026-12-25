@@ -1183,6 +1183,7 @@
   "battleErrBattlefieldNotFound": "Шайқас алаңы табылмады",
   "battleErrForbidden": "Бұл әрекетке құқығыңыз жоқ",
   "battleErrUnauthorized": "Жалғастыру үшін аккаунтқа кіріңіз",
+  "battleErrAuthExpired": "Сессия аяқталды немесе жарамсыз. Аккаунтқа қайта кіріңіз.",
   "battleErrNotEnoughQuestions": "Шайқас алаңында кемінде 3 сұрақ болуы керек",
   "battleErrNotEnoughPlayers": "Бастау үшін кемінде 2 ойыншы қажет",
   "battleErrNotHost": "Бұл әрекет тек жүргізушіге қолжетімді",
@@ -1225,5 +1226,26 @@
     "placeholders": {
       "number": { "type": "int" }
     }
-  }
+  },
+  "accountSettingsTitle": "Аккаунт деректері",
+  "accountPersonalInfoSection": "Жеке деректер",
+  "accountSecuritySection": "Қауіпсіздік және құпиясөз",
+  "accountPasswordSectionSubtitle": "Аккаунтты қорғау үшін ағымдағы құпиясөзді енгізіп, жаңасын орнатыңыз",
+  "accountEmailOptionalLabel": "Электрондық пошта (міндетті емес)",
+  "accountCurrentPasswordLabel": "Ағымдағы құпиясөз",
+  "accountSaveProfileButton": "Деректерді сақтау",
+  "accountChangePasswordButton": "Құпиясөзді өзгерту",
+  "accountPasswordChangedSuccess": "Құпиясөз сәтті өзгертілді",
+  "accountPasswordSameAsCurrent": "Жаңа құпиясөз ағымдағыдан өзгеше болуы керек",
+  "accountUsernameTooShort": "Кемінде 3 таңба",
+  "lessonEditorVideoTitle": "Сабақ бейнесі",
+  "lessonVideoUrlLabel": "Бейне сілтемесі (міндетті емес)",
+  "lessonVideoUrlHint": "https://youtube.com/watch?v=...",
+  "lessonVideoInvalidUrl": "Дұрыс сілтеме енгізіңіз (http:// немесе https://)",
+  "lessonWatchVideoButton": "Бейнені көру",
+  "lessonVideoCopyLinkTooltip": "Сілтемені көшіру",
+  "lessonVideoLinkCopied": "Бейне сілтемесі көшірілді",
+  "lessonVideoOpenError": "Бейне сілтемесін ашу мүмкін болмады",
+  "lessonVideoBadge": "Бейне",
+  "lessonContentOrVideoRequired": "Теория мәтінін немесе бейне сілтемесін қосыңыз"
 }

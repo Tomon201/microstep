@@ -1119,7 +1119,9 @@ class _LessonRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${lesson.estimatedMinutes} ${l10n.commonMinutesShort}',
+                      lesson.hasVideo
+                          ? '${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · ${l10n.lessonVideoBadge}'
+                          : '${lesson.estimatedMinutes} ${l10n.commonMinutesShort}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface
                             .withValues(alpha: 0.65),
@@ -1279,7 +1281,9 @@ class _PreviewTab extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(child: Text(lesson.title)),
                           Text(
-                            '${lesson.estimatedMinutes} ${l10n.commonMinutesShort}',
+                            lesson.hasVideo
+                                ? '${lesson.estimatedMinutes} ${l10n.commonMinutesShort} · ${l10n.lessonVideoBadge}'
+                                : '${lesson.estimatedMinutes} ${l10n.commonMinutesShort}',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],

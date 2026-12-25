@@ -8,6 +8,7 @@ _V11_COLUMN_MIGRATIONS: list[tuple[str, str, str, str]] = [
     ("courses", "enrolled_count", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
     ("lessons", "module_id", "VARCHAR(36) NULL", "VARCHAR(36) NULL"),
     ("lessons", "lesson_type", "VARCHAR(24) NOT NULL DEFAULT 'theory'", "VARCHAR(24) NOT NULL DEFAULT 'theory'"),
+    ("lessons", "video_url", "VARCHAR(512) NULL", "VARCHAR(512) NULL"),
     ("lessons", "examples", "JSON NOT NULL DEFAULT '[]'::json", "JSON NOT NULL DEFAULT '[]'"),
     ("folders", "color_hex", "VARCHAR(16) NOT NULL DEFAULT '#0D9488'", "VARCHAR(16) NOT NULL DEFAULT '#0D9488'"),
     ("folders", "icon_name", "VARCHAR(32) NOT NULL DEFAULT 'folder'", "VARCHAR(32) NOT NULL DEFAULT 'folder'"),

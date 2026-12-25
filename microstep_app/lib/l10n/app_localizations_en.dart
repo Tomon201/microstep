@@ -2782,6 +2782,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get battleErrUnauthorized => 'Sign in to continue';
 
   @override
+  String get battleErrAuthExpired =>
+      'Your session expired or is invalid. Please sign in again.';
+
+  @override
   String get battleErrNotEnoughQuestions =>
       'A battlefield requires at least 3 questions';
 
@@ -2835,4 +2839,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String battleValOptionsDuplicate(int number) {
     return 'Question $number: answer options must be unique';
   }
+
+  @override
+  String get accountSettingsTitle => 'Account Details';
+
+  @override
+  String get accountPersonalInfoSection => 'Personal Info';
+
+  @override
+  String get accountSecuritySection => 'Security & Password';
+
+  @override
+  String get accountPasswordSectionSubtitle =>
+      'Enter your current password and set a new one to keep your account secure';
+
+  @override
+  String get accountEmailOptionalLabel => 'Email (optional)';
+
+  @override
+  String get accountCurrentPasswordLabel => 'Current password';
+
+  @override
+  String get accountSaveProfileButton => 'Save changes';
+
+  @override
+  String get accountChangePasswordButton => 'Change password';
+
+  @override
+  String get accountPasswordChangedSuccess => 'Password changed successfully';
+
+  @override
+  String get accountPasswordSameAsCurrent =>
+      'New password must be different from current password';
+
+  @override
+  String get accountUsernameTooShort => 'At least 3 characters';
+
+  @override
+  String get lessonEditorVideoTitle => 'Lesson video';
+
+  @override
+  String get lessonVideoUrlLabel => 'Video link (optional)';
+
+  @override
+  String get lessonVideoUrlHint => 'https://youtube.com/watch?v=...';
+
+  @override
+  String get lessonVideoInvalidUrl =>
+      'Enter a valid link (http:// or https://)';
+
+  @override
+  String get lessonWatchVideoButton => 'Watch video';
+
+  @override
+  String get lessonVideoCopyLinkTooltip => 'Copy link';
+
+  @override
+  String get lessonVideoLinkCopied => 'Video link copied';
+
+  @override
+  String get lessonVideoOpenError => 'Could not open video link';
+
+  @override
+  String get lessonVideoBadge => 'Video';
+
+  @override
+  String get lessonContentOrVideoRequired => 'Add theory text or a video link';
 }

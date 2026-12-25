@@ -21,6 +21,7 @@ from app.models.user import CoinTransaction, User
 from app.schemas.auth import (
     AuthTokensResponse,
     BindEmailRequest,
+    ChangePasswordRequest,
     ForgotPasswordRequest,
     LoginRequest,
     RefreshTokenRequest,
@@ -240,3 +241,30 @@ def reset_password(
     user.password_hash = hash_password(payload.new_password)
     db.commit()
     return {"message": "Пароль успешно обновлён."}
+
+
+@router.post("/change-password")
+def change_password(
+    payload: ChangePasswordRequest,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> dict[str, str]:
+    if current_user.is_guest:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Гостевому аккаунту сначала нужно зарегистрироваться.",
+        )
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Неверный текущий пароль.",
+        )
+    if payload.current_password == payload.new_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Новый пароль должен отличаться от текущего.",
+        )
+
+    current_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"message": "Пароль успешно изменён."}

@@ -13,6 +13,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]
     # Keep automated tests offline, fast, and deterministic regardless of .env AI_API_KEY
     monkeypatch.setattr(settings, "ai_api_key", "")
     monkeypatch.setattr(settings, "ai_local_fallback", True)
+    monkeypatch.setattr(settings, "seed_demo_data", False)
 
     test_engine = build_engine("sqlite:///:memory:")
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)

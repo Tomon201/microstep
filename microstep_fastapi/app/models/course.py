@@ -109,6 +109,7 @@ class Lesson(Base):
     lesson_type: Mapped[str] = mapped_column(String(24), default="theory", nullable=False)
     estimated_minutes: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
     theory_markdown: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    video_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
     image_urls: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     examples: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
     quizzes: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)

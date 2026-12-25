@@ -43,7 +43,6 @@ class BattleRoomPage extends StatelessWidget {
             BattleRoomConnectRequested(
               roomCode: roomCode,
               playerId: user.id,
-              displayName: user.displayName,
             ),
           );
         }
@@ -71,7 +70,17 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
   bool _allowPop = false;
   bool _handledExitNotice = false;
   bool _codeCopied = false;
+  int _lastToastRevision = 0;
+  Route<dynamic>? _pageRoute;
+  Route<dynamic>? _leaveDialogRoute;
+  bool _isLeaveDialogOpen = false;
   Timer? _copiedResetTimer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageRoute = ModalRoute.of(context);
+  }
 
   @override
   void dispose() {
@@ -83,11 +92,11 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
     final user = context.read<AuthBloc>().state.user;
     if (user == null) return;
     _handledExitNotice = false;
+    _lastToastRevision = 0;
     context.read<BattleRoomBloc>().add(
           BattleRoomConnectRequested(
             roomCode: widget.roomCode,
             playerId: user.id,
-            displayName: user.displayName,
           ),
         );
   }
@@ -109,37 +118,74 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
     );
   }
 
+  void _dismissLeaveDialogIfOpen() {
+    final dialogRoute = _leaveDialogRoute;
+    _leaveDialogRoute = null;
+    _isLeaveDialogOpen = false;
+    if (dialogRoute != null && dialogRoute.isActive) {
+      Navigator.of(context).removeRoute(dialogRoute);
+    }
+  }
+
+  void _closeRoomPage() {
+    _dismissLeaveDialogIfOpen();
+    if (!mounted) return;
+    setState(() => _allowPop = true);
+    final navigator = Navigator.of(context);
+    final pageRoute = _pageRoute ?? ModalRoute.of(context);
+    if (pageRoute != null && pageRoute.isActive) {
+      if (pageRoute.isCurrent) {
+        navigator.pop();
+      } else {
+        navigator.removeRoute(pageRoute);
+      }
+    } else if (navigator.canPop()) {
+      navigator.pop();
+    }
+  }
+
   void _leaveRoom() {
     _copiedResetTimer?.cancel();
     context.read<BattleRoomBloc>().add(const BattleRoomLeaveRequested());
-    setState(() => _allowPop = true);
-    Navigator.of(context).pop();
+    _closeRoomPage();
   }
 
   Future<void> _confirmLeaveMatch() async {
+    if (_isLeaveDialogOpen || _handledExitNotice || !mounted) return;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(l10n.battleLeaveMatchTitle),
-        content: Text(l10n.battleLeaveMatchMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.error,
-            ),
-            child: Text(l10n.battleLeaveConfirmButton),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) {
+    _isLeaveDialogOpen = true;
+    bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        useRootNavigator: false,
+        builder: (dialogCtx) {
+          _leaveDialogRoute = ModalRoute.of(dialogCtx);
+          return AlertDialog(
+            title: Text(l10n.battleLeaveMatchTitle),
+            content: Text(l10n.battleLeaveMatchMessage),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogCtx).pop(false),
+                child: Text(l10n.commonCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogCtx).pop(true),
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                ),
+                child: Text(l10n.battleLeaveConfirmButton),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      _isLeaveDialogOpen = false;
+      _leaveDialogRoute = null;
+    }
+    if (confirmed == true && mounted && !_handledExitNotice) {
       _leaveRoom();
     }
   }
@@ -152,17 +198,31 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
 
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.battlesTitle)),
+        appBar: AppBar(
+          title: Text(
+            l10n.battlesTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         body: ErrorStateView(
-          message: l10n.battleErrUnauthorized,
-          onRetry: () => Navigator.of(context).pop(),
+          message: l10n.battleErrAuthExpired,
+          actionLabel: l10n.battleExitButton,
+          actionIcon: Icons.arrow_back_rounded,
+          onRetry: () => Navigator.of(context).maybePop(),
         ),
       );
     }
 
     return BlocConsumer<BattleRoomBloc, BattleRoomState>(
+      listenWhen: (prev, curr) =>
+          prev.toastRevision != curr.toastRevision ||
+          prev.phase != curr.phase,
       listener: (context, state) {
-        if (state.toastErrorCode != null && state.toastRevision > 0) {
+        if (state.toastErrorCode != null &&
+            state.toastRevision > 0 &&
+            state.toastRevision != _lastToastRevision) {
+          _lastToastRevision = state.toastRevision;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(localizeBattleError(l10n, state.toastErrorCode)),
@@ -180,8 +240,7 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(msg)),
           );
-          setState(() => _allowPop = true);
-          Navigator.of(context).pop();
+          _closeRoomPage();
           return;
         }
 
@@ -190,8 +249,12 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.battleConnectionLostMatch)),
           );
-          setState(() => _allowPop = true);
-          Navigator.of(context).pop();
+          _closeRoomPage();
+          return;
+        }
+
+        if (!state.isActiveMatch) {
+          _dismissLeaveDialogIfOpen();
         }
       },
       builder: (context, state) {
@@ -210,7 +273,13 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
             }
           },
           child: Scaffold(
-            appBar: AppBar(title: Text(title)),
+            appBar: AppBar(
+              title: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             body: SafeArea(
               child: AppAnimatedSwitch(
                 duration: AppMotion.stateSwitch,
@@ -257,10 +326,13 @@ class _BattleRoomViewState extends State<_BattleRoomView> {
         );
 
       case BattleRoomPhase.error:
+        final isUnauthorized = state.errorCode == 'error_unauthorized';
         return ErrorStateView(
           key: const ValueKey<String>('phase_error'),
           message: localizeBattleError(l10n, state.errorCode),
-          onRetry: _reconnect,
+          actionLabel: isUnauthorized ? l10n.battleExitButton : null,
+          actionIcon: isUnauthorized ? Icons.arrow_back_rounded : null,
+          onRetry: isUnauthorized ? _closeRoomPage : _reconnect,
         );
 
       case BattleRoomPhase.lobby:
@@ -425,19 +497,27 @@ class _LobbyView extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              AnimatedDefaultTextStyle(
-                                duration:
-                                    AppMotion.resolve(context, AppMotion.fast),
-                                curve: AppMotion.curve,
-                                style: (theme.textTheme.labelSmall ??
-                                        const TextStyle())
-                                    .copyWith(
-                                  color: isCodeCopied
-                                      ? colors.success
-                                      : theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
+                              Flexible(
+                                child: AnimatedDefaultTextStyle(
+                                  duration: AppMotion.resolve(
+                                    context,
+                                    AppMotion.fast,
+                                  ),
+                                  curve: AppMotion.curve,
+                                  style: (theme.textTheme.labelSmall ??
+                                          const TextStyle())
+                                      .copyWith(
+                                    color: isCodeCopied
+                                        ? colors.success
+                                        : theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  child: Text(
+                                    l10n.battleTapToCopyCode,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                child: Text(l10n.battleTapToCopyCode),
                               ),
                             ],
                           ),
@@ -757,30 +837,32 @@ class _RoundView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: AppAnimatedSwitch(
-                      duration: AppMotion.fast,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        l10n.battleRoundProgress(
-                          state.roundNumber,
-                          state.totalRounds,
-                        ),
-                        key: ValueKey<int>(state.roundNumber),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                  AnimatedContainer(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final screenWidth = MediaQuery.sizeOf(context).width;
+                  final textScale =
+                      MediaQuery.textScalerOf(context).scale(14) / 14.0;
+                  final localeCode = Localizations.localeOf(context).languageCode;
+                  final useCompactAnswered = screenWidth <= 380 ||
+                      constraints.maxWidth <= 360 ||
+                      textScale >= 1.15 ||
+                      localeCode == 'kk';
+                  final showDots = !useCompactAnswered &&
+                      state.totalPlayers > 0 &&
+                      state.totalPlayers <= 8;
+
+                  final answeredLabel = useCompactAnswered
+                      ? '${state.answeredCount}/${state.totalPlayers}'
+                      : l10n.battleAnsweredProgress(
+                          state.answeredCount,
+                          state.totalPlayers,
+                        );
+
+                  final answeredIndicator = AnimatedContainer(
                     duration: AppMotion.resolve(context, AppMotion.fast),
                     curve: AppMotion.curve,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: useCompactAnswered ? 7 : 8,
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
@@ -792,8 +874,7 @@ class _RoundView extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (state.totalPlayers > 0 &&
-                            state.totalPlayers <= 8) ...[
+                        if (showDots) ...[
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -829,43 +910,100 @@ class _RoundView extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                         ],
-                        AppAnimatedSwitch(
-                          duration: AppMotion.quick,
-                          child: Text(
-                            l10n.battleAnsweredProgress(
-                              state.answeredCount,
-                              state.totalPlayers,
-                            ),
-                            key: ValueKey<int>(state.answeredCount),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: allAnswered
-                                  ? colors.success
-                                  : theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.72),
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                        Flexible(
+                          child: AppAnimatedSwitch(
+                            duration: AppMotion.quick,
+                            child: Semantics(
+                              key: ValueKey<String>(
+                                '${useCompactAnswered}_${state.answeredCount}_${state.totalPlayers}',
+                              ),
+                              label: useCompactAnswered
+                                  ? l10n.battleAnsweredProgress(
+                                      state.answeredCount,
+                                      state.totalPlayers,
+                                    )
+                                  : null,
+                              excludeSemantics: useCompactAnswered,
+                              child: Text(
+                                answeredLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: allAnswered
+                                      ? colors.success
+                                      : theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.72),
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  AppAnimatedIntCounter(
+                  );
+
+                  final scoreCounter = AppAnimatedIntCounter(
                     value: state.myScore,
                     duration: AppMotion.count,
                     builder: (context, animatedScore) => Text(
                       l10n.battleScoreCompact(animatedScore),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w700,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                  ),
-                ],
+                  );
+
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: AppAnimatedSwitch(
+                          duration: AppMotion.fast,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            l10n.battleRoundProgress(
+                              state.roundNumber,
+                              state.totalRounds,
+                            ),
+                            key: ValueKey<int>(state.roundNumber),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        flex: 0,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * 0.65,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(child: answeredIndicator),
+                              SizedBox(width: useCompactAnswered ? 8 : 12),
+                              Flexible(child: scoreCounter),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 8),
               _BattleTimerBar(
@@ -1385,7 +1523,8 @@ class _MatchFinishedView extends StatelessWidget {
         .map((r) => r.displayName)
         .join(', ');
 
-    final canHostRematch = state.isHost && result.canRematch;
+    final canRematch = state.canRematch && result.canRematch;
+    final canHostRematch = state.isHost && canRematch;
 
     return SingleChildScrollView(
       child: AdaptiveContentContainer(
@@ -1486,7 +1625,7 @@ class _MatchFinishedView extends StatelessWidget {
                 child: Text(l10n.battleExitButton),
               ),
             ] else ...[
-              if (!state.isHost && result.canRematch) ...[
+              if (!state.isHost && canRematch) ...[
                 Text(
                   l10n.battleWaitingForRematchHint,
                   textAlign: TextAlign.center,

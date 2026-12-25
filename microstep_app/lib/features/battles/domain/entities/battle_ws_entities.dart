@@ -84,6 +84,18 @@ class BattleLeaderboardRowEntity extends Equatable {
   final int totalTimeMs;
   final bool isHost;
 
+  BattleLeaderboardRowEntity copyWith({bool? isHost}) {
+    return BattleLeaderboardRowEntity(
+      rank: rank,
+      playerId: playerId,
+      displayName: displayName,
+      score: score,
+      correctCount: correctCount,
+      totalTimeMs: totalTimeMs,
+      isHost: isHost ?? this.isHost,
+    );
+  }
+
   @override
   List<Object?> get props => [
         rank,
@@ -173,6 +185,7 @@ final class BattleCountdownEvent extends BattleServerEvent {
   const BattleCountdownEvent({
     required this.durationSec,
     required this.totalRounds,
+    this.totalPlayers = 0,
     required this.scoringMode,
     required this.answerTimeSec,
     required this.pickTimeSec,
@@ -180,6 +193,7 @@ final class BattleCountdownEvent extends BattleServerEvent {
 
   final int durationSec;
   final int totalRounds;
+  final int totalPlayers;
   final String scoringMode;
   final int answerTimeSec;
   final int pickTimeSec;
@@ -188,6 +202,7 @@ final class BattleCountdownEvent extends BattleServerEvent {
   List<Object?> get props => [
         durationSec,
         totalRounds,
+        totalPlayers,
         scoringMode,
         answerTimeSec,
         pickTimeSec,
@@ -198,6 +213,7 @@ final class BattleRoundQuestionEvent extends BattleServerEvent {
   const BattleRoundQuestionEvent({
     required this.roundNumber,
     required this.totalRounds,
+    this.totalPlayers = 0,
     required this.durationSec,
     this.pickedByPlayerId,
     required this.wasAutoPicked,
@@ -206,6 +222,7 @@ final class BattleRoundQuestionEvent extends BattleServerEvent {
 
   final int roundNumber;
   final int totalRounds;
+  final int totalPlayers;
   final int durationSec;
   final String? pickedByPlayerId;
   final bool wasAutoPicked;
@@ -215,6 +232,7 @@ final class BattleRoundQuestionEvent extends BattleServerEvent {
   List<Object?> get props => [
         roundNumber,
         totalRounds,
+        totalPlayers,
         durationSec,
         pickedByPlayerId,
         wasAutoPicked,
@@ -332,6 +350,21 @@ final class BattleMatchFinishedEvent extends BattleServerEvent {
   final bool canRematch;
   final DateTime expiresAt;
 
+  BattleMatchFinishedEvent copyWith({
+    bool? canRematch,
+    DateTime? expiresAt,
+    List<BattleLeaderboardRowEntity>? leaderboard,
+  }) {
+    return BattleMatchFinishedEvent(
+      totalRounds: totalRounds,
+      scoringMode: scoringMode,
+      winnerIds: winnerIds,
+      leaderboard: leaderboard ?? this.leaderboard,
+      canRematch: canRematch ?? this.canRematch,
+      expiresAt: expiresAt ?? this.expiresAt,
+    );
+  }
+
   @override
   List<Object?> get props => [
         totalRounds,
@@ -340,6 +373,37 @@ final class BattleMatchFinishedEvent extends BattleServerEvent {
         leaderboard,
         canRematch,
         expiresAt,
+      ];
+}
+
+final class BattleFinishedStateEvent extends BattleServerEvent {
+  const BattleFinishedStateEvent({
+    required this.roomCode,
+    required this.hostId,
+    required this.canRematch,
+    required this.expiresAt,
+    this.leftPlayerId,
+    this.leftDisplayName,
+    required this.participants,
+  });
+
+  final String roomCode;
+  final String hostId;
+  final bool canRematch;
+  final DateTime expiresAt;
+  final String? leftPlayerId;
+  final String? leftDisplayName;
+  final List<BattleParticipantEntity> participants;
+
+  @override
+  List<Object?> get props => [
+        roomCode,
+        hostId,
+        canRematch,
+        expiresAt,
+        leftPlayerId,
+        leftDisplayName,
+        participants,
       ];
 }
 

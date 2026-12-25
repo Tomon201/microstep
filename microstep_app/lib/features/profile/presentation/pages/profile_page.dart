@@ -114,7 +114,11 @@ class _ProfileViewState extends State<_ProfileView> {
               prev.user?.id != curr.user?.id ||
               prev.user?.coinsBalance != curr.user?.coinsBalance ||
               prev.user?.isGuest != curr.user?.isGuest ||
-              prev.user?.email != curr.user?.email,
+              prev.user?.email != curr.user?.email ||
+              prev.user?.displayName != curr.user?.displayName ||
+              prev.user?.username != curr.user?.username ||
+              prev.user?.bio != curr.user?.bio ||
+              prev.user?.avatarUrl != curr.user?.avatarUrl,
           listener: (context, state) {
             if (state.isAuthenticated && !state.isGuest) {
               context.read<ProfileBloc>().add(

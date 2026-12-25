@@ -22,7 +22,7 @@ String localizeBattleError(
     'error_room_full' => l10n.battleErrRoomFull,
     'error_battlefield_not_found' => l10n.battleErrBattlefieldNotFound,
     'error_forbidden' => l10n.battleErrForbidden,
-    'error_unauthorized' => l10n.battleErrUnauthorized,
+    'error_unauthorized' || '4401' => l10n.battleErrAuthExpired,
     'error_not_enough_questions' => l10n.battleErrNotEnoughQuestions,
     'error_not_enough_players' => l10n.battleErrNotEnoughPlayers,
     'error_not_host' => l10n.battleErrNotHost,

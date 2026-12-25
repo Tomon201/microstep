@@ -2788,6 +2788,10 @@ class AppLocalizationsKk extends AppLocalizations {
   String get battleErrUnauthorized => 'Жалғастыру үшін аккаунтқа кіріңіз';
 
   @override
+  String get battleErrAuthExpired =>
+      'Сессия аяқталды немесе жарамсыз. Аккаунтқа қайта кіріңіз.';
+
+  @override
   String get battleErrNotEnoughQuestions =>
       'Шайқас алаңында кемінде 3 сұрақ болуы керек';
 
@@ -2840,4 +2844,71 @@ class AppLocalizationsKk extends AppLocalizations {
   String battleValOptionsDuplicate(int number) {
     return 'Сұрақ $number: жауап нұсқалары қайталанбауы керек';
   }
+
+  @override
+  String get accountSettingsTitle => 'Аккаунт деректері';
+
+  @override
+  String get accountPersonalInfoSection => 'Жеке деректер';
+
+  @override
+  String get accountSecuritySection => 'Қауіпсіздік және құпиясөз';
+
+  @override
+  String get accountPasswordSectionSubtitle =>
+      'Аккаунтты қорғау үшін ағымдағы құпиясөзді енгізіп, жаңасын орнатыңыз';
+
+  @override
+  String get accountEmailOptionalLabel => 'Электрондық пошта (міндетті емес)';
+
+  @override
+  String get accountCurrentPasswordLabel => 'Ағымдағы құпиясөз';
+
+  @override
+  String get accountSaveProfileButton => 'Деректерді сақтау';
+
+  @override
+  String get accountChangePasswordButton => 'Құпиясөзді өзгерту';
+
+  @override
+  String get accountPasswordChangedSuccess => 'Құпиясөз сәтті өзгертілді';
+
+  @override
+  String get accountPasswordSameAsCurrent =>
+      'Жаңа құпиясөз ағымдағыдан өзгеше болуы керек';
+
+  @override
+  String get accountUsernameTooShort => 'Кемінде 3 таңба';
+
+  @override
+  String get lessonEditorVideoTitle => 'Сабақ бейнесі';
+
+  @override
+  String get lessonVideoUrlLabel => 'Бейне сілтемесі (міндетті емес)';
+
+  @override
+  String get lessonVideoUrlHint => 'https://youtube.com/watch?v=...';
+
+  @override
+  String get lessonVideoInvalidUrl =>
+      'Дұрыс сілтеме енгізіңіз (http:// немесе https://)';
+
+  @override
+  String get lessonWatchVideoButton => 'Бейнені көру';
+
+  @override
+  String get lessonVideoCopyLinkTooltip => 'Сілтемені көшіру';
+
+  @override
+  String get lessonVideoLinkCopied => 'Бейне сілтемесі көшірілді';
+
+  @override
+  String get lessonVideoOpenError => 'Бейне сілтемесін ашу мүмкін болмады';
+
+  @override
+  String get lessonVideoBadge => 'Бейне';
+
+  @override
+  String get lessonContentOrVideoRequired =>
+      'Теория мәтінін немесе бейне сілтемесін қосыңыз';
 }

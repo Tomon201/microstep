@@ -57,6 +57,9 @@ class Settings(BaseModel):
     # Cloud Scheduler Push Trigger
     scheduler_secret: str = os.getenv("SCHEDULER_SECRET", "")
 
+    # Optional local demo seed on startup (keep false in cloud / Neon Postgres)
+    seed_demo_data: bool = _env_bool("SEED_DEMO_DATA", False)
+
     @property
     def is_cloudinary_configured(self) -> bool:
         return bool(self.cloudinary_cloud_name and self.cloudinary_api_key and self.cloudinary_api_secret)

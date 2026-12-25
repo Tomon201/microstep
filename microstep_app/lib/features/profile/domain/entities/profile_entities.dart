@@ -329,19 +329,21 @@ class ProfileDashboardEntity extends Equatable {
   final List<ProfileCourseItemEntity> enrolledCourses;
 
   ProfileDashboardEntity copyWith({
+    String? username,
     String? displayName,
     String? bio,
     String? avatarUrl,
     bool clearAvatarUrl = false,
     int? coinsBalance,
     String? email,
+    bool clearEmail = false,
     bool? isGuest,
   }) {
     return ProfileDashboardEntity(
       id: id,
-      username: username,
+      username: username ?? this.username,
       displayName: displayName ?? this.displayName,
-      email: email ?? this.email,
+      email: clearEmail ? null : (email ?? this.email),
       bio: bio ?? this.bio,
       avatarUrl: clearAvatarUrl ? null : (avatarUrl ?? this.avatarUrl),
       isGuest: isGuest ?? this.isGuest,

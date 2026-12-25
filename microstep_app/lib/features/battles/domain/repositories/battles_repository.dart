@@ -40,7 +40,5 @@ abstract interface class BattlesRepository {
 
   Future<Result<BattleRoomConnection>> connectToRoom({
     required String roomCode,
-    required String playerId,
-    required String displayName,
   });
 }

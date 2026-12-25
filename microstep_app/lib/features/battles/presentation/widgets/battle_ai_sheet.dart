@@ -173,36 +173,65 @@ class _BattleAiSheetContentState extends State<_BattleAiSheetContent> {
         final difficulties =
             config?.supportedDifficulties ?? BattleLimits.aiDifficulties;
 
-        return Padding(
-          padding: EdgeInsets.only(bottom: viewInsets),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+        return PopScope(
+          canPop: !isBusy,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragDown: isBusy ? (_) {} : null,
+            onVerticalDragStart: isBusy ? (_) {} : null,
+            onVerticalDragUpdate: isBusy ? (_) {} : null,
+            onVerticalDragEnd: isBusy ? (_) {} : null,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: viewInsets),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Text(
-                        l10n.battleAiSheetTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.battleAiSheetTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (balance != null) ...[
+                          const SizedBox(width: 8),
+                          Flexible(
+                            flex: 0,
+                            child: Text(
+                              l10n.battleAiBalanceLabel(balance),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(width: 4),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip:
+                              MaterialLocalizations.of(context).closeButtonTooltip,
+                          onPressed: isBusy
+                              ? null
+                              : () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                        ),
+                      ],
                     ),
-                    if (balance != null)
-                      Text(
-                        l10n.battleAiBalanceLabel(balance),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.7),
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                  ],
-                ),
                 const SizedBox(height: 16),
                 AnimatedSize(
                   duration: AppMotion.resolve(context, AppMotion.standard),
@@ -507,9 +536,14 @@ class _BattleAiSheetContentState extends State<_BattleAiSheetContent> {
                                                         const SizedBox(
                                                           width: 10,
                                                         ),
-                                                        Text(
-                                                          l10n
-                                                              .battleAiGeneratingLabel,
+                                                        Flexible(
+                                                          child: Text(
+                                                            l10n
+                                                                .battleAiGeneratingLabel,
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow
+                                                                .ellipsis,
+                                                          ),
                                                         ),
                                                       ],
                                                     )
@@ -520,10 +554,15 @@ class _BattleAiSheetContentState extends State<_BattleAiSheetContent> {
                                                       mainAxisSize:
                                                           MainAxisSize.min,
                                                       children: [
-                                                        Text(
-                                                          l10n
-                                                              .battleAiConfirmButton(
-                                                            config.cost,
+                                                        Flexible(
+                                                          child: Text(
+                                                            l10n
+                                                                .battleAiConfirmButton(
+                                                              config.cost,
+                                                            ),
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow
+                                                                .ellipsis,
                                                           ),
                                                         ),
                                                         const SizedBox(
@@ -559,6 +598,8 @@ class _BattleAiSheetContentState extends State<_BattleAiSheetContent> {
               ],
             ),
           ),
+        ),
+        ),
         );
       },
     );

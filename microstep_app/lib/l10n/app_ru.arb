@@ -1428,6 +1428,7 @@
   "battleErrBattlefieldNotFound": "Поле битвы не найдено",
   "battleErrForbidden": "Недостаточно прав для этого действия",
   "battleErrUnauthorized": "Войдите в аккаунт, чтобы продолжить",
+  "battleErrAuthExpired": "Сессия истекла или недействительна. Войдите в аккаунт снова.",
   "battleErrNotEnoughQuestions": "В поле битвы должно быть минимум 3 вопроса",
   "battleErrNotEnoughPlayers": "Нужно минимум 2 игрока для старта",
   "battleErrNotHost": "Это действие доступно только хосту",
@@ -1470,5 +1471,26 @@
     "placeholders": {
       "number": { "type": "int" }
     }
-  }
+  },
+  "accountSettingsTitle": "Данные аккаунта",
+  "accountPersonalInfoSection": "Личные данные",
+  "accountSecuritySection": "Безопасность и пароль",
+  "accountPasswordSectionSubtitle": "Введите текущий пароль и задайте новый для защиты аккаунта",
+  "accountEmailOptionalLabel": "Электронная почта (необязательно)",
+  "accountCurrentPasswordLabel": "Текущий пароль",
+  "accountSaveProfileButton": "Сохранить данные",
+  "accountChangePasswordButton": "Изменить пароль",
+  "accountPasswordChangedSuccess": "Пароль успешно изменён",
+  "accountPasswordSameAsCurrent": "Новый пароль должен отличаться от текущего",
+  "accountUsernameTooShort": "Минимум 3 символа",
+  "lessonEditorVideoTitle": "Видео к уроку",
+  "lessonVideoUrlLabel": "Ссылка на видео (необязательно)",
+  "lessonVideoUrlHint": "https://youtube.com/watch?v=...",
+  "lessonVideoInvalidUrl": "Введите корректную ссылку (http:// или https://)",
+  "lessonWatchVideoButton": "Смотреть видео",
+  "lessonVideoCopyLinkTooltip": "Скопировать ссылку",
+  "lessonVideoLinkCopied": "Ссылка на видео скопирована",
+  "lessonVideoOpenError": "Не удалось открыть ссылку на видео",
+  "lessonVideoBadge": "Видео",
+  "lessonContentOrVideoRequired": "Добавьте текст теории или ссылку на видео"
 }

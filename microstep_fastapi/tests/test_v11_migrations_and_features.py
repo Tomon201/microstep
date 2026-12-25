@@ -61,7 +61,7 @@ def test_safe_schema_migration_on_legacy_sqlite(tmp_path) -> None:
         conn.execute(text("INSERT INTO courses (id, author_id, title) VALUES ('c1', 'u1', 'Legacy Course')"))
 
     applied_first = run_safe_schema_migrations(eng)
-    assert len(applied_first) == 8
+    assert len(applied_first) == 9
 
     # Idempotent second run applies nothing
     applied_second = run_safe_schema_migrations(eng)
@@ -70,7 +70,7 @@ def test_safe_schema_migration_on_legacy_sqlite(tmp_path) -> None:
     insp = inspect(eng)
     assert "is_guest" in {c["name"] for c in insp.get_columns("users")}
     assert {"is_draft", "enrolled_count"}.issubset({c["name"] for c in insp.get_columns("courses")})
-    assert {"module_id", "lesson_type", "examples"}.issubset({c["name"] for c in insp.get_columns("lessons")})
+    assert {"module_id", "lesson_type", "video_url", "examples"}.issubset({c["name"] for c in insp.get_columns("lessons")})
     assert {"color_hex", "icon_name"}.issubset({c["name"] for c in insp.get_columns("folders")})
 
     with eng.connect() as conn:

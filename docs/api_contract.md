@@ -7,7 +7,7 @@ Auth header: `Authorization: Bearer <access_token>`
 
 ## 1. Health & Startup Migrations
 - `GET /health` | `GET /api/v1/health` -> `{ "status": "ok", "service": "Microstep API", "version": "1.1.0", "env": "development" }`
-- On startup (`lifespan`), `Base.metadata.create_all` runs followed by `run_safe_schema_migrations(engine)` (`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` on Postgres / `ADD COLUMN` if missing on SQLite) for `users.is_guest`, `courses.is_draft`, `courses.enrolled_count`, `lessons.module_id`, `lessons.lesson_type`, `lessons.examples`, `folders.color_hex`, `folders.icon_name`.
+- On startup (`lifespan`), `Base.metadata.create_all` runs followed by `run_safe_schema_migrations(engine)` (`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` on Postgres / `ADD COLUMN` if missing on SQLite) for `users.is_guest`, `courses.is_draft`, `courses.enrolled_count`, `lessons.module_id`, `lessons.lesson_type`, `lessons.video_url`, `lessons.examples`, `folders.color_hex`, `folders.icon_name`.
 
 ---
 
@@ -20,6 +20,7 @@ Auth header: `Authorization: Bearer <access_token>`
 - `POST /api/v1/auth/bind-email` (Auth) — `{ "email": "alex@example.com", "username": null, "password": null, "display_name": null }` (also upgrades guest -> full account)
 - `POST /api/v1/auth/forgot-password` — `{ "email": "alex@example.com" }`
 - `POST /api/v1/auth/reset-password` — `{ "reset_token": "...", "new_password": "..." }`
+- `POST /api/v1/auth/change-password` (Auth) — `{ "current_password": "...", "new_password": "..." }`
 
 ---
 
@@ -31,7 +32,7 @@ Auth header: `Authorization: Bearer <access_token>`
   - `heatmap`: GitHub/Stepik teal grid cells (`intensity_level` `0..4`)
 - `GET /api/v1/profile/stats?period=week|month|year` (Auth) -> `ProfileDetailedStatsResponse`:
   - `period`, `total_minutes`, `total_lessons`, `completed_courses_count`, `mastered_words_count`, `average_score_percent`, `current_streak`, `longest_streak`, `bars[]`, `heatmap[]`
-- `PATCH /api/v1/profile/me` (Auth) — `{ "display_name": "Alex", "bio": "...", "avatar_url": "https://..." }`
+- `PATCH /api/v1/profile/me` (Auth) — `{ "display_name": "Alex", "username": "alex_new", "email": "alex@example.com", "bio": "...", "avatar_url": "https://..." }`
 - `PATCH /api/v1/profile/settings` (Auth) — `{ "preferred_lang": "ru|kk|en", "reminder_enabled": true, "reminder_time": "20:00", "fcm_token": "..." }`
 - `GET /api/v1/wallet` (Auth) -> returns `coins_balance`, `packs` (`pack_100` `₸500`, `pack_300` `₸1250`, `pack_600` `₸2000` popular, `pack_1200` `₸3500`, `pack_2500` `₸6000`), `disclaimer`, `recent_transactions`
 - `POST /api/v1/wallet/purchase-simulated` (Auth) — `{ "pack_id": "pack_100|pack_300|pack_600|pack_1200|pack_2500|small_100|medium_300|large_1000|custom", "custom_amount": 250 }`
@@ -49,7 +50,7 @@ Auth header: `Authorization: Bearer <access_token>`
 - `POST /api/v1/courses/{course_id}/bookmark` (Auth) | `DELETE /api/v1/courses/{course_id}/bookmark` (Auth) -> `{ "course_id": "...", "is_bookmarked": true|false }`
 - `POST /api/v1/courses/{course_id}/enroll` (Auth)
 - `POST /api/v1/courses/{course_id}/lessons` (Auth) | `GET/PATCH/DELETE /api/v1/courses/{course_id}/lessons/{lesson_id}`
-  - Lesson supports `module_id`, `lesson_type` (`theory|practice|quiz`), `examples[]` (`title`, `code`, `language`, `explanation`), `key_terms[]`, and `quizzes[]` with **3 task formats**:
+  - Lesson supports `module_id`, `lesson_type` (`theory|practice|quiz`), optional `video_url` (`http(s)` URL; lesson requires `theory_markdown` or `video_url`, summaries expose `has_video`), `examples[]` (`title`, `code`, `language`, `explanation`), `key_terms[]`, and `quizzes[]` with **3 task formats**:
     1. Quiz (`single_choice` / `multiple_choice` / `true_false`) + optional `code_snippet`, `image_url`
     2. Matching (`matching` with `pairs: [{"left": "...", "right": "..."}]`)
     3. Self-Check (`self_check` with `reference_answer` / `correct_text`)
@@ -121,7 +122,8 @@ Auth note: Authenticated users include both regular accounts and `/api/v1/auth/g
 - `POST /api/v1/battles/battlefields` (Auth) -> `201 BattlefieldOwnerDetailResponse` (includes `questions[].correct_index`).
 - `GET /api/v1/battles/battlefields/{id}` (Optional Auth):
   - Owner receives `BattlefieldOwnerDetailResponse` (includes `correct_index`).
-  - Non-owner / unauthenticated receives `BattlefieldPublicDetailResponse` (**strictly omits `correct_index`**).
+  - If `visibility != "public"` and caller is not owner (or unauthenticated) -> `403 error_forbidden`.
+  - Public battlefield viewed by non-owner / unauthenticated receives `BattlefieldPublicDetailResponse` (**strictly omits `correct_index`**).
   - Missing -> `404 error_battlefield_not_found`.
 - `PUT /api/v1/battles/battlefields/{id}` (Auth, owner only -> `403 error_forbidden`) -> `BattlefieldOwnerDetailResponse`. Replaces metadata and (if provided) full `questions[]` list.
 - `DELETE /api/v1/battles/battlefields/{id}` (Auth, owner only -> `403 error_forbidden`) -> `204`. Evicts any active rooms for that battlefield and cascades DB deletion.
@@ -167,7 +169,7 @@ Auth note: Authenticated users include both regular accounts and `/api/v1/auth/g
     3. Raw JSON array output with short keys (`text`, `options`, `correct_index`, `difficulty`, `picker_label`).
     4. Hard output cap `min(2800, question_count * 240 + 200)` tokens + `reasoning_effort: "low"` for reasoning/Gemini 2.5+ models.
     5. Checks availability -> busy -> cooldown (`~8s` per user) BEFORE atomic `UPDATE users SET coins_balance = coins_balance - cost WHERE id = ... AND coins_balance >= cost` (`tx_type="battle_ai_generation"`).
-    6. Clips chars/words, deduplicates options/questions, validates with `BattleQuestionInput`; on any failure or `< 1` valid question, atomically refunds coins (`tx_type="battle_ai_refund"`) and returns `502 error_ai_generation_failed`.
+    6. Clips chars/words, deduplicates options/questions, validates with `BattleQuestionInput`; on any error, `asyncio.CancelledError`, or `< 3` (`MIN_BATTLEFIELD_QUESTIONS`) valid questions, atomically refunds coins via a fresh short DB session (`tx_type="battle_ai_refund"`) and either re-raises `CancelledError` or returns `502 error_ai_generation_failed`.
   - Response `200`:
     ```json
     {
@@ -187,13 +189,13 @@ Auth note: Authenticated users include both regular accounts and `/api/v1/auth/g
   - Error codes: `400 error_insufficient_balance`, `409 error_ai_busy`, `429 error_ai_rate_limited`, `502 error_ai_generation_failed`, `503 error_ai_unavailable`.
 
 ### Battle Rooms & 40-Minute TTL
-- TTL: `expires_at = created_at + 40 min`. Expired rooms are deleted from DB & RAM (lazy check on REST/WS + background `asyncio` task every `5 min`). Active `in_progress` matches get a hard grace ceiling of `expires_at + 15 min`. On server startup, stale `in_progress` and expired rooms are purged.
+- TTL: `expires_at = created_at + 40 min`. Expired rooms are deleted from DB & RAM (lazy check on REST/WS + background `asyncio` task every `5 min`, querying only `expires_at <= now` candidates and re-checking expiry inside `room.lock`). Active `in_progress` matches get a hard grace ceiling of `expires_at + 15 min`. On server startup, all leftover `BattleRoom` (and `BattleRoomParticipant`) rows are purged because in-memory WebSockets are lost on restart; `Battlefield` and `BattlefieldQuestion` are preserved.
 - `POST /api/v1/battles/rooms` (Auth) -> `201`:
   - Request: `{ "battlefield_id": "uuid", "is_public": false, "max_players": 10 }` (`max_players`: `2..10`, default `10`).
   - Response: `{ "id", "room_code": "1234", "battlefield_id", "host_id", "is_public": false, "status": "lobby", "max_players": 10, "created_at", "expires_at" }`.
   - Errors: `404 error_battlefield_not_found`, `403 error_forbidden`, `400 error_not_enough_questions`.
 - `GET /api/v1/battles/rooms/public`:
-  - Cleans expired rooms first; returns only `is_public == true`, `status == "lobby"`, non-expired, `participants_count < max_players`, sorted by `created_at` desc.
+  - Cleans expired rooms first; returns only live in-memory lobbies (`runtime is not None`, `phase == "lobby"`, `is_public == true`, non-expired, `1 <= participants_count < max_players`), sorted by `created_at` desc. If `host_id` is no longer active, reassigns host to an active participant.
   - Item fields: `room_code`, `battlefield_id`, `battlefield_title`, `battlefield_description`, `host_display_name`, `participants_count`, `max_players`, `answer_time_sec`, `scoring_mode`, `expires_at`.
 - `GET /api/v1/battles/rooms/{room_code}`:
   - Checks existence, TTL, and joinability.
@@ -201,7 +203,9 @@ Auth note: Authenticated users include both regular accounts and `/api/v1/auth/g
   - Response: `room_code`, `battlefield_id`, `battlefield_title`, `battlefield_description`, `host_id`, `host_display_name`, `is_public`, `status`, `participants_count`, `max_players`, `answer_time_sec`, `pick_time_sec`, `scoring_mode`, `expires_at`, `can_join`, `error_code` (`null | error_match_started | error_room_full`).
 
 ### WebSocket Protocol
-Endpoint: `WS /api/v1/battles/ws/{room_code}?player_id=<id>&display_name=<name>`
+Endpoint: `WS /api/v1/battles/ws/{room_code}`  
+Authentication (required): JWT access token via header `Authorization: Bearer <access_token>` OR query parameter `?token=<access_token>` (for cross-platform Flutter compatibility). `player_id` and `display_name` are taken strictly from the authenticated `User` in DB; query-supplied `player_id` / `display_name` are ignored.  
+Close codes: `4401` (`error_unauthorized`), `4000` (`error_invalid_params`), `4002` (`error_room_expired`), `4003` (`error_match_started`), `4004` (`error_room_not_found`), `4005` (`error_room_full`), `4009` (superseded by newer connection of the same user).
 
 #### Client -> Server Commands
 Accepts command name in `type` (also accepts `action` / `command`):
@@ -238,13 +242,14 @@ Timers are synchronized via server-sent `duration_sec`.
   }
   ```
 - `countdown`:
-  `{ "type": "countdown", "duration_sec": 3, "total_rounds": 5, "scoring_mode": "speed_bonus", "answer_time_sec": 15, "pick_time_sec": 7 }`
+  `{ "type": "countdown", "duration_sec": 3, "total_rounds": 5, "total_players": 2, "scoring_mode": "speed_bonus", "answer_time_sec": 15, "pick_time_sec": 7 }`
 - `round_question` (**never includes `correct_index`**):
   ```json
   {
     "type": "round_question",
     "round_number": 1,
     "total_rounds": 5,
+    "total_players": 2,
     "duration_sec": 15,
     "picked_by_player_id": null,
     "was_auto_picked": true,
@@ -295,7 +300,20 @@ Timers are synchronized via server-sent `duration_sec`.
     "expires_at": "2026-12-21T13:00:00+00:00"
   }
   ```
+- `finished_state` (broadcast to remaining players when someone leaves during the `finished` phase):
+  ```json
+  {
+    "type": "finished_state",
+    "room_code": "1234",
+    "host_id": "p2",
+    "can_rematch": false,
+    "expires_at": "2026-12-21T13:00:00+00:00",
+    "left_player_id": "p1",
+    "left_display_name": "Alex",
+    "participants": [{ "player_id": "p2", "display_name": "Bob", "joined_at": "...", "is_host": true }]
+  }
+  ```
 - `match_cancelled` (immediate stop & DB/RAM cleanup when any player leaves during `countdown`, `round_question`, `round_result`, or `picking_next`):
   `{ "type": "match_cancelled", "reason": "match_cancelled_player_left", "left_player_id": "p2", "left_display_name": "Bob" }`
 - `error`:
-  `{ "type": "error", "code": "error_room_not_found|error_room_expired|error_match_started|error_room_full|error_invalid_params|error_not_host|error_not_enough_players|error_not_enough_questions|error_invalid_phase|error_already_answered|error_invalid_answer_index|error_not_picker|error_invalid_question_pick|error_invalid_command" }`
+  `{ "type": "error", "code": "error_unauthorized|error_room_not_found|error_room_expired|error_match_started|error_room_full|error_invalid_params|error_not_host|error_not_enough_players|error_not_enough_questions|error_invalid_phase|error_already_answered|error_invalid_answer_index|error_not_picker|error_invalid_question_pick|error_invalid_command" }`

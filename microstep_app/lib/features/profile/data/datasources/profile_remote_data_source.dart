@@ -13,6 +13,9 @@ abstract interface class ProfileRemoteDataSource {
 
   Future<UserModel> updateProfile({
     String? displayName,
+    String? username,
+    String? email,
+    bool clearEmail = false,
     String? bio,
     String? avatarUrl,
     bool clearAvatar = false,
@@ -52,17 +55,29 @@ final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<UserModel> updateProfile({
     String? displayName,
+    String? username,
+    String? email,
+    bool clearEmail = false,
     String? bio,
     String? avatarUrl,
     bool clearAvatar = false,
   }) async {
+    final body = <String, dynamic>{
+      if (displayName != null) 'display_name': displayName.trim(),
+      if (username != null) 'username': username.trim(),
+      if (clearEmail)
+        'email': ''
+      else if (email != null)
+        'email': email.trim(),
+      if (bio != null) 'bio': bio.trim(),
+      if (clearAvatar)
+        'avatar_url': ''
+      else
+        'avatar_url': ?avatarUrl,
+    };
     final json = await _dioClient.patch<Map<String, dynamic>>(
       ApiEndpoints.profileMe,
-      data: {
-        if (displayName != null) 'display_name': displayName.trim(),
-        if (bio != null) 'bio': bio.trim(),
-        if (clearAvatar) 'avatar_url': '' else 'avatar_url': ?avatarUrl,
-      },
+      data: body,
     );
     return UserModel.fromJson(json);
   }

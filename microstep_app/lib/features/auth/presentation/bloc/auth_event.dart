@@ -82,6 +82,50 @@ final class AuthResetPasswordSubmitted extends AuthEvent {
   List<Object?> get props => [resetToken, newPassword];
 }
 
+final class AuthAccountUpdateSubmitted extends AuthEvent {
+  const AuthAccountUpdateSubmitted({
+    this.displayName,
+    this.username,
+    this.email,
+    this.clearEmail = false,
+    this.bio,
+    this.avatarUrl,
+    this.clearAvatar = false,
+  });
+
+  final String? displayName;
+  final String? username;
+  final String? email;
+  final bool clearEmail;
+  final String? bio;
+  final String? avatarUrl;
+  final bool clearAvatar;
+
+  @override
+  List<Object?> get props => [
+        displayName,
+        username,
+        email,
+        clearEmail,
+        bio,
+        avatarUrl,
+        clearAvatar,
+      ];
+}
+
+final class AuthChangePasswordSubmitted extends AuthEvent {
+  const AuthChangePasswordSubmitted({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  final String currentPassword;
+  final String newPassword;
+
+  @override
+  List<Object?> get props => [currentPassword, newPassword];
+}
+
 /// Allows Lesson / Quizlet / Wallet / Profile BLoCs to push fresh XP, coins,
 /// and streak updates into the global signed-in user state immediately.
 final class AuthUserSnapshotUpdated extends AuthEvent {

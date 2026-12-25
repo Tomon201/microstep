@@ -6,7 +6,7 @@ abstract final class AppConfig {
   /// Base FastAPI URL (override via `--dart-define=API_BASE_URL=https://...`).
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.14.112.227:8000/api/v1',
+    defaultValue: 'http://10.14.113.177:8000/api/v1',
   );
 
   /// Render free tier can take ~50s on cold start after inactivity, and AI

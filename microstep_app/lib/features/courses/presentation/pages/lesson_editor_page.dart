@@ -8,6 +8,7 @@ import '../../../../core/widgets/image_upload_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../sync_and_media/domain/entities/sync_media_entities.dart';
 import '../../domain/entities/lesson_entities.dart';
+import '../widgets/lesson_video_card.dart';
 import 'lesson_task_editor_page.dart';
 
 enum _BlockKind { quiz, matching, freeAnswer, example }
@@ -31,6 +32,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
   late final TextEditingController _titleCtrl;
   late final TextEditingController _minutesCtrl;
   late final TextEditingController _theoryCtrl;
+  late final TextEditingController _videoUrlCtrl;
   final _theoryFocus = FocusNode();
   late String _lessonType;
   late final List<QuizQuestionEntity> _quizzes;
@@ -48,6 +50,8 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
       text: (init?.estimatedMinutes ?? 5).toString(),
     );
     _theoryCtrl = TextEditingController(text: init?.theoryMarkdown ?? '');
+    _videoUrlCtrl = TextEditingController(text: init?.videoUrl ?? '');
+    _videoUrlCtrl.addListener(() => setState(() {}));
     _lessonType = init?.lessonType ?? 'theory';
     _quizzes = List.of(init?.quizzes ?? const []);
     _examples = List.of(init?.examples ?? const []);
@@ -88,6 +92,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
     _titleCtrl.dispose();
     _minutesCtrl.dispose();
     _theoryCtrl.dispose();
+    _videoUrlCtrl.dispose();
     _theoryFocus.dispose();
     super.dispose();
   }
@@ -326,6 +331,7 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
       }
     }
 
+    final cleanedVideo = _videoUrlCtrl.text.trim();
     Navigator.of(context).pop(
       (widget.initialLesson ??
               const LessonDraftInput(title: '', theoryMarkdown: ''))
@@ -334,6 +340,8 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
         lessonType: _lessonType,
         estimatedMinutes: minutes,
         theoryMarkdown: _theoryCtrl.text.trim(),
+        videoUrl: cleanedVideo.isEmpty ? null : cleanedVideo,
+        clearVideoUrl: cleanedVideo.isEmpty,
         imageUrls: List.unmodifiable(_imageUrls),
         examples: List.unmodifiable(_examples),
         quizzes: List.unmodifiable(_quizzes),
@@ -479,10 +487,54 @@ class _LessonEditorPageState extends State<LessonEditorPage> {
                         decoration: InputDecoration(
                           hintText: l10n.lessonEditorTheoryHint,
                         ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? l10n.authFieldRequired
-                            : null,
+                        validator: (v) {
+                          final hasTheory = v != null && v.trim().isNotEmpty;
+                          final hasVideo = LessonVideoCard.isValidVideoUrl(
+                            _videoUrlCtrl.text,
+                          );
+                          return (hasTheory || hasVideo)
+                              ? null
+                              : l10n.lessonContentOrVideoRequired;
+                        },
                       ),
+                      const SizedBox(height: 20),
+                      _SectionTitle(l10n.lessonEditorVideoTitle),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _videoUrlCtrl,
+                        keyboardType: TextInputType.url,
+                        autocorrect: false,
+                        decoration: InputDecoration(
+                          labelText: l10n.lessonVideoUrlLabel,
+                          hintText: l10n.lessonVideoUrlHint,
+                          prefixIcon: const Icon(
+                            Icons.play_circle_outline_rounded,
+                          ),
+                          suffixIcon: _videoUrlCtrl.text.isNotEmpty
+                              ? IconButton(
+                                  tooltip: l10n.commonDelete,
+                                  onPressed: _videoUrlCtrl.clear,
+                                  icon: const Icon(Icons.close_rounded),
+                                )
+                              : null,
+                        ),
+                        validator: (v) {
+                          final cleaned = v?.trim() ?? '';
+                          if (cleaned.isEmpty) return null;
+                          return LessonVideoCard.isValidVideoUrl(cleaned)
+                              ? null
+                              : l10n.lessonVideoInvalidUrl;
+                        },
+                      ),
+                      if (LessonVideoCard.isValidVideoUrl(
+                        _videoUrlCtrl.text,
+                      )) ...[
+                        const SizedBox(height: 10),
+                        LessonVideoCard(
+                          videoUrl: _videoUrlCtrl.text.trim(),
+                          compact: true,
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       _SectionTitle(l10n.lessonEditorImagesTitle),
                       const SizedBox(height: 8),

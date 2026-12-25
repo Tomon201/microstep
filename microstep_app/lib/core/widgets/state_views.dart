@@ -151,10 +151,14 @@ class ErrorStateView extends StatelessWidget {
     super.key,
     required this.message,
     required this.onRetry,
+    this.actionLabel,
+    this.actionIcon,
   });
 
   final String message;
   final VoidCallback onRetry;
+  final String? actionLabel;
+  final IconData? actionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -191,8 +195,8 @@ class ErrorStateView extends StatelessWidget {
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(l10n.retryAction),
+                icon: Icon(actionIcon ?? Icons.refresh_rounded),
+                label: Text(actionLabel ?? l10n.retryAction),
               ),
             ],
           ),

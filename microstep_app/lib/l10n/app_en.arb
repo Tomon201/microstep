@@ -1183,6 +1183,7 @@
   "battleErrBattlefieldNotFound": "Battlefield not found",
   "battleErrForbidden": "You do not have permission for this action",
   "battleErrUnauthorized": "Sign in to continue",
+  "battleErrAuthExpired": "Your session expired or is invalid. Please sign in again.",
   "battleErrNotEnoughQuestions": "A battlefield requires at least 3 questions",
   "battleErrNotEnoughPlayers": "At least 2 players are required to start",
   "battleErrNotHost": "Only the host can perform this action",
@@ -1225,5 +1226,26 @@
     "placeholders": {
       "number": { "type": "int" }
     }
-  }
+  },
+  "accountSettingsTitle": "Account Details",
+  "accountPersonalInfoSection": "Personal Info",
+  "accountSecuritySection": "Security & Password",
+  "accountPasswordSectionSubtitle": "Enter your current password and set a new one to keep your account secure",
+  "accountEmailOptionalLabel": "Email (optional)",
+  "accountCurrentPasswordLabel": "Current password",
+  "accountSaveProfileButton": "Save changes",
+  "accountChangePasswordButton": "Change password",
+  "accountPasswordChangedSuccess": "Password changed successfully",
+  "accountPasswordSameAsCurrent": "New password must be different from current password",
+  "accountUsernameTooShort": "At least 3 characters",
+  "lessonEditorVideoTitle": "Lesson video",
+  "lessonVideoUrlLabel": "Video link (optional)",
+  "lessonVideoUrlHint": "https://youtube.com/watch?v=...",
+  "lessonVideoInvalidUrl": "Enter a valid link (http:// or https://)",
+  "lessonWatchVideoButton": "Watch video",
+  "lessonVideoCopyLinkTooltip": "Copy link",
+  "lessonVideoLinkCopied": "Video link copied",
+  "lessonVideoOpenError": "Could not open video link",
+  "lessonVideoBadge": "Video",
+  "lessonContentOrVideoRequired": "Add theory text or a video link"
 }

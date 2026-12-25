@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta, timezone
 from typing import Annotated, Literal
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -306,6 +306,29 @@ def update_my_profile(
 ) -> UserSummaryResponse:
     if payload.display_name is not None:
         current_user.display_name = payload.display_name.strip()
+    if payload.username is not None:
+        existing_username = db.scalar(
+            select(User).where(User.username == payload.username, User.id != current_user.id)
+        )
+        if existing_username is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Пользователь с таким логином уже существует.",
+            )
+        current_user.username = payload.username
+    if "email" in payload.model_fields_set:
+        if payload.email is None:
+            current_user.email = None
+        else:
+            existing_email = db.scalar(
+                select(User).where(User.email == payload.email, User.id != current_user.id)
+            )
+            if existing_email is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Этот email уже используется другим пользователем.",
+                )
+            current_user.email = payload.email
     if payload.bio is not None:
         current_user.bio = payload.bio.strip()
     if payload.avatar_url is not None:

@@ -11,6 +11,9 @@ abstract interface class ProfileRepository {
 
   Future<Result<UserEntity>> updateProfile({
     String? displayName,
+    String? username,
+    String? email,
+    bool clearEmail = false,
     String? bio,
     String? avatarUrl,
     bool clearAvatar = false,

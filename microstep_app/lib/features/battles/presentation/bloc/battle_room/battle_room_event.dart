@@ -13,7 +13,7 @@ final class BattleRoomConnectRequested extends BattleRoomEvent {
   const BattleRoomConnectRequested({
     required this.roomCode,
     required this.playerId,
-    required this.displayName,
+    this.displayName = '',
   });
 
   final String roomCode;

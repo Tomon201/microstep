@@ -182,6 +182,7 @@ class LessonSummaryEntity extends Equatable {
     required this.rewardCoins,
     required this.quizzesCount,
     this.keyTermsCount = 0,
+    this.hasVideo = false,
     this.isCompleted = false,
   });
 
@@ -194,9 +195,10 @@ class LessonSummaryEntity extends Equatable {
   final int rewardCoins;
   final int quizzesCount;
   final int keyTermsCount;
+  final bool hasVideo;
   final bool isCompleted;
 
-  LessonSummaryEntity copyWith({bool? isCompleted}) {
+  LessonSummaryEntity copyWith({bool? isCompleted, bool? hasVideo}) {
     return LessonSummaryEntity(
       id: id,
       moduleId: moduleId,
@@ -207,6 +209,7 @@ class LessonSummaryEntity extends Equatable {
       rewardCoins: rewardCoins,
       quizzesCount: quizzesCount,
       keyTermsCount: keyTermsCount,
+      hasVideo: hasVideo ?? this.hasVideo,
       isCompleted: isCompleted ?? this.isCompleted,
     );
   }
@@ -222,6 +225,7 @@ class LessonSummaryEntity extends Equatable {
         rewardCoins,
         quizzesCount,
         keyTermsCount,
+        hasVideo,
         isCompleted,
       ];
 }
@@ -236,6 +240,7 @@ class LessonEntity extends Equatable {
     this.lessonType = 'theory',
     required this.estimatedMinutes,
     required this.theoryMarkdown,
+    this.videoUrl,
     this.imageUrls = const [],
     this.examples = const [],
     this.quizzes = const [],
@@ -253,6 +258,7 @@ class LessonEntity extends Equatable {
   final String lessonType; // 'theory' | 'practice' | 'quiz'
   final int estimatedMinutes;
   final String theoryMarkdown;
+  final String? videoUrl;
   final List<String> imageUrls;
   final List<LessonExampleEntity> examples;
   final List<QuizQuestionEntity> quizzes;
@@ -260,6 +266,8 @@ class LessonEntity extends Equatable {
   final int rewardCoins;
   final bool isCompleted;
   final DateTime createdAt;
+
+  bool get hasVideo => videoUrl != null && videoUrl!.trim().isNotEmpty;
 
   /// Unified key terms derived from both explicit [keyTerms] and all
   /// `QuizQuestionType.matching` task pairs (deduplicated by term).
@@ -289,11 +297,12 @@ class LessonEntity extends Equatable {
 
   bool get hasTheoryContent =>
       theoryMarkdown.trim().isNotEmpty ||
+      hasVideo ||
       examples.isNotEmpty ||
       imageUrls.isNotEmpty ||
       effectiveKeyTerms.isNotEmpty;
 
-  LessonEntity copyWith({bool? isCompleted}) {
+  LessonEntity copyWith({bool? isCompleted, String? videoUrl}) {
     return LessonEntity(
       id: id,
       courseId: courseId,
@@ -303,6 +312,7 @@ class LessonEntity extends Equatable {
       lessonType: lessonType,
       estimatedMinutes: estimatedMinutes,
       theoryMarkdown: theoryMarkdown,
+      videoUrl: videoUrl ?? this.videoUrl,
       imageUrls: imageUrls,
       examples: examples,
       quizzes: quizzes,
@@ -323,6 +333,7 @@ class LessonEntity extends Equatable {
         lessonType,
         estimatedMinutes,
         theoryMarkdown,
+        videoUrl,
         imageUrls,
         examples,
         quizzes,
@@ -458,6 +469,7 @@ class LessonDraftInput extends Equatable {
     this.lessonType = 'theory',
     this.estimatedMinutes = 5,
     required this.theoryMarkdown,
+    this.videoUrl,
     this.imageUrls = const [],
     this.examples = const [],
     this.quizzes = const [],
@@ -472,11 +484,14 @@ class LessonDraftInput extends Equatable {
   final String lessonType; // 'theory' | 'practice' | 'quiz'
   final int estimatedMinutes;
   final String theoryMarkdown;
+  final String? videoUrl;
   final List<String> imageUrls;
   final List<LessonExampleEntity> examples;
   final List<QuizQuestionEntity> quizzes;
   final List<LessonKeyTermEntity> keyTerms;
   final int rewardCoins;
+
+  bool get hasVideo => videoUrl != null && videoUrl!.trim().isNotEmpty;
 
   factory LessonDraftInput.fromLesson(LessonEntity lesson) {
     return LessonDraftInput(
@@ -486,6 +501,7 @@ class LessonDraftInput extends Equatable {
       lessonType: lesson.lessonType,
       estimatedMinutes: lesson.estimatedMinutes,
       theoryMarkdown: lesson.theoryMarkdown,
+      videoUrl: lesson.videoUrl,
       imageUrls: lesson.imageUrls,
       examples: lesson.examples,
       quizzes: lesson.quizzes,
@@ -500,6 +516,8 @@ class LessonDraftInput extends Equatable {
     String? lessonType,
     int? estimatedMinutes,
     String? theoryMarkdown,
+    String? videoUrl,
+    bool clearVideoUrl = false,
     List<String>? imageUrls,
     List<LessonExampleEntity>? examples,
     List<QuizQuestionEntity>? quizzes,
@@ -513,6 +531,7 @@ class LessonDraftInput extends Equatable {
       lessonType: lessonType ?? this.lessonType,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
       theoryMarkdown: theoryMarkdown ?? this.theoryMarkdown,
+      videoUrl: clearVideoUrl ? null : (videoUrl ?? this.videoUrl),
       imageUrls: imageUrls ?? this.imageUrls,
       examples: examples ?? this.examples,
       quizzes: quizzes ?? this.quizzes,
@@ -529,6 +548,7 @@ class LessonDraftInput extends Equatable {
         lessonType,
         estimatedMinutes,
         theoryMarkdown,
+        videoUrl,
         imageUrls,
         examples,
         quizzes,

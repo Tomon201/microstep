@@ -33,6 +33,11 @@ abstract interface class AuthRemoteDataSource {
     required String resetToken,
     required String newPassword,
   });
+
+  Future<String> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -143,5 +148,20 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       },
     );
     return (json['message'] as String?) ?? 'Пароль успешно обновлён.';
+  }
+
+  @override
+  Future<String> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final json = await _dioClient.post<Map<String, dynamic>>(
+      ApiEndpoints.changePassword,
+      data: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      },
+    );
+    return (json['message'] as String?) ?? 'Пароль успешно изменён.';
   }
 }

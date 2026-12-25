@@ -6,8 +6,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from starlette.websockets import WebSocketDisconnect
+
 from app.core.config import settings
-from app.models.battle import BattleRoom
+from app.models.battle import Battlefield, BattlefieldQuestion, BattleRoom
 from app.models.user import CoinTransaction, User, utcnow
 from app.services import battle_ai_generator
 from app.services.battle_manager import battle_manager, open_db_session
@@ -66,6 +68,10 @@ def _register_with_user(client: TestClient, username: str) -> tuple[dict[str, st
     assert resp.status_code == 201, resp.text
     data = resp.json()
     return {"Authorization": f"Bearer {data['access_token']}"}, data["user"]
+
+
+def _extract_token(headers: dict[str, str]) -> str:
+    return headers["Authorization"].split(" ", 1)[1]
 
 
 @pytest.fixture(autouse=True)
@@ -208,6 +214,28 @@ def test_battlefield_crud_and_hide_correct_index(client: TestClient) -> None:
     assert client.get(f"/api/v1/battles/battlefields/{bf_id}").status_code == 404
 
 
+def test_private_battlefield_forbidden_for_non_owner(client: TestClient) -> None:
+    owner_headers = register_and_headers(client, "priv_owner")
+    other_headers = register_and_headers(client, "priv_other")
+
+    bf = _create_battlefield(client, owner_headers, visibility="code")
+    bf_id = bf["id"]
+
+    # Unauthenticated and other users must receive 403
+    anon_resp = client.get(f"/api/v1/battles/battlefields/{bf_id}")
+    assert anon_resp.status_code == 403
+    assert anon_resp.json()["detail"] == "error_forbidden"
+
+    other_resp = client.get(f"/api/v1/battles/battlefields/{bf_id}", headers=other_headers)
+    assert other_resp.status_code == 403
+    assert other_resp.json()["detail"] == "error_forbidden"
+
+    # Owner still gets full detail including correct_index
+    owner_resp = client.get(f"/api/v1/battles/battlefields/{bf_id}", headers=owner_headers)
+    assert owner_resp.status_code == 200
+    assert "correct_index" in owner_resp.json()["questions"][0]
+
+
 def test_ai_config_and_billing_rate_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "battle_ai_gen_cost", 20)
     monkeypatch.setattr(settings, "battle_ai_cooldown_sec", 8)
@@ -326,11 +354,19 @@ def test_public_and_private_rooms_and_ttl(client: TestClient) -> None:
     assert pub.status_code == 201
     pub_code = pub.json()["room_code"]
 
-    public_list = client.get("/api/v1/battles/rooms/public")
-    assert public_list.status_code == 200
-    codes = [r["room_code"] for r in public_list.json()]
-    assert pub_code in codes
-    assert priv_code not in codes
+    # Newly created public room with 0 live WS participants must NOT appear in /rooms/public
+    empty_public_list = client.get("/api/v1/battles/rooms/public")
+    assert empty_public_list.status_code == 200
+    assert pub_code not in [r["room_code"] for r in empty_public_list.json()]
+
+    host_token = _extract_token(headers)
+    with client.websocket_connect(f"/api/v1/battles/ws/{pub_code}?token={host_token}") as ws_host:
+        _ = ws_host.receive_json()  # lobby_state
+        public_list = client.get("/api/v1/battles/rooms/public")
+        assert public_list.status_code == 200
+        codes = [r["room_code"] for r in public_list.json()]
+        assert pub_code in codes
+        assert priv_code not in codes
 
     # Expire the private room and confirm lazy deletion returns 410
     with open_db_session(client.app) as db:
@@ -345,20 +381,43 @@ def test_public_and_private_rooms_and_ttl(client: TestClient) -> None:
     # Room is gone from DB now
     assert client.get(f"/api/v1/battles/rooms/{priv_code}").status_code == 404
 
-    # Expired room in_progress within +15 min grace MUST NOT be purged
+    # Re-create a public room to verify +15 min in_progress grace window
+    pub2 = client.post(
+        "/api/v1/battles/rooms",
+        headers=headers,
+        json={"battlefield_id": bf["id"], "is_public": True, "max_players": 4},
+    )
+    assert pub2.status_code == 201
+    pub2_code = pub2.json()["room_code"]
+
     with open_db_session(client.app) as db:
-        pub_row = db.query(BattleRoom).filter(BattleRoom.room_code == pub_code).first()
+        pub_row = db.query(BattleRoom).filter(BattleRoom.room_code == pub2_code).first()
+        grace_exp = utcnow() - timedelta(minutes=5)
         pub_row.status = "in_progress"
-        pub_row.expires_at = utcnow() - timedelta(minutes=5)
+        pub_row.expires_at = grace_exp
         db.commit()
-        battle_manager.rooms[pub_code].phase = "round_question"
+        battle_manager.rooms[pub2_code].phase = "round_question"
         deleted = asyncio.run(battle_manager.cleanup_expired_rooms(db))
         assert deleted == 0
-        assert db.query(BattleRoom).filter(BattleRoom.room_code == pub_code).first() is not None
+        assert db.query(BattleRoom).filter(BattleRoom.room_code == pub2_code).first() is not None
+
+        # Past +15 min grace MUST be purged
+        expired_exp = utcnow() - timedelta(minutes=16)
+        pub_row.expires_at = expired_exp
+        db.commit()
+        deleted_after_grace = asyncio.run(battle_manager.cleanup_expired_rooms(db))
+        assert deleted_after_grace == 1
+        assert db.query(BattleRoom).filter(BattleRoom.room_code == pub2_code).first() is None
+        assert pub2_code not in battle_manager.rooms
 
 
 def test_websocket_match_flow_and_rematch(client: TestClient) -> None:
-    headers, host = _register_with_user(client, "ws_host")
+    headers, _host = _register_with_user(client, "ws_host")
+    host_token = _extract_token(headers)
+    guest_resp = client.post("/api/v1/auth/guest")
+    assert guest_resp.status_code == 201, guest_resp.text
+    p2_token = guest_resp.json()["access_token"]
+
     bf = _create_battlefield(
         client,
         headers,
@@ -377,14 +436,15 @@ def test_websocket_match_flow_and_rematch(client: TestClient) -> None:
     room_code = room_resp.json()["room_code"]
 
     with client.websocket_connect(
-        f"/api/v1/battles/ws/{room_code}?player_id={host['id']}&display_name=Host"
+        f"/api/v1/battles/ws/{room_code}",
+        headers={"Authorization": f"Bearer {host_token}"},
     ) as ws1:
         lobby1 = ws1.receive_json()
         assert lobby1["type"] == "lobby_state"
         assert lobby1["can_start"] is False
 
         with client.websocket_connect(
-            f"/api/v1/battles/ws/{room_code}?player_id=guest_2&display_name=Guest2"
+            f"/api/v1/battles/ws/{room_code}?token={p2_token}"
         ) as ws2:
             _ = ws1.receive_json()  # lobby_state with 2 players
             lobby2 = ws2.receive_json()
@@ -396,11 +456,13 @@ def test_websocket_match_flow_and_rematch(client: TestClient) -> None:
             c1 = ws1.receive_json()
             c2 = ws2.receive_json()
             assert c1["type"] == "countdown" and c2["type"] == "countdown"
+            assert c1["total_players"] == 2 and c2["total_players"] == 2
 
             for rnum in range(1, 4):
                 q1 = ws1.receive_json()
                 q2 = ws2.receive_json()
                 assert q1["type"] == "round_question" and q1["round_number"] == rnum
+                assert q1["total_players"] == 2 and q2["total_players"] == 2
                 assert "correct_index" not in q1["question"]
                 assert "correct_index" not in q2["question"]
 
@@ -457,3 +519,204 @@ def test_websocket_match_flow_and_rematch(client: TestClient) -> None:
                     seen_cancel = True
                     break
             assert seen_cancel is True
+
+
+def test_ws_jwt_auth_and_query_spoofing(client: TestClient) -> None:
+    headers, user = _register_with_user(client, "auth_ws_user")
+    token = _extract_token(headers)
+    bf = _create_battlefield(client, headers, visibility="public")
+    room_resp = client.post(
+        "/api/v1/battles/rooms",
+        headers=headers,
+        json={"battlefield_id": bf["id"], "is_public": True},
+    )
+    room_code = room_resp.json()["room_code"]
+
+    # Missing token -> error_unauthorized + close code 4401
+    with client.websocket_connect(f"/api/v1/battles/ws/{room_code}") as ws:
+        err = ws.receive_json()
+        assert err == {"type": "error", "code": "error_unauthorized"}
+        with pytest.raises(WebSocketDisconnect) as exc_info:
+            ws.receive_json()
+        assert exc_info.value.code == 4401
+
+    # Invalid token -> error_unauthorized + close code 4401
+    with client.websocket_connect(f"/api/v1/battles/ws/{room_code}?token=invalid.jwt.token") as ws:
+        err = ws.receive_json()
+        assert err == {"type": "error", "code": "error_unauthorized"}
+        with pytest.raises(WebSocketDisconnect) as exc_info:
+            ws.receive_json()
+        assert exc_info.value.code == 4401
+
+    # Spoofed query player_id/display_name must be ignored in favor of authenticated User
+    with client.websocket_connect(
+        f"/api/v1/battles/ws/{room_code}?token={token}&player_id=fake&display_name=Fake"
+    ) as ws:
+        lobby = ws.receive_json()
+        assert lobby["type"] == "lobby_state"
+        assert len(lobby["participants"]) == 1
+        p = lobby["participants"][0]
+        assert p["player_id"] == user["id"]
+        assert p["display_name"] == user["display_name"]
+
+
+def test_ws_finished_leave_broadcasts_finished_state(client: TestClient) -> None:
+    h1, host = _register_with_user(client, "fin_host")
+    h2, p2 = _register_with_user(client, "fin_player2")
+    t1 = _extract_token(h1)
+    t2 = _extract_token(h2)
+
+    bf = _create_battlefield(
+        client,
+        h1,
+        visibility="public",
+        answer_time_sec=5,
+        pick_time_sec=5,
+        questions=_sample_questions(3, options_count=2),
+    )
+    room_code = client.post(
+        "/api/v1/battles/rooms",
+        headers=h1,
+        json={"battlefield_id": bf["id"], "is_public": True},
+    ).json()["room_code"]
+
+    with client.websocket_connect(f"/api/v1/battles/ws/{room_code}?token={t1}") as ws1:
+        _ = ws1.receive_json()
+        with client.websocket_connect(f"/api/v1/battles/ws/{room_code}?token={t2}") as ws2:
+            _ = ws1.receive_json()
+            _ = ws2.receive_json()
+
+            ws1.send_json({"type": "start_match"})
+            _ = ws1.receive_json()  # countdown
+            _ = ws2.receive_json()  # countdown
+
+            for rnum in range(1, 4):
+                _ = ws1.receive_json()  # round_question
+                _ = ws2.receive_json()
+                ws1.send_json({"type": "submit_answer", "answer_index": 0})
+                _ = ws1.receive_json()
+                _ = ws2.receive_json()
+                ws2.send_json({"type": "submit_answer", "answer_index": 1})
+                _ = ws1.receive_json()
+                _ = ws2.receive_json()
+                _ = ws1.receive_json()  # round_result
+                _ = ws2.receive_json()
+                if rnum < 3:
+                    pk1 = ws1.receive_json()
+                    pk2 = ws2.receive_json()
+                    picker_ws = ws1 if pk1["is_picker"] else ws2
+                    picker_msg = pk1 if pk1["is_picker"] else pk2
+                    picker_ws.send_json(
+                        {"type": "pick_question", "question_id": picker_msg["cards"][0]["question_id"]}
+                    )
+
+            fin1 = ws1.receive_json()
+            fin2 = ws2.receive_json()
+            assert fin1["type"] == "match_finished" and fin2["type"] == "match_finished"
+
+            # Host leaves on finished screen -> player 2 receives finished_state
+            ws1.send_json({"type": "leave"})
+            state = ws2.receive_json()
+            assert state["type"] == "finished_state"
+            assert state["host_id"] == p2["id"]
+            assert state["can_rematch"] is False
+            assert state["left_player_id"] == host["id"]
+            assert len(state["participants"]) == 1
+            assert state["participants"][0]["player_id"] == p2["id"]
+            assert state["participants"][0]["is_host"] is True
+
+
+def test_ai_refund_on_under_min_questions_and_cancelled(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import json as _json
+
+    monkeypatch.setattr(settings, "ai_api_key", "test-key")
+    monkeypatch.setattr(settings, "ai_local_fallback", False)
+    monkeypatch.setattr(settings, "battle_ai_gen_cost", 25)
+    monkeypatch.setattr(settings, "battle_ai_cooldown_sec", 0)
+
+    headers, user = _register_with_user(client, "refund_min_user")
+    call_counter = {"count": 0}
+
+    two_valid = [
+        {"text": "Q1?", "options": ["A", "B"], "correct_index": 0, "difficulty": "easy", "picker_label": "L1"},
+        {"text": "Q2?", "options": ["C", "D"], "correct_index": 1, "difficulty": "easy", "picker_label": "L2"},
+    ]
+
+    async def _fake_post_under_min(self, url, headers=None, json=None):
+        call_counter["count"] += 1
+        request = httpx.Request("POST", url)
+        return httpx.Response(
+            200,
+            request=request,
+            json={"choices": [{"message": {"content": _json.dumps(two_valid)}}]},
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", _fake_post_under_min)
+
+    resp = client.post(
+        "/api/v1/battles/ai/generate-questions",
+        headers=headers,
+        json={"topic": "SQL Basics", "question_count": 3, "options_count": 2},
+    )
+    assert resp.status_code == 502
+    assert resp.json()["detail"] == "error_ai_generation_failed"
+    assert call_counter["count"] == 1
+
+    with open_db_session(client.app) as db:
+        assert db.get(User, user["id"]).coins_balance == user["coins_balance"]
+
+    # Direct test for asyncio.CancelledError propagation + guaranteed refund
+    async def _fake_cancelled(req):
+        raise asyncio.CancelledError()
+
+    monkeypatch.setattr(battle_ai_generator, "_call_llm_single_shot", _fake_cancelled)
+    battle_ai_generator.reset_battle_ai_rate_limits()
+
+    with open_db_session(client.app) as db:
+        with pytest.raises(asyncio.CancelledError):
+            asyncio.run(
+                battle_ai_generator.generate_battle_questions_with_billing(
+                    db,
+                    user["id"],
+                    battle_ai_generator.GenerateBattleQuestionsRequest(
+                        topic="Cancelled Test",
+                        question_count=3,
+                        options_count=2,
+                    ),
+                )
+            )
+    with open_db_session(client.app) as db:
+        assert db.get(User, user["id"]).coins_balance == user["coins_balance"]
+        refund_txs = [
+            tx
+            for tx in db.query(CoinTransaction)
+            .filter(CoinTransaction.user_id == user["id"], CoinTransaction.tx_type == "battle_ai_refund")
+            .all()
+        ]
+        assert len(refund_txs) == 2
+
+
+def test_on_startup_purges_all_rooms_and_preserves_battlefields(client: TestClient) -> None:
+    headers = register_and_headers(client, "startup_host")
+    bf = _create_battlefield(client, headers, visibility="public")
+    room_resp = client.post(
+        "/api/v1/battles/rooms",
+        headers=headers,
+        json={"battlefield_id": bf["id"], "is_public": True},
+    )
+    assert room_resp.status_code == 201
+
+    asyncio.run(battle_manager.on_startup(client.app))
+
+    with open_db_session(client.app) as db:
+        assert db.query(BattleRoom).count() == 0
+        assert db.query(Battlefield).filter(Battlefield.id == bf["id"]).first() is not None
+        assert (
+            db.query(BattlefieldQuestion)
+            .filter(BattlefieldQuestion.battlefield_id == bf["id"])
+            .count()
+            == len(bf["questions"])
+        )

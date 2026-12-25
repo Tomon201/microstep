@@ -140,6 +140,31 @@ class ResetPasswordUseCase implements UseCase<String, ResetPasswordParams> {
       );
 }
 
+final class ChangePasswordParams extends Equatable {
+  const ChangePasswordParams({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  final String currentPassword;
+  final String newPassword;
+
+  @override
+  List<Object?> get props => [currentPassword, newPassword];
+}
+
+class ChangePasswordUseCase implements UseCase<String, ChangePasswordParams> {
+  const ChangePasswordUseCase(this._repository);
+  final AuthRepository _repository;
+
+  @override
+  Future<Result<String>> call(ChangePasswordParams params) =>
+      _repository.changePassword(
+        currentPassword: params.currentPassword,
+        newPassword: params.newPassword,
+      );
+}
+
 class LogoutUseCase implements UseCase<void, NoParams> {
   const LogoutUseCase(this._repository);
   final AuthRepository _repository;

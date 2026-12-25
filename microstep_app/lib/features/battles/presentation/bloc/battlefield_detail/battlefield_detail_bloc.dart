@@ -18,6 +18,9 @@ class BattlefieldDetailBloc
     on<BattlefieldDetailRequested>(_onDetailRequested);
     on<BattlefieldRoomCreateRequested>(_onCreateRoomRequested);
     on<BattlefieldDeleteRequested>(_onDeleteRequested);
+    on<BattlefieldCreatedRoomCleared>(
+      (_, emit) => emit(state.copyWith(clearCreatedRoom: true)),
+    );
   }
 
   final GetBattlefieldDetailUseCase _getDetail;
@@ -31,6 +34,7 @@ class BattlefieldDetailBloc
     emit(
       state.copyWith(
         isLoading: true,
+        clearCreatedRoom: true,
         clearError: true,
         isOffline: false,
       ),
@@ -104,6 +108,7 @@ class BattlefieldDetailBloc
     emit(
       state.copyWith(
         isDeleting: true,
+        clearCreatedRoom: true,
         clearActionError: true,
         actionErrorOffline: false,
       ),
@@ -113,6 +118,7 @@ class BattlefieldDetailBloc
       onFailure: (failure) => emit(
         state.copyWith(
           isDeleting: false,
+          clearCreatedRoom: true,
           actionError: failure.message,
           actionErrorOffline: failure is NetworkFailure,
           actionRevision: state.actionRevision + 1,
@@ -122,6 +128,7 @@ class BattlefieldDetailBloc
         state.copyWith(
           isDeleting: false,
           isDeleted: true,
+          clearCreatedRoom: true,
           clearActionError: true,
           actionErrorOffline: false,
           actionRevision: state.actionRevision + 1,
